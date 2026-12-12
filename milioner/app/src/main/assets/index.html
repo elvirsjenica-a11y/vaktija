@@ -50,7 +50,12 @@ h1{margin:4px 0 2px;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;backgroun
 <div class="menu">
   <button class="mcard" id="goMil"><div><h2>Milioner</h2><p>15 pitanja, tri pomoći i dvije sigurne tačke. Dođi do 1.000.000!</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goAsoc"><div><h2>Asocijacije</h2><p>Otvaraj polja, pogađaj rješenja kolona i na kraju konačno rješenje.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goMaze"><div><h2>Lavirint</h2><p>Nađi izlaz što brže, s najmanje koraka.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goSlag"><div><h2>Slagalica</h2><p>Od 12 slova složi najdužu riječ za 60 sekundi.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goMb"><div><h2>Moj broj</h2><p>Računaj do traženog broja pomoću ponuđenih brojeva.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goPz"><div><h2>Slike</h2><p>Slaži dijelove slike i pogodi šta je na njoj prije kraja.</p></div><span class="go">Igraj →</span></button>
 </div>
+<div class="snd"><button class="btn sm" id="tSnd"></button><button class="btn sm" id="tVoice"></button></div>
 <p class="best" id="best"></p>
 </section>
 
@@ -140,13 +145,91 @@ h1{margin:4px 0 2px;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;backgroun
 <div class="endcard"><h2 id="endT"></h2><p id="endP" style="color:var(--mut);margin:0"></p><div class="amt" id="endA"></div><div id="endB" style="color:var(--mut)"></div>
 <div class="row"><button class="btn gold" id="again">Igraj ponovo</button><button class="btn" id="endMenu">Meni</button></div></div>
 </section>
+<style>
+.menu{grid-template-columns:1fr 1fr!important;gap:12px!important}
+.mcard{min-height:128px!important;padding:16px!important}
+.mcard h2{font-size:20px!important}
+.mcard p{font-size:14px}
+.snd{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.ingame .top{display:none}
+.lvl{display:flex;gap:6px;margin:10px 0}
+.lvl button{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px}
+.lvl button.on{background:var(--gold);color:#2b1f00;border-color:transparent;font-weight:700}
+.cwrap{display:flex;justify-content:center}
+#mzCv{background:#07131c;border:2px solid var(--line);border-radius:10px;touch-action:none;max-width:100%}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:12px 0}
+.dpad button{background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:22px}
+.dpad .u{grid-column:2;grid-row:1}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+.gmsg{text-align:center;min-height:26px;margin:8px 0;color:var(--gold2);font-weight:600}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.tl{min-width:50px;height:54px;padding:0 8px;border-radius:12px;background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--gold);font-size:24px;font-weight:800;color:var(--gold2)}
+.tl.used{opacity:.25}
+.tl.sel{background:var(--gold);color:#2b1f00}
+.tl.num{min-width:64px;font-size:22px}
+.wordline{min-height:62px;border:2px dashed var(--line);border-radius:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;padding:6px;margin:8px 0}
+.wordline .tl{border-color:var(--ok)}
+.row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.tgt{text-align:center;font-size:clamp(40px,12vw,64px);font-weight:800;color:var(--gold2);margin:6px 0}
+.ops{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.ops button{width:60px;height:50px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:24px}
+.ops button.on{background:var(--gold);color:#2b1f00}
+.hist{color:var(--mut);text-align:center;font-size:15px;min-height:22px;line-height:1.6}
+.pzwrap{display:flex;justify-content:center}
+.pzgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(100%,330px);aspect-ratio:1;background:var(--line);padding:3px;border-radius:12px}
+.pzt{background-size:300% 300%;border:0;border-radius:6px;padding:0}
+.pzt.empty{background:var(--bg2)!important}
+.pzgrid.done .pzt{border-radius:0}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.gopts button{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.gopts button:disabled{opacity:.35}
+.gopts button.ok{background:var(--ok)}
+.lst{color:var(--mut);text-align:center;font-size:15px;margin-top:6px}
+.lst b{color:var(--tx)}
+</style>
+<section id="maze" class="screen" hidden>
+<div class="bar"><button class="btn sm" id="mzMenu">← Meni</button><div class="info" id="mzInfo"></div><button class="btn sm" id="mzNew">Novi</button></div>
+<div class="lvl" id="mzLvl"><button data-l="0">Lako</button><button data-l="1">Srednje</button><button data-l="2">Teško</button></div>
+<div class="cwrap"><canvas id="mzCv" aria-label="Lavirint"></canvas></div>
+<div class="dpad"><button class="u" data-d="0" aria-label="Gore">▲</button><button class="l" data-d="3" aria-label="Lijevo">◀</button><button class="d" data-d="2" aria-label="Dolje">▼</button><button class="r" data-d="1" aria-label="Desno">▶</button></div>
+<p class="gmsg" id="mzMsg">Dovedi lopticu do zelene zvijezde. Prevlači prstom po lavirintu ili koristi strelice.</p>
+</section>
+
+<section id="slag" class="screen" hidden>
+<div class="bar"><button class="btn sm" id="slMenu">← Meni</button><div class="info" id="slInfo"></div><button class="btn sm" id="slNew">Novo</button></div>
+<p class="lst">Složi što dužu riječ od ponuđenih slova. Svako slovo vrijedi 2 boda.</p>
+<div class="tiles" id="slTiles"></div>
+<div class="wordline" id="slWord"></div>
+<div class="row2"><button class="btn" id="slBack">Obriši slovo</button><button class="btn gold" id="slOk">Potvrdi</button><button class="btn" id="slEnd">Završi</button></div>
+<p class="gmsg" id="slMsg"></p>
+<div class="lst" id="slList"></div>
+</section>
+
+<section id="mbroj" class="screen" hidden>
+<div class="bar"><button class="btn sm" id="mbMenu">← Meni</button><div class="info" id="mbInfo"></div><button class="btn sm" id="mbNew">Novi</button></div>
+<p class="lst">Dođi do traženog broja. Tapni broj, znak, pa drugi broj.</p>
+<div class="tgt" id="mbT"></div>
+<div class="tiles" id="mbNums"></div>
+<div class="ops" id="mbOps"><button data-o="+">+</button><button data-o="-">−</button><button data-o="*">×</button><button data-o="/">÷</button></div>
+<div class="hist" id="mbHist"></div>
+<div class="row2"><button class="btn" id="mbUndo">Poništi</button><button class="btn gold" id="mbDone">Predaj rezultat</button></div>
+<p class="gmsg" id="mbMsg"></p>
+</section>
+
+<section id="slike" class="screen" hidden>
+<div class="bar"><button class="btn sm" id="pzMenu">← Meni</button><div class="info" id="pzInfo"></div><button class="btn sm" id="pzNew">Nova slika</button></div>
+<p class="lst">Slaži dijelove pomjeranjem. Što ranije pogodiš šta je na slici, to više bodova.</p>
+<div class="pzwrap"><div class="pzgrid" id="pzGrid"></div></div>
+<p class="gmsg" id="pzPts"></p>
+<div class="gopts" id="pzOpts"></div>
+<p class="gmsg" id="pzMsg"></p>
+</section>
 </main>
 
 <script>
 (function(){
 var CUR='KM';
 var $=function(s){return document.querySelector(s)};
-function show(id){document.querySelectorAll('.screen').forEach(function(e){e.hidden=e.id!==id});window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('.screen').forEach(function(e){e.hidden=e.id!==id});document.body.classList.toggle('ingame',id!=='menu');window.scrollTo(0,0)}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function fmt(n){return n.toLocaleString('de-DE')+' '+CUR}
 function getBest(){try{return parseInt(localStorage.getItem('im_best'))||0}catch(e){return 0}}
@@ -247,13 +330,13 @@ function answer(k){
   setTimeout(function(){
     bs[k].classList.remove('sel');
     if(k===q.c){
-      bs[k].classList.add('ok');
+      bs[k].classList.add('ok');sfxOk();
       if(G.i===14){setTimeout(function(){finish(true,LADDER[14])},1200)}
       else{
         $('#nextQ').hidden=false;$('#panel').hidden=true;
       }
     }else{
-      bs[k].classList.add('bad');bs[q.c].classList.add('ok');
+      bs[k].classList.add('bad');bs[q.c].classList.add('ok');sfxBad();
       setTimeout(function(){finish(false,safeAmt(G.i))},1800);
     }
   },1000);
@@ -377,18 +460,18 @@ function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList
 function tryCol(ci,v,el){
   var n=norm(v);if(!n)return;
   if(A.p.cols[ci].a.some(function(x){return norm(x)===n})){
-    A.score+=2+openCount(ci);A.solved[ci]=true;$('#amsg').textContent='Tačno! Kolona '+L[ci]+': '+A.p.cols[ci].t;renderAsoc();
-  }else{shake(el);$('#amsg').textContent='Nije tačno, pokušaj ponovo.'}
+    sfxOk();A.score+=2+openCount(ci);A.solved[ci]=true;$('#amsg').textContent='Tačno! Kolona '+L[ci]+': '+A.p.cols[ci].t;renderAsoc();
+  }else{shake(el);sfxBad();$('#amsg').textContent='Nije tačno, pokušaj ponovo.'}
 }
 function tryFin(v,el){
   var n=norm(v);if(!n)return;
   if(A.p.fin.some(function(x){return norm(x)===n})){
     var unsolved=A.solved.filter(function(x){return!x}).length;
-    A.score+=7+unsolved*2;A.finDone=true;
+    sfxOk();A.score+=7+unsolved*2;A.finDone=true;
     A.solved=[true,true,true,true];
     $('#amsg').textContent='Konačno rješenje: '+A.p.finT+'! Bravo!';
     endPuz();renderAsoc();
-  }else{shake(el);$('#amsg').textContent='Nije tačno, pokušaj ponovo.'}
+  }else{shake(el);sfxBad();$('#amsg').textContent='Nije tačno, pokušaj ponovo.'}
 }
 function endPuz(){A.total+=A.score;A.score=0;A.scoreShown=A.total;$('#asNext').hidden=false;$('#asReveal').hidden=true}
 $('#asReveal').onclick=function(){
@@ -396,11 +479,359 @@ $('#asReveal').onclick=function(){
 };
 $('#asNext').onclick=function(){A.n++;loadPuz()};
 
+/* ---------- zvukovi ---------- */
+var ST={sound:true,voice:true};
+try{var _s=JSON.parse(localStorage.getItem('im_set')||'{}');if(_s.sound===false)ST.sound=false;if(_s.voice===false)ST.voice=false}catch(e){}
+function saveST(){try{localStorage.setItem('im_set',JSON.stringify(ST))}catch(e){}}
+var AC=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(c,f,t,d,v,type){var o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function say(){
+  if(!ST.voice)return;
+  try{if(window.AndroidTTS&&window.AndroidTTS.speak){window.AndroidTTS.speak();return}}catch(e){}
+  try{
+    if(window.speechSynthesis){
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance('Elhamdulillah'),vs=window.speechSynthesis.getVoices(),v=vs.filter(function(x){return /^(bs|hr|sr)/i.test(x.lang)})[0];
+      if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';
+      u.rate=.9;window.speechSynthesis.speak(u);
+    }
+  }catch(e){}
+}
+function mine(){
+  var c=ac();if(!c)return;var t=c.currentTime;
+  var o=c.createOscillator(),g=c.createGain();o.type='sine';
+  o.frequency.setValueAtTime(2400,t);o.frequency.exponentialRampToValueAtTime(260,t+1.1);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.12);g.gain.linearRampToValueAtTime(.14,t+1.05);g.gain.linearRampToValueAtTime(.0001,t+1.1);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1.12);
+  var tb=t+1.1,len=Math.floor(c.sampleRate*1.8),buf=c.createBuffer(1,len,c.sampleRate),dt=buf.getChannelData(0);
+  for(var i=0;i<len;i++)dt[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+  var ns=c.createBufferSource();ns.buffer=buf;
+  var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(2200,tb);lp.frequency.exponentialRampToValueAtTime(90,tb+1.6);
+  var ng=c.createGain();ng.gain.setValueAtTime(.9,tb);ng.gain.exponentialRampToValueAtTime(.001,tb+1.7);
+  ns.connect(lp);lp.connect(ng);ng.connect(c.destination);ns.start(tb);
+  var bo=c.createOscillator(),bg=c.createGain();bo.type='sine';bo.frequency.setValueAtTime(90,tb);bo.frequency.exponentialRampToValueAtTime(28,tb+.9);
+  bg.gain.setValueAtTime(.9,tb);bg.gain.exponentialRampToValueAtTime(.001,tb+1.1);bo.connect(bg);bg.connect(c.destination);bo.start(tb);bo.stop(tb+1.2);
+  try{navigator.vibrate&&navigator.vibrate([60,40,200])}catch(e){}
+}
+function sfxOk(){
+  if(ST.sound){var c=ac();if(c){var t=c.currentTime;[784,988,1175].forEach(function(f,i){tone(c,f,t+i*.09,.5,.18)})}}
+  say();
+}
+function sfxBad(){if(ST.sound)mine()}
+function updSndBtns(){$('#tSnd').textContent='Zvukovi: '+(ST.sound?'uključeni':'isključeni');$('#tVoice').textContent='Glas „Elhamdulillah“: '+(ST.voice?'uključen':'isključen')}
+$('#tSnd').onclick=function(){ST.sound=!ST.sound;saveST();updSndBtns();if(ST.sound)sfxBad()};
+$('#tVoice').onclick=function(){ST.voice=!ST.voice;saveST();updSndBtns();if(ST.voice)say()};
+function bestOf(k){try{return parseInt(localStorage.getItem('im_b_'+k))||0}catch(e){return 0}}
+function setBestOf(k,v){if(v>bestOf(k))try{localStorage.setItem('im_b_'+k,String(v))}catch(e){}}
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+
+/* ---------- lavirint ---------- */
+var MZS=[{w:9,h:11,f:1,n:'Lako'},{w:13,h:16,f:1.6,n:'Srednje'},{w:17,h:21,f:2.4,n:'Teško'}];
+var MZ={lvl:0,cells:null,px:0,py:0,moves:0,t0:0,done:false,cs:20,par:0,timer:null,total:0};
+function mzGen(w,h){
+  var c=[],vis=[],i;for(i=0;i<w*h;i++){c.push(15);vis.push(false)}
+  var st=[0];vis[0]=true;
+  while(st.length){
+    var k=st[st.length-1],x=k%w,y=(k/w)|0,nb=[];
+    if(y>0&&!vis[k-w])nb.push([k-w,1,4]);
+    if(x<w-1&&!vis[k+1])nb.push([k+1,2,8]);
+    if(y<h-1&&!vis[k+w])nb.push([k+w,4,1]);
+    if(x>0&&!vis[k-1])nb.push([k-1,8,2]);
+    if(!nb.length){st.pop();continue}
+    var n=pick(nb);c[k]&=~n[1];c[n[0]]&=~n[2];vis[n[0]]=true;st.push(n[0]);
+  }
+  return c;
+}
+function mzPar(c,w,h){
+  var dist=[],q=[0],i;for(i=0;i<w*h;i++)dist.push(-1);dist[0]=0;
+  while(q.length){var k=q.shift(),x=k%w,y=(k/w)|0;
+    var d=[[1,0,-w],[2,1,1],[4,2,w],[8,3,-1]];
+    d.forEach(function(e){if(!(c[k]&e[0])){var n=k+e[2];if(dist[n]<0){dist[n]=dist[k]+1;q.push(n)}}});}
+  return dist[w*h-1];
+}
+function mzStart(l){
+  if(l!=null)MZ.lvl=l;
+  var L0=MZS[MZ.lvl],cv=$('#mzCv');
+  MZ.cells=mzGen(L0.w,L0.h);MZ.par=mzPar(MZ.cells,L0.w,L0.h);
+  MZ.px=0;MZ.py=0;MZ.moves=0;MZ.t0=0;MZ.done=false;
+  var maxW=Math.min(window.innerWidth-32,440),maxH=Math.max(220,window.innerHeight-300);
+  MZ.cs=Math.max(14,Math.floor(Math.min(maxW/L0.w,maxH/L0.h)));
+  cv.width=MZ.cs*L0.w;cv.height=MZ.cs*L0.h;
+  document.querySelectorAll('#mzLvl button').forEach(function(b){b.classList.toggle('on',+b.dataset.l===MZ.lvl)});
+  $('#mzMsg').textContent='Dovedi lopticu do zelene zvijezde. Prevlači prstom po lavirintu ili koristi strelice.';
+  clearInterval(MZ.timer);MZ.timer=setInterval(mzTick,500);
+  mzDraw();mzTick();
+}
+function mzTick(){
+  if(MZ.done||!$('#maze').offsetParent){return}
+  var s=MZ.t0?Math.floor((Date.now()-MZ.t0)/1000):0;
+  $('#mzInfo').innerHTML=MZS[MZ.lvl].n+' · '+s+' s · koraka: <b>'+MZ.moves+'</b> · rekord: <b>'+bestOf('maze')+'</b>';
+}
+function mzDraw(){
+  var L0=MZS[MZ.lvl],cv=$('#mzCv'),g=cv.getContext('2d'),cs=MZ.cs,w=L0.w,h=L0.h;
+  g.clearRect(0,0,cv.width,cv.height);g.lineCap='round';g.strokeStyle='#e5b94e';g.lineWidth=Math.max(2,cs/9);
+  g.beginPath();
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+    var c=MZ.cells[y*w+x],X=x*cs,Y=y*cs;
+    if(c&1){g.moveTo(X,Y);g.lineTo(X+cs,Y)}
+    if(c&2){g.moveTo(X+cs,Y);g.lineTo(X+cs,Y+cs)}
+    if(c&4){g.moveTo(X,Y+cs);g.lineTo(X+cs,Y+cs)}
+    if(c&8){g.moveTo(X,Y);g.lineTo(X,Y+cs)}
+  }
+  g.stroke();
+  g.fillStyle='#2fd08a';g.font=Math.floor(cs*.8)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText('★',(w-.5)*cs,(h-.5)*cs+1);
+  g.fillStyle='#f5f0e2';g.beginPath();g.arc((MZ.px+.5)*cs,(MZ.py+.5)*cs,cs*.3,0,7);g.fill();
+}
+function mzMove(d){
+  if(MZ.done)return;var L0=MZS[MZ.lvl],w=L0.w,k=MZ.py*w+MZ.px,c=MZ.cells[k];
+  var bit=[1,2,4,8][d];if(c&bit)return;
+  if(!MZ.t0)MZ.t0=Date.now();
+  MZ.px+=[0,1,0,-1][d];MZ.py+=[-1,0,1,0][d];MZ.moves++;mzDraw();mzTick();
+  if(MZ.px===w-1&&MZ.py===L0.h-1)mzWin();
+}
+function mzWin(){
+  MZ.done=true;clearInterval(MZ.timer);
+  var s=Math.max(1,Math.round((Date.now()-MZ.t0)/1000)),L0=MZS[MZ.lvl];
+  var pts=Math.max(20,Math.round((600-s*3-Math.max(0,MZ.moves-MZ.par)*2)*L0.f));
+  MZ.total+=pts;setBestOf('maze',pts);
+  $('#mzMsg').textContent='Izašao si za '+s+' s. Bodovi: '+pts+' (najkraći put: '+MZ.par+' koraka). Ukupno: '+MZ.total+'.';
+  mzTick();sfxOk();
+}
+document.querySelectorAll('.dpad button').forEach(function(b){
+  var iv=null;
+  function stop(){clearInterval(iv);iv=null}
+  b.addEventListener('pointerdown',function(e){e.preventDefault();ac();mzMove(+b.dataset.d);stop();iv=setInterval(function(){mzMove(+b.dataset.d)},140)});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,stop)});
+});
+(function(){
+  var cv=$('#mzCv'),ox=0,oy=0,dn=false;
+  cv.addEventListener('pointerdown',function(e){ac();dn=true;ox=e.clientX;oy=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+  cv.addEventListener('pointermove',function(e){
+    if(!dn)return;var dx=e.clientX-ox,dy=e.clientY-oy,th=Math.max(12,MZ.cs*.6),n=0;
+    while(n++<4&&(Math.abs(dx)>th||Math.abs(dy)>th)){
+      if(Math.abs(dx)>Math.abs(dy)){mzMove(dx>0?1:3);ox+=dx>0?th:-th}else{mzMove(dy>0?2:0);oy+=dy>0?th:-th}
+      dx=e.clientX-ox;dy=e.clientY-oy;
+    }
+  });
+  ['pointerup','pointercancel'].forEach(function(ev){cv.addEventListener(ev,function(){dn=false})});
+})();
+document.addEventListener('keydown',function(e){
+  if($('#maze').hidden)return;var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+  if(m!=null){e.preventDefault();mzMove(m)}
+});
+document.querySelectorAll('#mzLvl button').forEach(function(b){b.onclick=function(){mzStart(+b.dataset.l)}});
+$('#mzNew').onclick=function(){mzStart()};
+
+/* ---------- slagalica (slova) ---------- */
+var WORDS=("islam iman ihsan namaz abdest gusul ezan ikamet kibla džamija munara mihrab minber sedžda ruku rekat tespih sehur iftar post ramazan bajram kurban zekat sadaka hadž umra tavaf kaba mekka medina safa merva arefat zemzem ihram sura ajet hadis sunnet farz vadžib mekruh haram halal dova zikr ilahija kasida mevlud hutba imam hafiz hodža mujezin medresa mekteb vakuf vakif šehid hidžra poslanik vjerovjesnik melek džibril džennet dženet džehennem sevap grijeh tevba ćilim saf džemat džuma teravija jacija akšam ikindija podne sabah zora ahiret dunjaluk iskušenje milost milosrđe pokajanje strpljenje zahvalnost vjera vjernik musliman muslimanka muslimani ibadet ashab halifa hatidža merjema kuća stan soba kuhinja prozor vrata krov zid pod stol stolica krevet ormar sat knjiga olovka papir škola učitelj učenik razred ploča torba sveska ključ brava majka otac brat sestra baba djed sin kći unuk dijete čovjek žena muškarac prijatelj komšija gost domaćin porodica rod mama tata baka deda djevojka momak dječak starac glava lice oko uho nos usta zub jezik vrat rame ruka prst noga koljeno srce stomak leđa kosa brada obraz čelo hljeb kruh voda mlijeko sir jaje meso riba povrće voće jabuka kruška šljiva grožđe šipak smokva urma med čaj kafa šećer so brašno pita burek čorba pilav kupus krompir luk paprika paradajz krastavac kajmak jogurt grad selo ulica put most trg park polje livada šuma gora planina brdo dolina rijeka potok jezero more otok pećina izvor auto autobus voz vlak avion brod bicikl motor kamion taksi stanica sunce mjesec zvijezda nebo oblak kiša snijeg vjetar grom munja magla led vatra zemlja pijesak kamen proljeće ljeto jesen zima sedmica godina minuta sekunda jutro veče noć danas sutra jučer crven plav zelen žut bijel crn siv smeđ dobar loš velik malen lijep ružan star mlad nov brz spor jak slab sretan tužan ljut miran pametan hrabar raditi učiti čitati pisati pjevati igrati trčati hodati spavati jesti piti gledati slušati govoriti pitati odgovoriti voljeti pomoći moliti zahvaliti oprostiti vjerovati sjediti stajati otvoriti zatvoriti klanjati postiti životinja pas mačka konj krava ovca koza kokoš patka guska golub ptica orao vuk lisica medvjed zec jelen lav slon majmun zmija pčela mrav leptir posao radnik doktor bolnica apoteka pošta banka prodavnica pijaca radnja trgovac država narod riječ slovo rečenica pjesma priča slika boja broj igra sport lopta mir sreća ljubav radost nada snaga zdravlje bolest bol pamet znanje mudrost istina pravda sloboda čast jedan dva tri četiri pet šest sedam osam devet deset sto hiljada tepih jastuk kapa cipela košulja haljina hlače jakna šal marama").split(/\s+/).filter(function(w){return w.length>=3}).map(function(w){return w.toUpperCase()});
+var WSET={};WORDS.forEach(function(w){WSET[w]=1});
+var FILL='AAAAAAAEEEEEEIIIIIOOOOOUUJJJVVVNNNNMMMLLLRRRSSSTTTKKKDDDPPBBGGZZHHCCČĆŠŽĐF';
+var SL={letters:[],word:[],found:{},best:'',score:0,left:60,timer:null,done:false,total:0};
+function canForm(w,letters){
+  var cnt={};letters.forEach(function(l){cnt[l]=(cnt[l]||0)+1});
+  for(var i=0;i<w.length;i++){var ch=w[i];if(!cnt[ch])return false;cnt[ch]--}
+  return true;
+}
+function slStart(){
+  var pool=WORDS.filter(function(w){return w.length>=7&&w.length<=10}),base=pick(pool).split('');
+  while(base.length<12)base.push(pick(FILL.split('')));
+  SL.letters=shuffle(base);SL.word=[];SL.found={};SL.best='';SL.score=0;SL.left=60;SL.done=false;
+  clearInterval(SL.timer);SL.timer=setInterval(slTick,1000);
+  $('#slMsg').textContent='';$('#slList').textContent='';slRender();slTick(true);
+}
+function slTick(skip){
+  if(SL.done)return;
+  if(skip!==true)SL.left--;
+  $('#slInfo').innerHTML='Vrijeme: <b>'+Math.max(0,SL.left)+'</b> s · bodovi: <b>'+SL.score+'</b>';
+  if(SL.left<=0)slFinish();
+}
+function slRender(){
+  var t=$('#slTiles');t.innerHTML='';
+  SL.letters.forEach(function(ch,i){
+    var b=document.createElement('button');b.className='tl'+(SL.word.indexOf(i)>-1?' used':'');b.textContent=ch;
+    b.onclick=function(){if(SL.done||SL.word.indexOf(i)>-1)return;ac();SL.word.push(i);slRender()};
+    t.appendChild(b);
+  });
+  var w=$('#slWord');w.innerHTML='';
+  SL.word.forEach(function(i,k){
+    var b=document.createElement('button');b.className='tl';b.textContent=SL.letters[i];
+    b.onclick=function(){if(SL.done)return;SL.word.splice(k,1);slRender()};w.appendChild(b);
+  });
+}
+$('#slBack').onclick=function(){if(!SL.done){SL.word.pop();slRender()}};
+$('#slOk').onclick=function(){
+  if(SL.done||!SL.word.length)return;
+  var w=SL.word.map(function(i){return SL.letters[i]}).join('');
+  if(SL.found[w]){$('#slMsg').textContent='Tu riječ si već složio.';return}
+  if(w.length>=3&&WSET[w]){
+    SL.found[w]=1;var pts=w.length*2;
+    if(w.length>SL.best.length){SL.best=w;SL.score=pts}
+    $('#slMsg').textContent='Tačno: '+w+' (+'+pts+')';
+    $('#slList').innerHTML='Složene riječi: <b>'+Object.keys(SL.found).join(', ')+'</b>';
+    SL.word=[];slRender();slTick(true);sfxOk();
+  }else{
+    $('#slMsg').textContent=w.length<3?'Riječ mora imati bar 3 slova.':'Riječi „'+w+'“ nema u rječniku igre.';
+    SL.word=[];slRender();sfxBad();
+  }
+};
+function slFinish(){
+  if(SL.done)return;SL.done=true;clearInterval(SL.timer);
+  var all=WORDS.filter(function(w){return canForm(w,SL.letters)}).sort(function(a,b){return b.length-a.length||(a<b?-1:1)}).slice(0,5);
+  SL.total+=SL.score;setBestOf('slag',SL.score);
+  $('#slMsg').textContent='Kraj! Tvoja najbolja riječ: '+(SL.best||'nema')+' ('+SL.score+' bodova). Ukupno: '+SL.total+'.';
+  $('#slList').innerHTML='Najduže riječi koje je igra našla: <b>'+(all.join(', ')||'nema')+'</b>';
+  $('#slInfo').innerHTML='Rekord: <b>'+bestOf('slag')+'</b>';
+}
+$('#slEnd').onclick=slFinish;$('#slNew').onclick=slStart;
+
+/* ---------- moj broj ---------- */
+var MB={nums:[],target:0,steps:[],sel:-1,op:'',stack:[],hist:[],left:120,timer:null,done:false,total:0,best:0};
+function mbApply(a,o,b){
+  if(o==='+')return a+b;if(o==='*')return a*b;
+  if(o==='-')return a>b?a-b:null;
+  if(o==='/')return(b!==0&&a%b===0)?a/b:null;
+  return null;
+}
+function mbGen(){
+  for(var tr=0;tr<800;tr++){
+    var nums=[],i;for(i=0;i<4;i++)nums.push(1+rnd(9));
+    nums.push(pick([10,15,20]));nums.push(pick([25,50,75,100]));
+    var pool=nums.slice(),steps=[],cnt=3+rnd(3),last=0,ok=true;
+    for(var s=0;s<cnt&&pool.length>1;s++){
+      var ia=rnd(pool.length),ib=rnd(pool.length);if(ia===ib){s--;continue}
+      var a=pool[ia],b=pool[ib],ops=shuffle(['+','-','*','/']),r=null,o;
+      for(var k=0;k<4&&r==null;k++){o=ops[k];r=mbApply(a,o,b)}
+      if(r==null||r<1||r>9999){ok=false;break}
+      steps.push(a+' '+(o==='*'?'×':o==='/'?'÷':o==='-'?'−':'+')+' '+b+' = '+r);
+      pool=pool.filter(function(_,x){return x!==ia&&x!==ib});pool.push(r);last=r;
+    }
+    if(ok&&last>=101&&last<=999&&nums.indexOf(last)<0)return{nums:shuffle(nums),target:last,steps:steps};
+  }
+  return{nums:[2,3,5,7,10,25],target:250,steps:['25 × 10 = 250']};
+}
+function mbStart(){
+  var g=mbGen();MB.nums=g.nums.map(function(v){return{v:v}});MB.target=g.target;MB.steps=g.steps;
+  MB.sel=-1;MB.op='';MB.stack=[];MB.hist=[];MB.left=120;MB.done=false;
+  clearInterval(MB.timer);MB.timer=setInterval(mbTick,1000);
+  $('#mbMsg').textContent='';mbRender();mbTick(true);
+}
+function mbTick(skip){
+  if(MB.done)return;if(skip!==true)MB.left--;
+  var m=Math.floor(Math.max(0,MB.left)/60),s=Math.max(0,MB.left)%60;
+  $('#mbInfo').innerHTML='Vrijeme: <b>'+m+':'+(s<10?'0':'')+s+'</b> · rekord: <b>'+bestOf('mbroj')+'</b>';
+  if(MB.left<=0)mbFinish();
+}
+function mbRender(){
+  $('#mbT').textContent=MB.target;
+  var t=$('#mbNums');t.innerHTML='';
+  MB.nums.forEach(function(n,i){
+    var b=document.createElement('button');b.className='tl num'+(i===MB.sel?' sel':'');b.textContent=n.v;b.onclick=function(){mbPick(i)};t.appendChild(b);
+  });
+  document.querySelectorAll('#mbOps button').forEach(function(b){b.classList.toggle('on',b.dataset.o===MB.op)});
+  $('#mbHist').innerHTML=MB.hist.join('<br>');
+}
+function mbPick(i){
+  if(MB.done)return;ac();
+  if(MB.sel<0||!MB.op){MB.sel=i;mbRender();return}
+  if(i===MB.sel){MB.sel=-1;mbRender();return}
+  var a=MB.nums[MB.sel].v,b=MB.nums[i].v,r=mbApply(a,MB.op,b);
+  if(r==null){$('#mbMsg').textContent='Taj račun nije dozvoljen (rezultat mora biti cio i pozitivan).';MB.sel=-1;MB.op='';mbRender();sfxBad();return}
+  $('#mbMsg').textContent='';
+  MB.stack.push({nums:MB.nums.map(function(n){return{v:n.v}}),hist:MB.hist.slice()});
+  var sym={'+':'+','-':'−','*':'×','/':'÷'}[MB.op];MB.hist.push(a+' '+sym+' '+b+' = '+r);
+  var hi=MB.sel;MB.nums=MB.nums.filter(function(_,x){return x!==hi&&x!==i});MB.nums.push({v:r});
+  MB.sel=-1;MB.op='';mbRender();
+  if(r===MB.target)mbFinish();
+}
+document.querySelectorAll('#mbOps button').forEach(function(b){b.onclick=function(){if(MB.done||MB.sel<0)return;MB.op=b.dataset.o;mbRender()}});
+$('#mbUndo').onclick=function(){if(MB.done||!MB.stack.length)return;var s=MB.stack.pop();MB.nums=s.nums;MB.hist=s.hist;MB.sel=-1;MB.op='';mbRender()};
+function mbFinish(){
+  if(MB.done)return;MB.done=true;clearInterval(MB.timer);
+  var best=null;MB.nums.forEach(function(n){if(best==null||Math.abs(n.v-MB.target)<Math.abs(best-MB.target))best=n.v});
+  var d=Math.abs(best-MB.target),pts=d===0?30:d<=5?20:d<=10?10:0;
+  MB.total+=pts;setBestOf('mbroj',pts);
+  $('#mbMsg').innerHTML=(d===0?'Tačno!':'Najbliže: '+best+' (razlika '+d+').')+' Bodovi: '+pts+'. Ukupno: '+MB.total+'.<br><small style="color:var(--mut)">Moguće rješenje: '+MB.steps.join(', ')+'</small>';
+  if(d===0)sfxOk();else if(d>10)sfxBad();else sfxOk();
+  mbTick(true);
+}
+$('#mbDone').onclick=mbFinish;$('#mbNew').onclick=mbStart;
+
+/* ---------- slike (pomjeranje dijelova) ---------- */
+function starPts(cx,cy,R,r){var p=[];for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;p.push((cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1))}return p.join(' ')}
+function svgWrap(inner){return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'>"+inner+"</svg>"}
+var PICS=[
+{n:'Džamija',svg:function(){return svgWrap("<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#12466e'/><stop offset='1' stop-color='#f0b45c'/></linearGradient></defs><rect width='300' height='300' fill='url(#g)'/><rect y='250' width='300' height='50' fill='#1d5c3f'/><rect x='70' y='170' width='160' height='80' fill='#f3ead2'/><path d='M85 170 A65 65 0 0 1 215 170 Z' fill='#2d8f78'/><rect x='148' y='92' width='4' height='20' fill='#e5b94e'/><circle cx='150' cy='88' r='9' fill='#e5b94e'/><circle cx='153' cy='86' r='7' fill='#12466e'/><rect x='38' y='110' width='20' height='140' fill='#f3ead2'/><polygon points='34,110 62,110 48,62' fill='#2d8f78'/><rect x='242' y='110' width='20' height='140' fill='#f3ead2'/><polygon points='238,110 266,110 252,62' fill='#2d8f78'/><rect x='34' y='150' width='28' height='6' fill='#e5b94e'/><rect x='238' y='150' width='28' height='6' fill='#e5b94e'/><path d='M132 250 V218 A18 18 0 0 1 168 218 V250 Z' fill='#2d8f78'/><rect x='88' y='195' width='16' height='30' rx='8' fill='#2d8f78'/><rect x='196' y='195' width='16' height='30' rx='8' fill='#2d8f78'/>")}},
+{n:'Kaba',svg:function(){var s='';for(var i=0;i<22;i++)s+="<circle cx='"+((i*53)%290+5)+"' cy='"+((i*37)%110+8)+"' r='1.8' fill='#fff'/>";return svgWrap("<rect width='300' height='300' fill='#0b1a33'/>"+s+"<ellipse cx='150' cy='262' rx='140' ry='30' fill='#e8e0cc'/><polygon points='70,120 190,120 190,250 70,250' fill='#111'/><polygon points='190,120 238,100 238,232 190,250' fill='#1f1f1f'/><polygon points='70,120 118,100 238,100 190,120' fill='#333'/><rect x='70' y='142' width='120' height='20' fill='#d4a537'/><polygon points='190,142 238,122 238,142 190,162' fill='#b8892a'/><rect x='138' y='190' width='28' height='60' fill='#d4a537'/><rect x='144' y='196' width='16' height='48' fill='#8a6418'/>")}},
+{n:'Polumjesec i zvijezda',svg:function(){return svgWrap("<rect width='300' height='300' fill='#0f6b4f'/><circle cx='140' cy='150' r='95' fill='#f0c24b'/><circle cx='176' cy='136' r='80' fill='#0f6b4f'/><polygon points='"+starPts(210,150,38,16)+"' fill='#f0c24b'/>")}},
+{n:'Kur\'an na stalku',svg:function(){return svgWrap("<rect width='300' height='300' fill='#14304a'/><path d='M96 262 L204 170' stroke='#7a4a22' stroke-width='12' stroke-linecap='round'/><path d='M204 262 L96 170' stroke='#7a4a22' stroke-width='12' stroke-linecap='round'/><polygon points='40,198 150,222 260,198 260,212 150,236 40,212' fill='#0f6b4f'/><polygon points='46,108 150,128 150,216 46,196' fill='#fffaf0' stroke='#c9b98a' stroke-width='3'/><polygon points='254,108 150,128 150,216 254,196' fill='#fff6e0' stroke='#c9b98a' stroke-width='3'/><g stroke='#8a7a4a' stroke-width='3'><line x1='62' y1='132' x2='134' y2='146'/><line x1='62' y1='148' x2='134' y2='162'/><line x1='62' y1='164' x2='134' y2='178'/><line x1='238' y1='132' x2='166' y2='146'/><line x1='238' y1='148' x2='166' y2='162'/><line x1='238' y1='164' x2='166' y2='178'/></g><circle cx='150' cy='70' r='26' fill='#f0c24b'/><circle cx='160' cy='64' r='22' fill='#14304a'/>")}},
+{n:'Tespih',svg:function(){var s='',i,a;for(i=0;i<33;i++){a=-Math.PI/2+i*2*Math.PI/33;s+="<circle cx='"+(150+88*Math.cos(a)).toFixed(1)+"' cy='"+(120+88*Math.sin(a)).toFixed(1)+"' r='13' fill='#e8c25a' stroke='#7a5a14' stroke-width='3'/>"}for(i=0;i<4;i++)s+="<circle cx='150' cy='"+(228+i*15)+"' r='9' fill='#e8c25a' stroke='#7a5a14' stroke-width='3'/>";return svgWrap("<rect width='300' height='300' fill='#16453a'/>"+s+"<polygon points='140,284 160,284 168,300 132,300' fill='#c0392b'/>")}},
+{n:'Ramazanski fenjer',svg:function(){var s='';for(var i=0;i<18;i++)s+="<circle cx='"+((i*61)%290+5)+"' cy='"+((i*43)%90+8)+"' r='1.8' fill='#fff'/>";return svgWrap("<rect width='300' height='300' fill='#10203a'/>"+s+"<path d='M130 70 Q150 20 170 70' fill='none' stroke='#e5b94e' stroke-width='6'/><polygon points='118,100 182,100 170,74 130,74' fill='#b9772a'/><path d='M120 100 L180 100 L196 232 L104 232 Z' fill='#f6c34a' stroke='#b9772a' stroke-width='6'/><polygon points='"+starPts(150,162,34,14)+"' fill='#fff3b0'/><rect x='94' y='232' width='112' height='22' rx='5' fill='#b9772a'/><rect x='134' y='254' width='32' height='18' fill='#8a5a1c'/>")}}
+];
+var PZ={pic:0,tiles:[],moves:0,penalty:0,guessed:false,total:0,solved:false,wrong:{}};
+function pzUri(i){return "url(\"data:image/svg+xml;utf8,"+encodeURIComponent(PICS[i].svg())+"\")"}
+function pzStart(){
+  var prev=PZ.pic;do{PZ.pic=rnd(PICS.length)}while(PZ.pic===prev&&PICS.length>1);
+  PZ.tiles=[0,1,2,3,4,5,6,7,8];var blank=8,last=-1,k;
+  for(k=0;k<150;k++){
+    var nb=[];if(blank%3>0)nb.push(blank-1);if(blank%3<2)nb.push(blank+1);if(blank>2)nb.push(blank-3);if(blank<6)nb.push(blank+3);
+    nb=nb.filter(function(x){return x!==last});var n=pick(nb);
+    PZ.tiles[blank]=PZ.tiles[n];PZ.tiles[n]=8;last=blank;blank=n;
+  }
+  PZ.moves=0;PZ.penalty=0;PZ.guessed=false;PZ.solved=false;PZ.wrong={};
+  if(pzSolved())return pzStart();
+  var names=PICS.map(function(p,i){return i}).filter(function(i){return i!==PZ.pic}),opts=shuffle(shuffle(names).slice(0,3).concat([PZ.pic]));
+  var box=$('#pzOpts');box.innerHTML='';
+  opts.forEach(function(i){var b=document.createElement('button');b.textContent=PICS[i].n;b.dataset.i=i;b.onclick=function(){pzGuess(i,b)};box.appendChild(b)});
+  $('#pzMsg').textContent='';pzRender();
+}
+function pzSolved(){for(var i=0;i<9;i++)if(PZ.tiles[i]!==i)return false;return true}
+function pzPoints(){return Math.max(10,100-PZ.moves-PZ.penalty)}
+function pzRender(){
+  var g=$('#pzGrid'),img=pzUri(PZ.pic);g.innerHTML='';g.classList.toggle('done',PZ.solved||PZ.guessed);
+  for(var p=0;p<9;p++){
+    var v=PZ.tiles[p],b=document.createElement('button');b.className='pzt';
+    if(v===8&&!PZ.solved&&!PZ.guessed){b.classList.add('empty')}
+    else{b.style.backgroundImage=img;var vv=(PZ.solved||PZ.guessed)?p:v;b.style.backgroundPosition=(vv%3*50)+'% '+(Math.floor(vv/3)*50)+'%'}
+    (function(pp){b.onclick=function(){pzMove(pp)}})(p);
+    g.appendChild(b);
+  }
+  $('#pzInfo').innerHTML='Pomaka: <b>'+PZ.moves+'</b> · ukupno: <b>'+PZ.total+'</b>';
+  $('#pzPts').textContent=PZ.guessed?'':'Tačan odgovor sada vrijedi: '+pzPoints()+' bodova';
+}
+function pzMove(p){
+  if(PZ.solved||PZ.guessed)return;ac();
+  var b=PZ.tiles.indexOf(8),ok=(Math.abs(p-b)===3)||(Math.abs(p-b)===1&&Math.floor(p/3)===Math.floor(b/3));
+  if(!ok)return;PZ.tiles[b]=PZ.tiles[p];PZ.tiles[p]=8;PZ.moves++;
+  if(pzSolved()){PZ.solved=true;$('#pzMsg').textContent='Slika je složena! Pogodi šta je na njoj.'}
+  pzRender();
+}
+function pzGuess(i,btn){
+  if(PZ.guessed)return;ac();
+  if(i===PZ.pic){
+    var pts=pzPoints();PZ.total+=pts;PZ.guessed=true;setBestOf('slike',pts);
+    btn.classList.add('ok');document.querySelectorAll('#pzOpts button').forEach(function(x){x.disabled=true});
+    $('#pzMsg').textContent='Tačno: '+PICS[PZ.pic].n+'! Bodovi: '+pts+'.';pzRender();sfxOk();
+  }else{
+    btn.disabled=true;PZ.penalty+=15;$('#pzMsg').textContent='Nije '+PICS[i].n+'. Kazna 15 bodova.';pzRender();sfxBad();
+  }
+}
+$('#pzNew').onclick=pzStart;
+
+
 /* ---------- navigacija ---------- */
-function goMenu(){bestLine();show('menu')}
-$('#goMil').onclick=startMil;
+function goMenu(){clearInterval(MZ.timer);clearInterval(SL.timer);clearInterval(MB.timer);bestLine();show('menu')}
+$('#goMil').onclick=function(){ac();startMil()};
 $('#goAsoc').onclick=function(){A=null;startAsoc()};
 $('#asMenu').onclick=goMenu;
+$('#mzMenu').onclick=goMenu;$('#slMenu').onclick=goMenu;$('#mbMenu').onclick=goMenu;$('#pzMenu').onclick=goMenu;
+$('#goMaze').onclick=function(){ac();show('maze');mzStart()};
+$('#goSlag').onclick=function(){ac();show('slag');slStart()};
+$('#goMb').onclick=function(){ac();show('mbroj');mbStart()};
+$('#goPz').onclick=function(){ac();show('slike');pzStart()};
+updSndBtns();
 $('#endMenu').onclick=goMenu;
 $('#again').onclick=startMil;
 bestLine();
