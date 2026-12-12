@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vaktija – Džemat Dubnice</title>
+<title>Vaktija</title>
 <meta name="claude:search" content="Vaktija za džemat: veliki sat, odbrojavanje do sljedećeg namaza, tabela vremena namaza (zora, sabah, svitanje, podne, ikindija, akšam, jacija), hidžretski i gregorijanski datum, hadis i obavijest džematu. Podešavanja za temu, ramazan, džumu i zvučni signal. Radi bez interneta, pogodna za ekran u džamiji ili telefon.">
 <style>
 :root{color-scheme:dark light}
@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style>
 <div class="wrap">
 <header class="hd">
-  <div class="ttl"><span id="title">Džemat Dubnice</span><small id="sub"></small></div>
+  <div class="ttl"><span id="title">Vaktija الله أكبر</span><small id="sub"></small></div>
   <div class="hbtn">
     <button class="ib" id="bSnd" title="Zvučni signal" aria-label="Zvučni signal">🔇</button>
     <button class="ib" id="bMenu" aria-label="Meni">⋮</button>
@@ -153,7 +153,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="ov" id="ovAct"><div class="sheet"><h2 id="actT"></h2><div id="actBody"></div><div class="sheetbtns"><button class="b p" data-close>Gotovo</button></div></div></div>
 <div class="ov" id="ovCal"><div class="sheet"><h2>Kalendar</h2><div class="fr"><button class="b" id="cPrev">←</button><input type="date" id="cDate"><button class="b" id="cNext">→</button></div><div id="cHij" style="color:var(--mut);margin:8px 0"></div><div id="cBody"></div><div class="sheetbtns"><button class="b p" data-close>Zatvori</button></div></div></div>
 <div class="ov" id="ovPin"><div class="sheet"><h2>Unesi PIN</h2><input class="pin" id="pinIn" type="password" inputmode="numeric" autocomplete="off"><p id="pinMsg" style="color:#ff8a80;min-height:20px;margin:6px 0 0"></p><div class="sheetbtns"><button class="b" data-close>Odustani</button><button class="b p" id="pinOk">Otključaj</button></div></div></div>
-<div class="ov" id="ovAbout"><div class="sheet"><h2>O aplikaciji</h2><p>Vaktija za <b id="abN"></b>. Vremena namaza dolaze iz tabele za odabrani grad (otvoreni podaci projekta vaktija.ba), pa aplikacija radi bez interneta.</p><p>Dubnica nema vlastitu tabelu, zato se koristi tabela za <b id="abC"></b>. Prije oslanjanja na vremena provjerite ih s lokalnim takvimom ili imamom.</p><p style="color:var(--mut)">Zvučni signal je kratak ton dok je stranica otvorena. Ezan nije ugrađen. Aplikacija nije službena aplikacija Islamske zajednice.</p><div class="sheetbtns"><button class="b p" data-close>Zatvori</button></div></div></div>
+<div class="ov" id="ovAbout"><div class="sheet"><h2>O aplikaciji</h2><p><b id="abN"></b>. Vremena namaza dolaze iz tabele za odabrani grad (otvoreni podaci projekta vaktija.ba), pa aplikacija radi bez interneta.</p><p>Koristi se tabela za <b id="abC"></b>. Prije oslanjanja na vremena provjerite ih s lokalnim takvimom ili imamom.</p><p style="color:var(--mut)">Zvučni signal je kratak ton dok je stranica otvorena. Ezan nije ugrađen. Aplikacija nije službena aplikacija Islamske zajednice.</p><div class="sheetbtns"><button class="b p" data-close>Zatvori</button></div></div></div>
 <div class="night" id="night"><div class="nc" id="nightC">00:00</div><div>Dodirni za prikaz</div></div>
 <div class="toast" id="toast"></div>
 </div>
@@ -176,12 +176,13 @@ var DEFH=[
 ];
 var ACT_KEYS=['zora','sabah','svitanje','podne','ikindija','aksam','jacija','teravija'];
 function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:''}});return o}
-var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Džemat Dubnice',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',
+var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Vaktija الله أكبر',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',
  sabahMode:'min',sabahMin:20,sabahFixed:'05:30',lateOn:false,lateFrom:'06:20',lateSabah:'06:00',podne:'tabela',dzuma:true,ramazan:'auto',teravijaMin:0,hijriAdj:0,
  notice:'',hadisi:DEFH.join('\n'),hadisMode:'min',hadisMin:2,wake:true,night:false,nightFrom:'23:00',lock:false,pin:'1234',vol:0.6,sound:false,actions:defActions()};
 var S=load();
 function load(){
   var s={};try{s=JSON.parse(localStorage.getItem('vaktija_dubnice_v1')||'{}')}catch(e){}
+  if(s.title==='Džemat Dubnice')delete s.title;
   var o=JSON.parse(JSON.stringify(DEF));
   Object.keys(s).forEach(function(k){if(k!=='actions')o[k]=s[k]});
   if(s.actions)ACT_KEYS.forEach(function(k){if(s.actions[k])o.actions[k]=Object.assign(o.actions[k],s.actions[k])});
@@ -368,7 +369,7 @@ function render(){
   paintBg(t,s0,th);
   app.classList.toggle('tv',S.tv==='on'||(S.tv==='auto'&&/smart-?tv|tizen|web0s|webos|android ?tv|google ?tv|hbbtv|bravia|aft[a-z]/i.test(navigator.userAgent)));
   $('#title').textContent=S.title||'Vaktija';
-  var gradN=T.gradovi[S.city];$('#sub').textContent=(S.sub||'').trim()||('Vaktija · vremena za '+gradN);
+  var gradN=T.gradovi[S.city];$('#sub').textContent=(S.sub||'').trim()||('Vremena za '+gradN);
   var hh=n.getUTCHours(),mm=n.getUTCMinutes(),ss=n.getUTCSeconds();
   var cl=$('#clock'),h12=hh%12||12;
   cl.innerHTML=(S.h24?pad(hh):h12)+':'+pad(mm)+'<span class="s">'+pad(ss)+'</span>'+(S.h24?'':'<span class="ap">'+(hh>=12?'PM':'AM')+'</span>');
@@ -466,7 +467,7 @@ function buildSettings(){
   b.appendChild(frow('Podnaslov',mkText('sub',60),'Prazno = automatski tekst'));
   var cs=el('select');T.gradovi.forEach(function(g,i){var o=el('option',{value:i,text:g});if(i===S.city)o.selected=true;cs.appendChild(o)});
   cs.onchange=function(){S.city=+cs.value;changed()};
-  b.appendChild(frow('Grad (tabela vremena)',cs,'Dubnica koristi tabelu za Sjenicu'));
+  b.appendChild(frow('Grad (tabela vremena)',cs,'Odaberi svoje ili najbliže mjesto'));
   sec('Izgled');
   b.appendChild(frow('Tema',mkSel('theme',[['auto','Automatski (tamna od akšama do svitanja)'],['light','Svijetla'],['dark','Tamna']])));
   b.appendChild(frow('24-satni prikaz',mkToggle('h24')));
