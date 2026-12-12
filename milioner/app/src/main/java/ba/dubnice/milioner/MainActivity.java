@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
         // Unutar igre dugme Nazad vraca na meni, a iz menija izlazi iz aplikacije.
         String js = "(function(){var m=document.getElementById('menu');"
                 + "if(!m||!m.hidden)return false;"
-                + "var ids=['milMenu','asMenu','endMenu','mzMenu','slMenu','mbMenu','pzMenu'];"
+                + "var ids=['milMenu','asMenu','endMenu','mzMenu','slMenu','mbMenu','pzMenu','grMenu','gqMenu','meMenu'];"
                 + "for(var i=0;i<ids.length;i++){var b=document.getElementById(ids[i]);"
                 + "if(b&&b.offsetParent!==null){b.click();return true}}return false})()";
         web.evaluateJavascript(js, handled -> {

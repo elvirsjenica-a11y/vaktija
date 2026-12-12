@@ -48,12 +48,14 @@ h1{margin:4px 0 2px;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;backgroun
 @media(max-width:620px){.menu{grid-template-columns:1fr}}
 </style>
 <div class="menu">
-  <button class="mcard" id="goMil"><div><h2>Milioner</h2><p>15 pitanja, tri pomoći i dvije sigurne tačke. Dođi do 1.000.000!</p></div><span class="go">Igraj →</span></button>
-  <button class="mcard" id="goAsoc"><div><h2>Asocijacije</h2><p>Otvaraj polja, pogađaj rješenja kolona i na kraju konačno rješenje.</p></div><span class="go">Igraj →</span></button>
-  <button class="mcard" id="goMaze"><div><h2>Lavirint</h2><p>Nađi izlaz što brže, s najmanje koraka.</p></div><span class="go">Igraj →</span></button>
-  <button class="mcard" id="goSlag"><div><h2>Slagalica</h2><p>Od 12 slova složi najdužu riječ za 60 sekundi.</p></div><span class="go">Igraj →</span></button>
-  <button class="mcard" id="goMb"><div><h2>Moj broj</h2><p>Računaj do traženog broja pomoću ponuđenih brojeva.</p></div><span class="go">Igraj →</span></button>
-  <button class="mcard" id="goPz"><div><h2>Slike</h2><p>Slaži dijelove slike i pogodi šta je na njoj prije kraja.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goGr"><div><h2>Nivoi 1–13 · Razredi</h2><p>Pitanja po razredima: 1–8 osnovne, 1–4 srednje i studenti (teža pitanja, vrijeme!).</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goMem"><div><h2>Nivo 20 · Memorija</h2><p>Spoji pojam i njegovo značenje. Što manje poteza, to više bodova.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goMil"><div><h2>Nivo 14 · Milioner</h2><p>15 pitanja, tri pomoći i dvije sigurne tačke. Dođi do 1.000.000!</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goAsoc"><div><h2>Nivo 15 · Asocijacije</h2><p>Otvaraj polja, pogađaj rješenja kolona i na kraju konačno rješenje.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goMaze"><div><h2>Nivo 16 · Lavirint</h2><p>Nađi izlaz što brže, s najmanje koraka.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goSlag"><div><h2>Nivo 17 · Slagalica</h2><p>Od 12 slova složi najdužu riječ za 60 sekundi.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goMb"><div><h2>Nivo 18 · Moj broj</h2><p>Računaj do traženog broja pomoću ponuđenih brojeva.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goPz"><div><h2>Nivo 19 · Slike</h2><p>Slaži dijelove slike i pogodi šta je na njoj prije kraja.</p></div><span class="go">Igraj →</span></button>
 </div>
 <div class="snd"><button class="btn sm" id="tSnd"></button><button class="btn sm" id="tVoice"></button></div>
 <p class="best" id="best"></p>
@@ -223,6 +225,34 @@ h1{margin:4px 0 2px;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;backgroun
 <div class="gopts" id="pzOpts"></div>
 <p class="gmsg" id="pzMsg"></p>
 </section>
+
+<section id="grades" class="screen" hidden>
+<div class="bar"><button class="btn sm" id="grMenu">← Meni</button><div class="info">Odaberi nivo (razred)</div><span></span></div>
+<div class="grgrid" id="grGrid"></div>
+</section>
+<section id="gq" class="screen" hidden>
+<div class="bar"><button class="btn sm" id="gqMenu">← Nivoi</button><div class="info" id="gqInfo"></div><div class="info" id="gqTime"></div></div>
+<div class="qbox" id="gqQ"></div>
+<div class="opts" id="gqOpts"></div>
+<p class="gmsg" id="gqMsg"></p>
+<div class="nextrow"><button class="btn gold" id="gqNext" hidden>Dalje →</button></div>
+</section>
+<section id="memo" class="screen" hidden>
+<div class="bar"><button class="btn sm" id="meMenu">← Meni</button><div class="info" id="meInfo"></div><button class="btn sm" id="meNew">Novo</button></div>
+<div class="megrid" id="meGrid"></div>
+<p class="gmsg" id="meMsg"></p>
+</section>
+<style>
+.grgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grgrid button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left}
+.grgrid button b{display:block;color:var(--gold2)}
+.grgrid button span{font-size:13px;color:var(--mut)}
+.grgrid button.stu{grid-column:1/3;border-color:var(--gold)}
+.megrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.mec{aspect-ratio:3/4;border-radius:10px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card),var(--bg2));font-size:13px;font-weight:700;padding:3px;display:flex;align-items:center;justify-content:center;text-align:center;color:transparent;word-break:break-word}
+.mec.up{color:var(--tx);background:var(--em)}
+.mec.done{color:#2b1f00;background:var(--gold);border-color:transparent}
+</style>
 </main>
 
 <script>
@@ -821,9 +851,99 @@ function pzGuess(i,btn){
 $('#pzNew').onclick=pzStart;
 
 
+/* ---------- NIVOI PO RAZREDIMA ---------- */
+var GQ_DATA={"1. razred osnovne": [["Ko je stvorio sve oko nas?", "Allah", "Čovjek", "Sunce", "Priroda"], ["Kako se zove Božija knjiga muslimana?", "Kur'an", "Pjesmarica", "Slovar", "Abecedar"], ["Ko je Muhammed a.s.?", "Božiji vjerovjesnik", "Mujezin", "Imam džamije", "Sultan"], ["Šta kažemo kad nekoga pozdravimo?", "Es-selamu alejkum", "Hvala", "Doviđenja", "Laku noć"], ["Čime počinjemo svaki dobar posao?", "Bismillom", "Elhamdulillom", "Havlom", "Aminom"], ["Kako se zove mjesto gdje klanjamo?", "Džamija", "Pekara", "Škola", "Biblioteka"], ["Koji bajram dolazi poslije mjeseca posta?", "Ramazanski bajram", "Kurban-bajram", "Mevlud", "Nova godina"], ["Šta je dio naše vjere?", "Čistoća", "Prljavština", "Svađa", "Lijenost"], ["Kako se ponašamo prema roditeljima?", "Volimo ih i poštujemo", "Ne slušamo ih", "Vičemo na njih", "Ignorišemo ih"], ["Šta kažemo kad nam neko pomogne?", "Hvala", "Ništa", "Idi", "Ne treba"], ["Koji dan je džuma?", "Petak", "Ponedjeljak", "Srijeda", "Subota"], ["Šta kažemo kad vidimo nešto lijepo?", "Mašallah", "Inna lillahi", "Estagfirullah", "Euzubillah"]], "2. razred osnovne": [["Koja se sura uči u svakom rekatu namaza?", "El-Fatiha", "El-Ihlas", "El-Kevser", "En-Nas"], ["Šta učimo kad spomenemo Poslanika a.s.?", "Salavat", "Tekbir", "Ezan", "Hutbu"], ["Šta je abdest?", "Pranje određenih dijelova tijela prije namaza", "Vrsta posta", "Dio hadža", "Poklon"], ["Kako se zove obavezno davanje dijela imetka siromašnima?", "Zekat", "Sehur", "Hadž", "Tespih"], ["Čime brojimo zikr poslije namaza?", "Tespihom", "Satom", "Prstenom", "Kalendarom"], ["Koliko ajeta ima sura El-Ihlas?", "4", "3", "5", "7"], ["Koliko ajeta ima sura El-Kevser?", "3", "4", "5", "7"], ["Kako se zove svečanost u čast rođenja Poslanika a.s.?", "Mevlud", "Bajram", "Hadž", "Hutba"], ["Kako se zove zajednica vjernika jednog mjesta?", "Džemat", "Zbor", "Vojska", "Odjeljenje"], ["Kako se ponašamo prema komšiji?", "Pomažemo mu i poštujemo ga", "Izbjegavamo ga", "Vrijeđamo ga", "Ignorišemo ga"], ["Poslanik a.s. je rano ostao bez:", "Roditelja", "Prijatelja", "Domovine", "Imetka"], ["Šta je od navedenog Allahova blagodat bez koje ne možemo živjeti?", "Voda", "Televizor", "Telefon", "Igračka"]], "3. razred osnovne": [["Koliko ima imanskih šarta?", "6", "5", "7", "4"], ["Koja je prva riječ prve objave?", "Iqra (Čitaj!)", "Ustani", "Klanjaj", "Posti"], ["Ko je bio Poslanikov prijatelj i prvi halifa?", "Ebu Bekr", "Omer", "Bilal", "Hamza"], ["Ko je bio Poslanikov amidžić i zet?", "Alija", "Ebu Bekr", "Osman", "Bilal"], ["Kako se zove sveta kuća u Mekki prema kojoj klanjamo?", "Kaba", "Aksa", "Nebevi", "Kuba"], ["Koliko ajeta ima sura El-Felek?", "5", "6", "3", "4"], ["Šta nije imanski šart?", "Post u ramazanu", "Vjerovanje u meleke", "Vjerovanje u Allaha", "Vjerovanje u Sudnji dan"], ["Šta Allah čuje i vidi?", "Sve", "Samo glasno", "Samo danju", "Samo dobro"], ["Kako se zove ono što je dozvoljeno jesti?", "Halal", "Haram", "Sihr", "Nifak"], ["Koja je posljednja sura u Kur'anu?", "En-Nas", "El-Felek", "El-Ihlas", "El-Fatiha"], ["Koji melek je donio prvu objavu?", "Džibril", "Mikail", "Israfil", "Azrail"], ["Šta odgovaramo na „Es-selamu alejkum“?", "Ve alejkumus-selam", "Hvala", "Mašallah", "Amin"]], "4. razred osnovne": [["Koji vjerovjesnik je po Božijoj naredbi gradio lađu?", "Nuh a.s.", "Idris a.s.", "Musa a.s.", "Jusuf a.s."], ["Ko je bio drugi halifa?", "Omer", "Ebu Bekr", "Osman", "Alija"], ["Ko je bio zet Poslanika a.s. i treći halifa?", "Osman", "Omer", "Ebu Bekr", "Bilal"], ["Koliko ajeta ima sura En-Nasr?", "3", "4", "5", "6"], ["Koja sura govori o Ebu Lehebu?", "El-Leheb", "El-Fil", "El-Asr", "El-Kevser"], ["Koliko rekata ima farz sabah-namaza?", "2", "3", "4", "1"], ["Šta od navedenog kvari namaz?", "Razgovor", "Učenje Fatihe", "Sedžda", "Ruku"], ["Kako se zove vrijeme kada počinje post (zora)?", "Imsak", "Iftar", "Akšam", "Mevlud"], ["Ko su Poslanikovi unuci?", "Hasan i Husein", "Ali i Omer", "Bilal i Hamza", "Zejd i Usama"], ["Ko je bila Poslanikova kćerka?", "Fatima", "Aiša", "Hatidža", "Merjem"], ["Koji je po redu stub islama hadž?", "Peti", "Treći", "Prvi", "Drugi"], ["Kako se zove obrok prije zore u ramazanu?", "Sehur", "Iftar", "Akšam", "Bajram"]], "5. razred osnovne": [["Ko je s Ismailom a.s. gradio Kabu?", "Ibrahim a.s.", "Nuh a.s.", "Musa a.s.", "Adem a.s."], ["U koju zemlju su prvi muslimani bježali od mekkanskih progona?", "Abesinija", "Egipat", "Sirija", "Perzija"], ["Ko je bio brat i pomagač Musaa a.s.?", "Harun a.s.", "Ismail a.s.", "Lut a.s.", "Hud a.s."], ["Koja su četiri velika objavljena pisma?", "Tevrat, Zebur, Indžil, Kur'an", "Tevrat, Sunnet, Hadis, Kur'an", "Zebur, Fikh, Sunnet, Kur'an", "Indžil, Kur'an, Fetva, Tefsir"], ["Kojem je vjerovjesniku objavljen Indžil?", "Isa a.s.", "Musa a.s.", "Davud a.s.", "Muhammed a.s."], ["Ko je bio prvi mujezin u islamu?", "Bilal", "Ebu Bekr", "Omer", "Hamza"], ["Kako se zove svjedočenje vjere?", "Šehadet", "Zekat", "Sehur", "Selam"], ["Koliko rekata ima farz ikindije?", "4", "2", "3", "5"], ["Koliko ajeta ima sura El-Kafirun?", "6", "5", "4", "3"], ["Šta je ikamet?", "Drugi poziv neposredno prije početka namaza", "Početak posta", "Vrsta zekata", "Dova poslije namaza"], ["Koji se bajram povezuje s Ibrahimovim a.s. iskušenjem?", "Kurban-bajram", "Ramazanski bajram", "Mevlud", "Lejletul-kadr"], ["Ko je bio Ismailova majka?", "Hadžera", "Sara", "Hatidža", "Merjem"]], "6. razred osnovne": [["Koji vjerovjesnik je bačen u bunar od braće?", "Jusuf a.s.", "Junus a.s.", "Jakub a.s.", "Ejub a.s."], ["Koji je vjerovjesnik boravio u utrobi ribe?", "Junus a.s.", "Jusuf a.s.", "Nuh a.s.", "Zekerija a.s."], ["Kojem su vjerovjesniku bili podložni vjetar i džini?", "Sulejman a.s.", "Davud a.s.", "Musa a.s.", "Isa a.s."], ["Kako se zvala majka Isaa a.s.?", "Merjem", "Hatidža", "Fatima", "Aiša"], ["Kako se zvala Medina prije Hidžre?", "Jesrib", "Taif", "Kudus", "Bekka"], ["Koja je prva džamija sagrađena u Medini poslije Hidžre?", "Kuba", "Aksa", "Haram", "Selimija"], ["Koji vjerovjesnik je poznat po strpljenju u bolesti?", "Ejub a.s.", "Hud a.s.", "Salih a.s.", "Lut a.s."], ["Kojem vjerovjesniku je poslan narod Ad?", "Hud a.s.", "Salih a.s.", "Lut a.s.", "Šuajb a.s."], ["Kojem vjerovjesniku je poslan narod Semud?", "Salih a.s.", "Hud a.s.", "Nuh a.s.", "Ibrahim a.s."], ["Koliko je namaza propisano u noći Miradža?", "Pet", "Tri", "Četiri", "Sedam"], ["Kako se zove bunar kod Kabe u Mekki?", "Zemzem", "Kevser", "Sidra", "Hidžr"], ["Ko je bio Jakubov otac?", "Ishak a.s.", "Ismail a.s.", "Davud a.s.", "Nuh a.s."]], "7. razred osnovne": [["Koji je po redu mjesec ramazan u hidžretskoj godini?", "Deveti", "Osmi", "Deseti", "Sedmi"], ["Koji je prvi mjesec hidžretskog kalendara?", "Muharrem", "Safer", "Redžeb", "Ramazan"], ["Koja je bila prva velika bitka muslimana?", "Bedr", "Uhud", "Hendek", "Mu'ta"], ["U kojoj je bici poginuo Poslanikov amidža Hamza?", "Uhud", "Bedr", "Hendek", "Hunejn"], ["Kako se zovu Poslanikove riječi i postupci?", "Hadis", "Fetva", "Tefsir", "Kijas"], ["Ko je poslao standardne prijepise Kur'ana u gradove?", "Osman", "Omer", "Ebu Bekr", "Alija"], ["Kada se obavlja stajanje na Arefatu?", "Na dan uoči Kurban-bajrama", "Prvi dan ramazana", "Na dan Ašure", "Petkom"], ["Kako se zove obavezna milostinja na kraju ramazana?", "Sadakatul-fitr", "Zekat", "Kurban", "Hums"], ["Koliko rekata farza ima džuma-namaz?", "2", "4", "3", "6"], ["Kako se zove zamjena za abdest kada nema vode?", "Tejemmum", "Gusul", "Namaz", "Dova"], ["Šta je gusul?", "Pranje cijelog tijela", "Pranje ruku", "Dova", "Post"], ["Koji halifa je nosio nadimak Faruk?", "Omer", "Ebu Bekr", "Osman", "Alija"]], "8. razred osnovne": [["Koje godine po Hidžri je oslobođena Mekka?", "8.", "2.", "6.", "10."], ["Kako se zove sporazum Poslanika a.s. s Kurejšijama iz 6. godine po Hidžri?", "Hudejbijski mir", "Akabski ugovor", "Medinski ugovor", "Tabučki ugovor"], ["Koje godine po Hidžri je preselio Poslanik a.s.?", "11.", "8.", "10.", "13."], ["Gdje je Poslanik a.s. održao oproštajnu hutbu?", "Na Arefatu", "U Medini", "Kod Kabe", "U Taifu"], ["Kako se zove Poslanikova džamija u Medini?", "Mesdžidun-Nebevi", "Kuba", "Aksa", "Mesdžidul-Haram"], ["Kako se zove ono što je u islamu zabranjeno?", "Haram", "Sunnet", "Mubah", "Mustehab"], ["Ko je bio četvrti halifa?", "Alija", "Osman", "Omer", "Ebu Bekr"], ["Šta znači riječ islam?", "Predanost Allahu", "Rat", "Zakon", "Znanje"], ["Koliko džuzeva ima Kur'an?", "30", "40", "60", "114"], ["Za koga je bila udata Poslanikova kći Fatima?", "Aliju", "Osmana", "Omera", "Ebu Bekra"], ["Šta je sunnet?", "Poslanikov a.s. primjer: riječi i postupci", "Obavezni post", "Vrsta zekata", "Zbirka dova"], ["Koji je naziv za dobrovoljna djela, što nisu obavezna?", "Nafila", "Farz", "Vadžib", "Haram"]], "1. razred srednje": [["Šta je farz?", "Obavezno djelo", "Pohvalno djelo", "Dozvoljeno djelo", "Zabranjeno djelo"], ["Koji je najveći grijeh u islamu?", "Širk", "Laž", "Krađa", "Kašnjenje"], ["Kako se zove vjerovanje u jednog Boga?", "Tevhid", "Širk", "Nifak", "Kufr"], ["Šta je nifak?", "Licemjerstvo u vjeri", "Post", "Zekat", "Dova"], ["Koliko puta je hadž obavezan?", "Jednom u životu, za one koji mogu", "Svake godine", "Svakog mjeseca", "Samo u ramazanu"], ["Prema hadisu, djela se cijene prema:", "Namjerama", "Rezultatu", "Broju", "Vremenu"], ["Bez kojeg mjesta nema hadža?", "Arefat", "Mina", "Muzdelifa", "Safa"], ["Kako se zovu meleki koji bilježe naša djela?", "Kiramen-katibin", "Munker i Nekir", "Harut i Marut", "Džibril i Mikail"], ["Koji melek će puhnuti u Sur?", "Israfil", "Džibril", "Mikail", "Azrail"], ["Koji je melek zadužen za kišu i hranu?", "Mikail", "Džibril", "Israfil", "Azrail"], ["Šta je sadaka?", "Dobrovoljna milostinja", "Obavezan post", "Farz", "Vrsta namaza"], ["Koliko rekata ima sabah-sunnet?", "2", "4", "3", "1"]], "2. razred srednje": [["Kako se zove vjerovanje u Božiju odredbu (sudbinu)?", "Kader", "Ahiret", "Nubuvvet", "Tevhid"], ["Kako se zove život poslije smrti?", "Ahiret", "Dunjaluk", "Hidžra", "Mevlud"], ["Kako se zove stanje između smrti i proživljenja?", "Berzah", "Mahšer", "Sirat", "Mizan"], ["Kako se zove most preko kojeg će svi prelaziti?", "Sirat", "Mizan", "Havd", "Kevser"], ["Šta je mizan?", "Vaga djela", "Most", "Rijeka", "Knjiga"], ["Ko je osnivač hanefijskog mezheba?", "Ebu Hanife", "Malik", "Šafija", "Ahmed ibn Hanbel"], ["Ko je osnivač malikijskog mezheba?", "Malik ibn Enes", "Ebu Hanife", "Šafija", "Ahmed ibn Hanbel"], ["Koji su osnovni izvori islamskog prava?", "Kur'an, Sunnet, Idžma, Kijas", "Kur'an, Tevrat, Zebur, Indžil", "Samo Kur'an", "Sunnet, običaj, zakon, mišljenje"], ["Šta je nisab?", "Najmanja količina imetka za zekat", "Dio hadža", "Dova", "Vrsta posta"], ["Koji se namaz klanja bez ruku'a i sedžde?", "Dženaza", "Teravija", "Bajram", "Džuma"], ["Koliko rekata ima teravija u hanefijskom mezhebu?", "20", "8", "12", "10"], ["Šta je fidja?", "Otkup posta davanjem hrane siromahu", "Vrsta namaza", "Dio hadža", "Dova"]], "3. razred srednje": [["Koja je dinastija vladala poslije Pravednih halifa?", "Emevije", "Abasije", "Osmanlije", "Fatimije"], ["Koji je grad bio prijestonica Emevija?", "Damask", "Bagdad", "Kairo", "Istanbul"], ["Koji je grad osnovan kao prijestonica Abasija?", "Bagdad", "Damask", "Kordoba", "Kairo"], ["Koje godine je osvojen Carigrad?", "1453.", "1389.", "1526.", "1683."], ["Ko je osvojio Carigrad?", "Mehmed Fatih", "Sulejman", "Selim I", "Murat I"], ["Koje godine je Bosna došla pod osmansku vlast?", "1463.", "1389.", "1878.", "1521."], ["Šta je ihsan?", "Ibadet kao da Allaha vidiš", "Post", "Zekat", "Džihad"], ["Kako je Poslanik a.s. nazivan prije objave?", "El-Emin (pouzdani)", "El-Faruk", "Es-Siddik", "Zun-Nurejn"], ["Ko je nazvan Es-Siddik?", "Ebu Bekr", "Omer", "Osman", "Alija"], ["Ko je nazvan Zun-Nurejn (posjednik dva svjetla)?", "Osman", "Omer", "Alija", "Ebu Bekr"], ["Ko je nazvan Sejfullah (Allahov mač)?", "Halid ibn Velid", "Hamza", "Alija", "Bilal"], ["Šta je tefsir?", "Tumačenje Kur'ana", "Prijevod hadisa", "Pravna odluka", "Dova"]], "4. razred srednje": [["Ko je bio prvi reisu-l-ulema u BiH (1882)?", "Mustafa Hilmi ef. Hadžiomerović", "Džemaludin Čaušević", "Mehmed Handžić", "Husein ef. Đozo"], ["Ko je bio reisu-l-ulema 1914–1930. i reformator?", "Džemaludin Čaušević", "Fehim Spaho", "Mustafa Hilmi Hadžiomerović", "Sulejman Kemura"], ["Koja je sarajevska džamija završena 1531. godine?", "Gazi Husrev-begova", "Careva", "Ferhadija", "Alipašina"], ["U kojem gradu se nalazila Ferhadija džamija?", "Banja Luka", "Mostar", "Travnik", "Tuzla"], ["Šta je vakuf?", "Dobrotvorna zadužbina", "Porez", "Vrsta hadža", "Fetva"], ["Šta je idžtihad?", "Samostalno izvođenje propisa iz izvora", "Slijepo slijeđenje", "Vrsta posta", "Pohod"], ["Kako se zove slijepo slijeđenje mišljenja?", "Taklid", "Idžtihad", "Kijas", "Idžma"], ["Šta je fetva?", "Stručno vjersko mišljenje", "Vrsta namaza", "Odjeća", "Hutba"], ["Kako se zove islamski učenjak?", "Alim", "Hadži", "Mujezin", "Hafiz"], ["Ko je hafiz?", "Onaj ko zna Kur'an napamet", "Mujezin", "Imam", "Hadžija"], ["Gdje je sjedište Rijaseta Islamske zajednice u BiH?", "Sarajevo", "Mostar", "Tuzla", "Zenica"], ["Šta je hutba?", "Propovijed na džumi i bajramu", "Dova", "Ezan", "Ikamet"]], "Studenti": [["Ko je autor djela „Ihja ulumid-din“?", "El-Gazali", "Ibn Sina", "Ibn Rušd", "Ibn Haldun"], ["Ko je autor „Mukaddime“?", "Ibn Haldun", "El-Gazali", "Ibn Batuta", "Ibn Hazm"], ["Koja se zbirka hadisa smatra pouzdanom uz Buharijinu?", "Sahih Muslim", "Sunen Ebu Davud", "Džami' et-Tirmizi", "Sunen Ibn Madže"], ["Koliko zbirki čini Kutub-i sitte?", "6", "4", "5", "9"], ["Šta je nash (naskh)?", "Ukidanje jednog propisa drugim", "Tumačenje", "Prijevod", "Brojanje ajeta"], ["Ko je autor djela „Er-Risale“ iz usulu-l-fikha?", "Imam Šafija", "Ebu Hanife", "Malik", "Ahmed ibn Hanbel"], ["Šta je esbabun-nuzul?", "Povodi objave ajeta", "Nazivi sura", "Tedžvid", "Kiraet"], ["Šta je tedžvid?", "Pravila pravilnog učenja Kur'ana", "Tumačenje Kur'ana", "Pravna škola", "Zbirka hadisa"], ["Ko je autor zbirke „Muvetta'“?", "Malik ibn Enes", "Buhari", "Muslim", "Ebu Hanife"], ["Ko je osnivač ešarijskog pravca u akaidu?", "Ebul-Hasan el-Ešari", "Ebu Mensur el-Maturidi", "Ibn Tejmijje", "El-Gazali"], ["Ko je osnivač maturidijskog pravca u akaidu?", "Ebu Mensur el-Maturidi", "El-Ešari", "Ebu Hanife", "Buhari"], ["Koje godine je osnovana Gazi Husrev-begova medresa?", "1537.", "1531.", "1463.", "1878."], ["Šta je idžma?", "Konsenzus islamskih učenjaka", "Razilaženje učenjaka", "Dova", "Zekat"]]};
+var GQ_NAMES=Object.keys(GQ_DATA);
+function gqStars(){try{return JSON.parse(localStorage.getItem('im_gq'))||{}}catch(e){return {}}}
+function gqSave(n,v){var o=gqStars();if((o[n]||0)<v)o[n]=v;try{localStorage.setItem('im_gq',JSON.stringify(o))}catch(e){}}
+function grOpen(){
+  var st=gqStars(),g=$('#grGrid');g.innerHTML='';
+  GQ_NAMES.forEach(function(n,k){
+    var b=document.createElement('button');if(k===12)b.className='stu';
+    var sc=st[n];
+    b.innerHTML='<b>Nivo '+(k+1)+'</b>'+n+(k===12?' · teža pitanja, 25 s po pitanju':'')+'<br><span>'+(sc!=null?'Najbolje: '+sc+'/10':'Još nije igrano')+'</span>';
+    b.onclick=function(){ac();gqStart(k)};g.appendChild(b);
+  });
+  show('grades');
+}
+var Q2=null;
+function gqStart(k){
+  var n=GQ_NAMES[k];
+  Q2={k:k,n:n,qs:shuffle(GQ_DATA[n]).slice(0,10).map(function(r){var o=shuffle(r.slice(1));return{q:r[0],o:o,c:o.indexOf(r[1])}}),i:0,sc:0,lock:false,t:0,timer:null};
+  show('gq');gqRender();
+}
+function gqRender(){
+  var q=Q2.qs[Q2.i];Q2.lock=false;clearInterval(Q2.timer);
+  $('#gqQ').textContent=q.q;
+  var box=$('#gqOpts');box.innerHTML='';
+  q.o.forEach(function(t,k){
+    var b=document.createElement('button');b.className='opt';
+    var i=document.createElement('i');i.textContent=L[k]+':';
+    var sp=document.createElement('span');sp.textContent=t;
+    b.appendChild(i);b.appendChild(sp);b.onclick=function(){gqAns(k)};box.appendChild(b);
+  });
+  $('#gqInfo').innerHTML=Q2.n+' · <b>'+(Q2.i+1)+'/10</b> · bodovi <b>'+Q2.sc+'</b>';
+  $('#gqMsg').textContent='';$('#gqNext').hidden=true;
+  if(Q2.k===12){Q2.t=25;$('#gqTime').textContent='⏱ 25';Q2.timer=setInterval(function(){Q2.t--;$('#gqTime').textContent='⏱ '+Q2.t;if(Q2.t<=0){clearInterval(Q2.timer);gqAns(-1)}},1000)}
+  else $('#gqTime').textContent='';
+}
+function gqAns(k){
+  if(Q2.lock)return;Q2.lock=true;clearInterval(Q2.timer);
+  var q=Q2.qs[Q2.i],bs=document.querySelectorAll('#gqOpts .opt');
+  if(k===q.c){bs[k].classList.add('ok');Q2.sc++;sfxOk();$('#gqMsg').textContent='Tačno!'}
+  else{if(k>=0)bs[k].classList.add('bad');bs[q.c].classList.add('ok');sfxBad();$('#gqMsg').textContent=k<0?'Vrijeme je isteklo.':'Netačno.'}
+  var nx=$('#gqNext');nx.hidden=false;nx.textContent=Q2.i===9?'Rezultat →':'Dalje →';
+}
+$('#gqNext').onclick=function(){
+  if(Q2.i===9){
+    gqSave(Q2.n,Q2.sc);
+    $('#endT').textContent=Q2.sc>=8?'Mašallah! 🎉':Q2.sc>=5?'Dobro!':'Pokušaj ponovo';
+    $('#endP').textContent=Q2.n+' · tačnih odgovora:';
+    $('#endA').textContent=Q2.sc+' / 10';
+    $('#endB').textContent=Q2.k<12?'Prijeđi na sljedeći nivo ili ponovi ovaj.':'Nivo za studente završen.';
+    G={mode:'gq'};show('end');return;
+  }
+  Q2.i++;gqRender();
+};
+$('#gqMenu').onclick=function(){clearInterval(Q2&&Q2.timer);grOpen()};
+$('#grMenu').onclick=goMenu;
+
+/* ---------- MEMORIJA ---------- */
+var MEMP=[["Šehadet","Svjedočenje vjere"],["Namaz","Molitva"],["Zekat","Obavezna milostinja"],["Savm","Post"],["Hadž","Hodočašće"],["Ezan","Poziv na namaz"],["Kibla","Pravac prema Kabi"],["Imam","Predvodnik namaza"],["Mujezin","Uči ezan"],["Sedžda","Poklon licem do tla"],["Sehur","Obrok prije zore"],["Iftar","Obrok pri prekidu posta"],["Hafiz","Zna Kur'an napamet"],["Vakuf","Zadužbina"],["Hutba","Propovijed"],["Sadaka","Dobrovoljna milostinja"]];
+var ME=null;
+function meStart(){
+  var cs=[];shuffle(MEMP).slice(0,8).forEach(function(p,i){cs.push({id:i,t:p[0]});cs.push({id:i,t:p[1]})});
+  ME={cs:shuffle(cs),open:[],moves:0,done:0,lock:false};
+  var g=$('#meGrid');g.innerHTML='';
+  ME.cs.forEach(function(c,i){
+    var b=document.createElement('button');b.className='mec';b.textContent=c.t;c.el=b;
+    b.onclick=function(){meTap(i)};g.appendChild(b);
+  });
+  $('#meMsg').textContent='';meInfo();
+}
+function meInfo(){$('#meInfo').innerHTML='Potezi <b>'+ME.moves+'</b> · parova <b>'+ME.done+'/8</b>'}
+function meTap(i){
+  var c=ME.cs[i];
+  if(ME.lock||c.el.classList.contains('up')||c.el.classList.contains('done'))return;
+  c.el.classList.add('up');ME.open.push(i);
+  if(ME.open.length===2){
+    ME.moves++;ME.lock=true;
+    var a=ME.cs[ME.open[0]],b=ME.cs[ME.open[1]];
+    setTimeout(function(){
+      if(a.id===b.id){a.el.classList.remove('up');b.el.classList.remove('up');a.el.classList.add('done');b.el.classList.add('done');ME.done++;sfxOk();
+        if(ME.done===8){var pts=Math.max(10,100-(ME.moves-8)*6);$('#meMsg').textContent='Mašallah! Bodovi: '+pts+' (potezi: '+ME.moves+')'}}
+      else{a.el.classList.remove('up');b.el.classList.remove('up')}
+      ME.open=[];ME.lock=false;meInfo();
+    },750);
+  }
+}
+$('#meNew').onclick=meStart;$('#meMenu').onclick=goMenu;
+
 /* ---------- navigacija ---------- */
-function goMenu(){clearInterval(MZ.timer);clearInterval(SL.timer);clearInterval(MB.timer);bestLine();show('menu')}
+function goMenu(){clearInterval(MZ.timer);clearInterval(SL.timer);clearInterval(MB.timer);if(Q2)clearInterval(Q2.timer);bestLine();show('menu')}
 $('#goMil').onclick=function(){ac();startMil()};
+$('#goGr').onclick=function(){ac();grOpen()};
+$('#goMem').onclick=function(){ac();show('memo');meStart()};
 $('#goAsoc').onclick=function(){A=null;startAsoc()};
 $('#asMenu').onclick=goMenu;
 $('#mzMenu').onclick=goMenu;$('#slMenu').onclick=goMenu;$('#mbMenu').onclick=goMenu;$('#pzMenu').onclick=goMenu;
@@ -832,8 +952,8 @@ $('#goSlag').onclick=function(){ac();show('slag');slStart()};
 $('#goMb').onclick=function(){ac();show('mbroj');mbStart()};
 $('#goPz').onclick=function(){ac();show('slike');pzStart()};
 updSndBtns();
-$('#endMenu').onclick=goMenu;
-$('#again').onclick=startMil;
+$('#endMenu').onclick=function(){if(G&&G.mode==='gq')grOpen();else goMenu()};
+$('#again').onclick=function(){if(G&&G.mode==='gq'){gqStart(Q2.k)}else startMil()};
 bestLine();
 })();
 </script>
