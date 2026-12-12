@@ -17,6 +17,10 @@ button{cursor:pointer}
 .app[data-theme=light]{--bg:#eef3f1;--card:#ffffff;--card2:#f6f9f8;--tx:#10222c;--mut:#566b78;--line:#cfdcd7}
 .sky{position:fixed;inset:0;opacity:.55;pointer-events:none;transition:background 2s}
 .app.hasimg .sky{opacity:1;transition:none}
+.app .hadis.run{overflow:hidden;white-space:nowrap}
+.hadis.run span{display:inline-block;will-change:transform}
+.app.tv .hadis.run{display:flex;align-items:center}
+.app.tv .hadis.run span{flex:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffd45c;outline-offset:-3px}
 .app.tv{height:100vh;min-height:0;overflow:hidden}
 .app.tv .wrap{max-width:none;height:100vh;display:flex;flex-direction:column;padding:3vh 3vw}
@@ -176,7 +180,7 @@ var DEFH=[
 ];
 var ACT_KEYS=['zora','sabah','svitanje','podne','ikindija','aksam','jacija','teravija'];
 function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:''}});return o}
-var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Vaktija الله أكبر',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',
+var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Vaktija الله أكبر',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',hadisRun:true,hadisSpeed:5,
  sabahMode:'min',sabahMin:20,sabahFixed:'05:30',lateOn:false,lateFrom:'06:20',lateSabah:'06:00',podne:'tabela',dzuma:true,ramazan:'auto',teravijaMin:0,hijriAdj:0,
  notice:'',hadisi:DEFH.join('\n'),hadisMode:'min',hadisMin:2,wake:true,night:false,nightFrom:'23:00',lock:false,pin:'1234',vol:0.6,sound:false,actions:defActions()};
 var S=load();
@@ -405,8 +409,36 @@ function buildTable(s0,next,t){
   });
 }
 var hIdx=-1;
+var mq={key:'',list:[],i:0,span:null,x:0,last:0};
+function mqShow(){
+  mq.span.textContent=mq.list[mq.i%mq.list.length];
+  mq.x=$('#hadis').clientWidth;
+  mq.span.style.transform='translateX('+mq.x+'px)';
+}
+function mqStep(now){
+  var dt=mq.last?Math.min(0.1,(now-mq.last)/1000):0;mq.last=now;
+  if(mq.span){
+    mq.x-=dt*S.hadisSpeed*parseFloat(getComputedStyle(mq.span).fontSize);
+    if(mq.x<-mq.span.offsetWidth){mq.i++;mqShow()}
+    else mq.span.style.transform='translateX('+mq.x+'px)';
+  }
+  requestAnimationFrame(mqStep);
+}
+requestAnimationFrame(mqStep);
 function renderHadis(t,nx){
   var e=$('#hadis'),notice=(S.notice||'').trim();
+  if(S.hadisRun){
+    var items=notice?[notice.slice(0,280)]:S.hadisi.split('\n').map(function(x){return x.trim()}).filter(Boolean);
+    e.className='hadis run'+(notice?' notice':'');
+    delete e.dataset.i;
+    var key=items.join('\n');
+    if(key!==mq.key||(mq.span&&mq.span.parentNode!==e)||(!mq.span&&items.length)){
+      mq.key=key;mq.list=items;mq.i=0;e.textContent='';mq.span=null;
+      if(items.length){mq.span=document.createElement('span');e.appendChild(mq.span);mqShow()}
+    }
+    return;
+  }
+  mq.span=null;mq.key='';
   if(notice){e.className='hadis notice';e.textContent=notice.slice(0,280);return}
   var list=S.hadisi.split('\n').map(function(x){return x.trim()}).filter(Boolean);
   if(!list.length){e.className='hadis';e.textContent='';return}
@@ -527,7 +559,9 @@ function buildSettings(){
   hr.appendChild(el('label',{},[document.createTextNode('Uvoz hadisa (TXT ili CSV)'),el('span',{className:'h',text:'Svaki hadis u svom redu, može završiti sa ;'})]));
   hr.appendChild(fi);b.appendChild(hr);
   b.appendChild(frow('Izvoz hadisa',cp,'Kopira listu u CSV obliku'));
-  b.appendChild(frow('Promjena hadisa',mkSel('hadisMode',[['min','Po minutama'],['namaz','Svaki namaz']])));
+  b.appendChild(frow('Hadis klizi s desna u lijevo',mkToggle('hadisRun')));
+  b.appendChild(frow('Brzina klizanja',mkSel('hadisSpeed',[[3,'Sporo'],[5,'Srednje'],[8,'Brzo']],true)));
+  b.appendChild(frow('Promjena hadisa (kad ne klizi)',mkSel('hadisMode',[['min','Po minutama'],['namaz','Svaki namaz']])));
   b.appendChild(frow('Svakih (minuta)',mkNum('hadisMin',1,60)));
   sec('Zvuk');
   b.appendChild(frow('Zvučni signali uključeni',mkToggle('sound',function(){if(S.sound)unlockAudio();updSnd()}),'Uključi i tapni namaz u tabeli za signal'));
