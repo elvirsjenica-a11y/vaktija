@@ -178,7 +178,7 @@ h1{margin:4px 0 2px;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;backgroun
 .hist{color:var(--mut);text-align:center;font-size:15px;min-height:22px;line-height:1.6}
 .pzwrap{display:flex;justify-content:center}
 .pzgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(100%,330px);aspect-ratio:1;background:var(--line);padding:3px;border-radius:12px}
-.pzt{background-size:300% 300%;border:0;border-radius:6px;padding:0}
+.pzt{overflow:hidden;display:block;border:0;border-radius:6px;padding:0}
 .pzt.empty{background:var(--bg2)!important}
 .pzgrid.done .pzt{border-radius:0}
 .gopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
@@ -800,6 +800,7 @@ var PICS=[
 {n:'Tespih',svg:function(){var s='',i,a;for(i=0;i<33;i++){a=-Math.PI/2+i*2*Math.PI/33;s+="<circle cx='"+(150+88*Math.cos(a)).toFixed(1)+"' cy='"+(120+88*Math.sin(a)).toFixed(1)+"' r='13' fill='#e8c25a' stroke='#7a5a14' stroke-width='3'/>"}for(i=0;i<4;i++)s+="<circle cx='150' cy='"+(228+i*15)+"' r='9' fill='#e8c25a' stroke='#7a5a14' stroke-width='3'/>";return svgWrap("<rect width='300' height='300' fill='#16453a'/>"+s+"<polygon points='140,284 160,284 168,300 132,300' fill='#c0392b'/>")}},
 {n:'Ramazanski fenjer',svg:function(){var s='';for(var i=0;i<18;i++)s+="<circle cx='"+((i*61)%290+5)+"' cy='"+((i*43)%90+8)+"' r='1.8' fill='#fff'/>";return svgWrap("<rect width='300' height='300' fill='#10203a'/>"+s+"<path d='M130 70 Q150 20 170 70' fill='none' stroke='#e5b94e' stroke-width='6'/><polygon points='118,100 182,100 170,74 130,74' fill='#b9772a'/><path d='M120 100 L180 100 L196 232 L104 232 Z' fill='#f6c34a' stroke='#b9772a' stroke-width='6'/><polygon points='"+starPts(150,162,34,14)+"' fill='#fff3b0'/><rect x='94' y='232' width='112' height='22' rx='5' fill='#b9772a'/><rect x='134' y='254' width='32' height='18' fill='#8a5a1c'/>")}}
 ];
+var SVGS={};
 var PZ={pic:0,tiles:[],moves:0,penalty:0,guessed:false,total:0,solved:false,wrong:{}};
 function pzUri(i){return "url(\"data:image/svg+xml;utf8,"+encodeURIComponent(PICS[i].svg())+"\")"}
 function pzStart(){
@@ -820,11 +821,11 @@ function pzStart(){
 function pzSolved(){for(var i=0;i<9;i++)if(PZ.tiles[i]!==i)return false;return true}
 function pzPoints(){return Math.max(10,100-PZ.moves-PZ.penalty)}
 function pzRender(){
-  var g=$('#pzGrid'),img=pzUri(PZ.pic);g.innerHTML='';g.classList.toggle('done',PZ.solved||PZ.guessed);
+  var g=$('#pzGrid');if(!SVGS[PZ.pic])SVGS[PZ.pic]=PICS[PZ.pic].svg();g.innerHTML='';g.classList.toggle('done',PZ.solved||PZ.guessed);
   for(var p=0;p<9;p++){
     var v=PZ.tiles[p],b=document.createElement('button');b.className='pzt';
     if(v===8&&!PZ.solved&&!PZ.guessed){b.classList.add('empty')}
-    else{b.style.backgroundImage=img;var vv=(PZ.solved||PZ.guessed)?p:v;b.style.backgroundPosition=(vv%3*50)+'% '+(Math.floor(vv/3)*50)+'%'}
+    else{var vv=(PZ.solved||PZ.guessed)?p:v;b.innerHTML=SVGS[PZ.pic].replace("viewBox='0 0 300 300'","viewBox='"+(vv%3*100)+" "+(Math.floor(vv/3)*100)+" 100 100' width='100%' height='100%' preserveAspectRatio='none'")}
     (function(pp){b.onclick=function(){pzMove(pp)}})(p);
     g.appendChild(b);
   }
