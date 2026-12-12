@@ -179,8 +179,8 @@ var DEFH=[
 "Allahu su najdraža ona djela koja su stalna, makar bila i mala. (Buhari, Muslim)"
 ];
 var ACT_KEYS=['zora','sabah','svitanje','podne','ikindija','aksam','jacija','teravija'];
-function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:''}});return o}
-var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Vaktija الله أكبر',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',hadisRun:true,hadisSpeed:5,
+function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:'',voice:false,vmin:10}});return o}
+var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Vaktija الله أكبر',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',voiceGender:'f',voiceF:'',voiceM:'',hadisRun:true,hadisSpeed:5,
  sabahMode:'min',sabahMin:20,sabahFixed:'05:30',lateOn:false,lateFrom:'06:20',lateSabah:'06:00',podne:'tabela',dzuma:true,ramazan:'auto',teravijaMin:0,hijriAdj:0,
  notice:'',hadisi:DEFH.join('\n'),hadisMode:'min',hadisMin:2,wake:true,night:false,nightFrom:'23:00',lock:false,pin:'1234',vol:0.6,sound:false,actions:defActions()};
 var S=load();
@@ -335,12 +335,59 @@ function chime(){
   });
   try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
 }
+/* ---------- glasovno upozorenje ---------- */
+var VNAMES={zora:'zore',sabah:'sabah namaza',svitanje:'svitanja',podne:'podne namaza',ikindija:'ikindija namaza',aksam:'akšam namaza',jacija:'jacija namaza',teravija:'teravija namaza'};
+function voiceText(k,name,n){
+  var juma=k==='podne'&&name.indexOf('Džuma')===0,imsak=k==='zora'&&name.indexOf('imsak')>=0;
+  if(n===0){
+    if(k==='zora')return imsak?'Nastupio je imsak':'Nastupila je zora';
+    if(k==='svitanje')return 'Nastupilo je svitanje';
+    return 'Nastupilo je vrijeme za '+(juma?'džumu':k+(k==='teravija'?' namaz':' namaz')).replace('aksam','akšam');
+  }
+  var a=n%10,b=n%100,m=(a===1&&b!==11)?'minutu':(a>=2&&a<=4&&(b<12||b>14))?'minute':'minuta';
+  var start=n===1?'Još jedna minuta':'Još '+n+' '+m;
+  return start+' do '+(juma?'džume':imsak?'imsaka':VNAMES[k]);
+}
+var RANK={bs:0,hr:1,sr:2};
+function voiceList(){
+  var all=[];
+  try{
+    if(window.AndroidTTS)all=JSON.parse(window.AndroidTTS.voices());
+    else if(window.speechSynthesis)all=speechSynthesis.getVoices().map(function(v){return{name:v.name,lang:v.lang,v:v}});
+  }catch(e){}
+  return all.filter(function(v){return /^(bs|hr|sr)/i.test(v.lang)}).sort(function(x,y){
+    return RANK[x.lang.slice(0,2).toLowerCase()]-RANK[y.lang.slice(0,2).toLowerCase()]||(x.name<y.name?-1:1)});
+}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+function speak(text){
+  var f=S.voiceGender==='f',want=f?S.voiceF:S.voiceM,pitch=f?1.15:0.75;
+  try{
+    if(window.AndroidTTS){window.AndroidTTS.speak(text,want||'',pitch,+S.vol);return}
+    if(window.speechSynthesis){
+      var u=new SpeechSynthesisUtterance(text),list=voiceList();
+      var v=list.filter(function(x){return x.name===want})[0]||list[0];
+      if(v){u.voice=v.v;u.lang=v.lang}else u.lang='hr-HR';
+      u.pitch=pitch;u.rate=0.95;u.volume=+S.vol;
+      speechSynthesis.cancel();speechSynthesis.speak(u);return;
+    }
+  }catch(e){}
+  toast('Ovaj uređaj ne podržava glasovni izgovor.');
+}
 var toastT=null;
 function toast(msg){var e=$('#toast');e.textContent=msg;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none'},9000)}
 var fired={};
 function checkAlerts(t){
   sched(0).rows.concat(sched(1).rows).forEach(function(r){
-    var a=S.actions[r.k];if(!a||!a.snd)return;
+    var a=S.actions[r.k];if(!a)return;
+    if(a.voice){
+      var vat=r.inst-a.vmin*MIN,vid='v'+r.k+'@'+r.inst;
+      if(t>=vat&&t<vat+45000&&!fired[vid]){
+        fired[vid]=1;
+        var said=voiceText(r.k,r.name,a.vmin);toast(said);
+        setTimeout(function(){speak(said)},(a.snd&&S.sound&&a.before===a.vmin)?3500:0);
+      }
+    }
+    if(!a.snd)return;
     var at=r.inst-a.before*MIN,id=r.k+'@'+r.inst;
     if(t>=at&&t<at+45000&&!fired[id]){
       fired[id]=1;
@@ -569,6 +616,29 @@ function buildSettings(){
   b.appendChild(frow('Jačina',vol));
   var tb=el('button',{type:'button',className:'b',text:'Proba'});tb.onclick=function(){unlockAudio();chime()};
   b.appendChild(frow('Probaj signal',tb));
+  sec('Glasovno upozorenje');
+  b.appendChild(frow('Glas',mkSel('voiceGender',[['f','Ženski'],['m','Muški']])));
+  var vs=el('select'),list=voiceList();
+  function fillVoices(){
+    var key=S.voiceGender==='f'?'voiceF':'voiceM';vs.innerHTML='';
+    vs.appendChild(el('option',{value:'',text:'Automatski'}));
+    list.forEach(function(v,i){var o=el('option',{value:v.name,text:'Glas '+(i+1)+' ('+v.lang+')'});if(S[key]===v.name)o.selected=true;vs.appendChild(o)});
+  }
+  fillVoices();
+  vs.onchange=function(){S[S.voiceGender==='f'?'voiceF':'voiceM']=vs.value;changed();speak(voiceText('podne','Podne',S.actions.podne.vmin))};
+  b.lastChild.querySelector('select').addEventListener('change',fillVoices);
+  b.appendChild(frow('Glas na uređaju',vs,list.length?'Probaj glasove i izaberi najljepši':'Nije nađen naš glas. Instaliraj hrvatski ili srpski u postavkama telefona (Tekst u govor).'));
+  ACT_KEYS.forEach(function(k){
+    var a=S.actions[k],label={zora:'Zora',sabah:'Sabah',svitanje:'Svitanje',podne:'Podne / Džuma',ikindija:'Ikindija',aksam:'Akšam',jacija:'Jacija',teravija:'Teravija'}[k];
+    var n=el('input',{type:'number',min:0,max:90,value:a.vmin});n.setAttribute('aria-label',label+': minuta prije');
+    n.onchange=function(){a.vmin=Math.max(0,Math.min(90,parseInt(n.value,10)||0));n.value=a.vmin;changed()};
+    var tg=el('button',{type:'button',className:'sw'+(a.voice?' on':'')});tg.setAttribute('aria-label',label+': glas');
+    tg.onclick=function(){a.voice=!a.voice;tg.classList.toggle('on',a.voice);changed()};
+    var pr=el('button',{type:'button',className:'b',text:'▶'});pr.setAttribute('aria-label',label+': proba');
+    pr.onclick=function(){speak(voiceText(k,label.split(' ')[0],a.vmin))};
+    var box=el('div',{style:'display:flex;gap:8px;align-items:center'},[n,pr,tg]);
+    b.appendChild(frow(label,box,'Minuta prije namaza'));
+  });
   sec('Uređaj');
   b.appendChild(frow('Prikaz za TV',mkSel('tv',[['auto','Automatski'],['on','Uključeno'],['off','Isključeno']]),'Sve na jednom ekranu, za položen ekran'));
   b.appendChild(frow('Ekran uvijek uključen',mkToggle('wake',wakeUpd)));

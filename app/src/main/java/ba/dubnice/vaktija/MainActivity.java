@@ -5,6 +5,12 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import android.webkit.JavascriptInterface;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.Locale;
 import android.view.WindowManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -15,6 +21,46 @@ public class MainActivity extends Activity {
     private static final int PICK = 1;
     private WebView web;
     private ValueCallback<Uri[]> pending;
+    private TextToSpeech tts;
+    private volatile boolean ttsReady;
+
+    private class Speech {
+        @JavascriptInterface
+        public void speak(String text, String voice, double pitch, double volume) {
+            if (!ttsReady) return;
+            try {
+                tts.setLanguage(new Locale("hr", "HR"));
+                if (tts.getVoices() != null) {
+                    for (Voice v : tts.getVoices()) {
+                        if (v.getName().equals(voice)) tts.setVoice(v);
+                    }
+                }
+                tts.setPitch((float) pitch);
+                tts.setSpeechRate(0.95f);
+                Bundle b = new Bundle();
+                b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, (float) volume);
+                tts.speak(text, TextToSpeech.QUEUE_ADD, b, "vakat");
+            } catch (RuntimeException ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public String voices() {
+            JSONArray out = new JSONArray();
+            try {
+                if (ttsReady && tts.getVoices() != null) {
+                    for (Voice v : tts.getVoices()) {
+                        if (v.isNetworkConnectionRequired()) continue;
+                        out.put(new JSONObject()
+                                .put("name", v.getName())
+                                .put("lang", v.getLocale().toLanguageTag()));
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            return out.toString();
+        }
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -25,6 +71,8 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
+        web.addJavascriptInterface(new Speech(), "AndroidTTS");
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
@@ -47,6 +95,12 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) tts.shutdown();
+        super.onDestroy();
     }
 
     @Override
