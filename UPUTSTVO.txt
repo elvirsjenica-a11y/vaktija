@@ -1,0 +1,15 @@
+VAKTIJA DUBNICE - kako napraviti APK
+
+1. Na laptopu instaliraj Android Studio (besplatno): https://developer.android.com/studio
+2. Raspakuj ZIP fajl.
+3. U Android Studiju: File > Open > izaberi folder "VaktijaDubnice".
+4. Sačekaj da se završi "Gradle sync" (treba internet; prvi put potraje).
+   Ako ponudi instalaciju SDK 34, prihvati. Ako ponudi nadogradnju, nije potrebna.
+5. Meni: Build > Build Bundle(s) / APK(s) > Build APK(s).
+   (U novijim verzijama: Build > Generate App Bundles or APKs > Generate APKs.)
+6. Fajl se nalazi u: app/build/outputs/apk/debug/app-debug.apk
+7. Prebaci ga na telefon (kabl, Viber, Google Drive), otvori ga i dozvoli
+   instalaciju iz tog izvora.
+
+Ovo je probna (debug) verzija, dovoljna za tebe i džemat. Za Google Play
+potrebni su potpisivanje i nalog programera.
