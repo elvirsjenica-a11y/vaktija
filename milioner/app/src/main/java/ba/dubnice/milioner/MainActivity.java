@@ -83,4 +83,17 @@ public class MainActivity extends Activity {
         }
         super.onDestroy();
     }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        web.onPause();
+        web.evaluateJavascript("document.querySelectorAll('audio').forEach(function(a){a.pause()})", null);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+    }
 }
