@@ -179,7 +179,7 @@ var DEFH=[
 "Allahu su najdraža ona djela koja su stalna, makar bila i mala. (Buhari, Muslim)"
 ];
 var ACT_KEYS=['zora','sabah','svitanje','podne','ikindija','aksam','jacija','teravija'];
-function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:'',voice:false,vmin:10,clip:0}});return o}
+function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:'',voice:false,vmin:10,clip:0}});o.sabah.vmin=5;o.sabah.clip=1;return o}
 var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Vaktija الله أكبر',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',voiceGender:'f',voiceF:'',voiceM:'',hadisRun:true,hadisSpeed:5,
  sabahMode:'min',sabahMin:20,sabahFixed:'05:30',lateOn:false,lateFrom:'06:20',lateSabah:'06:00',podne:'tabela',dzuma:true,ramazan:'auto',teravijaMin:0,hijriAdj:0,
  notice:'',hadisi:DEFH.join('\n'),hadisMode:'min',hadisMin:2,wake:true,night:false,nightFrom:'23:00',lock:false,pin:'1234',vol:0.6,sound:false,actions:defActions()};
