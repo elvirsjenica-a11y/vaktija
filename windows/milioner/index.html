@@ -51,6 +51,7 @@ h1{margin:4px 0 2px;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;backgroun
   <button class="mcard" id="goGr"><div><h2>Nivoi 1–13 · Razredi</h2><p>Pitanja po razredima: 1–8 osnovne, 1–4 srednje i studenti (teža pitanja, vrijeme!).</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goMem"><div><h2>Nivo 20 · Memorija</h2><p>Spoji pojam i njegovo značenje. Što manje poteza, to više bodova.</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goRn"><div><h2>Bonus · Trči za islam</h2><p>Trči kroz pustinju te pored Kabe u Mekki i Poslanikove džamije u Medini. Skupljaj hurme! Prevuci prstom lijevo, desno, gore ili dolje.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goDv"><div><h2>Bonus · Hamza trči 3D</h2><p>Trči iz perspektive iza leđa, skači preko rupa i šiljaka i skupljaj dragulje. 5 nivoa.</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goMil"><div><h2>Nivo 14 · Milioner</h2><p>15 pitanja, tri pomoći i dvije sigurne tačke. Dođi do 1.000.000!</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goAsoc"><div><h2>Nivo 15 · Asocijacije</h2><p>Otvaraj polja, pogađaj rješenja kolona i na kraju konačno rješenje.</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goMaze"><div><h2>Nivo 16 · Lavirint</h2><p>Nađi izlaz što brže, s najmanje koraka.</p></div><span class="go">Igraj →</span></button>
@@ -260,6 +261,13 @@ h1{margin:4px 0 2px;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;backgroun
 <canvas id="rnC" width="360" height="520" style="width:100%;max-width:420px;margin:6px auto;display:block;border-radius:14px;touch-action:none;background:#8fd3ff"></canvas>
 <p class="gmsg" id="rnMsg">Prevuci: ← → promjena staze, ↑ skok, ↓ klizanje. Skupljaj hurme!</p>
 <div class="nextrow"><button class="btn gold" id="rnGo">Počni trčanje</button></div>
+</section>
+
+<section id="dvs" class="screen" hidden>
+<div class="bar"><button class="btn sm" id="dvMenu">← Meni</button><div class="info" id="dvInfo">Hamza trči 3D</div><span></span></div>
+<canvas id="dvC" width="360" height="520" style="width:100%;max-width:420px;margin:6px auto;display:block;border-radius:14px;touch-action:none;background:#7ec8ff"></canvas>
+<p class="gmsg" id="dvMsg">Dodir = skok · prevuci lijevo/desno = promjena staze</p>
+<div class="nextrow"><button class="btn gold" id="dvGo">Počni nivo 1</button></div>
 </section>
 </main>
 
@@ -1076,8 +1084,115 @@ $('#rnMenu').onclick=function(){RN.run=false;cancelAnimationFrame(raf);goMenu()}
 $('#goRn').onclick=function(){ac();show('runner');reset();draw();$('#rnGo').hidden=false;$('#rnGo').textContent='Počni trčanje'};
 })();
 
+/* ---------- HAMZA TRČI 3D ---------- */
+var DV={run:false};
+(function(){
+var cv=$('#dvC'),cx=cv.getContext('2d'),W=360,H=520,HOR=170,LW=92,VIS=16;
+var st,raf,last,lvl=1;
+function maxLvl(){try{return parseInt(localStorage.getItem('im_dv'))||1}catch(e){return 1}}
+function build(L){
+  var N=70+L*25,rows=[],safe=1,prev=-1;
+  for(var r=0;r<N;r++){
+    var row=[0,0,0];
+    if(r<8){rows.push(row);continue}
+    if(Math.random()<.35)safe=Math.max(0,Math.min(2,safe+(Math.random()<.5?-1:1)));
+    var p=.28+L*.07;
+    if(prev>0&&r-prev<3){rows.push(row);continue}
+    if(Math.random()<p){
+      var t=[1,2,3][Math.floor(Math.random()*3)];
+      for(var l=0;l<3;l++)if(l!==safe&&Math.random()<.85)row[l]=t;
+      if(Math.random()<.4)row[safe]=0;
+      prev=r;
+    }else if(Math.random()<.35){row[Math.floor(Math.random()*3)]=4}
+    rows.push(row);
+  }
+  return rows;
+}
+function reset(){st={rows:build(lvl),pos:0,lane:1,x:1,y:0,vy:0,t:0,gems:0,lives:3,inv:0,over:false,win:false}}
+function pr(d){var sc=1/(1+d*.33);return{sc:sc,y:HOR+(H-60-HOR)*sc}}
+function X(l,sc){return W/2+(l-1)*LW*sc*1.18}
+function quad(l,d0,d1,col){var a=pr(d0),b=pr(d1);cx.fillStyle=col;cx.beginPath();cx.moveTo(X(l-.5,a.sc),a.y);cx.lineTo(X(l+.5,a.sc),a.y);cx.lineTo(X(l+.5,b.sc),b.y);cx.lineTo(X(l-.5,b.sc),b.y);cx.fill()}
+function draw(){
+  var g=cx.createLinearGradient(0,0,0,HOR);g.addColorStop(0,'#4aa3ff');g.addColorStop(1,'#bfe6ff');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.fillStyle='#fff6b0';cx.beginPath();cx.arc(290,60,26,0,7);cx.fill();
+  cx.fillStyle='#6a8fd0';cx.beginPath();cx.moveTo(0,HOR);cx.lineTo(60,HOR-60);cx.lineTo(130,HOR);cx.lineTo(200,HOR-80);cx.lineTo(280,HOR);cx.lineTo(330,HOR-50);cx.lineTo(W,HOR);cx.fill();
+  cx.fillStyle=['#3c9d4a','#d3a24a','#7a6bbf','#4aa8a8','#cc6a4a'][(lvl-1)%5];cx.fillRect(0,HOR,W,H-HOR);
+  var base=Math.floor(st.pos);
+  for(var k=VIS;k>=0;k--){
+    var r=base+k;if(r>=st.rows.length+3)continue;
+    var d0=r-st.pos,d1=d0+1;if(d1<=0)continue;
+    var row=st.rows[r]||[0,0,0],fin=r>=st.rows.length;
+    for(var l=0;l<3;l++){
+      var c=row[l],col=fin?((r+l)%2?'#fff':'#222'):((r+l)%2?'#b7a98c':'#a89a7d');
+      if(c===1){quad(l,Math.max(d0,0),d1,'#10243a');continue}
+      quad(l,Math.max(d0,0),d1,col);
+      var a=pr(Math.max(d0,0)),b=pr(d1),mx=X(l,(a.sc+b.sc)/2),my=(a.y+b.y)/2,s=(a.sc+b.sc)/2;
+      if(c===2){cx.fillStyle='#d33';for(var i=-1;i<=1;i++){cx.beginPath();cx.moveTo(mx+i*22*s-10*s,my);cx.lineTo(mx+i*22*s,my-34*s);cx.lineTo(mx+i*22*s+10*s,my);cx.fill()}}
+      else if(c===3){cx.fillStyle='#8a5a2b';cx.fillRect(mx-36*s,my-30*s,72*s,30*s);cx.fillStyle='#b27a3f';cx.fillRect(mx-36*s,my-30*s,72*s,8*s)}
+      else if(c===4){cx.fillStyle='#33e0ff';cx.beginPath();cx.moveTo(mx,my-36*s);cx.lineTo(mx+11*s,my-24*s);cx.lineTo(mx,my-10*s);cx.lineTo(mx-11*s,my-24*s);cx.fill();cx.fillStyle='rgba(255,255,255,.6)';cx.fillRect(mx-3*s,my-30*s,4*s,8*s)}
+    }
+  }
+  player();
+  cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(0,0,W,30);cx.fillStyle='#fff';cx.font='bold 15px Arial';cx.textAlign='left';
+  cx.fillText('Nivo '+lvl+' · '+Math.min(100,Math.floor(st.pos/st.rows.length*100))+'%',10,21);cx.textAlign='right';cx.fillText('♥'.repeat(Math.max(0,st.lives))+'  💎 '+st.gems,W-10,21);
+}
+function player(){
+  var a=pr(0),x=X(st.x,a.sc),y=a.y-st.y;
+  if(st.inv>0&&Math.floor(st.t*12)%2)return;
+  cx.save();cx.translate(x,y);
+  cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(0,st.y+2,22,6,0,0,7);cx.fill();
+  var run=Math.sin(st.t*16)*9;
+  cx.fillStyle='#1d2b4a';cx.fillRect(-13,-30,10,30+run/2);cx.fillRect(3,-30,10,30-run/2);
+  cx.fillStyle='#0a7d3a';cx.fillRect(-22,-82,44,54);
+  cx.fillStyle='#065a29';cx.fillRect(-22,-82,44,8);
+  cx.fillStyle='#fff';cx.font='bold 11px Arial';cx.textAlign='center';cx.fillText('HAMZA',0,-48);
+  cx.fillStyle='#e0a878';cx.fillRect(-30,-80,8,32+run/3);cx.fillRect(22,-80,8,32-run/3);
+  cx.fillRect(-11,-96,22,16);
+  cx.fillStyle='#fff';cx.fillRect(-13,-106,26,12);cx.fillRect(-11,-110,22,5);
+  cx.restore();
+}
+function over(win){
+  st.over=true;st.win=win;var best=maxLvl();
+  if(win){var sc=st.gems*10+st.lives*20;
+    if(lvl<5&&lvl>=best){try{localStorage.setItem('im_dv',String(lvl+1))}catch(e){}}
+    $('#dvMsg').innerHTML=(lvl<5?'Nivo '+lvl+' završen! ':'Čestitamo, završio si sve nivoe! ')+'Dragulja: <b>'+st.gems+'</b> · Bodovi: <b>'+sc+'</b>';
+    $('#dvGo').textContent=lvl<5?'Nivo '+(lvl+1):'Igraj ponovo od 1';lvl=lvl<5?lvl+1:1;
+  }else{$('#dvMsg').textContent='Hamza je pao. Pokušaj ponovo!';$('#dvGo').textContent='Ponovi nivo '+lvl;sfxBad()}
+  $('#dvGo').hidden=false;
+}
+function tick(ts){
+  if(!DV.run)return;var dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(!st.over){
+    st.t+=dt;st.pos+=dt*(4.2+lvl*.55);
+    st.x+=(st.lane-st.x)*Math.min(1,dt*12);
+    if(st.y>0||st.vy>0){st.vy-=dt*1100;st.y+=st.vy*dt;if(st.y<=0){st.y=0;st.vy=0}}
+    if(st.inv>0)st.inv-=dt;
+    var ri=Math.floor(st.pos+.2),c=st.rows[ri];
+    if(ri>=st.rows.length)over(true);
+    else if(c){
+      var v=c[st.lane];
+      if(v===4&&Math.abs(st.x-st.lane)<.4){c[st.lane]=0;st.gems++;sfxOk()}
+      else if(st.inv<=0&&Math.abs(st.x-st.lane)<.4){
+        var hit=(v===1&&st.y<6)||(v===2&&st.y<24)||(v===3&&st.y<26);
+        if(hit){st.lives--;st.inv=1.6;sfxBad();if(st.lives<=0)over(false)}
+      }
+    }
+  }
+  draw();if(DV.run)raf=requestAnimationFrame(tick);
+}
+function go(){ac();reset();$('#dvMsg').textContent='Dodir = skok · prevuci lijevo/desno = promjena staze';$('#dvGo').hidden=true;DV.run=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function act(a){if(!DV.run||st.over)return;if(a==='L')st.lane=Math.max(0,st.lane-1);else if(a==='R')st.lane=Math.min(2,st.lane+1);else if(a==='U'&&st.y===0)st.vy=430}
+var sx,sy;
+cv.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;e.preventDefault()},{passive:false});
+cv.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy))act(dx>0?'R':'L');else act('U');e.preventDefault()},{passive:false});
+document.addEventListener('keydown',function(e){var m={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',a:'L',d:'R',w:'U',' ':'U'}[e.key];if(m&&DV.run){act(m);e.preventDefault()}});
+$('#dvGo').onclick=go;
+$('#dvMenu').onclick=function(){DV.run=false;cancelAnimationFrame(raf);goMenu()};
+$('#goDv').onclick=function(){ac();lvl=Math.min(maxLvl(),5);show('dvs');reset();draw();$('#dvGo').hidden=false;$('#dvGo').textContent='Počni nivo '+lvl};
+})();
+
 /* ---------- navigacija ---------- */
-function goMenu(){RN.run=false;clearInterval(MZ.timer);clearInterval(SL.timer);clearInterval(MB.timer);if(Q2)clearInterval(Q2.timer);bestLine();show('menu')}
+function goMenu(){RN.run=false;DV.run=false;clearInterval(MZ.timer);clearInterval(SL.timer);clearInterval(MB.timer);if(Q2)clearInterval(Q2.timer);bestLine();show('menu')}
 $('#goMil').onclick=function(){ac();startMil()};
 $('#goGr').onclick=function(){ac();grOpen()};
 $('#goMem').onclick=function(){ac();show('memo');meStart()};
