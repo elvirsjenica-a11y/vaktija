@@ -24,6 +24,18 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private volatile boolean ttsReady;
 
+    private class AlarmBridge {
+        @JavascriptInterface
+        public void schedule(String json) {
+            Alarms.schedule(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public void test(int clip, String text) {
+            Alarms.test(getApplicationContext(), clip, text);
+        }
+    }
+
     private class Speech {
         @JavascriptInterface
         public void speak(String text, String voice, double pitch, double volume) {
@@ -73,6 +85,10 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
         web.addJavascriptInterface(new Speech(), "AndroidTTS");
+        web.addJavascriptInterface(new AlarmBridge(), "AndroidAlarms");
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 2);
+        }
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,

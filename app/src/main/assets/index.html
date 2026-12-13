@@ -387,6 +387,18 @@ function playClip(n){
 }
 document.addEventListener('click',function(){unlockAudio()},{once:true});
 if(window.AndroidTTS)setTimeout(function(){unlockAudio()},0);
+/* ---------- upozorenja dok je telefon zaključan (Android aplikacija) ---------- */
+var planKey='';
+function planAlarms(){
+  if(!window.AndroidAlarms)return;
+  var now=Date.now(),list=[],f=S.voiceGender==='f';
+  for(var off=0;off<30;off++)sched(off).rows.forEach(function(r){
+    var a=S.actions[r.k];if(!a||!a.voice)return;
+    var at=r.inst-a.vmin*MIN;
+    if(at>now+2000)list.push({at:at,clip:a.clip||0,text:voiceText(r.k,r.name,a.vmin),voice:(f?S.voiceF:S.voiceM)||'',pitch:f?1.15:0.75});
+  });
+  try{window.AndroidAlarms.schedule(JSON.stringify(list))}catch(e){}
+}
 var toastT=null;
 function toast(msg){var e=$('#toast');e.textContent=msg;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none'},9000)}
 var fired={};
@@ -398,7 +410,7 @@ function checkAlerts(t){
       if(t>=vat&&t<vat+45000&&!fired[vid]){
         fired[vid]=1;
         var said=voiceText(r.k,r.name,a.vmin),clip=a.clip;toast(said);
-        setTimeout(function(){if(clip)playClip(clip);else speak(said)},(a.snd&&S.sound&&a.before===a.vmin)?3500:0);
+        if(!window.AndroidAlarms)setTimeout(function(){if(clip)playClip(clip);else speak(said)},(a.snd&&S.sound&&a.before===a.vmin)?3500:0);
       }
     }
     if(!a.snd)return;
@@ -430,6 +442,7 @@ function skyNow(t,s0,th){
 function render(){
   var t=Date.now(),off=euOff(t),n=new Date(t+off*MIN),y=n.getUTCFullYear(),m=n.getUTCMonth(),d=n.getUTCDate();
   var s0=schedule(y,m,d),nx=findNext(t),th=themeNow(t,s0);
+  var pk=ver+'|'+y+'.'+m+'.'+d;if(pk!==planKey){planKey=pk;planAlarms()}
   var app=$('#app');app.dataset.theme=th;app.style.setProperty('--acc',S.accent);
   paintBg(t,s0,th);
   app.classList.toggle('tv',S.tv==='on'||(S.tv==='auto'&&/smart-?tv|tizen|web0s|webos|android ?tv|google ?tv|hbbtv|bravia|aft[a-z]/i.test(navigator.userAgent)));
@@ -642,6 +655,11 @@ function buildSettings(){
   vs.onchange=function(){S[S.voiceGender==='f'?'voiceF':'voiceM']=vs.value;changed();speak(voiceText('podne','Podne',S.actions.podne.vmin))};
   b.lastChild.querySelector('select').addEventListener('change',fillVoices);
   b.appendChild(frow('Glas na uređaju',vs,list.length?'Probaj glasove i izaberi najljepši':'Nije nađen naš glas. Instaliraj hrvatski ili srpski u postavkama telefona (Tekst u govor).'));
+  if(window.AndroidAlarms){
+    var tl=el('button',{type:'button',className:'b',text:'Proba'});
+    tl.onclick=function(){var a=S.actions.podne;window.AndroidAlarms.test(a.clip||0,voiceText('podne','Podne',a.vmin));toast('Zaključaj telefon i čekaj 1 minutu.')};
+    b.appendChild(frow('Proba sa zaključanim telefonom',tl,'Glas se čuje za 1 minutu, na jačini alarma'));
+  }
   ACT_KEYS.forEach(function(k){
     var a=S.actions[k],label={zora:'Zora',sabah:'Sabah',svitanje:'Svitanje',podne:'Podne / Džuma',ikindija:'Ikindija',aksam:'Akšam',jacija:'Jacija',teravija:'Teravija'}[k];
     var n=el('input',{type:'number',min:0,max:90,value:a.vmin});n.setAttribute('aria-label',label+': minuta prije');
