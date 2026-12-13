@@ -1,0 +1,17 @@
+{
+  "name": "islamski-milioner",
+  "version": "1.0.0",
+  "description": "Islamski milioner",
+  "author": "Elvir Fijuljanin",
+  "main": "main.js",
+  "scripts": { "dist": "electron-builder --win portable" },
+  "devDependencies": { "electron": "31.7.7", "electron-builder": "24.13.3" },
+  "build": {
+    "appId": "ba.dubnice.milioner",
+    "productName": "Islamski milioner",
+    "files": ["main.js", "index.html", "icon.png"],
+    "icon": "icon.png",
+    "win": { "target": "portable" },
+    "portable": { "artifactName": "Islamski-milioner.exe" }
+  }
+}
