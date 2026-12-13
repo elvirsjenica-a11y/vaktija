@@ -23,6 +23,16 @@ public class MainActivity extends Activity {
             String text = arabic ? "الحمد لله" : "Elhamdulillah";
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "elhamdulillah");
         }
+
+        @JavascriptInterface
+        public void speakTekbir() {
+            if (!ttsReady || tts == null) return;
+            String text = arabic
+                ? "الله أكبر، الله أكبر، لا إله إلا الله"
+                : "Allahu ekber, Allahu ekber, la ilahe illallah";
+            tts.setSpeechRate(0.85f);
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "tekbir");
+        }
     }
 
     @Override
@@ -57,7 +67,7 @@ public class MainActivity extends Activity {
         // Unutar igre dugme Nazad vraca na meni, a iz menija izlazi iz aplikacije.
         String js = "(function(){var m=document.getElementById('menu');"
                 + "if(!m||!m.hidden)return false;"
-                + "var ids=['milMenu','asMenu','endMenu','mzMenu','slMenu','mbMenu','pzMenu','grMenu','gqMenu','meMenu','rnMenu','dvMenu'];"
+                + "var ids=['milMenu','asMenu','endMenu','mzMenu','slMenu','mbMenu','pzMenu','grMenu','gqMenu','meMenu','rnMenu','dvMenu','mnMenu'];"
                 + "for(var i=0;i<ids.length;i++){var b=document.getElementById(ids[i]);"
                 + "if(b&&b.offsetParent!==null){b.click();return true}}return false})()";
         web.evaluateJavascript(js, handled -> {

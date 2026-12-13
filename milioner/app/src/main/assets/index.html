@@ -52,6 +52,7 @@ h1{margin:4px 0 2px;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;backgroun
   <button class="mcard" id="goMem"><div><h2>Nivo 20 · Memorija</h2><p>Spoji pojam i njegovo značenje. Što manje poteza, to više bodova.</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goRn"><div><h2>Bonus · Trči za islam</h2><p>Trči kroz pustinju te pored Kabe u Mekki i Poslanikove džamije u Medini. Skupljaj hurme! Prevuci prstom lijevo, desno, gore ili dolje.</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goDv"><div><h2>Bonus · Hamza trči 3D</h2><p>Trči iz perspektive iza leđa, skači preko rupa i šiljaka i skupljaj dragulje. 5 nivoa.</p></div><span class="go">Igraj →</span></button>
+  <button class="mcard" id="goMn"><div><h2>Bonus · Rudar</h2><p>Buši zemlju i otkrij sva polja. Ispod je skrivena slika s ajetom ili hadisom.</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goMil"><div><h2>Nivo 14 · Milioner</h2><p>15 pitanja, tri pomoći i dvije sigurne tačke. Dođi do 1.000.000!</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goAsoc"><div><h2>Nivo 15 · Asocijacije</h2><p>Otvaraj polja, pogađaj rješenja kolona i na kraju konačno rješenje.</p></div><span class="go">Igraj →</span></button>
   <button class="mcard" id="goMaze"><div><h2>Nivo 16 · Lavirint</h2><p>Nađi izlaz što brže, s najmanje koraka.</p></div><span class="go">Igraj →</span></button>
@@ -268,6 +269,16 @@ h1{margin:4px 0 2px;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;backgroun
 <canvas id="dvC" width="360" height="520" style="width:100%;max-width:420px;margin:6px auto;display:block;border-radius:14px;touch-action:none;background:#7ec8ff"></canvas>
 <p class="gmsg" id="dvMsg">Dodir = skok · prevuci lijevo/desno = promjena staze</p>
 <div class="nextrow"><button class="btn gold" id="dvGo">Počni nivo 1</button></div>
+</section>
+
+<section id="mns" class="screen" hidden>
+<div class="bar"><button class="btn sm" id="mnMenu">← Meni</button><div class="info" id="mnInfo">Rudar</div><span></span></div>
+<canvas id="mnC" width="360" height="470" style="width:100%;max-width:420px;margin:6px auto;display:block;border-radius:14px;touch-action:none;background:#1b1209"></canvas>
+<div id="mnPad" style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:4px 0">
+<span></span><button class="btn sm" id="mnU">▲</button><span></span><button class="btn sm" id="mnL">◀</button><button class="btn sm" id="mnD">▼</button><button class="btn sm" id="mnR">▶</button></div>
+<div id="mnCard" hidden style="background:rgba(10,60,40,.92);border:2px solid #d4af37;border-radius:14px;padding:12px;text-align:center;margin:6px 0"><div id="mnAr" style="font-size:24px;line-height:1.6;direction:rtl;color:#ffe9a8"></div><div id="mnBs" style="margin-top:6px"></div><div id="mnSrc" style="margin-top:4px;font-size:13px;color:#d4af37"></div></div>
+<p class="gmsg" id="mnMsg">Prevuci prstom ili koristi strelice. Svako novo polje troši gorivo.</p>
+<div class="nextrow"><button class="btn gold" id="mnGo">Počni kopanje</button></div>
 </section>
 </main>
 
@@ -1191,8 +1202,102 @@ $('#dvMenu').onclick=function(){DV.run=false;cancelAnimationFrame(raf);goMenu()}
 $('#goDv').onclick=function(){ac();lvl=Math.min(maxLvl(),5);show('dvs');reset();draw();$('#dvGo').hidden=false;$('#dvGo').textContent='Počni nivo '+lvl};
 })();
 
+/* ---------- RUDAR ---------- */
+var MN={on:false};
+function sayTekbir(){
+  if(!ST.voice)return;
+  try{if(window.AndroidTTS&&window.AndroidTTS.speakTekbir){window.AndroidTTS.speakTekbir();return}}catch(e){}
+  try{if(window.speechSynthesis){window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance('Allahu ekber, Allahu ekber, la ilahe illallah'),vs=window.speechSynthesis.getVoices(),v=vs.filter(function(x){return /^(bs|hr|sr)/i.test(x.lang)})[0];
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;window.speechSynthesis.speak(u)}}catch(e){}
+}
+(function(){
+var cv=$('#mnC'),cx=cv.getContext('2d'),COLS=7,ROWS=9,CS=48,OX=12,OY=38,W=360,H=470;
+var g,fuel,score,pr,pc,face,over,cur;
+var SAY=[
+ {ar:'قُلْ هُوَ اللَّهُ أَحَدٌ',bs:'Reci: „On je Allah, Jedan!“',src:'Kur\'an, sura El-Ihlas, 1. ajet'},
+ {ar:'إِنَّ مَعَ الْعُسْرِ يُسْرًا',bs:'Zaista, uz tegobu ide olakšanje.',src:'Kur\'an, sura El-Inširah, 6. ajet'},
+ {ar:'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',bs:'Najbolji među vama je onaj ko nauči Kur\'an i druge ga poduči.',src:'Hadis, bilježi Buharija'},
+ {ar:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',bs:'Djela se cijene prema namjerama.',src:'Hadis, bilježe Buharija i Muslim'}];
+function init(){
+  g=[];for(var r=0;r<ROWS;r++){g[r]=[];for(var c=0;c<COLS;c++){var x=Math.random();g[r][c]={t:x<.16?1:(x<.26?2:(x<.32?3:0)),d:false}}}
+  pr=0;pc=3;g[0][3]={t:0,d:true};fuel=110;score=0;face=2;over=false;cur=SAY[Math.floor(Math.random()*SAY.length)];
+  $('#mnCard').hidden=true;
+}
+function dugAll(){for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++)if(!g[r][c].d)return false;return true}
+function scene(){ // skrivena slika ispod zemlje
+  var x0=OX,y0=OY,w=COLS*CS,h=ROWS*CS;
+  var gr=cx.createLinearGradient(0,y0,0,y0+h);gr.addColorStop(0,'#0d3b66');gr.addColorStop(1,'#041e3a');cx.fillStyle=gr;cx.fillRect(x0,y0,w,h);
+  cx.fillStyle='#ffe9a8';for(var i=0;i<26;i++){cx.fillRect(x0+(i*97)%w,y0+(i*53)%(h*.55),2,2)}
+  cx.fillStyle='#f4e4a0';cx.beginPath();cx.arc(x0+250,y0+85,34,0,7);cx.fill();cx.fillStyle='#0d3b66';cx.beginPath();cx.arc(x0+264,y0+78,30,0,7);cx.fill();
+  cx.fillStyle='#ffd24a';var sx=x0+232,sy=y0+112;cx.beginPath();for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,rr=k%2?5:11;cx.lineTo(sx+rr*Math.cos(a),sy+rr*Math.sin(a))}cx.fill();
+  // dzamija
+  var mx=x0+w/2,by=y0+h-60;
+  cx.fillStyle='#e8dcc0';cx.fillRect(mx-90,by-70,180,70);
+  cx.fillStyle='#0a8a5a';cx.beginPath();cx.arc(mx,by-70,52,Math.PI,0);cx.fill();
+  cx.fillStyle='#ffd24a';cx.fillRect(mx-2,by-132,4,14);cx.beginPath();cx.arc(mx,by-136,5,0,7);cx.fill();
+  [-120,120].forEach(function(d){cx.fillStyle='#e8dcc0';cx.fillRect(mx+d-9,by-150,18,150);cx.fillStyle='#0a8a5a';cx.beginPath();cx.moveTo(mx+d-12,by-150);cx.lineTo(mx+d,by-185);cx.lineTo(mx+d+12,by-150);cx.fill();cx.fillStyle='#ffd24a';cx.fillRect(mx+d-9,by-110,18,5)});
+  cx.fillStyle='#0d6b4a';cx.fillRect(mx-18,by-40,36,40);cx.fillStyle='#1a1a1a';cx.beginPath();cx.arc(mx,by-40,18,Math.PI,0);cx.fill();cx.fillRect(mx-18,by-40,36,40);
+  cx.fillStyle='#3d7a3a';cx.fillRect(x0,y0+h-14,w,14);
+  cx.strokeStyle='#d4af37';cx.lineWidth=4;cx.strokeRect(x0+2,y0+2,w-4,h-4);
+}
+function draw(){
+  cx.fillStyle='#1b1209';cx.fillRect(0,0,W,H);
+  scene();
+  for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+    var q=g[r][c],x=OX+c*CS,y=OY+r*CS;
+    if(q.d){ if(q.t===2){q.t=0;} continue}
+    cx.fillStyle=q.t===1?'#7d7d85':'#8b5a2b';cx.fillRect(x,y,CS,CS);
+    cx.fillStyle=q.t===1?'#62626a':'#6e4520';
+    cx.fillRect(x+6,y+8,10,6);cx.fillRect(x+26,y+28,12,7);cx.fillRect(x+30,y+10,6,6);
+    cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,CS-1,CS-1);
+    if(q.t===1){cx.strokeStyle='#4a4a52';cx.beginPath();cx.moveTo(x+8,y+40);cx.lineTo(x+22,y+22);cx.lineTo(x+16,y+10);cx.stroke()}
+    if(q.t===2){cx.fillStyle='#33e0ff';cx.beginPath();cx.moveTo(x+24,y+12);cx.lineTo(x+34,y+24);cx.lineTo(x+24,y+36);cx.lineTo(x+14,y+24);cx.fill()}
+    if(q.t===3){cx.fillStyle='#d33';cx.fillRect(x+14,y+14,20,22);cx.fillStyle='#fff';cx.font='bold 12px Arial';cx.textAlign='center';cx.fillText('G',x+24,y+30)}
+  }
+  // igrac
+  var px=OX+pc*CS,py=OY+pr*CS;
+  cx.save();cx.translate(px+CS/2,py+CS/2);cx.rotate([-Math.PI/2,0,Math.PI/2,Math.PI][[0,1,2,3].indexOf(face)]||0);
+  cx.fillStyle='#ffcc00';cx.fillRect(-14,-12,22,24);cx.fillStyle='#444';cx.fillRect(-14,-14,22,5);cx.fillRect(-14,9,22,5);
+  cx.fillStyle='#c0c0c8';cx.beginPath();cx.moveTo(8,-11);cx.lineTo(22,0);cx.lineTo(8,11);cx.fill();cx.restore();
+  cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(0,0,W,32);cx.fillStyle='#fff';cx.font='bold 15px Arial';cx.textAlign='left';
+  cx.fillText('⛽ '+fuel,10,22);cx.textAlign='center';var n=0;g.forEach(function(rw){rw.forEach(function(q){if(q.d)n++})});cx.fillText('Otkriveno '+Math.round(n/(ROWS*COLS)*100)+'%',W/2,22);cx.textAlign='right';cx.fillText('💎 '+score,W-10,22);
+}
+function step(dr,dc){
+  if(!MN.on||over)return;
+  face=dc<0?0:dr<0?1:dc>0?2:3; // 0 lijevo,1 gore,2 desno,3 dolje
+  var nr=pr+dr,nc=pc+dc;if(nr<0||nc<0||nr>=ROWS||nc>=COLS){draw();return}
+  var q=g[nr][nc];
+  if(!q.d){var cost=q.t===1?2:1;if(fuel<cost){fuel=0;draw();return fail()}fuel-=cost;
+    if(q.t===2){score+=10;sfxOk()}if(q.t===3)fuel+=20;q.d=true;q.t=0}
+  pr=nr;pc=nc;draw();
+  if(dugAll())return win();
+  if(fuel<=0)fail();
+}
+function fail(){over=true;$('#mnMsg').textContent='Nestalo je goriva. Pokušaj ponovo!';$('#mnGo').textContent='Ponovi';$('#mnGo').hidden=false;sfxBad()}
+function win(){
+  over=true;draw();sfxOk();
+  $('#mnAr').textContent=cur.ar;$('#mnBs').textContent=cur.bs;$('#mnSrc').textContent=cur.src;$('#mnCard').hidden=false;
+  $('#mnMsg').textContent='Sva polja su otkrivena! Bodovi: '+(score+fuel);$('#mnGo').textContent='Igraj ponovo';$('#mnGo').hidden=false;
+  setTimeout(sayTekbir,500);
+}
+function go(){ac();init();draw();MN.on=true;$('#mnGo').hidden=true;$('#mnMsg').textContent='Prevuci prstom ili koristi strelice. Svako novo polje troši gorivo.'}
+var sx,sy;
+cv.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;e.preventDefault()},{passive:false});
+cv.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<14&&Math.abs(dy)<14){var b=cv.getBoundingClientRect(),k=W/b.width,cx2=(t.clientX-b.left)*k,cy=(t.clientY-b.top)*k,c=Math.floor((cx2-OX)/CS),r=Math.floor((cy-OY)/CS);
+    if(Math.abs(c-pc)+Math.abs(r-pr)===1)step(r-pr,c-pc);return}
+  if(Math.abs(dx)>Math.abs(dy))step(0,dx>0?1:-1);else step(dy>0?1:-1,0);e.preventDefault()},{passive:false});
+document.addEventListener('keydown',function(e){if(!MN.on)return;var m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(m){step(m[0],m[1]);e.preventDefault()}});
+$('#mnU').onclick=function(){step(-1,0)};$('#mnD').onclick=function(){step(1,0)};$('#mnL').onclick=function(){step(0,-1)};$('#mnR').onclick=function(){step(0,1)};
+$('#mnGo').onclick=go;
+$('#mnMenu').onclick=function(){MN.on=false;try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}goMenu()};
+$('#goMn').onclick=function(){ac();show('mns');init();draw();MN.on=false;$('#mnGo').hidden=false;$('#mnGo').textContent='Počni kopanje'};
+window.__mn={step:step,g:function(){return g},fuel:function(){return fuel},on:function(){MN.on=true;over=false}};
+})();
+
 /* ---------- navigacija ---------- */
-function goMenu(){RN.run=false;DV.run=false;clearInterval(MZ.timer);clearInterval(SL.timer);clearInterval(MB.timer);if(Q2)clearInterval(Q2.timer);bestLine();show('menu')}
+function goMenu(){RN.run=false;DV.run=false;MN.on=false;clearInterval(MZ.timer);clearInterval(SL.timer);clearInterval(MB.timer);if(Q2)clearInterval(Q2.timer);bestLine();show('menu')}
 $('#goMil').onclick=function(){ac();startMil()};
 $('#goGr').onclick=function(){ac();grOpen()};
 $('#goMem').onclick=function(){ac();show('memo');meStart()};
