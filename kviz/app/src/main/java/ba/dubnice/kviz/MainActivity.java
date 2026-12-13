@@ -23,7 +23,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        String js = "(function(){var g=document.getElementById('game');"
+        String js = "(function(){var q=document.getElementById('gqs');"
+                + "if(q&&!q.hidden){document.getElementById('gqBack').click();return true}"
+                + "var r=document.getElementById('grd');"
+                + "if(r&&!r.hidden){document.getElementById('grBack').click();return true}"
+                + "var g=document.getElementById('game');"
                 + "if(g&&!g.hidden){document.getElementById('quit').click();return true}"
                 + "var e=document.getElementById('end');"
                 + "if(e&&!e.hidden){document.getElementById('toMenu').click();return true}"
