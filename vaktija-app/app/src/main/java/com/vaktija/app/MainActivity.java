@@ -39,9 +39,13 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = cb;
-                Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                boolean audio = false;
+                for (String t : p.getAcceptTypes()) {
+                    if (t != null && t.startsWith("audio")) audio = true;
+                }
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(audio ? "audio/*" : "image/*");
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Odaberi sliku"), 1);
+                    startActivityForResult(Intent.createChooser(i, audio ? "Odaberi melodiju" : "Odaberi sliku"), 1);
                 } catch (Exception e) {
                     fileCallback = null;
                     return false;
@@ -91,7 +95,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     public void onBackPressed() {
         web.evaluateJavascript(
-                "(function(){var k=document.getElementById('kor');if(k&&k.classList.contains('on')){k.classList.remove('on');return 1}"
+                "(function(){var d=document.getElementById('dat');if(d&&d.classList.contains('on')){d.classList.remove('on');return 1}var k=document.getElementById('kor');if(k&&k.classList.contains('on')){k.classList.remove('on');return 1}"
                         + "var s=document.getElementById('set');if(s.classList.contains('on')){document.getElementById('close').click();return 1}return 0})()",
                 r -> {
                     if (!"1".equals(r)) finish();
