@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.vaktija.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.vaktija.app'
+        minSdk 24
+        targetSdk 33
+        versionCode 12
+        versionName '10.0'
+    }
+    lint { checkReleaseBuilds false }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
