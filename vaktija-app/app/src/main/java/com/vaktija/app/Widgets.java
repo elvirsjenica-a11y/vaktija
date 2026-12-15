@@ -33,6 +33,9 @@ public final class Widgets {
     public static class An5 extends Base {}
     public static class An6 extends Base {}
     public static class An7 extends Base {}
+    public static class An8 extends Base {}
+    public static class An9 extends Base {}
+    public static class An10 extends Base {}
 
 
     static void updateAll(Context c, Data d) {
@@ -53,6 +56,9 @@ public final class Widgets {
         analog(c, d, An5.class, R.layout.a5);
         analog(c, d, An6.class, R.layout.a6);
         analog(c, d, An7.class, R.layout.a7);
+        analog(c, d, An8.class, R.layout.a8);
+        analog(c, d, An9.class, R.layout.a9);
+        analog(c, d, An10.class, R.layout.a10);
     }
 
     private static void analog(Context c, Data d, Class<?> type, int layout) {
