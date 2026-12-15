@@ -18,6 +18,7 @@ final class Data {
 
     int bg = 0xfff5f1ea, tx = 0xff4a2418, acc = 0xffc0714b, act = 0xfff1dccf;
     boolean notify = true;
+    String tz = "device";
     List<Vakat> today = new ArrayList<>();
     Vakat next;
     String date = "";
@@ -36,6 +37,7 @@ final class Data {
             d.act = color(o, "act", d.act);
             d.notify = o.optBoolean("notify", true);
             String zone = o.optString("tz", "device");
+            d.tz = zone;
             TimeZone tz = zone.equals("device") ? TimeZone.getDefault() : TimeZone.getTimeZone(zone);
             JSONObject days = o.getJSONObject("days");
             long now = System.currentTimeMillis();

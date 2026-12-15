@@ -21,6 +21,11 @@ public final class Widgets {
     public static class Kvadrat extends Base {}
     public static class Srednji extends Base {}
     public static class Veliki extends Base {}
+    public static class Sat1 extends Base {}
+    public static class Sat2 extends Base {}
+    public static class Sat3 extends Base {}
+    public static class Sat4 extends Base {}
+    public static class Sat5 extends Base {}
 
     static void updateAll(Context c, Data d) {
         update(c, d, Mali.class, R.layout.w1);
@@ -28,6 +33,28 @@ public final class Widgets {
         update(c, d, Kvadrat.class, R.layout.w3);
         update(c, d, Srednji.class, R.layout.w4);
         update(c, d, Veliki.class, R.layout.w5);
+        clock(c, d, Sat1.class, R.layout.c1);
+        clock(c, d, Sat2.class, R.layout.c2);
+        clock(c, d, Sat3.class, R.layout.c3);
+        clock(c, d, Sat4.class, R.layout.c4);
+        clock(c, d, Sat5.class, R.layout.c5);
+    }
+
+    private static void clock(Context c, Data d, Class<?> type, int layout) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        if (m == null) return;
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, type));
+        if (ids.length == 0) return;
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+        v.setInt(R.id.bg, "setColorFilter", d.bg);
+        v.setOnClickPendingIntent(R.id.root, Tick.open(c));
+        v.setTextColor(R.id.clk, d.tx);
+        if (!d.tz.equals("device")) v.setString(R.id.clk, "setTimeZone", d.tz);
+        if (layout != R.layout.c1 && layout != R.layout.c2) {
+            v.setTextColor(R.id.dt, d.acc);
+            if (!d.tz.equals("device")) v.setString(R.id.dt, "setTimeZone", d.tz);
+        }
+        m.updateAppWidget(ids, v);
     }
 
     private static void update(Context c, Data d, Class<?> type, int layout) {

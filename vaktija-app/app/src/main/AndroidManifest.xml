@@ -55,5 +55,25 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w5" />
         </receiver>
+        <receiver android:name=".Widgets$Sat1" android:exported="false" android:label="Sat 2×1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/c1" />
+        </receiver>
+        <receiver android:name=".Widgets$Sat2" android:exported="false" android:label="Sat 4×1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/c2" />
+        </receiver>
+        <receiver android:name=".Widgets$Sat3" android:exported="false" android:label="Sat 2×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/c3" />
+        </receiver>
+        <receiver android:name=".Widgets$Sat4" android:exported="false" android:label="Sat 4×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/c4" />
+        </receiver>
+        <receiver android:name=".Widgets$Sat5" android:exported="false" android:label="Sat 4×4">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/c5" />
+        </receiver>
     </application>
 </manifest>

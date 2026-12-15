@@ -95,7 +95,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     public void onBackPressed() {
         web.evaluateJavascript(
-                "(function(){var d=document.getElementById('dat');if(d&&d.classList.contains('on')){d.classList.remove('on');return 1}var k=document.getElementById('kor');if(k&&k.classList.contains('on')){k.classList.remove('on');return 1}"
+                "(function(){var e=document.getElementById('edone');if(document.body.classList.contains('edit')){e.click();return 1}var d=document.getElementById('dat');if(d&&d.classList.contains('on')){d.classList.remove('on');return 1}var k=document.getElementById('kor');if(k&&k.classList.contains('on')){k.classList.remove('on');return 1}"
                         + "var s=document.getElementById('set');if(s.classList.contains('on')){document.getElementById('close').click();return 1}return 0})()",
                 r -> {
                     if (!"1".equals(r)) finish();
