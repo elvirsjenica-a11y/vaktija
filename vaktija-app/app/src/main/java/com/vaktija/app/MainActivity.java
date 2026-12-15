@@ -14,6 +14,16 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.hardware.GeomagneticField;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Looper;
+import android.view.Surface;
 import java.util.Locale;
 
 public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
@@ -21,6 +31,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private TextToSpeech tts;
     private boolean ttsReady;
     private ValueCallback<Uri[]> fileCallback;
+    private final Qibla qibla = new Qibla();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -55,6 +66,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         });
         web.addJavascriptInterface(new Bridge(), "AndroidTTS");
         web.addJavascriptInterface(new Vakat(), "AndroidVakat");
+        web.addJavascriptInterface(qibla, "AndroidQibla");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         tts = new TextToSpeech(this, this);
@@ -67,6 +79,13 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     @Override
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == 3) {
+            boolean ok = false;
+            for (int g : r) ok |= g == 0;
+            if (ok) qibla.fetch();
+            else js("nLoc(null)");
+            return;
+        }
         Tick.refresh(this);
     }
 
@@ -102,6 +121,16 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     @Override
+    protected void onPause() {
+        qibla.stop();
+        super.onPause();
+    }
+
+    private void js(String code) {
+        runOnUiThread(() -> web.evaluateJavascript("try{" + code + "}catch(e){}", null));
+    }
+
+    @Override
     protected void onDestroy() {
         if (tts != null) tts.shutdown();
         web.destroy();
@@ -130,5 +159,128 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             Data.save(MainActivity.this, json);
             runOnUiThread(() -> Tick.refresh(getApplicationContext()));
         }
+    }
+
+    /** Location and compass for the qibla view. */
+    class Qibla implements SensorEventListener {
+        private float declination;
+        private long last;
+        private boolean running;
+
+        @JavascriptInterface
+        public void requestLocation() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 23
+                        && checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") != 0
+                        && checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != 0) {
+                    requestPermissions(new String[] {"android.permission.ACCESS_FINE_LOCATION",
+                            "android.permission.ACCESS_COARSE_LOCATION"}, 3);
+                } else {
+                    fetch();
+                }
+            });
+        }
+
+        void fetch() {
+            LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+            Location best = null;
+            boolean any = false;
+            try {
+                for (String p : lm.getProviders(true)) {
+                    any = true;
+                    Location l = lm.getLastKnownLocation(p);
+                    if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                }
+                if (best != null) deliver(best, false);
+                for (String p : lm.getProviders(true)) {
+                    if (p.equals(LocationManager.PASSIVE_PROVIDER)) continue;
+                    lm.requestSingleUpdate(p, new LocationListener() {
+                        @Override
+                        public void onLocationChanged(Location l) {
+                            deliver(l, true);
+                        }
+
+                        @Override
+                        public void onStatusChanged(String s, int i, Bundle b) {}
+
+                        @Override
+                        public void onProviderEnabled(String s) {}
+
+                        @Override
+                        public void onProviderDisabled(String s) {}
+                    }, Looper.getMainLooper());
+                }
+            } catch (SecurityException | IllegalArgumentException e) {
+                any = best != null;
+            }
+            if (!any && best == null) js("nLoc(null)");
+        }
+
+        private void deliver(Location l, boolean fresh) {
+            declination = new GeomagneticField((float) l.getLatitude(), (float) l.getLongitude(),
+                    (float) l.getAltitude(), System.currentTimeMillis()).getDeclination();
+            js("nLoc(" + l.getLatitude() + "," + l.getLongitude() + "," + l.getAccuracy() + "," + fresh + ")");
+        }
+
+        @JavascriptInterface
+        public void startCompass() {
+            runOnUiThread(() -> {
+                SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+                Sensor s = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+                if (s != null && !running) {
+                    running = sm.registerListener(this, s, SensorManager.SENSOR_DELAY_UI);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopCompass() {
+            runOnUiThread(this::stop);
+        }
+
+        void stop() {
+            SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+            if (sm != null && running) sm.unregisterListener(this);
+            running = false;
+        }
+
+        @Override
+        public void onSensorChanged(SensorEvent e) {
+            long now = System.currentTimeMillis();
+            if (now - last < 80) return;
+            last = now;
+            float[] r = new float[9];
+            float[] o = new float[9];
+            SensorManager.getRotationMatrixFromVector(r, e.values);
+            int ax;
+            int ay;
+            if (Math.abs(r[8]) < 0.6f) {
+                ax = SensorManager.AXIS_X;
+                ay = SensorManager.AXIS_Z;
+            } else {
+                int rot = getWindowManager().getDefaultDisplay().getRotation();
+                if (rot == Surface.ROTATION_90) {
+                    ax = SensorManager.AXIS_Y;
+                    ay = SensorManager.AXIS_MINUS_X;
+                } else if (rot == Surface.ROTATION_180) {
+                    ax = SensorManager.AXIS_MINUS_X;
+                    ay = SensorManager.AXIS_MINUS_Y;
+                } else if (rot == Surface.ROTATION_270) {
+                    ax = SensorManager.AXIS_MINUS_Y;
+                    ay = SensorManager.AXIS_X;
+                } else {
+                    ax = SensorManager.AXIS_X;
+                    ay = SensorManager.AXIS_Y;
+                }
+            }
+            SensorManager.remapCoordinateSystem(r, ax, ay, o);
+            float[] v = new float[3];
+            SensorManager.getOrientation(o, v);
+            double h = (Math.toDegrees(v[0]) + declination + 360) % 360;
+            js("nHead(" + h + ")");
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor s, int a) {}
     }
 }
