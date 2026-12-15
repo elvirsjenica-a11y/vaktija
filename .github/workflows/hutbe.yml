@@ -1,0 +1,32 @@
+name: Hutbe ljuska
+on:
+  push:
+    branches: [hutbe-ljuska]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug
+      - name: Objavi ljusku i alate za potpis
+        run: |
+          mkdir out
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/34.* | tail -1)
+          cp app/build/outputs/apk/debug/app-debug.apk out/ljuska.apk
+          cp "$BT/lib/apksigner.jar" out/
+          cp "$BT/zipalign" out/
+          mkdir out/lib64 && cp "$BT"/lib64/libc++.so out/lib64/ || true
+          cd out
+          git init -q -b hutbe-apk
+          git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Ljuska Hutbe"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hutbe-apk

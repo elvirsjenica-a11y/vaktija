@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ba.dubnice.hutbe'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ba.dubnice.hutbe'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+}
