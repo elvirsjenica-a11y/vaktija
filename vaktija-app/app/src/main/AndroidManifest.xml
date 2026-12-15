@@ -75,5 +75,33 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/c5" />
         </receiver>
+        <receiver android:name=".Widgets$An1" android:exported="false" android:label="Analogni: Klasični 2×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/a1" />
+        </receiver>
+        <receiver android:name=".Widgets$An2" android:exported="false" android:label="Analogni: Kvadrat 2×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/a2" />
+        </receiver>
+        <receiver android:name=".Widgets$An3" android:exported="false" android:label="Analogni: Zvijezda 3×3">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/a3" />
+        </receiver>
+        <receiver android:name=".Widgets$An4" android:exported="false" android:label="Analogni: Luk 3×3">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/a4" />
+        </receiver>
+        <receiver android:name=".Widgets$An5" android:exported="false" android:label="Analogni: Tačke 4×4">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/a5" />
+        </receiver>
+        <receiver android:name=".Widgets$An6" android:exported="false" android:label="Analogni: Zlatni prsten 2×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/a6" />
+        </receiver>
+        <receiver android:name=".Widgets$An7" android:exported="false" android:label="Analogni: Šestougao 4×4">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/a7" />
+        </receiver>
     </application>
 </manifest>

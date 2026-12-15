@@ -26,6 +26,14 @@ public final class Widgets {
     public static class Sat3 extends Base {}
     public static class Sat4 extends Base {}
     public static class Sat5 extends Base {}
+    public static class An1 extends Base {}
+    public static class An2 extends Base {}
+    public static class An3 extends Base {}
+    public static class An4 extends Base {}
+    public static class An5 extends Base {}
+    public static class An6 extends Base {}
+    public static class An7 extends Base {}
+
 
     static void updateAll(Context c, Data d) {
         update(c, d, Mali.class, R.layout.w1);
@@ -38,6 +46,24 @@ public final class Widgets {
         clock(c, d, Sat3.class, R.layout.c3);
         clock(c, d, Sat4.class, R.layout.c4);
         clock(c, d, Sat5.class, R.layout.c5);
+        analog(c, d, An1.class, R.layout.a1);
+        analog(c, d, An2.class, R.layout.a2);
+        analog(c, d, An3.class, R.layout.a3);
+        analog(c, d, An4.class, R.layout.a4);
+        analog(c, d, An5.class, R.layout.a5);
+        analog(c, d, An6.class, R.layout.a6);
+        analog(c, d, An7.class, R.layout.a7);
+    }
+
+    private static void analog(Context c, Data d, Class<?> type, int layout) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        if (m == null) return;
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, type));
+        if (ids.length == 0) return;
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+        if (!d.tz.equals("device")) v.setString(R.id.ac, "setTimeZone", d.tz);
+        v.setOnClickPendingIntent(R.id.ac, Tick.open(c));
+        m.updateAppWidget(ids, v);
     }
 
     private static void clock(Context c, Data d, Class<?> type, int layout) {
