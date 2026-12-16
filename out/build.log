@@ -4,6 +4,9 @@ SAMPLE 9 بَر[o[َا]ٓءَ[a:5448[ةٌ م]ِّنَ [h:321[ٱ]للَّهِ و�
 SAMPLE 67 تَبَ[n[ـٰ]رَكَ [h:9556[ٱ]لَّذِى بِيَدِهِ [h:13755[ٱ]لْمُلْكُ وَهُوَ عَلَىٰ كُلِّ ش[f:81[َى | Uzvišen je Onaj u čijoj je ruc
 SAMPLE 95 وَ[h:9999[ٱ][l[ل]تِّينِ وَ[h:14553[ٱ][l[ل]زَّيْت[p[ُو]نِ | Tako mi smokve i masline,
 SAMPLE 114 قُلْ أَعُوذُ بِرَبِّ [h:14683[ٱ][l[ل][g[نّ][p[َا]سِ | Reci: "Tražim zaštitu Gospodar
+FONT ok Sehereza
+FONT ok Latif
+FONT ok Nash
 quran ok 6236
 AUDIO 200 audio/mpeg https://server8.mp3quran.net/afs/001.mp3
 AUDIO 200 audio/mpeg https://server8.mp3quran.net/afs/114.mp3
@@ -21,6 +24,9 @@ SAMPLE 9 بَر[o[َا]ٓءَ[a:5448[ةٌ م]ِّنَ [h:321[ٱ]للَّهِ و�
 SAMPLE 67 تَبَ[n[ـٰ]رَكَ [h:9556[ٱ]لَّذِى بِيَدِهِ [h:13755[ٱ]لْمُلْكُ وَهُوَ عَلَىٰ كُلِّ ش[f:81[َى | Uzvišen je Onaj u čijoj je ruc
 SAMPLE 95 وَ[h:9999[ٱ][l[ل]تِّينِ وَ[h:14553[ٱ][l[ل]زَّيْت[p[ُو]نِ | Tako mi smokve i masline,
 SAMPLE 114 قُلْ أَعُوذُ بِرَبِّ [h:14683[ٱ][l[ل][g[نّ][p[َا]سِ | Reci: "Tražim zaštitu Gospodar
+FONT ok Sehereza
+FONT ok Latif
+FONT ok Nash
 quran ok 6236
 AUDIO 200 audio/mpeg https://server8.mp3quran.net/afs/001.mp3
 AUDIO 200 audio/mpeg https://server8.mp3quran.net/afs/114.mp3
@@ -55,15 +61,18 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:processReleaseManifest
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
-> Task :app:processReleaseManifestForPackage
 > Task :app:mergeReleaseArtProfile
+> Task :app:processReleaseManifestForPackage
 > Task :app:mergeExtDexRelease
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
-> Task :app:processReleaseResources
 > Task :app:extractReleaseVersionControlInfo
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :app:processReleaseResources
+> Task :app:collectReleaseDependencies
+> Task :app:mergeReleaseJavaResource
 > Task :app:compressReleaseAssets
 
 > Task :app:compileReleaseJavaWithJavac
@@ -71,20 +80,17 @@ Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :app:dexBuilderRelease
-> Task :app:processReleaseJavaRes NO-SOURCE
 > Task :app:mergeReleaseGlobalSynthetics
-> Task :app:collectReleaseDependencies
-> Task :app:mergeReleaseJavaResource
 > Task :app:sdkReleaseDependencyData
 > Task :app:writeReleaseAppMetadata
-> Task :app:mergeDexRelease
 > Task :app:writeReleaseSigningConfigVersions
-> Task :app:compileReleaseArtProfile
 > Task :app:optimizeReleaseResources
+> Task :app:mergeDexRelease
+> Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797448344187.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797448910736.json
 
-BUILD SUCCESSFUL in 14s
+BUILD SUCCESSFUL in 19s
 37 actionable tasks: 37 executed
