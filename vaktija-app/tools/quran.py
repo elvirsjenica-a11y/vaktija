@@ -47,6 +47,10 @@ assert total == 6236 and index[-1][3] == 604, (total, index[-1])
 with open(A + '/q/index.js', 'w', encoding='utf-8') as f:
     f.write('window.QI=' + json.dumps(index, ensure_ascii=False, separators=(',', ':')))
 open(A + '/fonts/AmiriQuran.ttf', 'wb').write(get('https://raw.githubusercontent.com/google/fonts/main/ofl/amiriquran/AmiriQuran-Regular.ttf'))
+for name, path in [('Sehereza', 'scheherazadenew/ScheherazadeNew-Regular.ttf'), ('Latif', 'lateef/Lateef-Regular.ttf'),
+                   ('Nash', 'notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf')]:
+    open(f'{A}/fonts/{name}.ttf', 'wb').write(get('https://raw.githubusercontent.com/google/fonts/main/ofl/' + path))
+    print('FONT ok', name)
 print('quran ok', total)
 
 # report whether the audio addresses used by the app answer

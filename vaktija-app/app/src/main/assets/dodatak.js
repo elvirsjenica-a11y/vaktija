@@ -300,8 +300,7 @@ function playPage(from){
   const list=ayOnPage.map(([s,a])=>ayItem(s,a));
   list.done=async()=>{if(qp.classList.contains('on')&&page<604){await go(page+1);playPage()}};
   queueStart(list,i)}
-const fs=d=>{cfg.qfs=Math.max(18,Math.min(64,(cfg.qfs||(innerWidth>900?44:26))+d));keep();document.body.style.setProperty('--qfs',cfg.qfs+'px')};
-if(cfg.qfs)document.body.style.setProperty('--qfs',cfg.qfs+'px');else if(Math.max(innerWidth,innerHeight)>1200)document.body.style.setProperty('--qfs','36px');
+const fs=d=>{cfg.qfs=Math.max(18,Math.min(72,fsNow()+d));keep();qApply()};
 $('qX').onclick=()=>shut(qp);
 $('qLs').onclick=index;
 $('qTr').onclick=()=>{cfg.qtr=!cfg.qtr;keep();plStop();go(page)};
@@ -328,6 +327,56 @@ async function mulk(){
   au.pause();show(mp)}
 mp.insertAdjacentHTML('beforeend','<div class="ctl"></div>');
 mp.onShut=plStop;
+
+/* ================= PODEŠAVANJE KUR'ANA ================= */
+const QF=[['AmiriQ','Mushaf (Amiri Quran)'],['Amiri','Amiri'],['Sehereza','Šeherzada'],['Latif','Latif'],['Nash','Noto Nash']];
+const QCOL=['','#000000','#1d1a14','#5d4037','#8a6a12','#0b5d3b','#0d47a1','#4a148c','#880e4f','#b71c1c','#e65100','#00695c','#ffffff','#f5e6b8','#d4af37','#a5d6a7'];
+const QBG=[['Krem','#fbf5e6','#1d1a14','#f0e6cc','#d9caa3','#8a6a12'],['Bijela','#ffffff','#111111','#f1f1f1','#d6d6d6','#7a5c00'],['Pergament','#f1e2bf','#2b1d0c','#e6d3a8','#c7ad74','#7a4f0c'],
+ ['Zelena','#e8f3e6','#12301c','#d7e9d4','#aecdaa','#2e6b34'],['Plava','#eaf2fb','#10243d','#d9e6f5','#b3c9e2','#255a96'],['Tamna','#14181c','#ece7da','#222930','#39434d','#d9b45a'],['Crna','#000000','#f5efdc','#151515','#333333','#d4af37']];
+const qst=()=>cfg.qst||(cfg.qst={ws:0,lh:2.3,col:'',ff:0,bold:false,shadow:false,ly:'',num:'',bg:0,tj:true,ts:0});
+const fsNow=()=>cfg.qfs||(Math.max(innerWidth,innerHeight)>1200?36:26);
+function qApply(){
+  const o=qst(),r=document.body.style,g=QBG[o.bg]||QBG[0];
+  r.setProperty('--qfs',fsNow()+'px');r.setProperty('--qts',(o.ts||Math.round(fsNow()*.66))+'px');
+  r.setProperty('--qws',o.ws+'px');r.setProperty('--qlh',o.lh);r.setProperty('--qff',(QF[o.ff]||QF[0])[0]);
+  document.querySelectorAll('.qr').forEach(d=>{
+    [['background',g[1]],['--paper',g[1]],['color',g[2]],['--tx',g[2]],['--card',g[3]],['--line',g[4]],['--acc',g[5]]].forEach(([k,v])=>d.style.setProperty(k,v,'important'));
+    d.style.setProperty('--qcol',o.col||g[2]);
+    d.classList.toggle('qb',!!o.bold);d.classList.toggle('qdark',o.bg>=5);d.classList.toggle('qs',!!o.shadow);d.classList.toggle('notj',!o.tj);
+    d.classList.toggle('ly-line',o.ly==='line');d.classList.toggle('ly-box',o.ly==='box');
+    d.classList.toggle('num-br',o.num==='br');d.classList.toggle('num-full',o.num==='full')})}
+const sp=panel('xQs','Podešavanje Kur’ana');
+function setBuild(){
+  const o=qst(),b=body(sp),y=sp.querySelector('.bd').scrollTop,ts=o.ts||Math.round(fsNow()*.66);
+  const opt=(a,v,cur,l,st)=>`<button data-${a}="${v}" class="${String(cur)===String(v)?'on':''}" style="${st||''}">${l}</button>`;
+  const range=(id,l,min,max,step,v,unit)=>`<h4>${l}: <span id="${id}v">${v}${unit}</span></h4><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" data-u="${unit}">`;
+  const bis=window.QD1;
+  b.innerHTML=`<div class="qr qprev" id="qPrev"><div class="qtext"><span class="ay">${bis?tj(bis[1][0]):ZK[0]}<span class="qn">${arNum(2)}</span></span> <span class="ay">${bis?tj(bis[2][0]):ZK[1]}<span class="qn">${arNum(3)}</span></span></div>${bis?`<p>${esc(bis[1][1])}</p>`:''}</div>`+
+  range('sFs','Veličina arapskog teksta',18,72,1,fsNow(),'')+range('sTs','Veličina prijevoda',11,48,1,ts,'')+
+  range('sWs','Razmak između riječi',0,30,1,o.ws,'')+range('sLh','Razmak između redova',1.6,4,0.1,o.lh,'')+
+  `<h4>Stil harfova</h4><div class="ch">${QF.map((f,i)=>opt('ff',i,o.ff,f[1]+'<br><span style="font-size:22px">بِسْمِ ٱللَّهِ</span>',`font-family:${f[0]}`)).join('')}</div>
+  <div class="ch" style="margin-top:8px">${opt('bold',1,o.bold?1:0,'Podebljano')}${opt('shadow',1,o.shadow?1:0,'Sjena')}${opt('tj',1,o.tj?1:0,'Boje tedžvida')}</div>
+  <h4>Boja harfova</h4><div class="csw">${QCOL.map(c=>`<button data-col="${c}" class="${o.col===c?'on':''}" style="background:${c||'var(--card)'};color:var(--tx)" aria-label="${c||'prema pozadini'}">${c?'':'Auto'}</button>`).join('')}</div>
+  <label>Bilo koja boja</label><input type="color" id="sCol" value="${o.col||'#1d1a14'}">
+  <h4>Stil ajeta</h4><div class="ch">${opt('ly','',o.ly,'Kao u mushafu')}${opt('ly','line',o.ly,'Ajet po ajet')}${opt('ly','box',o.ly,'U okvirima')}</div>
+  <h4>Oznaka broja ajeta</h4><div class="ch">${opt('num','',o.num,'Krug')}${opt('num','br',o.num,'﴿ ﴾')}${opt('num','full',o.num,'Puni krug')}</div>
+  <h4>Boja stranice</h4><div class="ch">${QBG.map((g,i)=>opt('bg',i,o.bg,g[0],`background:${g[1]};color:${g[2]}`)).join('')}</div>
+  <button class="b s" id="sDef" style="width:100%;margin-top:14px">Vrati na početno</button>`;
+  sp.querySelector('.bd').scrollTop=y;qApply();
+  const set=(k,v)=>{o[k]=v;keep();setBuild()};
+  b.querySelectorAll('[data-ff]').forEach(x=>x.onclick=()=>set('ff',+x.dataset.ff));
+  b.querySelectorAll('[data-bg]').forEach(x=>x.onclick=()=>set('bg',+x.dataset.bg));
+  b.querySelectorAll('[data-col]').forEach(x=>x.onclick=()=>set('col',x.dataset.col));
+  b.querySelectorAll('[data-ly]').forEach(x=>x.onclick=()=>set('ly',x.dataset.ly));
+  b.querySelectorAll('[data-num]').forEach(x=>x.onclick=()=>set('num',x.dataset.num));
+  ['bold','shadow','tj'].forEach(k=>b.querySelector(`[data-${k}]`).onclick=()=>set(k,!o[k]));
+  $('sCol').onchange=e=>set('col',e.target.value);
+  [['sFs',v=>cfg.qfs=v],['sTs',v=>o.ts=v],['sWs',v=>o.ws=v],['sLh',v=>o.lh=v]].forEach(([id,f])=>$(id).oninput=e=>{f(+e.target.value);$(id+'v').textContent=e.target.value;keep();qApply()});
+  $('sDef').onclick=()=>{delete cfg.qst;delete cfg.qfs;keep();setBuild()}}
+async function openQs(){try{await load(1);window.QD1=QD[1]}catch(e){}setBuild();show(sp);qApply()}
+[qp,mp].forEach(d=>{const g=el('button','','⚙');g.className='qgear';g.setAttribute('aria-label','Podešavanje Kur’ana');g.onclick=openQs;
+  const h=d.querySelector('header');h.insertBefore(g,d===qp?$('qLs'):h.querySelector('[data-x]'))});
+qApply();
 
 /* ---------- izbornik ⋮ ---------- */
 const mnu=$('mnu'),first=mnu.firstChild;

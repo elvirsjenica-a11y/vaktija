@@ -74,3 +74,21 @@ body.wide .hd{font-size:calc(var(--u)*2.8)}
 body.wide .xbtn,body.wide .dg,body.wide #gear,body.wide #mn,body.wide #kg{opacity:1;color:var(--acc)}
 body.wide .xbtn:focus,body.wide .dg:focus,body.wide .gear:focus,body.wide .kg:focus{outline:3px solid var(--acc);background:var(--act)}
 body.wide #xBism{top:calc(var(--u)*5);right:calc(var(--u)*3)}
+/* podešavanje Kur'ana */
+@font-face{font-family:Sehereza;src:url(fonts/Sehereza.ttf),url(fonts/Amiri.ttf)}
+@font-face{font-family:Latif;src:url(fonts/Latif.ttf),url(fonts/Amiri.ttf)}
+@font-face{font-family:Nash;src:url(fonts/Nash.ttf),url(fonts/Amiri.ttf)}
+.qr .qtext,.qr .qbis{font-family:var(--qff,AmiriQ),Amiri,serif;word-spacing:var(--qws,0px);line-height:var(--qlh,2.3);color:var(--qcol,inherit);font-size:var(--qfs,26px)}
+.qr .qtr p{font-size:var(--qts,17px)}
+.qr.qb .qtext,.qr.qb .qbis{font-weight:700;-webkit-text-stroke:.35px}
+.qr.qs .qtext,.qr.qs .qbis{text-shadow:1px 2px 3px #0005}
+.qr.notj [class^="tj-"]{color:inherit}
+.qr.ly-line .qtext .ay,.qr.ly-box .qtext .ay{display:block;text-align:center;text-align-last:center}
+.qr.ly-box .qtext .ay{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:4px 10px;margin:8px 0}
+.qr.num-br .qn{border:0;min-width:0}.qr.num-br .qn::before{content:'\FD3F'}.qr.num-br .qn::after{content:'\FD3E'}
+.qr.num-full .qn{background:var(--acc);color:var(--paper)}
+.qprev{position:sticky;top:-12px;z-index:2;border:2px solid var(--line);border-radius:14px;padding:6px 10px;max-height:34vh;overflow:auto}
+.qprev p{font-size:var(--qts,17px);line-height:1.4}
+/* svjetlije boje tedžvida na tamnoj stranici */
+.qr.qdark:not(.notj) .tj-n{color:#7fa6ff}.qr.qdark:not(.notj) .tj-p{color:#8c9bff}.qr.qdark:not(.notj) .tj-m{color:#a9a4ff}.qr.qdark:not(.notj) .tj-o{color:#6fa8ff}
+.qr.qdark:not(.notj) .tj-f{color:#d27bff}.qr.qdark:not(.notj) .tj-c{color:#ff6fe8}.qr.qdark:not(.notj) .tj-q{color:#ff6b6b}

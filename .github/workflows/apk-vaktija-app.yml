@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p out
           cp vaktija-app/app/build/outputs/apk/release/app-release-unsigned.apk out/ || true
-          (grep -E "AUDIO|SAMPLE|quran ok|^e:|error:|SystemExit|Error" build.log || true; tail -n 80 build.log) > out/build.log
+          (grep -E "AUDIO|SAMPLE|FONT|quran ok|^e:|error:|SystemExit|Error" build.log || true; tail -n 80 build.log) > out/build.log
           cp "$(ls -d $ANDROID_HOME/build-tools/*/lib/apksigner.jar | sort -V | tail -n 1)" out/apksigner.jar || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
