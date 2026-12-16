@@ -240,7 +240,8 @@ const RC=[['Alafasy_128kbps','Mishary Alafasy'],['Abdul_Basit_Murattal_192kbps',
 const QD={},wait={};
 window.Q=(s,a)=>{QD[s]=a};
 const load=s=>QD[s]?Promise.resolve():wait[s]||(wait[s]=new Promise((ok,no)=>{const e=el('script');e.src=`q/${s}.js`;e.onload=ok;e.onerror=()=>{delete wait[s];e.remove();no()};document.head.appendChild(e)}));
-const tj=t=>esc(t).replace(/\[([a-z])(?::\d+)?\[([^\]]*)\]/g,'<span class="tj-$1">$2</span>');
+/* oznake tedžvida mogu biti i ugniježđene, pa se rješavaju iznutra prema van */
+const tj=t=>{let h=esc(t),o;do{o=h;h=h.replace(/\[([a-z])(?::\d+)?\[([^\[\]]*)\]/g,'<span class="tj-$1">$2</span>')}while(h!==o);return h.replace(/[\[\]]/g,'')};
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const ayHead=(s,a)=>a!==1?'':`<div class="qhead">سورة ${QI[s-1][0]}</div>`+(s!==1&&s!==9?`<div class="qbis">${ZK[0]}</div>`:'');
 const ayHtml=(s,a)=>`<span class="ay" data-a="${s}:${a}">${tj(QD[s][a-1][0])}<span class="qn">${arNum(a)}</span></span> `;
