@@ -92,3 +92,24 @@ body.wide #xBism{top:calc(var(--u)*5);right:calc(var(--u)*3)}
 /* svjetlije boje tedžvida na tamnoj stranici */
 .qr.qdark:not(.notj) .tj-n{color:#7fa6ff}.qr.qdark:not(.notj) .tj-p{color:#8c9bff}.qr.qdark:not(.notj) .tj-m{color:#a9a4ff}.qr.qdark:not(.notj) .tj-o{color:#6fa8ff}
 .qr.qdark:not(.notj) .tj-f{color:#d27bff}.qr.qdark:not(.notj) .tj-c{color:#ff6fe8}.qr.qdark:not(.notj) .tj-q{color:#ff6b6b}
+/* stil početne strane */
+.dx.half{top:40%;border-top:3px solid var(--acc);border-radius:18px 18px 0 0}
+body.wide .dx.half{top:0;left:50%;border-radius:0;border-top:0;border-left:3px solid var(--acc)}
+.dx .gr.ph button{min-height:90px}
+body.rgap .rws{gap:calc(var(--u)*var(--rgap))}
+body.ly-k2 .hd,body.ly-k3 .hd{display:none}
+body.ly-k2 .rws,body.ly-k3 .rws{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,calc(var(--u)*24));align-content:center}
+body.ly-k3 .rws{grid-template-columns:1fr 1fr 1fr}
+body.ly-k2 .rws .rw,body.ly-k3 .rws .rw{display:flex;flex-direction:column;justify-content:center;max-height:none;padding:0;transform:none!important;overflow:hidden}
+body.ly-k2 .rws .rw:last-child:nth-child(odd),body.ly-k3 .rws .rw:last-child:nth-child(3n+1){grid-column:1/-1}
+body.ly-k2 .rws .rw span,body.ly-k3 .rws .rw span{padding:0;line-height:1.15}
+body.ly-k2 .rws .rw span:nth-child(2){font-size:calc(var(--u)*7)}
+body.ly-k3 .rws .rw{font-size:calc(var(--u)*3)}body.ly-k3 .rws .rw span:nth-child(2){font-size:calc(var(--u)*5.6)}
+body.ly-k3 .rws .rw .kg{display:none}
+body.ly-k2 .rws .rw span:nth-child(3):not(:empty)::before,body.ly-k3 .rws .rw span:nth-child(3):not(:empty)::before{content:'ikamet ';font-size:.8em;opacity:.7}
+body.ly-big .rw{max-height:calc(var(--u)*13);font-size:calc(var(--u)*4.4)}body.ly-big .rw span:nth-child(2){font-size:calc(var(--u)*8)}body.ly-big .rw.minor span:nth-child(2){font-size:calc(var(--u)*6)}
+body.ly-mid .hd,body.ly-mid .rw{grid-template-columns:1.25fr 1fr 1.25fr}
+body.ly-mid .hd span:nth-child(2),body.ly-mid .rws .rw span:nth-child(2){text-align:center;padding:0;font-size:calc(var(--u)*6.4)}
+body.ly-mid .hd span:nth-child(2){font-size:inherit}
+body.ly-zig .rws .rw:nth-child(odd){margin-right:calc(var(--u)*9)}body.ly-zig .rws .rw:nth-child(even){margin-left:calc(var(--u)*9)}
+body.ly-pill .rws .rw{border-radius:99px;border:2px solid var(--acc);margin:0 calc(var(--u)*3)}

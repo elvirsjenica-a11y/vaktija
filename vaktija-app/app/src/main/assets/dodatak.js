@@ -394,8 +394,37 @@ item('mMulk','📜  Sura Mulk',()=>mulk(67));
 item('mJasin','📜  Sura Jasin',()=>mulk(36));
 item('mKur','📖  <span style="font-family:Amiri,serif;font-size:1.3em">القرآن</span>',()=>{if(!window.QI)return alert('Tekst Kur’ana nije pronađen u aplikaciji.');au.pause();show(qp);index()});
 
+/* ================= STIL POČETNE STRANE (raspored namaza i pozadine) ================= */
+const LY=[['','Lista'],['k2','Dvije kolone'],['k3','Tri kolone'],['big','Velika vremena'],['mid','Vrijeme u sredini'],['zig','Cik-cak'],['pill','Odvojene kapsule']];
+function stApply(){
+  LY.forEach(x=>x[0]&&document.body.classList.toggle('ly-'+x[0],cfg.lay===x[0]));
+  if(cfg.rgap==null)document.body.style.removeProperty('--rgap');else document.body.style.setProperty('--rgap',cfg.rgap)
+  document.body.classList.toggle('rgap',cfg.rgap!=null)}
+const st=panel('xSt','Stil početne strane','half');
+function stBuild(){
+  const b=body(st),y=st.querySelector('.bd').scrollTop,ph=window.BGI||[];
+  b.innerHTML=`<h4>Raspored namaza</h4><div class="ch">${LY.map(x=>`<button data-l="${x[0]}" class="${(cfg.lay||'')===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+  <h4>Razmak između namaza: <span id="stGv">${cfg.rgap==null?1.2:cfg.rgap}</span></h4><input type="range" id="stG" min="0" max="5" step="0.2" value="${cfg.rgap==null?1.2:cfg.rgap}">
+  <h4>Pozadine sa interneta</h4><div class="gr ph"><button data-p="" class="${cfg.bgimg?'':'on'}"><span>Bez slike</span></button>${ph.map((p,i)=>`<button data-p="${i}" class="${cfg.bgimg==='bg/'+p.f?'on':''}" style="background:url('bg/${p.f}') center/cover" aria-label="Pozadina ${i+1}"></button>`).join('')}</div>
+  <label>Koliko da se slika vidi</label><input type="range" id="stOp" min="0" max="95" step="5" value="${95-cfg.bgo}">
+  <h4>Ostali dizajni</h4><button class="b s" id="stDz" style="width:100%">Boje, arabeske, cvjetići, slova i oblici</button>
+  <details style="margin-top:14px"><summary>Autori slika (Wikimedia Commons)</summary>${ph.map((p,i)=>`<p><small>${i+1}. ${esc(p.t.replace(/^File:/,''))} — ${esc(p.a||'nepoznat autor')} — ${esc(p.l)}</small></p>`).join('')}</details>`;
+  st.querySelector('.bd').scrollTop=y;
+  const set=o=>{Object.assign(cfg,o);keep();applyLook();stBuild()};
+  b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>set({lay:x.dataset.l}));
+  b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{
+    if(x.dataset.p==='')return set({bgimg:''});
+    const p=ph[+x.dataset.p],pal=p.d?10:0;
+    set({bgimg:'bg/'+p.f,pal,acc:PALS[pal][2].acc,sara:'none',bgo:p.d?35:55})});
+  $('stG').oninput=e=>{cfg.rgap=+e.target.value;$('stGv').textContent=e.target.value;keep();stApply()};
+  $('stOp').oninput=e=>{cfg.bgo=95-e.target.value;keep();setBg()};
+  $('stDz').onclick=()=>{shut(st);dzBuild();show(dz)}}
+const stb=el('button','b s','⚙ Stil početne strane');stb.id='xStBtn';stb.style.cssText='width:100%;margin:4px 0';
+$('dat').querySelector('.box h3').after(stb);
+stb.onclick=()=>{$('dclose').click();stBuild();show(st)};
+
 /* ---------- primjena ---------- */
 const oldLook=applyLook;
-applyLook=function(){oldLook();document.body.style.fontFamily=FF[cfg.xff||0][0]||'';zkApply();try{fitClock()}catch(x){}};
+applyLook=function(){oldLook();stApply();document.body.style.fontFamily=FF[cfg.xff||0][0]||'';zkApply();try{fitClock()}catch(x){}};
 applyRot();applyLook();
 })();
