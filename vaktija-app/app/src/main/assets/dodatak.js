@@ -150,9 +150,16 @@ $('krDel').onclick=()=>{circImg='';circShow();db('readwrite',s=>s.delete('krug')
 
 /* ================= ROTACIJA I ŠIROKI RASPORED ================= */
 let wasWide=null;
+/* stariji Android (TV box) ne poznaje dvh, pa se mjere računaju ovdje u pikselima */
+function units(w,h,wide){
+  if(!w||!h)return;
+  const root=document.documentElement.style,u=(wide?Math.min(w*.005,h*.009):Math.min(w*.01,h*.0056)).toFixed(3)+'px';
+  root.setProperty('--W',w/100+'px');root.setProperty('--H',h/100+'px');
+  document.body.style.setProperty('--u',u);$('night').style.setProperty('--u',u)}
 function wideCheck(){
   const r=+cfg.rot||0,side=r===90||r===270,w=side?innerHeight:innerWidth,h=side?innerWidth:innerHeight,wide=w>h*1.15;
   document.body.classList.toggle('wide',wide);
+  units(w,h,wide);
   if(wide!==wasWide){wasWide=wide;try{AndroidTTS.full(wide)}catch(x){}}
   try{fitClock()}catch(x){}}
 const oldRot=applyRot;applyRot=()=>{oldRot();wideCheck()};
