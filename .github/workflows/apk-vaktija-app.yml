@@ -25,12 +25,12 @@ jobs:
       - name: Build unsigned APK
         working-directory: vaktija-app
         run: |
-          (python3 tools/quran.py && gradle assembleRelease) > ../build.log 2>&1 || true
+          (python3 tools/quran.py && python3 tools/bg.py && gradle assembleRelease) > ../build.log 2>&1 || true
       - name: Hand the result back to the branch
         run: |
           mkdir -p out
           cp vaktija-app/app/build/outputs/apk/release/app-release-unsigned.apk out/ || true
-          (grep -E "AUDIO|SAMPLE|FONT|quran ok|^e:|error:|SystemExit|Error" build.log || true; tail -n 80 build.log) > out/build.log
+          (grep -E "AUDIO|SAMPLE|FONT|BG ok|quran ok|^e:|error:|SystemExit|Error" build.log || true; tail -n 80 build.log) > out/build.log
           cp "$(ls -d $ANDROID_HOME/build-tools/*/lib/apksigner.jar | sort -V | tail -n 1)" out/apksigner.jar || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
