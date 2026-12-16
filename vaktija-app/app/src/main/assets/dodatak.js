@@ -313,13 +313,15 @@ qbd.addEventListener('pointerup',e=>{if(!sx||!page)return;const [dx,dy]=rdv(e.cl
 qbd.style.touchAction='pan-y';
 
 /* ================= SURA MULK ================= */
-const mp=panel('xMu','سورة الملك · El-Mulk','qr');
-async function mulk(){
-  try{await load(67)}catch(e){return alert('Tekst sure nije pronađen u aplikaciji.')}
+const mp=panel('xMu','','qr');
+let ms=67;
+async function mulk(s=ms){
+  ms=s;mp.querySelector('header b').textContent=(s===36?'سورة يس':'سورة الملك')+' · '+SN[s-1];
+  try{await load(s)}catch(e){return alert('Tekst sure nije pronađen u aplikaciji.')}
   const b=body(mp),tr=!!cfg.mtr;
-  b.innerHTML=tr?QD[67].map((_,i)=>trHtml(67,i+1)).join(''):ayHead(67,1)+`<div class="qtext">${QD[67].map((_,i)=>ayHtml(67,i+1)).join('')}</div>`;
+  b.innerHTML=tr?QD[s].map((_,i)=>trHtml(s,i+1)).join(''):ayHead(s,1)+`<div class="qtext">${QD[s].map((_,i)=>ayHtml(s,i+1)).join('')}</div>`;
   mp.querySelector('.ctl').innerHTML=`<button class="ib" id="muPl">▶ Uči</button><button class="ib" id="muTr">${tr?'Samo arapski':'Prijevod'}</button><button class="ib" id="muSm">A−</button><button class="ib" id="muBg">A+</button><button class="ib" id="muX">✕ Izađi</button>`;
-  const play=i=>queueStart(QD[67].map((_,k)=>ayItem(67,k+1)),i);
+  const play=i=>queueStart(QD[s].map((_,k)=>ayItem(s,k+1)),i);
   $('muPl').onclick=()=>{if(queue.length)plStop();else play(0)};
   $('muTr').onclick=()=>{cfg.mtr=!cfg.mtr;keep();plStop();mulk()};
   $('muSm').onclick=()=>fs(-2);$('muBg').onclick=()=>fs(2);$('muX').onclick=()=>shut(mp);
@@ -388,7 +390,8 @@ qApply();
 /* ---------- izbornik ⋮ ---------- */
 const mnu=$('mnu'),first=mnu.firstChild;
 const item=(id,text,fn)=>{const b=el('button','',text);b.id=id;mnu.insertBefore(b,first);b.onclick=()=>{mnu.classList.remove('on');fn()}};
-item('mMulk','📜  Sura Mulk',mulk);
+item('mMulk','📜  Sura Mulk',()=>mulk(67));
+item('mJasin','📜  Sura Jasin',()=>mulk(36));
 item('mKur','📖  <span style="font-family:Amiri,serif;font-size:1.3em">القرآن</span>',()=>{if(!window.QI)return alert('Tekst Kur’ana nije pronađen u aplikaciji.');au.pause();show(qp);index()});
 
 /* ---------- primjena ---------- */
