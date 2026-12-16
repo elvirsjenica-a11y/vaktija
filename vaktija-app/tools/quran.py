@@ -29,8 +29,12 @@ for s, t in zip(ar, bs):
     assert len(s['ayahs']) == len(t['ayahs']), n
     rows = [[a['text'].replace('﻿', '').strip(), b['text'].strip(), a['page']] for a, b in zip(s['ayahs'], t['ayahs'])]
     if n not in (1, 9):
-        first = bare(rows[0][0]).split(' ')
-        assert first[0].replace('ـ', '').startswith('بسم') and len(first) > 4, (n, first[:5])
+        # the app shows the basmala as a heading, so drop it where the source glues it to ayah 1
+        words = rows[0][0].split(' ')
+        if bare(words[0]).replace('\u0640', '').startswith('\u0628\u0633\u0645') and len(words) > 4:
+            rows[0][0] = ' '.join(words[4:])
+    if n in (1, 2, 9, 67, 95, 114):
+        print('SAMPLE', n, rows[0][0][:90], '|', rows[0][1][:30])
     name = s['name']
     words = name.split(' ')
     if bare(words[0]) == 'سورة':

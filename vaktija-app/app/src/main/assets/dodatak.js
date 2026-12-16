@@ -242,10 +242,8 @@ window.Q=(s,a)=>{QD[s]=a};
 const load=s=>QD[s]?Promise.resolve():wait[s]||(wait[s]=new Promise((ok,no)=>{const e=el('script');e.src=`q/${s}.js`;e.onload=ok;e.onerror=()=>{delete wait[s];e.remove();no()};document.head.appendChild(e)}));
 const tj=t=>esc(t).replace(/\[([a-z])(?::\d+)?\[([^\]]*)\]/g,'<span class="tj-$1">$2</span>');
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-/* prvi ajet u izvoru počinje bismilom – prikazuje se odvojeno */
-const split=(s,a,t)=>{if(a!==1||s===1||s===9)return ['',t];const w=t.split(' ');return [w.slice(0,4).join(' '),w.slice(4).join(' ')]};
-const ayHead=(s,a)=>{if(a!==1)return '';let h=`<div class="qhead">سورة ${QI[s-1][0].replace(/^\S*سُورَةُ\s*/,'')}</div>`;const [bi]=split(s,a,QD[s][0][0]);return h+(bi?`<div class="qbis">${tj(bi)}</div>`:'')};
-const ayHtml=(s,a)=>`<span class="ay" data-a="${s}:${a}">${tj(split(s,a,QD[s][a-1][0])[1])}<span class="qn">${arNum(a)}</span></span> `;
+const ayHead=(s,a)=>a!==1?'':`<div class="qhead">سورة ${QI[s-1][0]}</div>`+(s!==1&&s!==9?`<div class="qbis">${ZK[0]}</div>`:'');
+const ayHtml=(s,a)=>`<span class="ay" data-a="${s}:${a}">${tj(QD[s][a-1][0])}<span class="qn">${arNum(a)}</span></span> `;
 const trHtml=(s,a)=>`${ayHead(s,a)}<div class="qtr"><div class="qtext">${ayHtml(s,a)}</div><p>${s}:${a} ${esc(QD[s][a-1][1])}</p></div>`;
 const rcSel=()=>`<select id="qRc" aria-label="Učač">${RC.map((r,i)=>`<option value="${i}" ${(cfg.qrc||0)===i?'selected':''}>${r[1]}</option>`).join('')}</select>`;
 function ayItem(s,a){const r=RC[cfg.qrc||0];return {url:`https://everyayah.com/data/${r[0]}/${p3(s)}${p3(a)}.mp3`,name:`${SN[s-1]} ${a} – ${r[1]}`,
