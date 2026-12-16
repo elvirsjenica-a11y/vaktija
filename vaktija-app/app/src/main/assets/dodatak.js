@@ -1,0 +1,336 @@
+/* Dodatak 11.0: dizajni, zikr, kružić, rotacija, ilahije, učenje i čitanje Kur'ana */
+(()=>{
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const btn=(id,label,html,parent)=>{const b=el('button','xbtn',html);b.id=id;b.setAttribute('aria-label',label);parent.appendChild(b);return b};
+const keep=()=>{try{save();return true}catch(e){alert('Nema dovoljno prostora za pohranu.');return false}};
+function panel(id,title,cls){
+  const d=el('div','dx '+(cls||''));d.id=id;d.setAttribute('role','dialog');
+  d.innerHTML=`<header><b>${title}</b><button data-x aria-label="Zatvori">✕</button></header><div class="bd"><div class="in"></div></div>`;
+  document.body.appendChild(d);d.querySelector('[data-x]').onclick=()=>shut(d);
+  d.addEventListener('keydown',e=>e.stopPropagation());
+  return d}
+const stack=[];
+function show(d){if(!d.classList.contains('on')){d.classList.add('on');stack.push(d)}}
+function shut(d){d.classList.remove('on');const i=stack.indexOf(d);if(i>=0)stack.splice(i,1);if(d.onShut)d.onShut()}
+const body=d=>d.querySelector('.in');
+const oldBack=window.vkBack;
+window.vkBack=()=>{if(stack.length){const d=stack[stack.length-1];if(d.back&&d.back())return 1;shut(d);return 1}return oldBack()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length){e.stopImmediatePropagation();window.vkBack()}},true);
+const oldNight=nightOpen;nightOpen=()=>{if(!stack.length)oldNight()};
+
+/* ---------- baza za slike i zvuk ---------- */
+function db(mode,fn){return new Promise((ok,no)=>{const q=indexedDB.open('dodatak',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');
+  q.onerror=()=>no(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('f',mode),r=fn(t.objectStore('f'));
+  t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onabort=()=>{d.close();no(t.error)}}})}
+const pickImg=cb=>{const i=el('input');i.type='file';i.accept='image/*';i.style.display='none';document.body.appendChild(i);
+  i.onchange=()=>{const f=i.files[0];i.remove();if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>cb(im);im.onerror=()=>alert('Ovu sliku nije moguće otvoriti.');im.src=fr.result};fr.readAsDataURL(f)};i.click()};
+
+/* ================= DIZAJN POČETNE STRANE ================= */
+const hex=(h,s,l)=>{s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
+const LN=['Alhambra','Isfahan','Fes','Kordoba','Buhara','Samarkand','Mostar','Sandžak','Medina','Damask','Kairo','Granada','Širaz','Sjenica','Edirne','Bursa','Tabriz','Marakeš','Lahor','Konja','Travnik','Prizren','Jerevan','Palmira','Sevilja'];
+const DN=['Lejl','Kamer','Nedžm','Safir','Akik','Zumrud','Jakut','Ametist','Biserna noć','Kadifa','Mošus','Amber','Indigo','Ponoćni vrt','Zlatni mihrab','Kupola','Munara','Pustinja','Zvjezdano','Sedef','Tirkiz','Grimiz','Abonos','Šafran','Lapis'];
+const BASE=PALS.length;
+for(let i=0;i<50;i++){
+  const dark=i>=25,k=i%25,h=(k*360/25+(dark?7:0))%360,h2=(h+[35,150,180,210,325][k%5])%360,s=38+(k*7)%34;
+  const paper=dark?hex(h,s,7+k%4*2):hex(h,s+15,93+k%3);
+  PALS.push([(dark?DN:LN)[k],dark?1:0,dark?
+   {bg:paper,paper,tx:hex(h2,35,92),mut:hex(h,18,60),acc:hex(h2,70,66),row:'#ffffff0f',act:hex(h,s,24),card:hex(h,s,15),band:hex(h,s,6),band2:hex(h,s,3),line:hex(h,s,27)}:
+   {bg:paper,paper,tx:hex(h,55,17),mut:hex(h,14,55),acc:hex(h2,62,40),row:'#ffffffa8',act:hex(h,s+18,84),card:hex(h,s,89),band:hex(h,55,30),band2:hex(h,55,16),line:hex(h,s,80)}]);
+}
+const pts=(n,cx,cy,r1,r2,rot=0)=>Array.from({length:n*2},(_,i)=>{const a=(i*180/n+rot)*Math.PI/180,r=i%2?r2:r1;return (cx+r*Math.sin(a)).toFixed(1)+' '+(cy-r*Math.cos(a)).toFixed(1)}).join(' ');
+function arab(i){
+  const n=[8,6,10,12,16][i%5],v=Math.floor(i/5),inner=[.72,.55,.42,.62,.85,.5,.68,.35,.78,.46][v],C=40;
+  let b=`<polygon points='${pts(n,C,C,30,30*inner)}'/>`;
+  b+=v%2?`<circle cx='40' cy='40' r='${8+v}'/>`:`<polygon points='${pts(n,C,C,14,14*inner,180/n)}'/>`;
+  if(v%3===0)b+=`<circle cx='40' cy='40' r='33'/>`;
+  if(v%3===1)b+=`<polygon points='${pts(4,C,C,39,27,45)}'/>`;
+  for(const [x,y] of [[0,0],[80,0],[0,80],[80,80]])b+=v<5?`<polygon points='${pts(n,x,y,17,17*inner)}'/>`:`<circle cx='${x}' cy='${y}' r='${14+i%5*2}'/><circle cx='${x}' cy='${y}' r='6'/>`;
+  b+=v%4<2?`<path d='M40 0v10M40 70v10M0 40h10M70 40h10'/>`:`<path d='M26 0q14 12 28 0M26 80q14-12 28 0M0 26q12 14 0 28M80 26q-12 14 0 28'/>`;
+  return svg(80,80,b)}
+function flower(i){
+  const n=[5,6,8,4,10][i%5],t=Math.floor(i/5)%5,extra=Math.floor(i/25);
+  const petal=['<ellipse cx="0" cy="-13" rx="6" ry="10"/>','<path d="M0-3C-9-10-8-19 0-25C8-19 9-10 0-3z"/>','<ellipse cx="0" cy="-13" rx="4" ry="9" fill="#000"/>',
+   '<path d="M0-3C-4-8-12-14-8-21C-5-25-1-23 0-20C1-23 5-25 8-21C12-14 4-8 0-3z"/>','<path d="M0-4Q-12-14 0-24Q12-14 0-4zM0-8v-11"/>'][t].replace(/"/g,"'");
+  const bloom=(x,y,s,rot)=>`<g transform='translate(${x} ${y}) scale(${s}) rotate(${rot})'>`+Array.from({length:n},(_,k)=>`<g transform='rotate(${k*360/n})'>${petal}</g>`).join('')+`<circle r='3.5' fill='#000'/></g>`;
+  let b=bloom(36,36,1,t*9);
+  if(extra){b+=bloom(0,0,.5,0)+bloom(72,0,.5,0)+bloom(0,72,.5,0)+bloom(72,72,.5,0)+`<path d='M12 12q10 2 12 10M60 60q-10-2-12-10'/>`}
+  else b+=`<path fill='#000' stroke='none' d='M0 72q4-16 18-16q-2 16-18 16zM72 0q-4 16-18 16q2-16 18-16z'/><path d='M0 72Q20 62 24 50M72 0Q52 10 48 22'/>`;
+  return svg(72,72,b)}
+for(let i=0;i<50;i++){PAT['ar'+i]=arab(i);PAT['cv'+i]=flower(i)}
+[['kapsula','Kapsule'],['staklo','Staklo'],['neon','Neon'],['list','List'],['traka','Trake'],['dijamant','Dijamant']].forEach(x=>STILOVI.push(x));
+const FF=[['','Osnovni'],['Amiri,serif','Klasični'],['serif','Serif'],["'sans-serif-condensed',sans-serif",'Uski'],["'sans-serif-light',sans-serif",'Laki'],
+ ["'sans-serif-black',sans-serif",'Debeli'],['monospace','Mašinski'],["'serif-monospace',monospace",'Mašinski serif'],['casual,cursive','Razigrani'],['cursive','Rukopis'],["'sans-serif-smallcaps',sans-serif",'Mala velika']];
+const dz=panel('xDz','Dizajn početne strane');
+function dzBuild(){
+  const b=body(dz),y=dz.querySelector('.bd').scrollTop;
+  const sw=(i,a)=>{const p=PALS[BASE+i][2];return `<button data-t="${i}" class="${cfg.pal===BASE+i&&cfg.sara==='ar'+i?'on':''}" style="background:${p.paper};color:${p.tx}"><i data-m="ar${i}" style="background:${p.acc}"></i><span>${i+1}. ${PALS[BASE+i][0]}</span></button>`};
+  const c=PALS[cfg.pal][2];
+  b.innerHTML=`<h4>Slika sa mog uređaja (cijela pozadina)</h4>
+   <div class="ch"><button id="dzImg">📁 Izaberi sliku</button><button id="dzNo">Ukloni sliku</button><button id="dzBack">Početni izgled</button></div>
+   <label>Koliko da se slika vidi</label><input type="range" id="dzOp" min="0" max="95" step="5" value="${95-cfg.bgo}">
+   <h4>50 dizajna boja i arabeski</h4><div class="gr">${Array.from({length:50},(_,i)=>sw(i)).join('')}</div>
+   <h4>50 cvjetića i šara</h4><div class="gr">${Array.from({length:50},(_,i)=>`<button data-f="${i}" class="${cfg.sara==='cv'+i?'on':''}" style="background:${c.paper};color:${c.tx}"><i data-m="cv${i}" style="background:${cfg.acc}"></i><span>${i+1}</span></button>`).join('')}</div>
+   <label>Jačina šare</label><input type="range" id="dzSop" min="6" max="60" step="3" value="${cfg.sop}">
+   <h4>Dizajn slova</h4><div class="ch">${FF.map((f,i)=>`<button data-ff="${i}" class="${(cfg.xff||0)===i?'on':''}" style="font-family:${f[0].replace(/"/g,"'")||'Outfit'}">${f[1]}</button>`).join('')}</div>
+   <h4>Oblik aplikacije</h4><div class="ch">${STILOVI.map(s=>`<button data-st="${s[0]}" class="${cfg.stil===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>`;
+  b.querySelectorAll('[data-m]').forEach(x=>{x.style.webkitMaskImage=x.style.maskImage=PAT[x.dataset.m]});
+  dz.querySelector('.bd').scrollTop=y;
+  const set=o=>{Object.assign(cfg,o);keep();applyLook();dzBuild()};
+  b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{const i=+x.dataset.t;set({pal:BASE+i,acc:PALS[BASE+i][2].acc,sara:'ar'+i})});
+  b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>set({sara:'cv'+x.dataset.f}));
+  b.querySelectorAll('[data-ff]').forEach(x=>x.onclick=()=>set({xff:+x.dataset.ff}));
+  b.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>set({stil:x.dataset.st}));
+  $('dzImg').onclick=()=>{const i=el('input');i.type='file';i.accept='image/*';i.style.display='none';document.body.appendChild(i);i.onchange=()=>{if(i.files[0])loadImg(i.files[0]);i.remove()};i.click()};
+  $('dzNo').onclick=()=>set({bgimg:''});
+  $('dzBack').onclick=()=>set({pal:0,acc:PALS[0][2].acc,sara:'none',stil:'meki',xff:0,bgimg:''});
+  $('dzOp').oninput=e=>{cfg.bgo=95-e.target.value;keep();setBg()};
+  $('dzSop').oninput=e=>{cfg.sop=+e.target.value;keep();izgled()}}
+btn('xTheme','Dizajn početne strane','⚙',$('cw')).onclick=e=>{e.stopPropagation();dzBuild();show(dz)};
+
+/* ================= ZIKR / TEKST UMJESTO BISMILE ================= */
+const ZK=['بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ','لَا إِلَٰهَ إِلَّا ٱللَّهُ','سُبْحَانَ ٱللَّهِ','ٱلْحَمْدُ لِلَّهِ','ٱللَّهُ أَكْبَرُ','أَسْتَغْفِرُ ٱللَّهَ','سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ','سُبْحَانَ ٱللَّهِ ٱلْعَظِيمِ','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ','ٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ','حَسْبُنَا ٱللَّهُ وَنِعْمَ ٱلْوَكِيلُ','لَا إِلَٰهَ إِلَّا ٱللَّهُ مُحَمَّدٌ رَسُولُ ٱللَّهِ'];
+const EF=[['','Obično'],['b','Podebljano'],['s','Sjena'],['g','Sjaj'],['o','Obris'],['z','Zlatno']];
+const TF=[['Amiri,serif','Amiri'],['AmiriQ,serif','Kur’anski'],['Outfit,sans-serif','Moderni'],['serif','Serif'],["'sans-serif-condensed',sans-serif",'Uski'],['monospace','Mašinski'],['casual,cursive','Razigrani'],['cursive','Rukopis']];
+const bism=document.querySelector('.bism');
+const zk=()=>cfg.zk||(cfg.zk={m:'z',i:0,text:'',img:'',size:100,color:'',font:0,ef:'',x:0,y:0});
+function zkApply(){
+  const z=zk();bism.innerHTML='';
+  if(z.m==='p'&&z.img){const im=el('img');im.src=z.img;im.style.width=`calc(var(--u)*${.4*z.size})`;bism.appendChild(im)}
+  else bism.textContent=z.m==='t'&&z.text?z.text:ZK[z.i]||ZK[0];
+  const s=bism.style;s.fontSize=`calc(var(--u)*${7.5*z.size/100})`;s.fontFamily=TF[z.font][0];s.color=z.color||'';
+  s.fontWeight=z.ef==='b'?'700':'';s.textShadow=z.ef==='s'?'2px 3px 4px #0008':z.ef==='g'?'0 0 8px var(--acc),0 0 18px var(--acc)':'';
+  s.webkitTextStroke=z.ef==='o'?'1px var(--acc)':'';if(z.ef==='o')s.color='transparent';
+  s.background=z.ef==='z'?'linear-gradient(#8a6410,#e9c75a 45%,#a47a18)':'';s.webkitBackgroundClip=z.ef==='z'?'text':'';if(z.ef==='z')s.color='transparent';
+  s.transform=`translate(calc(var(--u)*${z.x}),calc(var(--u)*${z.y}))`}
+const zp=panel('xZk','Tekst iznad sata');
+function zkBuild(){
+  const z=zk(),b=body(zp),y=zp.querySelector('.bd').scrollTop;
+  b.innerHTML=`<h4>Bismila i zikrovi</h4><div class="ch zk">${ZK.map((t,i)=>`<button data-z="${i}" class="${z.m==='z'&&z.i===i?'on':''}">${t}</button>`).join('')}</div>
+  <h4>Svoj tekst</h4><textarea id="zkT" rows="3" placeholder="Upišite tekst koji želite"></textarea><button class="b" id="zkTb" style="width:100%;margin-top:6px">Prikaži moj tekst</button>
+  <h4>Slika umjesto teksta</h4><div class="ch"><button id="zkImg" class="${z.m==='p'?'on':''}">📁 Slika sa telefona</button></div>
+  <h4>Veličina: <span id="zkSv">${z.size}%</span></h4><input type="range" id="zkS" min="40" max="220" step="5" value="${z.size}">
+  <h4>Boja</h4><div class="csw">${['','#000000','#ffffff','#c62828','#e65100','#d4af37','#2e7d32','#00897b','#1565c0','#6a1b9a','#ad1457','#5d4037'].map(c=>`<button data-c="${c}" class="${z.color===c?'on':''}" style="background:${c||'var(--card)'};color:var(--tx)">${c?'':'Tema'}</button>`).join('')}</div>
+  <label>Bilo koja boja</label><input type="color" id="zkC" value="${z.color||'#c0714b'}">
+  <h4>Vrsta slova</h4><div class="ch">${TF.map((f,i)=>`<button data-fo="${i}" class="${z.font===i?'on':''}" style="font-family:${f[0].replace(/"/g,"'")}">${f[1]}</button>`).join('')}</div>
+  <h4>Izgled teksta</h4><div class="ch">${EF.map(f=>`<button data-e="${f[0]}" class="${z.ef===f[0]?'on':''}">${f[1]}</button>`).join('')}</div>
+  <h4>Položaj</h4><p>Držite prst na tekstu na početnoj strani i povucite ga gdje želite.</p><button class="b s" id="zkP" style="width:100%">Vrati na staro mjesto</button>`;
+  $('zkT').value=z.text;zp.querySelector('.bd').scrollTop=y;
+  const set=o=>{Object.assign(z,o);keep();cfg.bism=true;applyLook();zkBuild()};
+  b.querySelectorAll('[data-z]').forEach(x=>x.onclick=()=>set({m:'z',i:+x.dataset.z}));
+  b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>set({color:x.dataset.c}));
+  b.querySelectorAll('[data-fo]').forEach(x=>x.onclick=()=>set({font:+x.dataset.fo}));
+  b.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>set({ef:x.dataset.e}));
+  $('zkT').oninput=e=>{z.text=e.target.value;keep()};
+  $('zkTb').onclick=()=>{if(!z.text.trim())return alert('Prvo upišite tekst.');set({m:'t'})};
+  $('zkImg').onclick=()=>pickImg(im=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);set({m:'p',img:c.toDataURL('image/png')})});
+  $('zkS').oninput=e=>{z.size=+e.target.value;$('zkSv').textContent=z.size+'%';keep();zkApply()};
+  $('zkC').onchange=e=>set({color:e.target.value});
+  $('zkP').onclick=()=>set({x:0,y:0})}
+btn('xBism','Tekst iznad sata','⚙',document.querySelector('.top')).onclick=()=>{zkBuild();show(zp)};
+const probe=el('div');probe.style.cssText='position:absolute;visibility:hidden;height:0;width:calc(var(--u)*100)';document.body.appendChild(probe);
+let zd=null;
+bism.addEventListener('pointerdown',e=>{const z=zk();zd={x:e.clientX,y:e.clientY,ox:z.x,oy:z.y,on:false,t:setTimeout(()=>{if(zd){zd.on=true;bism.classList.add('drag');try{navigator.vibrate(30)}catch(x){}}},250)};try{bism.setPointerCapture(e.pointerId)}catch(x){}});
+bism.addEventListener('pointermove',e=>{if(!zd||!zd.on)return;const [dx,dy]=rdv(e.clientX-zd.x,e.clientY-zd.y),u=probe.offsetWidth/100,z=zk();z.x=+(zd.ox+dx/u).toFixed(2);z.y=+(zd.oy+dy/u).toFixed(2);zkApply()});
+const zend=e=>{if(!zd)return;clearTimeout(zd.t);if(zd.on){keep();e.stopPropagation()}bism.classList.remove('drag');zd=null};
+bism.addEventListener('pointerup',zend);bism.addEventListener('pointercancel',zend);
+
+/* ================= KRUŽIĆ SA SLIKOM ================= */
+const circ=el('button','','＋');circ.id='xCirc';circ.setAttribute('aria-label','Slika u krugu');$('dw').appendChild(circ);
+let circImg='';
+function circShow(){circ.style.backgroundImage=circImg?`url("${circImg}")`:'';circ.classList.toggle('full',!!circImg)}
+db('readonly',s=>s.get('krug')).then(v=>{circImg=v||'';circShow()}).catch(()=>{});
+/* cijela slika stane u krug: dijagonala slike = promjer kruga */
+const circPick=()=>pickImg(im=>{const D=600,k=D/Math.hypot(im.width,im.height),c=el('canvas');c.width=c.height=D;const w=im.width*k,h=im.height*k;
+  c.getContext('2d').drawImage(im,(D-w)/2,(D-h)/2,w,h);circImg=c.toDataURL('image/png');circShow();db('readwrite',s=>s.put(circImg,'krug')).catch(()=>alert('Sliku nije moguće sačuvati.'))});
+const cp=panel('xKr','Slika u krugu');
+body(cp).innerHTML='<div class="ch"><button id="krNew">📁 Izaberi drugu sliku</button><button id="krDel">Ukloni sliku</button></div>';
+circ.onclick=e=>{e.stopPropagation();if(!circImg)circPick();else show(cp)};
+$('krNew').onclick=()=>{shut(cp);circPick()};
+$('krDel').onclick=()=>{circImg='';circShow();db('readwrite',s=>s.delete('krug'));shut(cp)};
+
+/* ================= ROTACIJA I ŠIROKI RASPORED ================= */
+let wasWide=null;
+function wideCheck(){
+  const r=+cfg.rot||0,side=r===90||r===270,w=side?innerHeight:innerWidth,h=side?innerWidth:innerHeight,wide=w>h*1.15;
+  document.body.classList.toggle('wide',wide);
+  if(wide!==wasWide){wasWide=wide;try{AndroidTTS.full(wide)}catch(x){}}
+  try{fitClock()}catch(x){}}
+const oldRot=applyRot;applyRot=()=>{oldRot();wideCheck()};
+document.querySelectorAll('#mrb button').forEach(b=>b.addEventListener('click',()=>setTimeout(wideCheck,30)));
+addEventListener('resize',wideCheck);
+btn('xRot','Rotiraj ekran','⟳',$('cw')).onclick=e=>{e.stopPropagation();const r=+cfg.rot||0;
+  if(innerWidth>innerHeight)cfg.rot=0;else cfg.rot=r===0?90:r===90?270:0;keep();applyRot()};
+/* sat ne smije preći preko dugmadi */
+fitClock=()=>{const c=$('clock'),k=(+cfg.csize||100)/100;c.style.fontSize=`calc(var(--u)*${19*k})`;
+  const r=document.createRange();r.selectNodeContents(c);const q=r.getBoundingClientRect(),side=document.documentElement.classList.contains('r90')||document.documentElement.classList.contains('r270'),w=side?q.height:q.width,max=c.clientWidth*.74;
+  if(w>max&&max>0)c.style.fontSize=`calc(var(--u)*${19*k*max/w})`};
+
+/* ================= ZVUK: ILAHIJE I UČENJE ================= */
+const SN=("El-Fatiha,El-Bekare,Alu Imran,En-Nisa,El-Maida,El-En'am,El-A'raf,El-Enfal,Et-Tevba,Junus,Hud,Jusuf,Er-Ra'd,Ibrahim,El-Hidžr,En-Nahl,El-Isra,El-Kehf,Merjem,Taha,"+
+"El-Enbija,El-Hadždž,El-Mu'minun,En-Nur,El-Furkan,Eš-Šu'ara,En-Neml,El-Kasas,El-Ankebut,Er-Rum,Lukman,Es-Sedžda,El-Ahzab,Sebe,Fatir,Jasin,Es-Saffat,Sad,Ez-Zumer,El-Mu'min,"+
+"Fussilet,Eš-Šura,Ez-Zuhruf,Ed-Duhan,El-Džasija,El-Ahkaf,Muhammed,El-Feth,El-Hudžurat,Kaf,Ez-Zarijat,Et-Tur,En-Nedžm,El-Kamer,Er-Rahman,El-Vakia,El-Hadid,El-Mudžadela,El-Hašr,El-Mumtehina,"+
+"Es-Saff,El-Džumu'a,El-Munafikun,Et-Tegabun,Et-Talak,Et-Tahrim,El-Mulk,El-Kalem,El-Hakka,El-Mearidž,Nuh,El-Džinn,El-Muzzemmil,El-Muddessir,El-Kijame,Ed-Dehr,El-Murselat,En-Nebe,En-Nazi'at,Abese,"+
+"Et-Tekvir,El-Infitar,El-Mutaffifin,El-Inšikak,El-Burudž,Et-Tarik,El-A'la,El-Gašija,El-Fedžr,El-Beled,Eš-Šems,El-Lejl,Ed-Duha,El-Inširah,Et-Tin,El-Alek,El-Kadr,El-Bejjina,Ez-Zilzal,El-Adijat,"+
+"El-Karia,Et-Tekasur,El-Asr,El-Humeze,El-Fil,Kurejš,El-Ma'un,El-Kevser,El-Kafirun,En-Nasr,El-Leheb,El-Ihlas,El-Felek,En-Nas").split(',');
+const p3=n=>String(n).padStart(3,'0');
+const pl=new Audio();let queue=[],qi=0,plUrl='',plName='',plDuck=0;
+const playing=()=>queue.length&&!pl.paused;
+const oldPlay=sndPlay;sndPlay=()=>{if(!playing()&&!$('xQ').classList.contains('on'))oldPlay()};
+const oldDuck=duck;duck=()=>{oldDuck();pl.volume=.15;clearTimeout(plDuck);plDuck=setTimeout(()=>pl.volume=1,7000)};
+function queueStart(list,start=0){queue=list;qi=start;au.pause();plPlay()}
+async function plPlay(){
+  const it=queue[qi];if(!it)return;au.pause();
+  if(plUrl){URL.revokeObjectURL(plUrl);plUrl=''}
+  let src=it.url;
+  if(it.key){const f=await db('readonly',s=>s.get(it.key)).catch(()=>null);if(!f)return plStep(1);src=plUrl=URL.createObjectURL(f)}
+  plName=it.name;pl.src=src;pl.play().catch(()=>{});if(it.on)it.on();marks()}
+function plStep(d){if(!queue.length)return;if(queue[qi]&&queue[qi].once)return plStop();qi+=d;if(qi<0)qi=0;if(qi>=queue.length){const f=queue.done;plStop();if(f)f();return}plPlay()}
+function plStop(){queue=[];pl.pause();pl.removeAttribute('src');plName='';marks();document.querySelectorAll('.ay.play').forEach(x=>x.classList.remove('play'))}
+pl.onended=()=>plStep(1);
+pl.onerror=()=>{if(queue.length&&pl.getAttribute('src')){const net=queue[qi]&&queue[qi].url;plStop();alert(net?'Učenje se ne može učitati. Provjerite internet.':'Ovaj fajl se ne može pustiti.')}};
+pl.onplay=pl.onpause=()=>marks();
+function marks(){
+  const n=$('auNow');if(n)n.textContent=queue.length?(pl.paused?'⏸ ':'▶ ')+plName:'Ništa ne svira';
+  document.querySelectorAll('#xAu .row[data-k]').forEach(r=>r.classList.toggle('now',!!queue[qi]&&queue[qi].key===r.dataset.k));
+  document.querySelectorAll('#xAu .row[data-s]').forEach(r=>r.classList.toggle('now',!!queue[qi]&&queue[qi].sura===+r.dataset.s));
+  const b=$('qPl');if(b)b.textContent=playing()?'⏸':'🔊'}
+const ap=panel('xAu','Ilahije i Kur’an');
+ap.insertAdjacentHTML('beforeend','<div class="ctl"><span id="auNow" style="width:100%;text-align:center"></span><button class="ib" id="auPrev">⏮</button><button class="ib" id="auPP">⏯</button><button class="ib" id="auNext">⏭</button><button class="ib" id="auStop">⏹</button></div>');
+$('auPrev').onclick=()=>plStep(-1);$('auNext').onclick=()=>plStep(1);$('auStop').onclick=plStop;
+$('auPP').onclick=()=>{if(!queue.length)return;pl.paused?pl.play():pl.pause()};
+let tab='il';
+const ils=()=>cfg.ils||(cfg.ils=[]);
+const sel=()=>cfg.qsel||(cfg.qsel=[]);
+const ilQueue=()=>ils().map(x=>({key:x.k,name:x.n}));
+const suraItem=s=>({url:`https://server8.mp3quran.net/afs/${p3(s)}.mp3`,name:s+'. '+SN[s-1]+' – Mishary Alafasy',sura:s});
+function auBuild(){
+  const b=body(ap),y=ap.querySelector('.bd').scrollTop;
+  let h=`<div class="ch"><button data-tab="il" class="${tab==='il'?'on':''}">📁 Ilahije</button><button data-tab="qr" class="${tab==='qr'?'on':''}">📖 Kur’an – Mishary Alafasy</button></div>`;
+  if(tab==='il'){
+    h+=`<h4>Ilahije sa mog uređaja</h4><div class="ch"><button id="ilAdd">＋ Dodaj ilahije</button><button id="ilAll">▶ Pusti sve redom</button></div><p id="ilMsg"></p>`;
+    h+=ils().map((x,i)=>`<div class="row" data-k="${x.k}"><span>${i+1}. ${esc(x.n)}</span><button class="ib" data-play="${i}">▶</button><button class="ib" data-del="${i}">🗑</button></div>`).join('')||'<p>Još nema ilahija. Dodirnite „Dodaj ilahije“ i označite jednu ili više.</p>';
+  }else{
+    h+=`<p>Učenje se pušta sa interneta.</p><div class="ch"><button id="suSel">▶ Uči označene (${sel().length})</button><button id="suAll">Označi sve</button><button id="suNone">Poništi</button></div><br>`;
+    h+=SN.map((n,i)=>`<div class="row" data-s="${i+1}"><input type="checkbox" data-c="${i+1}" ${sel().includes(i+1)?'checked':''} aria-label="${n}"><span>${i+1}. ${n}</span><span class="ar" style="flex:none">${window.QI?QI[i][0]:''}</span><button class="ib" data-su="${i+1}">▶</button></div>`).join('');
+  }
+  b.innerHTML=h;ap.querySelector('.bd').scrollTop=y;
+  b.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{tab=x.dataset.tab;ap.querySelector('.bd').scrollTop=0;auBuild()});
+  if(tab==='il'){
+    $('ilAll').onclick=()=>{if(ils().length)queueStart(ilQueue())};
+    $('ilAdd').onclick=()=>{const i=el('input');i.type='file';i.accept='audio/*';i.multiple=true;i.style.display='none';document.body.appendChild(i);
+      i.onchange=async()=>{const files=[...i.files];i.remove();let n=0;
+        for(const f of files){const k='il'+Date.now()+'_'+(n++);$('ilMsg').textContent=`Spremam ${n} od ${files.length}…`;
+          try{await db('readwrite',s=>s.put(f,k));ils().push({k,n:(f.name||'Ilahija').replace(/\.[a-z0-9]{2,4}$/i,'')});keep()}catch(x){alert('Nije moguće sačuvati: '+f.name);break}}
+        auBuild()};i.click()};
+    b.querySelectorAll('[data-play]').forEach(x=>x.onclick=()=>queueStart(ilQueue(),+x.dataset.play));
+    b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const i=+x.dataset.del,it=ils()[i];if(!confirm('Ukloniti: '+it.n+'?'))return;plStop();ils().splice(i,1);keep();db('readwrite',s=>s.delete(it.k));auBuild()});
+  }else{
+    b.querySelectorAll('[data-c]').forEach(x=>x.onchange=()=>{const s=+x.dataset.c;cfg.qsel=sel().filter(v=>v!==s);if(x.checked)cfg.qsel.push(s);cfg.qsel.sort((a,c)=>a-c);keep();$('suSel').textContent=`▶ Uči označene (${cfg.qsel.length})`});
+    $('suSel').onclick=()=>{if(!sel().length)return alert('Označite barem jednu suru.');queueStart(sel().map(suraItem))};
+    $('suAll').onclick=()=>{cfg.qsel=SN.map((_,i)=>i+1);keep();auBuild()};
+    $('suNone').onclick=()=>{cfg.qsel=[];keep();auBuild()};
+    b.querySelectorAll('[data-su]').forEach(x=>x.onclick=()=>queueStart([suraItem(+x.dataset.su)]));
+  }
+  marks()}
+btn('xAud','Ilahije i Kur’an','⚙',$('app')).onclick=e=>{e.stopPropagation();au.pause();auBuild();show(ap)};
+
+/* ================= ČITANJE KUR'ANA ================= */
+const RC=[['Alafasy_128kbps','Mishary Alafasy'],['Abdul_Basit_Murattal_192kbps','Abdulbasit Abdussamed'],['Husary_128kbps','El-Husari'],['Minshawy_Murattal_128kbps','El-Minšavi'],
+ ['Abdurrahmaan_As-Sudais_192kbps','Es-Sudejs'],['Saood_ash-Shuraym_128kbps','Eš-Šurejm'],['MaherAlMuaiqly128kbps','Maher el-Muaikli'],['Ghamadi_40kbps','El-Gamidi']];
+const QD={},wait={};
+window.Q=(s,a)=>{QD[s]=a};
+const load=s=>QD[s]?Promise.resolve():wait[s]||(wait[s]=new Promise((ok,no)=>{const e=el('script');e.src=`q/${s}.js`;e.onload=ok;e.onerror=()=>{delete wait[s];e.remove();no()};document.head.appendChild(e)}));
+const tj=t=>esc(t).replace(/\[([a-z])(?::\d+)?\[([^\]]*)\]/g,'<span class="tj-$1">$2</span>');
+const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+/* prvi ajet u izvoru počinje bismilom – prikazuje se odvojeno */
+const split=(s,a,t)=>{if(a!==1||s===1||s===9)return ['',t];const w=t.split(' ');return [w.slice(0,4).join(' '),w.slice(4).join(' ')]};
+const ayHead=(s,a)=>{if(a!==1)return '';let h=`<div class="qhead">سورة ${QI[s-1][0].replace(/^\S*سُورَةُ\s*/,'')}</div>`;const [bi]=split(s,a,QD[s][0][0]);return h+(bi?`<div class="qbis">${tj(bi)}</div>`:'')};
+const ayHtml=(s,a)=>`<span class="ay" data-a="${s}:${a}">${tj(split(s,a,QD[s][a-1][0])[1])}<span class="qn">${arNum(a)}</span></span> `;
+const trHtml=(s,a)=>`${ayHead(s,a)}<div class="qtr"><div class="qtext">${ayHtml(s,a)}</div><p>${s}:${a} ${esc(QD[s][a-1][1])}</p></div>`;
+const rcSel=()=>`<select id="qRc" aria-label="Učač">${RC.map((r,i)=>`<option value="${i}" ${(cfg.qrc||0)===i?'selected':''}>${r[1]}</option>`).join('')}</select>`;
+function ayItem(s,a){const r=RC[cfg.qrc||0];return {url:`https://everyayah.com/data/${r[0]}/${p3(s)}${p3(a)}.mp3`,name:`${SN[s-1]} ${a} – ${r[1]}`,
+  on:()=>{document.querySelectorAll('.ay.play').forEach(x=>x.classList.remove('play'));const e=document.querySelector(`.dx.on .ay[data-a="${s}:${a}"]`);if(e){e.classList.add('play');e.scrollIntoView({block:'center',behavior:'smooth'})}}}}
+const qp=panel('xQ','Kur’an','qr');
+qp.querySelector('header').innerHTML='<button id="qX" aria-label="Zatvori">✕</button><b id="qTi">القرآن الكريم</b><button id="qTr" aria-label="Prijevod na bosanski">BS</button><button id="qMk" aria-label="Zapamti stranu">🔖</button><button id="qLs" aria-label="Sadržaj">☰</button>';
+qp.insertAdjacentHTML('beforeend','<div class="ctl" id="qCtl"></div>');
+let page=0,sel0=null;
+const marksQ=()=>cfg.qmarks||(cfg.qmarks=[]);
+const startOf=s=>QI[s-1][2];
+function index(){
+  page=0;plStop();$('qTi').textContent='القرآن الكريم';$('qCtl').style.display='none';$('qTr').style.display=$('qMk').style.display=$('qLs').style.display='none';
+  const b=body(qp);
+  b.innerHTML=`<div class="ch">${cfg.qlast?`<button id="qGo">▶ Nastavi: strana ${cfg.qlast}</button>`:''}<button id="qGp">Idi na stranu…</button></div>`+
+   (marksQ().length?'<h4>Bilješke – zapamćene strane</h4>'+marksQ().map((m,i)=>`<div class="row"><span data-p="${m.p}">🔖 Strana ${m.p} – ${esc(m.n)}${m.t?' · '+esc(m.t):''}</span><button class="ib" data-rm="${i}">🗑</button></div>`).join(''):'')+
+   '<h4>Sadržaj</h4><input id="qF" placeholder="Pretraži suru">'+
+   '<div id="qL">'+SN.map((n,i)=>`<div class="row" data-p="${QI[i][2]}" data-n="${i+1} ${n.toLowerCase()}" tabindex="0"><span>${i+1}. ${n}<br><small>${QI[i][1]} ajeta · str. ${QI[i][2]}</small></span><span class="ar" style="flex:none;font-size:22px">${QI[i][0]}</span></div>`).join('')+'</div>';
+  b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{const s=x.dataset.n?parseInt(x.dataset.n):0;go(+x.dataset.p,s)});
+  b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{marksQ().splice(+x.dataset.rm,1);keep();index()});
+  const g=$('qGo');if(g)g.onclick=()=>go(cfg.qlast);
+  $('qGp').onclick=()=>{const p=parseInt(prompt('Broj strane (1–604)',cfg.qlast||1));if(p>=1&&p<=604)go(p)};
+  $('qF').oninput=e=>{const v=e.target.value.toLowerCase().trim();b.querySelectorAll('#qL .row').forEach(r=>r.style.display=r.dataset.n.includes(v)?'':'none')}}
+let ayOnPage=[];
+async function go(p,sura){
+  p=Math.max(1,Math.min(604,p));
+  const need=[];for(let s=1;s<=114;s++)if(QI[s-1][2]<=p&&QI[s-1][3]>=p)need.push(s);
+  try{await Promise.all(need.map(load))}catch(e){return alert('Tekst sure nije pronađen u aplikaciji.')}
+  page=p;cfg.qlast=p;keep();sel0=null;
+  ayOnPage=[];need.forEach(s=>QD[s].forEach((v,i)=>{if(v[2]===p)ayOnPage.push([s,i+1])}));
+  const tr=!!cfg.qtr,b=body(qp);
+  b.innerHTML=(tr?ayOnPage.map(([s,a])=>trHtml(s,a)).join(''):`<div class="qtext">${ayOnPage.map(([s,a])=>(a===1?'</div>'+ayHead(s,a)+'<div class="qtext">':'')+ayHtml(s,a)).join('')}</div>`)+`<p style="text-align:center">${p}</p>`;
+  $('qTi').textContent=`${SN[ayOnPage[0][0]-1]} · ${p}/604`;$('qTr').style.display=$('qMk').style.display=$('qLs').style.display='';
+  $('qTr').textContent=tr?'ع':'BS';$('qMk').style.background=marksQ().some(m=>m.p===p)?'var(--acc)':'';
+  const c=$('qCtl');c.style.display='flex';
+  c.innerHTML=`<button class="ib" id="qNx" aria-label="Sljedeća strana">◀</button><button class="ib" id="qPl" aria-label="Uči">🔊</button>${rcSel()}<button class="ib" id="qSm">A−</button><button class="ib" id="qBg">A+</button><button class="ib" id="qPv" aria-label="Prethodna strana">▶</button>`;
+  $('qNx').onclick=()=>{plStop();go(page+1)};$('qPv').onclick=()=>{plStop();go(page-1)};
+  $('qSm').onclick=()=>fs(-2);$('qBg').onclick=()=>fs(2);
+  $('qRc').onchange=e=>{cfg.qrc=+e.target.value;keep();if(queue.length)plStop()};
+  $('qPl').onclick=()=>{if(queue.length)return pl.paused?pl.play():pl.pause();playPage(sel0)};
+  b.querySelectorAll('.ay').forEach(x=>x.onclick=()=>{const [s,a]=x.dataset.a.split(':').map(Number);sel0=[s,a];playPage(sel0)});
+  const d=qp.querySelector('.bd');d.scrollTop=0;
+  if(sura){const h=[...b.querySelectorAll('.ay')].find(x=>x.dataset.a===sura+':1');if(h)h.scrollIntoView({block:'center'})}
+  marks()}
+function playPage(from){
+  let i=from?ayOnPage.findIndex(([s,a])=>s===from[0]&&a===from[1]):0;if(i<0)i=0;
+  const list=ayOnPage.map(([s,a])=>ayItem(s,a));
+  list.done=async()=>{if(qp.classList.contains('on')&&page<604){await go(page+1);playPage()}};
+  queueStart(list,i)}
+const fs=d=>{cfg.qfs=Math.max(18,Math.min(64,(cfg.qfs||(innerWidth>900?44:26))+d));keep();document.body.style.setProperty('--qfs',cfg.qfs+'px')};
+if(cfg.qfs)document.body.style.setProperty('--qfs',cfg.qfs+'px');else if(Math.max(innerWidth,innerHeight)>1200)document.body.style.setProperty('--qfs','36px');
+$('qX').onclick=()=>shut(qp);
+$('qLs').onclick=index;
+$('qTr').onclick=()=>{cfg.qtr=!cfg.qtr;keep();plStop();go(page)};
+$('qMk').onclick=()=>{const i=marksQ().findIndex(m=>m.p===page);if(i>=0){if(confirm('Ukloniti oznaku sa ove strane?'))marksQ().splice(i,1)}else{const t=prompt('Bilješka uz ovu stranu (nije obavezno)','');if(t===null)return;marksQ().push({p:page,n:SN[ayOnPage[0][0]-1],t:t.trim()})}keep();$('qMk').style.background=marksQ().some(m=>m.p===page)?'var(--acc)':''};
+qp.back=()=>{if(page){index();return true}return false};
+qp.onShut=()=>{page=0;plStop()};
+let sx=null;const qbd=qp.querySelector('.bd');
+qbd.addEventListener('pointerdown',e=>sx=[e.clientX,e.clientY]);
+qbd.addEventListener('pointerup',e=>{if(!sx||!page)return;const [dx,dy]=rdv(e.clientX-sx[0],e.clientY-sx[1]);sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){plStop();go(page+(dx>0?1:-1))}});
+qbd.style.touchAction='pan-y';
+
+/* ================= SURA MULK ================= */
+const mp=panel('xMu','سورة الملك · El-Mulk','qr');
+async function mulk(){
+  try{await load(67)}catch(e){return alert('Tekst sure nije pronađen u aplikaciji.')}
+  const b=body(mp),tr=!!cfg.mtr;
+  b.innerHTML=tr?QD[67].map((_,i)=>trHtml(67,i+1)).join(''):ayHead(67,1)+`<div class="qtext">${QD[67].map((_,i)=>ayHtml(67,i+1)).join('')}</div>`;
+  mp.querySelector('.ctl').innerHTML=`<button class="ib" id="muPl">▶ Uči</button><button class="ib" id="muTr">${tr?'Samo arapski':'Prijevod'}</button><button class="ib" id="muSm">A−</button><button class="ib" id="muBg">A+</button><button class="ib" id="muX">✕ Izađi</button>`;
+  const play=i=>queueStart(QD[67].map((_,k)=>ayItem(67,k+1)),i);
+  $('muPl').onclick=()=>{if(queue.length)plStop();else play(0)};
+  $('muTr').onclick=()=>{cfg.mtr=!cfg.mtr;keep();plStop();mulk()};
+  $('muSm').onclick=()=>fs(-2);$('muBg').onclick=()=>fs(2);$('muX').onclick=()=>shut(mp);
+  b.querySelectorAll('.ay').forEach(x=>x.onclick=()=>play(+x.dataset.a.split(':')[1]-1));
+  au.pause();show(mp)}
+mp.insertAdjacentHTML('beforeend','<div class="ctl"></div>');
+mp.onShut=plStop;
+
+/* ---------- izbornik ⋮ ---------- */
+const mnu=$('mnu'),first=mnu.firstChild;
+const item=(id,text,fn)=>{const b=el('button','',text);b.id=id;mnu.insertBefore(b,first);b.onclick=()=>{mnu.classList.remove('on');fn()}};
+item('mMulk','📜  Sura Mulk',mulk);
+item('mKur','📖  <span style="font-family:Amiri,serif;font-size:1.3em">القرآن</span>',()=>{if(!window.QI)return alert('Tekst Kur’ana nije pronađen u aplikaciji.');au.pause();show(qp);index()});
+
+/* ---------- primjena ---------- */
+const oldLook=applyLook;
+applyLook=function(){oldLook();document.body.style.fontFamily=FF[cfg.xff||0][0]||'';zkApply();try{fitClock()}catch(x){}};
+applyRot();applyLook();
+})();

@@ -119,5 +119,48 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/a10" />
         </receiver>
+        <receiver android:name=".Prozirni$P1" android:exported="false" android:label="Prozirni sat 1 · tanki">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/p1" />
+        </receiver>
+        <receiver android:name=".Prozirni$P2" android:exported="false" android:label="Prozirni sat 2 · klasični">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/p2" />
+        </receiver>
+        <receiver android:name=".Prozirni$P3" android:exported="false" android:label="Prozirni sat 3 · debeli">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/p3" />
+        </receiver>
+        <receiver android:name=".Prozirni$P4" android:exported="false" android:label="Prozirni sat 4 · uski">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/p4" />
+        </receiver>
+        <receiver android:name=".Prozirni$P5" android:exported="false" android:label="Prozirni sat 5 · razigrani">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/p5" />
+        </receiver>
+        <receiver android:name=".Prozirni$S1" android:exported="false" android:label="Sat sa sekundama 1 · laki">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/s1" />
+        </receiver>
+        <receiver android:name=".Prozirni$S2" android:exported="false" android:label="Sat sa sekundama 2 · mašinski">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/s2" />
+        </receiver>
+        <receiver android:name=".Prozirni$S3" android:exported="false" android:label="Sat sa sekundama 3 · serif">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/s3" />
+        </receiver>
+        <receiver android:name=".Prozirni$S4" android:exported="false" android:label="Sat sa sekundama 4 · srednji">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/s4" />
+        </receiver>
+        <receiver android:name=".Prozirni$S5" android:exported="false" android:label="Sat sa sekundama 5 · mala velika">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/s5" />
+        </receiver>
+        <activity android:name=".SatPostavke" android:exported="true" android:label="Boja i veličina sata" android:theme="@android:style/Theme.Material.Dialog">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
     </application>
 </manifest>

@@ -1,6 +1,7 @@
 package com.vaktija.app;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -50,13 +51,15 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = cb;
+                boolean many = p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
                 boolean audio = false;
                 for (String t : p.getAcceptTypes()) {
                     if (t != null && t.startsWith("audio")) audio = true;
                 }
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(audio ? "audio/*" : "image/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many);
                 try {
-                    startActivityForResult(Intent.createChooser(i, audio ? "Odaberi melodiju" : "Odaberi sliku"), 1);
+                    startActivityForResult(Intent.createChooser(i, audio ? "Odaberi zvuk" : "Odaberi sliku"), 1);
                 } catch (Exception e) {
                     fileCallback = null;
                     return false;
@@ -89,6 +92,22 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         Tick.refresh(this);
     }
 
+    private boolean wide;
+
+    private void bars() {
+        android.view.View v = getWindow().getDecorView();
+        v.setSystemUiVisibility(wide
+                ? android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                : android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focus) {
+        super.onWindowFocusChanged(focus);
+        if (focus && wide) bars();
+    }
+
     @Override
     public void onInit(int status) {
         ttsReady = status == TextToSpeech.SUCCESS;
@@ -97,8 +116,17 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         if (code != 1 || fileCallback == null) return;
-        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
-        fileCallback.onReceiveValue(u == null ? null : new Uri[] {u});
+        Uri[] out = null;
+        if (result == RESULT_OK && data != null) {
+            ClipData clip = data.getClipData();
+            if (clip != null && clip.getItemCount() > 0) {
+                out = new Uri[clip.getItemCount()];
+                for (int n = 0; n < out.length; n++) out[n] = clip.getItemAt(n).getUri();
+            } else if (data.getData() != null) {
+                out = new Uri[] {data.getData()};
+            }
+        }
+        fileCallback.onReceiveValue(out);
         fileCallback = null;
     }
 
@@ -138,6 +166,15 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     class Bridge {
+        /** Full screen (no system bars) for the wide layout on a turned phone or a TV. */
+        @JavascriptInterface
+        public void full(final boolean on) {
+            runOnUiThread(() -> {
+                wide = on;
+                bars();
+            });
+        }
+
         @JavascriptInterface
         public void speak(final String text, final String lang, final float rate, final float volume) {
             runOnUiThread(() -> {
