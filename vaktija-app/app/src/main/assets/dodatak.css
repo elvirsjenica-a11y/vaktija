@@ -70,3 +70,7 @@ body.wide .rw{max-height:none;font-size:calc(var(--u)*5)}
 body.wide .rw span:nth-child(2){font-size:calc(var(--u)*7)}
 body.wide .rw.minor{font-size:calc(var(--u)*4)}
 body.wide .hd{font-size:calc(var(--u)*2.8)}
+/* TV: svi zupčanici dobro vidljivi i s daljinca */
+body.wide .xbtn,body.wide .dg,body.wide #gear,body.wide #mn,body.wide #kg{opacity:1;color:var(--acc)}
+body.wide .xbtn:focus,body.wide .dg:focus,body.wide .gear:focus,body.wide .kg:focus{outline:3px solid var(--acc);background:var(--act)}
+body.wide #xBism{top:calc(var(--u)*5);right:calc(var(--u)*3)}
