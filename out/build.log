@@ -1,6 +1,90 @@
-AssertionError: (2, ['الم'])
-Traceback (most recent call last):
-  File "/home/runner/work/vaktija/vaktija/vaktija-app/tools/quran.py", line 33, in <module>
-    assert first[0].replace('ـ', '').startswith('بسم') and len(first) > 4, (n, first[:5])
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: (2, ['الم'])
+SAMPLE 1 بِسْمِ [h:1[ٱ]للَّهِ [h:2[ٱ][l[ل]رَّحْمَ[n[ـٰ]نِ [h:3[ٱ][l[ل]رَّح[p[ِي]مِ | U ime Allaha, Milostivog, Sami
+SAMPLE 2 ا[m[لٓ][m[مٓ] | Elif Lām Mīm.
+SAMPLE 9 بَر[o[َا]ٓءَ[a:5448[ةٌ م]ِّنَ [h:321[ٱ]للَّهِ وَرَسُولِه[o[ِۦٓ] إِلَى [h:1372[ٱ]لَّذِينَ ع | Obznana od Allaha i Njegova Po
+SAMPLE 67 تَبَ[n[ـٰ]رَكَ [h:9556[ٱ]لَّذِى بِيَدِهِ [h:13755[ٱ]لْمُلْكُ وَهُوَ عَلَىٰ كُلِّ ش[f:81[َى | Uzvišen je Onaj u čijoj je ruc
+SAMPLE 95 وَ[h:9999[ٱ][l[ل]تِّينِ وَ[h:14553[ٱ][l[ل]زَّيْت[p[ُو]نِ | Tako mi smokve i masline,
+SAMPLE 114 قُلْ أَعُوذُ بِرَبِّ [h:14683[ٱ][l[ل][g[نّ][p[َا]سِ | Reci: "Tražim zaštitu Gospodar
+quran ok 6236
+AUDIO 200 audio/mpeg https://server8.mp3quran.net/afs/001.mp3
+AUDIO 200 audio/mpeg https://server8.mp3quran.net/afs/114.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Alafasy_128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Husary_128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Minshawy_Murattal_128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Saood_ash-Shuraym_128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/MaherAlMuaiqly128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Ghamadi_40kbps/067030.mp3
+SAMPLE 1 بِسْمِ [h:1[ٱ]للَّهِ [h:2[ٱ][l[ل]رَّحْمَ[n[ـٰ]نِ [h:3[ٱ][l[ل]رَّح[p[ِي]مِ | U ime Allaha, Milostivog, Sami
+SAMPLE 2 ا[m[لٓ][m[مٓ] | Elif Lām Mīm.
+SAMPLE 9 بَر[o[َا]ٓءَ[a:5448[ةٌ م]ِّنَ [h:321[ٱ]للَّهِ وَرَسُولِه[o[ِۦٓ] إِلَى [h:1372[ٱ]لَّذِينَ ع | Obznana od Allaha i Njegova Po
+SAMPLE 67 تَبَ[n[ـٰ]رَكَ [h:9556[ٱ]لَّذِى بِيَدِهِ [h:13755[ٱ]لْمُلْكُ وَهُوَ عَلَىٰ كُلِّ ش[f:81[َى | Uzvišen je Onaj u čijoj je ruc
+SAMPLE 95 وَ[h:9999[ٱ][l[ل]تِّينِ وَ[h:14553[ٱ][l[ل]زَّيْت[p[ُو]نِ | Tako mi smokve i masline,
+SAMPLE 114 قُلْ أَعُوذُ بِرَبِّ [h:14683[ٱ][l[ل][g[نّ][p[َا]سِ | Reci: "Tražim zaštitu Gospodar
+quran ok 6236
+AUDIO 200 audio/mpeg https://server8.mp3quran.net/afs/001.mp3
+AUDIO 200 audio/mpeg https://server8.mp3quran.net/afs/114.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Alafasy_128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Husary_128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Minshawy_Murattal_128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Saood_ash-Shuraym_128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/MaherAlMuaiqly128kbps/067030.mp3
+AUDIO 200 audio/mpeg https://everyayah.com/data/Ghamadi_40kbps/067030.mp3
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:stripReleaseDebugSymbols NO-SOURCE
+> Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:javaPreCompileRelease
+> Task :app:generateReleaseResValues
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:mergeReleaseResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:parseReleaseLocalResources
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:desugarReleaseFileDependencies
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseArtProfile
+> Task :app:mergeReleaseShaders
+> Task :app:mergeExtDexRelease
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :app:processReleaseManifestForPackage
+> Task :app:compressReleaseAssets
+> Task :app:mergeReleaseJavaResource
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:processReleaseResources
+
+> Task :app:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:optimizeReleaseResources
+> Task :app:mergeDexRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797404320450.json
+
+BUILD SUCCESSFUL in 18s
+37 actionable tasks: 37 executed
