@@ -279,6 +279,15 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             }
         }
 
+        /** Opens the phone's dialer with the number filled in. */
+        @JavascriptInterface
+        public void call(String number) {
+            try {
+                startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)));
+            } catch (RuntimeException ignored) {
+            }
+        }
+
         @JavascriptInterface
         public void del(int id) {
             Rok.remove(MainActivity.this, id);

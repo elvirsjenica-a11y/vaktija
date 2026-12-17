@@ -131,5 +131,8 @@ body.ly-pill .rws .rw{border-radius:99px;border:2px solid var(--acc);margin:0 ca
 .dx .vr{display:flex;align-items:center;gap:8px}.dx .vr select{font:inherit;font-size:1.25em;padding:6px;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px}
 .dx .rmc{display:flex;align-items:center;gap:8px}
 .rmi{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.rmi b,.rmi small{display:block}.rmi p{margin:6px 0;white-space:pre-wrap}
+.dx .bpo{display:block;width:100%;box-sizing:border-box;font:inherit;font-weight:700;color:var(--acc);background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:14px;margin:14px 0}
+#xBp input[type=text],#xBp input[type=tel]{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+#xBp label{display:block;margin:10px 0 4px}#xBp label.rmc{display:flex}#xBp .vr{margin:8px 0;flex-wrap:wrap}
 /* niski ekrani: manje dugme da se redovi ne zbiju */
 @media (max-height:720px) and (orientation:portrait){#xRmB{margin:0;padding:0 calc(var(--u)*3);font-size:calc(var(--u)*3);line-height:1.5}body .rw{min-height:0}body:not(.rgap) .rws{gap:calc(var(--u)*.3)}}

@@ -148,6 +148,7 @@ public class Rok extends BroadcastReceiver {
         String title = o.optString("t", "Podsjetnik");
         String text = o.optString("n");
         if (text.length() == 0) text = when(o.optLong("at"));
+        if (o.optString("p").length() > 0) text = "📞 " + o.optString("p") + "\n" + text;
         Notification.Builder b = builder(c, "podsjetnik", "Podsjetnici", NotificationManager.IMPORTANCE_HIGH);
         b.setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle("🔔 " + title)

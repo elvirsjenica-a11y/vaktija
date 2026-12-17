@@ -477,7 +477,7 @@ function rmBuild(){
   <div ${S.ring?'':'hidden'}><div class="ch mn"><button id="rmL">◀</button><b>${MJ[S.vm]} ${S.vy}.</b><button id="rmD">▶</button></div>${cal}
   <div class="vr"><span>Vrijeme</span><select id="rmH">${opts(24,S.h)}</select><b>:</b><select id="rmM">${opts(60,S.min)}</select></div></div>
   <button class="b" id="rmOk" style="width:100%;margin-top:12px">Sačuvaj</button>
-  <h4>Bilješke i podsjetnici (${L.length})</h4>${L.length?L.map(r=>`<div class="rmi"><b>${esc(r.t)}</b><small>${r.at?(r.fired||r.at<Date.now()?'✓ prošlo — ':'🔔 ')+rmKad(r.at):'bilješka'}</small>${r.n?`<p>${esc(r.n)}</p>`:''}<div class="ch">${r.f?`<button data-play="${r.f}">▶ Snimak</button>`:''}<button data-del="${r.id}">🗑 Obriši</button></div></div>`).join(''):'<p><small>Još nema ničega.</small></p>'}`;
+  <button class="bpo" id="rmBp">📒 Bilješke i podsjetnici (${L.length}) ›</button>`;
   rmp.querySelector('.bd').scrollTop=y;
   const read=()=>{S.t=$('rmT').value;S.n=$('rmN').value};
   const re=()=>{read();rmBuild()};
@@ -499,8 +499,44 @@ function rmBuild(){
     const id=Math.floor(Date.now()/1000)%100000000;
     if(!A.add(JSON.stringify({id,t:S.t.trim()||'Podsjetnik',n:S.n.trim(),f:S.f,at})))return alert('Nije sačuvano.');
     rmNew();rmBuild();alert(at?'Sačuvano. Zvonit će '+rmKad(at)+'.':'Bilješka je sačuvana.')};
+  $('rmBp').onclick=()=>{read();bpNew();bpBuild();show(bpp)}}
+
+/* ---------- bilješke i podsjetnici: ručni upis ---------- */
+const bpp=panel('xBp','Bilješke i podsjetnici');
+let bpS={};
+function bpNew(){const d=new Date(Date.now()+36e5);bpS={t:'',p:'',n:'',ring:false,d:d.getDate(),m:d.getMonth(),y:d.getFullYear(),h:d.getHours(),min:0}}
+function bpBuild(){
+  const b=body(bpp),y=bpp.querySelector('.bd').scrollTop,A=window.AndroidRok,S=bpS,god=new Date().getFullYear();
+  const sel=(id,od,br,v,ime)=>`<select id="${id}">${Array.from({length:br},(_,i)=>`<option value="${od+i}" ${od+i===v?'selected':''}>${ime?ime(od+i):p2(od+i)}</option>`).join('')}</select>`;
+  const L=rmList().sort((a,c)=>(a.at||9e15)-(c.at||9e15));
+  b.innerHTML=`<h4>Novi upis</h4>
+  <label>Naslov ili ime</label><input type="text" id="bpT" maxlength="80" placeholder="npr. Doktor" value="${esc(S.t)}">
+  <label>Broj telefona</label><input type="tel" id="bpP" maxlength="30" placeholder="npr. 061 123 456" value="${esc(S.p)}">
+  <label>Zadatak ili podsjetnik</label><textarea id="bpN" rows="3" placeholder="Upišite ovdje">${esc(S.n)}</textarea>
+  <label class="rmc"><input type="checkbox" id="bpZ" ${S.ring?'checked':''}> Zvoni određenog datuma</label>
+  <div ${S.ring?'':'hidden'}><div class="vr"><span>Datum</span>${sel('bpd',1,31,S.d)}${sel('bpm',0,12,S.m,i=>MJ[i])}${sel('bpy',god,6,S.y)}</div>
+  <div class="vr"><span>Vrijeme</span>${sel('bph',0,24,S.h)}<b>:</b>${sel('bpmin',0,60,S.min)}</div></div>
+  <button class="bpo" id="bpOk">Sačuvaj</button>
+  <h4>Sačuvano (${L.length})</h4>${L.length?L.map(r=>`<div class="rmi"><b>${esc(r.t)}</b><small>${r.at?(r.fired||r.at<Date.now()?'✓ prošlo — ':'🔔 ')+rmKad(r.at):'bilješka'}</small>${r.p?`<p>📞 ${esc(r.p)}</p>`:''}${r.n?`<p>${esc(r.n)}</p>`:''}<div class="ch">${r.p?`<button data-call="${esc(r.p)}">📞 Pozovi</button>`:''}${r.f?`<button data-play="${r.f}">▶ Snimak</button>`:''}<button data-del="${r.id}">🗑 Obriši</button></div></div>`).join(''):'<p><small>Još nema ničega.</small></p>'}`;
+  bpp.querySelector('.bd').scrollTop=y;
+  const read=()=>{S.t=$('bpT').value;S.p=$('bpP').value;S.n=$('bpN').value};
+  const no=()=>alert('Ovo radi u instaliranoj aplikaciji na telefonu.');
+  $('bpT').oninput=$('bpP').oninput=$('bpN').oninput=read;
+  $('bpZ').onchange=e=>{read();S.ring=e.target.checked;bpBuild()};
+  [['bpd','d'],['bpm','m'],['bpy','y'],['bph','h'],['bpmin','min']].forEach(([id,k])=>$(id).onchange=e=>S[k]=+e.target.value);
+  $('bpOk').onclick=()=>{if(!A)return no();read();
+    const t=S.t.trim(),p=S.p.trim(),n=S.n.trim();
+    if(!t&&!p&&!n)return alert('Upišite zadatak, podsjetnik ili broj telefona.');
+    const kad=new Date(S.y,S.m,S.d,S.h,S.min),at=S.ring?kad.getTime():0;
+    if(S.ring&&kad.getDate()!==S.d)return alert('Taj datum ne postoji.');
+    if(at&&at<=Date.now())return alert('Izabrani datum i vrijeme su već prošli.');
+    const id=Math.floor(Date.now()/1000)%100000000;
+    if(!A.add(JSON.stringify({id,t:t||(p?'Broj telefona':'Podsjetnik'),p,n,f:'',at})))return alert('Nije sačuvano.');
+    bpNew();bpBuild();alert(at?'Sačuvano. Zvonit će '+rmKad(at)+'.':'Sačuvano.')};
+  b.querySelectorAll('[data-call]').forEach(x=>x.onclick=()=>A.call(x.dataset.call));
   b.querySelectorAll('[data-play]').forEach(x=>x.onclick=()=>A.play(x.dataset.play));
-  b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{if(confirm('Obrisati?')){A.del(+x.dataset.del);re()}})}
+  b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{if(confirm('Obrisati?')){A.del(+x.dataset.del);read();bpBuild()}})}
+bpp.onShut=()=>{if(window.AndroidRok)window.AndroidRok.stopPlay();rmBuild()};
 {const b=el('button','','🎙 Snimanje zadataka');b.id='xRmB';$('nh').before(b);
   b.onclick=()=>{rmNew();rmBuild();show(rmp)};
   new MutationObserver(()=>{if(!rmp.classList.contains('on')&&window.AndroidRok){if(rmRec)rmStop();window.AndroidRok.stopPlay()}}).observe(rmp,{attributes:true})}
