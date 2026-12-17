@@ -2,6 +2,15 @@ package com.vaktija.app;
 
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ComponentName;
+import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.Icon;
+import android.util.Base64;
+import android.widget.Toast;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -15,6 +24,9 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.media.MediaPlayer;
+import android.media.MediaRecorder;
+import org.json.JSONException;
 import android.hardware.GeomagneticField;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -33,6 +45,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private boolean ttsReady;
     private ValueCallback<Uri[]> fileCallback;
     private final Qibla qibla = new Qibla();
+    private final Zadaci zadaci = new Zadaci();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -70,6 +83,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.addJavascriptInterface(new Bridge(), "AndroidTTS");
         web.addJavascriptInterface(new Vakat(), "AndroidVakat");
         web.addJavascriptInterface(qibla, "AndroidQibla");
+        web.addJavascriptInterface(new Ikona(), "AndroidIkona");
+        web.addJavascriptInterface(zadaci, "AndroidRok");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         tts = new TextToSpeech(this, this);
@@ -82,6 +97,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     @Override
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == 4) {
+            js("rmPerm(" + (r.length > 0 && r[0] == 0) + ")");
+            return;
+        }
         if (code == 3) {
             boolean ok = false;
             for (int g : r) ok |= g == 0;
@@ -151,6 +170,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     protected void onPause() {
         qibla.stop();
+        zadaci.quiet();
         super.onPause();
     }
 
@@ -187,6 +207,155 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume);
                 tts.speak(text, TextToSpeech.QUEUE_ADD, b, "v" + System.nanoTime());
             });
+        }
+    }
+
+    /** Launcher icon: one activity-alias per style and colour, or a pinned shortcut with any name. */
+    class Ikona {
+        @JavascriptInterface
+        public void set(final int style, final int colour) {
+            runOnUiThread(() -> {
+                if (style < 0 || style >= 20 || colour < 0 || colour >= 6) return;
+                PackageManager pm = getPackageManager();
+                String pick = style + "_" + colour;
+                // first turn the new one on, so there is always a launcher entry
+                pm.setComponentEnabledSetting(alias(pick), PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        PackageManager.DONT_KILL_APP);
+                for (int s = 0; s < 20; s++) {
+                    for (int n = 0; n < 6; n++) {
+                        String k = s + "_" + n;
+                        if (k.equals(pick)) continue;
+                        int now = pm.getComponentEnabledSetting(alias(k));
+                        if (now == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                                || (now == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && k.equals("0_0"))) {
+                            pm.setComponentEnabledSetting(alias(k), PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                                    PackageManager.DONT_KILL_APP);
+                        }
+                    }
+                }
+                Toast.makeText(MainActivity.this, "Ikona je promijenjena", Toast.LENGTH_LONG).show();
+            });
+        }
+
+        private ComponentName alias(String k) {
+            return new ComponentName(getPackageName(), "com.vaktija.app.Ik" + k);
+        }
+
+        @JavascriptInterface
+        public boolean pin(String name, String png) {
+            if (Build.VERSION.SDK_INT < 26) return false;
+            ShortcutManager sm = getSystemService(ShortcutManager.class);
+            if (sm == null || !sm.isRequestPinShortcutSupported()) return false;
+            byte[] raw = Base64.decode(png, Base64.DEFAULT);
+            Bitmap icon = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+            if (icon == null) return false;
+            ShortcutInfo info = new ShortcutInfo.Builder(MainActivity.this, "ikona" + System.currentTimeMillis())
+                    .setShortLabel(name)
+                    .setIcon(Icon.createWithBitmap(icon))
+                    .setIntent(new Intent(MainActivity.this, MainActivity.class).setAction(Intent.ACTION_VIEW))
+                    .build();
+            return sm.requestPinShortcut(info, null);
+        }
+    }
+
+    /** Recording and reminders. */
+    class Zadaci {
+        private MediaRecorder recorder;
+        private MediaPlayer player;
+        private String name;
+
+        @JavascriptInterface
+        public String list() {
+            return Rok.all(MainActivity.this).toString();
+        }
+
+        @JavascriptInterface
+        public boolean add(String json) {
+            try {
+                Rok.add(MainActivity.this, json);
+                return true;
+            } catch (JSONException e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void del(int id) {
+            Rok.remove(MainActivity.this, id);
+        }
+
+        /** "" when recording started, "perm" while the microphone permission is being asked. */
+        @JavascriptInterface
+        public synchronized String recStart() {
+            if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission("android.permission.RECORD_AUDIO") != 0) {
+                runOnUiThread(() -> requestPermissions(new String[] {"android.permission.RECORD_AUDIO"}, 4));
+                return "perm";
+            }
+            quiet();
+            try {
+                name = "snimak" + System.currentTimeMillis() + ".m4a";
+                recorder = new MediaRecorder();
+                recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+                recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+                recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+                recorder.setAudioEncodingBitRate(96000);
+                recorder.setAudioSamplingRate(44100);
+                recorder.setOutputFile(Rok.file(MainActivity.this, name).getPath());
+                recorder.prepare();
+                recorder.start();
+                return "";
+            } catch (Exception e) {
+                drop();
+                return "err";
+            }
+        }
+
+        /** The file name of the recording, or "" if nothing was recorded. */
+        @JavascriptInterface
+        public synchronized String recStop() {
+            if (recorder == null) return "";
+            try {
+                recorder.stop();
+            } catch (RuntimeException e) {
+                Rok.file(MainActivity.this, name).delete();
+                name = "";
+            }
+            drop();
+            return name;
+        }
+
+        private void drop() {
+            if (recorder != null) recorder.release();
+            recorder = null;
+        }
+
+        @JavascriptInterface
+        public synchronized void play(String file) {
+            stopPlay();
+            try {
+                player = new MediaPlayer();
+                player.setDataSource(Rok.file(MainActivity.this, file).getPath());
+                player.prepare();
+                player.start();
+            } catch (Exception e) {
+                stopPlay();
+            }
+        }
+
+        @JavascriptInterface
+        public synchronized void stopPlay() {
+            if (player != null) player.release();
+            player = null;
+        }
+
+        @JavascriptInterface
+        public void forget(String file) {
+            Rok.file(MainActivity.this, file).delete();
+        }
+
+        synchronized void quiet() {
+            if (recorder != null) recStop();
+            stopPlay();
         }
     }
 

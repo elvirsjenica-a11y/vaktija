@@ -8,6 +8,11 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -25,12 +30,371 @@
             android:name=".MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
         </activity>
+        <!--ikone-->
+        <activity-alias android:name=".Ik0_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="true" android:icon="@mipmap/ik_0_0" android:banner="@mipmap/ik_0_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik0_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_0_1" android:banner="@mipmap/ik_0_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik0_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_0_2" android:banner="@mipmap/ik_0_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik0_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_0_3" android:banner="@mipmap/ik_0_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik0_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_0_4" android:banner="@mipmap/ik_0_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik0_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_0_5" android:banner="@mipmap/ik_0_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik1_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_1_0" android:banner="@mipmap/ik_1_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik1_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_1_1" android:banner="@mipmap/ik_1_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik1_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_1_2" android:banner="@mipmap/ik_1_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik1_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_1_3" android:banner="@mipmap/ik_1_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik1_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_1_4" android:banner="@mipmap/ik_1_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik1_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_1_5" android:banner="@mipmap/ik_1_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik2_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_2_0" android:banner="@mipmap/ik_2_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik2_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_2_1" android:banner="@mipmap/ik_2_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik2_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_2_2" android:banner="@mipmap/ik_2_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik2_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_2_3" android:banner="@mipmap/ik_2_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik2_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_2_4" android:banner="@mipmap/ik_2_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik2_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_2_5" android:banner="@mipmap/ik_2_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik3_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_3_0" android:banner="@mipmap/ik_3_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik3_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_3_1" android:banner="@mipmap/ik_3_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik3_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_3_2" android:banner="@mipmap/ik_3_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik3_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_3_3" android:banner="@mipmap/ik_3_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik3_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_3_4" android:banner="@mipmap/ik_3_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik3_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_3_5" android:banner="@mipmap/ik_3_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik4_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_4_0" android:banner="@mipmap/ik_4_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik4_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_4_1" android:banner="@mipmap/ik_4_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik4_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_4_2" android:banner="@mipmap/ik_4_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik4_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_4_3" android:banner="@mipmap/ik_4_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik4_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_4_4" android:banner="@mipmap/ik_4_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik4_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_4_5" android:banner="@mipmap/ik_4_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik5_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_5_0" android:banner="@mipmap/ik_5_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik5_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_5_1" android:banner="@mipmap/ik_5_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik5_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_5_2" android:banner="@mipmap/ik_5_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik5_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_5_3" android:banner="@mipmap/ik_5_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik5_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_5_4" android:banner="@mipmap/ik_5_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik5_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_5_5" android:banner="@mipmap/ik_5_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik6_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_6_0" android:banner="@mipmap/ik_6_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik6_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_6_1" android:banner="@mipmap/ik_6_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik6_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_6_2" android:banner="@mipmap/ik_6_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik6_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_6_3" android:banner="@mipmap/ik_6_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik6_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_6_4" android:banner="@mipmap/ik_6_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik6_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_6_5" android:banner="@mipmap/ik_6_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik7_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_7_0" android:banner="@mipmap/ik_7_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik7_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_7_1" android:banner="@mipmap/ik_7_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik7_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_7_2" android:banner="@mipmap/ik_7_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik7_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_7_3" android:banner="@mipmap/ik_7_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik7_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_7_4" android:banner="@mipmap/ik_7_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik7_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_7_5" android:banner="@mipmap/ik_7_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik8_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_8_0" android:banner="@mipmap/ik_8_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik8_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_8_1" android:banner="@mipmap/ik_8_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik8_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_8_2" android:banner="@mipmap/ik_8_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik8_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_8_3" android:banner="@mipmap/ik_8_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik8_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_8_4" android:banner="@mipmap/ik_8_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik8_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_8_5" android:banner="@mipmap/ik_8_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik9_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_9_0" android:banner="@mipmap/ik_9_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik9_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_9_1" android:banner="@mipmap/ik_9_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik9_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_9_2" android:banner="@mipmap/ik_9_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik9_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_9_3" android:banner="@mipmap/ik_9_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik9_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_9_4" android:banner="@mipmap/ik_9_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik9_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_9_5" android:banner="@mipmap/ik_9_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik10_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_10_0" android:banner="@mipmap/ik_10_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik10_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_10_1" android:banner="@mipmap/ik_10_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik10_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_10_2" android:banner="@mipmap/ik_10_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik10_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_10_3" android:banner="@mipmap/ik_10_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik10_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_10_4" android:banner="@mipmap/ik_10_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik10_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_10_5" android:banner="@mipmap/ik_10_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik11_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_11_0" android:banner="@mipmap/ik_11_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik11_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_11_1" android:banner="@mipmap/ik_11_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik11_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_11_2" android:banner="@mipmap/ik_11_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik11_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_11_3" android:banner="@mipmap/ik_11_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik11_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_11_4" android:banner="@mipmap/ik_11_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik11_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_11_5" android:banner="@mipmap/ik_11_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik12_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_12_0" android:banner="@mipmap/ik_12_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik12_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_12_1" android:banner="@mipmap/ik_12_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik12_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_12_2" android:banner="@mipmap/ik_12_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik12_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_12_3" android:banner="@mipmap/ik_12_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik12_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_12_4" android:banner="@mipmap/ik_12_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik12_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_12_5" android:banner="@mipmap/ik_12_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik13_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_13_0" android:banner="@mipmap/ik_13_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik13_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_13_1" android:banner="@mipmap/ik_13_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik13_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_13_2" android:banner="@mipmap/ik_13_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik13_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_13_3" android:banner="@mipmap/ik_13_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik13_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_13_4" android:banner="@mipmap/ik_13_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik13_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_13_5" android:banner="@mipmap/ik_13_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik14_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_14_0" android:banner="@mipmap/ik_14_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik14_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_14_1" android:banner="@mipmap/ik_14_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik14_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_14_2" android:banner="@mipmap/ik_14_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik14_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_14_3" android:banner="@mipmap/ik_14_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik14_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_14_4" android:banner="@mipmap/ik_14_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik14_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_14_5" android:banner="@mipmap/ik_14_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik15_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_15_0" android:banner="@mipmap/ik_15_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik15_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_15_1" android:banner="@mipmap/ik_15_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik15_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_15_2" android:banner="@mipmap/ik_15_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik15_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_15_3" android:banner="@mipmap/ik_15_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik15_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_15_4" android:banner="@mipmap/ik_15_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik15_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_15_5" android:banner="@mipmap/ik_15_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik16_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_16_0" android:banner="@mipmap/ik_16_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik16_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_16_1" android:banner="@mipmap/ik_16_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik16_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_16_2" android:banner="@mipmap/ik_16_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik16_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_16_3" android:banner="@mipmap/ik_16_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik16_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_16_4" android:banner="@mipmap/ik_16_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik16_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_16_5" android:banner="@mipmap/ik_16_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik17_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_17_0" android:banner="@mipmap/ik_17_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik17_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_17_1" android:banner="@mipmap/ik_17_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik17_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_17_2" android:banner="@mipmap/ik_17_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik17_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_17_3" android:banner="@mipmap/ik_17_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik17_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_17_4" android:banner="@mipmap/ik_17_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik17_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_17_5" android:banner="@mipmap/ik_17_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik18_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_18_0" android:banner="@mipmap/ik_18_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik18_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_18_1" android:banner="@mipmap/ik_18_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik18_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_18_2" android:banner="@mipmap/ik_18_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik18_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_18_3" android:banner="@mipmap/ik_18_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik18_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_18_4" android:banner="@mipmap/ik_18_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik18_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_18_5" android:banner="@mipmap/ik_18_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik19_0" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_19_0" android:banner="@mipmap/ik_19_0" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik19_1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_19_1" android:banner="@mipmap/ik_19_1" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik19_2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_19_2" android:banner="@mipmap/ik_19_2" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik19_3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_19_3" android:banner="@mipmap/ik_19_3" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik19_4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_19_4" android:banner="@mipmap/ik_19_4" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Ik19_5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ik_19_5" android:banner="@mipmap/ik_19_5" android:label="Vaktija">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <!--/ikone-->
+        <receiver android:name=".Rok" android:exported="false" />
+        <service android:name=".Svirac" android:exported="false" />
         <receiver android:name=".Tick" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

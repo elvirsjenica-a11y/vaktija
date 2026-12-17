@@ -423,6 +423,88 @@ const stb=el('button','b s','⚙ Stil početne strane');stb.id='xStBtn';stb.styl
 $('dat').querySelector('.box h3').after(stb);
 stb.onclick=()=>{$('dclose').click();stBuild();show(st)};
 
+/* ================= IZGLED IKONE APLIKACIJE ================= */
+const IKS=['#0f2a24','#123f2f','#12346b','#0b6a70','#1f7a4d','#3a1c63','#6b1630','#a4262c','#c2571a','#6b4a2b','#101010','#3a3f47','#f5efe0','#ffffff','#f7c6d9','#bfe3f5'];
+const IKM=['#e2b857','#f0c96a','#ffffff','#eef4ff','#ffc2e2','#8ee6c8','#9fd0ff','#ff8a65','#c0c7d1','#101010','#12346b','#6b1630'];
+const ikp=panel('xIk','Izgled ikone aplikacije');
+const ikDraw=(cv,s,b,m)=>{const x=cv.getContext('2d');x.clearRect(0,0,192,192);IKONE[s][1](x,b,m)};
+function ikBuild(){
+  const b=body(ikp),y=ikp.querySelector('.bd').scrollTop,o=Object.assign({s:0,c:0,n:'Vaktija',b:IKBOJE[0][1],m:IKBOJE[0][2]},cfg.ik),
+    A=window.AndroidIkona,cb=IKBOJE[o.c];
+  const sw=(list,key)=>`<div class="sw">${list.map(c=>`<button data-${key}="${c}" class="${o[key]===c?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>`;
+  b.innerHTML=`<h4>1. Oblik ikonice</h4><div class="gr ikg">${IKONE.map((k,i)=>`<button data-s="${i}" class="${o.s===i?'on':''}"><canvas width="192" height="192"></canvas><span>${k[0]}</span></button>`).join('')}</div>
+  <h4>2. Boja ikonice aplikacije</h4><div class="ch">${IKBOJE.map((c,i)=>`<button data-c="${i}" class="${o.c===i?'on':''}"><i style="display:inline-block;width:14px;height:14px;border-radius:7px;background:${c[1]};border:3px solid ${c[2]};vertical-align:-4px"></i> ${c[0]}</button>`).join('')}</div>
+  <canvas id="ikA" width="192" height="192" class="ikpv"></canvas><button class="b" id="ikSet" style="width:100%">Postavi kao ikonu aplikacije</button>
+  <p><small>Aplikacija se može zatvoriti, a ikona se na nekim telefonima promijeni tek za nekoliko sekundi. Ako nestane s početnog ekrana, dodajte je ponovo iz liste aplikacija.</small></p>
+  <h4>3. Ikonica sa svojim imenom i bojama</h4><label>Ime ikonice</label><input type="text" id="ikN" maxlength="30" value="${esc(o.n)}">
+  <label>Boja pozadine</label>${sw(IKS,'b')}<label>Boja šare</label>${sw(IKM,'m')}
+  <canvas id="ikB" width="192" height="192" class="ikpv"></canvas><button class="b" id="ikPin" style="width:100%">Dodaj na početni ekran</button>
+  <p><small>Ovo dodaje još jednu ikonicu na početni ekran, s vašim imenom. Telefon može tražiti potvrdu.</small></p>`;
+  ikp.querySelector('.bd').scrollTop=y;
+  b.querySelectorAll('[data-s] canvas').forEach((c,i)=>ikDraw(c,i,cb[1],cb[2]));
+  ikDraw($('ikA'),o.s,cb[1],cb[2]);ikDraw($('ikB'),o.s,o.b,o.m);
+  const set=v=>{cfg.ik=Object.assign(o,{n:$('ikN').value},v);keep();ikBuild()};
+  b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>set({s:+x.dataset.s}));
+  b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>set({c:+x.dataset.c}));
+  b.querySelectorAll('.sw button').forEach(x=>x.onclick=()=>set(x.dataset.b?{b:x.dataset.b}:{m:x.dataset.m}));
+  $('ikN').oninput=e=>{cfg.ik=Object.assign(o,{n:e.target.value});keep()};
+  const no=()=>alert('Ovo radi samo u instaliranoj aplikaciji na telefonu.');
+  $('ikSet').onclick=()=>{if(!A)return no();if(confirm('Promijeniti ikonu aplikacije?'))A.set(o.s,o.c)};
+  $('ikPin').onclick=()=>{if(!A)return no();const n=$('ikN').value.trim()||'Vaktija';
+    if(!A.pin(n,$('ikB').toDataURL('image/png').split(',')[1]))alert('Ovaj uređaj ne dozvoljava dodavanje ikonice iz aplikacije.')}}
+{const b=el('button','','🎨  Izgled ikone aplikacije');b.id='mIk';$('mq').after(b);b.onclick=()=>{mnu.classList.remove('on');ikBuild();show(ikp)}}
+
+/* ================= SNIMANJE ZADATAKA (podsjetnici i bilješke) ================= */
+const rmp=panel('xRm','Snimanje zadataka');
+let rmS={},rmRec=0,rmT=0;
+const p2=n=>String(n).padStart(2,'0'),rmKad=t=>{const d=new Date(t);return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}. u ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const rmList=()=>{try{return JSON.parse(window.AndroidRok.list())}catch(e){return []}};
+function rmNew(){const d=new Date(Date.now()+36e5);rmS={t:'',n:'',f:'',ring:true,y:d.getFullYear(),m:d.getMonth(),d:d.getDate(),h:d.getHours(),min:0,vy:d.getFullYear(),vm:d.getMonth()}}
+function rmStop(){if(!rmRec)return;rmRec=0;clearInterval(rmT);rmS.f=window.AndroidRok.recStop()||''}
+window.rmPerm=ok=>alert(ok?'Mikrofon je dozvoljen. Tapnite ponovo „Snimi“.':'Bez dozvole za mikrofon nije moguće snimati.');
+function rmBuild(){
+  const b=body(rmp),y=rmp.querySelector('.bd').scrollTop,A=window.AndroidRok,S=rmS;
+  const prvi=(new Date(S.vy,S.vm,1).getDay()+6)%7,dana=new Date(S.vy,S.vm+1,0).getDate(),danas=new Date();
+  let cal='<div class="cal">'+['P','U','S','Č','P','S','N'].map(x=>`<i>${x}</i>`).join('')+'<i></i>'.repeat(prvi);
+  for(let i=1;i<=dana;i++){const on=S.y===S.vy&&S.m===S.vm&&S.d===i,now=danas.toDateString()===new Date(S.vy,S.vm,i).toDateString();cal+=`<button data-d="${i}" class="${on?'on':''}${now?' td':''}">${i}</button>`}
+  cal+='</div>';
+  const opts=(n,v)=>Array.from({length:n},(_,i)=>`<option value="${i}" ${i===v?'selected':''}>${p2(i)}</option>`).join('');
+  const L=rmList().sort((a,c)=>(a.at||9e15)-(c.at||9e15));
+  b.innerHTML=`<h4>Novi zadatak</h4><label>Naslov</label><input type="text" id="rmT" maxlength="80" placeholder="npr. Posjeta doktoru" value="${esc(S.t)}">
+  <label>Bilješka</label><textarea id="rmN" rows="3" placeholder="Upišite podsjetnik">${esc(S.n)}</textarea>
+  <h4>Snimak glasa</h4><div class="ch"><button id="rmR" class="${rmRec?'on':''}">${rmRec?'⏹ Zaustavi':'🎙 Snimi'}</button>${S.f?'<button id="rmP">▶ Preslušaj</button><button id="rmX">🗑 Obriši snimak</button>':''}</div><p id="rmSt"><small>${rmRec?'Snima se…':S.f?'Snimak je spreman.':'Nema snimka.'}</small></p>
+  <label class="rmc"><input type="checkbox" id="rmZ" ${S.ring?'checked':''}> Zvoni određenog datuma</label>
+  <div ${S.ring?'':'hidden'}><div class="ch mn"><button id="rmL">◀</button><b>${MJ[S.vm]} ${S.vy}.</b><button id="rmD">▶</button></div>${cal}
+  <div class="vr"><span>Vrijeme</span><select id="rmH">${opts(24,S.h)}</select><b>:</b><select id="rmM">${opts(60,S.min)}</select></div></div>
+  <button class="b" id="rmOk" style="width:100%;margin-top:12px">Sačuvaj</button>
+  <h4>Bilješke i podsjetnici (${L.length})</h4>${L.length?L.map(r=>`<div class="rmi"><b>${esc(r.t)}</b><small>${r.at?(r.fired||r.at<Date.now()?'✓ prošlo — ':'🔔 ')+rmKad(r.at):'bilješka'}</small>${r.n?`<p>${esc(r.n)}</p>`:''}<div class="ch">${r.f?`<button data-play="${r.f}">▶ Snimak</button>`:''}<button data-del="${r.id}">🗑 Obriši</button></div></div>`).join(''):'<p><small>Još nema ničega.</small></p>'}`;
+  rmp.querySelector('.bd').scrollTop=y;
+  const read=()=>{S.t=$('rmT').value;S.n=$('rmN').value};
+  const re=()=>{read();rmBuild()};
+  const no=()=>alert('Snimanje i zvono rade u instaliranoj aplikaciji na telefonu.');
+  $('rmT').oninput=$('rmN').oninput=read;
+  $('rmR').onclick=()=>{if(!A)return no();read();if(rmRec){rmStop();return rmBuild()}
+    const x=A.recStart();if(x==='perm')return;if(x)return alert('Mikrofon nije dostupan na ovom uređaju.');
+    if(S.f)A.forget(S.f);S.f='';rmRec=Date.now();rmBuild();
+    rmT=setInterval(()=>{const e=$('rmSt');if(e)e.innerHTML=`<small>Snima se… ${Math.round((Date.now()-rmRec)/1000)} s</small>`},500)};
+  if(S.f){$('rmP').onclick=()=>A.play(S.f);$('rmX').onclick=()=>{A.stopPlay();A.forget(S.f);S.f='';re()}}
+  $('rmZ').onchange=e=>{S.ring=e.target.checked;re()};
+  $('rmL').onclick=()=>{if(--S.vm<0){S.vm=11;S.vy--}re()};$('rmD').onclick=()=>{if(++S.vm>11){S.vm=0;S.vy++}re()};
+  b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{S.d=+x.dataset.d;S.m=S.vm;S.y=S.vy;re()});
+  $('rmH').onchange=e=>S.h=+e.target.value;$('rmM').onchange=e=>S.min=+e.target.value;
+  $('rmOk').onclick=()=>{if(!A)return no();read();rmStop();
+    const at=S.ring?new Date(S.y,S.m,S.d,S.h,S.min).getTime():0;
+    if(!S.t.trim()&&!S.n.trim()&&!S.f)return alert('Upišite naslov ili bilješku, ili snimite glas.');
+    if(at&&at<=Date.now())return alert('Izabrani datum i vrijeme su već prošli.');
+    const id=Math.floor(Date.now()/1000)%100000000;
+    if(!A.add(JSON.stringify({id,t:S.t.trim()||'Podsjetnik',n:S.n.trim(),f:S.f,at})))return alert('Nije sačuvano.');
+    rmNew();rmBuild();alert(at?'Sačuvano. Zvonit će '+rmKad(at)+'.':'Bilješka je sačuvana.')};
+  b.querySelectorAll('[data-play]').forEach(x=>x.onclick=()=>A.play(x.dataset.play));
+  b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{if(confirm('Obrisati?')){A.del(+x.dataset.del);re()}})}
+{const b=el('button','','🎙 Snimanje zadataka');b.id='xRmB';$('nh').before(b);
+  b.onclick=()=>{rmNew();rmBuild();show(rmp)};
+  new MutationObserver(()=>{if(!rmp.classList.contains('on')&&window.AndroidRok){if(rmRec)rmStop();window.AndroidRok.stopPlay()}}).observe(rmp,{attributes:true})}
+
 /* ---------- primjena ---------- */
 const oldLook=applyLook;
 applyLook=function(){oldLook();stApply();document.body.style.fontFamily=FF[cfg.xff||0][0]||'';zkApply();try{fitClock()}catch(x){}};

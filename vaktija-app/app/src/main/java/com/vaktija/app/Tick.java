@@ -23,6 +23,7 @@ public class Tick extends BroadcastReceiver {
         notification(c, d);
         Widgets.updateAll(c, d);
         schedule(c, d);
+        Rok.scheduleAll(c);
     }
 
     static PendingIntent open(Context c) {
