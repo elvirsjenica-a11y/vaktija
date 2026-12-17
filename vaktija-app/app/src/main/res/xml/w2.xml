@@ -6,4 +6,4 @@
     android:updatePeriodMillis="1800000"
     android:previewLayout="@layout/w2"
     android:initialLayout="@layout/w2"
-    android:widgetCategory="home_screen" />
+    android:configure="com.vaktija.app.VidzetPostavke" android:widgetFeatures="reconfigurable|configuration_optional" android:widgetCategory="home_screen" />

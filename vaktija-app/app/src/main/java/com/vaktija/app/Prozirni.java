@@ -57,8 +57,13 @@ public class Prozirni extends AppWidgetProvider {
     @Override
     public void onDeleted(Context c, int[] ids) {
         SharedPreferences.Editor e = prefs(c).edit();
-        for (int id : ids) e.remove("v" + id).remove("c" + id);
+        SharedPreferences.Editor looks = Izgled.prefs(c).edit();
+        for (int id : ids) {
+            e.remove("v" + id).remove("c" + id);
+            looks.remove("i" + id);
+        }
         e.apply();
+        looks.apply();
     }
 
     static void updateAll(Context c, Data d) {
@@ -80,6 +85,13 @@ public class Prozirni extends AppWidgetProvider {
         for (int id : m.getAppWidgetIds(new ComponentName(c, type))) {
             RemoteViews v = new RemoteViews(c.getPackageName(), layout);
             if (!d.tz.equals("device")) v.setString(R.id.clk, "setTimeZone", d.tz);
+            Izgled z = Izgled.of(c, id);
+            if (z != null) {
+                z.apply(c, v, id, 180, 70);
+                v.setTextColor(R.id.clk, z.text());
+            } else {
+                v.setViewVisibility(R.id.bg, android.view.View.GONE);
+            }
             if (prefs(c).contains("c" + id)) v.setTextColor(R.id.clk, prefs(c).getInt("c" + id, -1));
             Bundle o = m.getAppWidgetOptions(id);
             int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);

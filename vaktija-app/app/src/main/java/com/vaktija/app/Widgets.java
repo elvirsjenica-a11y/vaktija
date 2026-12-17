@@ -4,6 +4,8 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.widget.RemoteViews;
 
@@ -13,6 +15,18 @@ public final class Widgets {
         @Override
         public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
             Tick.refresh(c);
+        }
+
+        @Override
+        public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle options) {
+            Tick.refresh(c);
+        }
+
+        @Override
+        public void onDeleted(Context c, int[] ids) {
+            SharedPreferences.Editor e = Izgled.prefs(c).edit();
+            for (int id : ids) e.remove("i" + id);
+            e.apply();
         }
     }
 
@@ -67,10 +81,15 @@ public final class Widgets {
         if (m == null) return;
         int[] ids = m.getAppWidgetIds(new ComponentName(c, type));
         if (ids.length == 0) return;
-        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
-        if (!d.tz.equals("device")) v.setString(R.id.ac, "setTimeZone", d.tz);
-        v.setOnClickPendingIntent(R.id.ac, Tick.open(c));
-        m.updateAppWidget(ids, v);
+        for (int id : ids) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+            Izgled z = Izgled.of(c, id);
+            if (z != null) z.apply(c, v, id, 110, 110);
+            else v.setViewVisibility(R.id.bg, android.view.View.GONE);
+            if (!d.tz.equals("device")) v.setString(R.id.ac, "setTimeZone", d.tz);
+            v.setOnClickPendingIntent(R.id.ac, Tick.open(c));
+            m.updateAppWidget(id, v);
+        }
     }
 
     private static void clock(Context c, Data d, Class<?> type, int layout) {
@@ -78,16 +97,24 @@ public final class Widgets {
         if (m == null) return;
         int[] ids = m.getAppWidgetIds(new ComponentName(c, type));
         if (ids.length == 0) return;
-        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
-        v.setInt(R.id.bg, "setColorFilter", d.bg);
-        v.setOnClickPendingIntent(R.id.root, Tick.open(c));
-        v.setTextColor(R.id.clk, d.tx);
-        if (!d.tz.equals("device")) v.setString(R.id.clk, "setTimeZone", d.tz);
-        if (layout != R.layout.c1 && layout != R.layout.c2) {
-            v.setTextColor(R.id.dt, d.acc);
-            if (!d.tz.equals("device")) v.setString(R.id.dt, "setTimeZone", d.tz);
+        for (int id : ids) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+            Izgled z = Izgled.of(c, id);
+            if (z != null) {
+                z.apply(c, v, id, 180, 110);
+            } else {
+                v.setImageViewResource(R.id.bg, R.drawable.bg);
+                v.setInt(R.id.bg, "setColorFilter", d.bg);
+            }
+            v.setOnClickPendingIntent(R.id.root, Tick.open(c));
+            v.setTextColor(R.id.clk, z != null ? z.text() : d.tx);
+            if (!d.tz.equals("device")) v.setString(R.id.clk, "setTimeZone", d.tz);
+            if (layout != R.layout.c1 && layout != R.layout.c2) {
+                v.setTextColor(R.id.dt, z != null ? z.accent() : d.acc);
+                if (!d.tz.equals("device")) v.setString(R.id.dt, "setTimeZone", d.tz);
+            }
+            m.updateAppWidget(id, v);
         }
-        m.updateAppWidget(ids, v);
     }
 
     private static void update(Context c, Data d, Class<?> type, int layout) {
@@ -95,58 +122,69 @@ public final class Widgets {
         if (m == null) return;
         int[] ids = m.getAppWidgetIds(new ComponentName(c, type));
         if (ids.length == 0) return;
-        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
-        v.setInt(R.id.bg, "setColorFilter", d.bg);
-        v.setOnClickPendingIntent(R.id.root, Tick.open(c));
-        boolean single = layout == R.layout.w1 || layout == R.layout.w3;
-        if (single || layout == R.layout.w4 || layout == R.layout.w5) {
-            if (d.next != null) {
-                String name = d.next.name.toUpperCase();
-                v.setTextViewText(R.id.name, single ? name : name + "  " + d.next.time);
-                v.setTextColor(R.id.name, d.acc);
+        for (int id : ids) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+            Izgled z = Izgled.of(c, id);
+            int tx = z != null ? z.text() : d.tx;
+            int acc = z != null ? z.accent() : d.acc;
+            int act = z != null ? (z.text() & 0x00ffffff) | 0x40000000 : d.act;
+            if (z != null) {
+                z.apply(c, v, id, 250, layout == R.layout.w5 ? 250 : 110);
             } else {
-                v.setTextViewText(R.id.name, "Otvorite Vaktiju");
-                v.setTextColor(R.id.name, d.tx);
+                v.setImageViewResource(R.id.bg, R.drawable.bg);
+                v.setInt(R.id.bg, "setColorFilter", d.bg);
             }
-        }
-        if (single) {
-            v.setTextViewText(R.id.time, d.next == null ? "--:--" : d.next.time);
-            v.setTextColor(R.id.time, d.tx);
-        }
-        if (layout == R.layout.w3 || layout == R.layout.w4 || layout == R.layout.w5) {
-            long left = d.next == null ? 0 : d.next.at - System.currentTimeMillis();
-            v.setChronometerCountDown(R.id.cd, true);
-            v.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
-            v.setTextColor(R.id.cd, d.tx);
-        }
-        if (layout == R.layout.w2 || layout == R.layout.w4) {
-            v.removeAllViews(R.id.cols);
-            for (Data.Vakat x : d.today) {
-                if (x.minor) continue;
-                RemoteViews col = new RemoteViews(c.getPackageName(), R.layout.col);
-                int color = d.next != null && x.at == d.next.at ? d.acc : d.tx;
-                col.setTextViewText(R.id.n, x.name);
-                col.setTextViewText(R.id.t, x.time);
-                col.setTextColor(R.id.n, color);
-                col.setTextColor(R.id.t, color);
-                v.addView(R.id.cols, col);
+            v.setOnClickPendingIntent(R.id.root, Tick.open(c));
+            boolean single = layout == R.layout.w1 || layout == R.layout.w3;
+            if (single || layout == R.layout.w4 || layout == R.layout.w5) {
+                if (d.next != null) {
+                    String name = d.next.name.toUpperCase();
+                    v.setTextViewText(R.id.name, single ? name : name + "  " + d.next.time);
+                    v.setTextColor(R.id.name, acc);
+                } else {
+                    v.setTextViewText(R.id.name, "Otvorite Vaktiju");
+                    v.setTextColor(R.id.name, tx);
+                }
             }
-        }
-        if (layout == R.layout.w5) {
-            v.setTextViewText(R.id.date, d.date);
-            v.setTextColor(R.id.date, d.tx);
-            v.removeAllViews(R.id.list);
-            for (Data.Vakat x : d.today) {
-                RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.row);
-                boolean now = d.next != null && x.at == d.next.at;
-                row.setTextViewText(R.id.n, x.name);
-                row.setTextViewText(R.id.t, x.time);
-                row.setTextColor(R.id.n, d.tx);
-                row.setTextColor(R.id.t, d.tx);
-                if (now) row.setInt(R.id.line, "setBackgroundColor", d.act);
-                v.addView(R.id.list, row);
+            if (single) {
+                v.setTextViewText(R.id.time, d.next == null ? "--:--" : d.next.time);
+                v.setTextColor(R.id.time, tx);
             }
+            if (layout == R.layout.w3 || layout == R.layout.w4 || layout == R.layout.w5) {
+                long left = d.next == null ? 0 : d.next.at - System.currentTimeMillis();
+                v.setChronometerCountDown(R.id.cd, true);
+                v.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
+                v.setTextColor(R.id.cd, tx);
+            }
+            if (layout == R.layout.w2 || layout == R.layout.w4) {
+                v.removeAllViews(R.id.cols);
+                for (Data.Vakat x : d.today) {
+                    if (x.minor) continue;
+                    RemoteViews col = new RemoteViews(c.getPackageName(), R.layout.col);
+                    int color = d.next != null && x.at == d.next.at ? acc : tx;
+                    col.setTextViewText(R.id.n, x.name);
+                    col.setTextViewText(R.id.t, x.time);
+                    col.setTextColor(R.id.n, color);
+                    col.setTextColor(R.id.t, color);
+                    v.addView(R.id.cols, col);
+                }
+            }
+            if (layout == R.layout.w5) {
+                v.setTextViewText(R.id.date, d.date);
+                v.setTextColor(R.id.date, tx);
+                v.removeAllViews(R.id.list);
+                for (Data.Vakat x : d.today) {
+                    RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.row);
+                    boolean now = d.next != null && x.at == d.next.at;
+                    row.setTextViewText(R.id.n, x.name);
+                    row.setTextViewText(R.id.t, x.time);
+                    row.setTextColor(R.id.n, tx);
+                    row.setTextColor(R.id.t, tx);
+                    if (now) row.setInt(R.id.line, "setBackgroundColor", act);
+                    v.addView(R.id.list, row);
+                }
+            }
+            m.updateAppWidget(id, v);
         }
-        m.updateAppWidget(ids, v);
     }
 }

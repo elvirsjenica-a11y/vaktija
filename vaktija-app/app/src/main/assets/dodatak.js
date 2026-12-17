@@ -453,6 +453,8 @@ function ikBuild(){
   $('ikPin').onclick=()=>{if(!A)return no();const n=$('ikN').value.trim()||'Vaktija';
     if(!A.pin(n,$('ikB').toDataURL('image/png').split(',')[1]))alert('Ovaj uređaj ne dozvoljava dodavanje ikonice iz aplikacije.')}}
 {const b=el('button','','🎨  Izgled ikone aplikacije');b.id='mIk';$('mq').after(b);b.onclick=()=>{mnu.classList.remove('on');ikBuild();show(ikp)}}
+{const b=el('button','','🧩  Izgled vidžeta');b.id='mVz';$('mIk').after(b);b.onclick=()=>{mnu.classList.remove('on');
+  const A=window.AndroidIkona;if(A&&A.vidzeti)A.vidzeti();else alert('Ovo radi samo u instaliranoj aplikaciji na telefonu.')}}
 
 /* ================= SNIMANJE ZADATAKA (podsjetnici i bilješke) ================= */
 const rmp=panel('xRm','Snimanje zadataka');

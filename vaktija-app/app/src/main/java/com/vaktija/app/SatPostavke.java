@@ -75,6 +75,15 @@ public class SatPostavke extends Activity {
             row.addView(b, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         }
         box.addView(row);
+        Button look = new Button(this);
+        look.setText("Pozadina, oblik i izgled vidžeta");
+        look.setAllCaps(false);
+        look.setOnClickListener(x -> {
+            startActivity(new Intent(this, VidzetPostavke.class)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
+            finish();
+        });
+        box.addView(look);
         Button done = new Button(this);
         done.setText("Gotovo");
         done.setOnClickListener(x -> {

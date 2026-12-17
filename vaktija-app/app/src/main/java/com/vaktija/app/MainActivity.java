@@ -212,6 +212,12 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     /** Launcher icon: one activity-alias per style and colour, or a pinned shortcut with any name. */
     class Ikona {
+        /** Background, shape and style of the home screen widgets. */
+        @JavascriptInterface
+        public void vidzeti() {
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, VidzetPostavke.class)));
+        }
+
         @JavascriptInterface
         public void set(final int style, final int colour) {
             runOnUiThread(() -> {
