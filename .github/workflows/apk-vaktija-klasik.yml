@@ -1,0 +1,39 @@
+name: APK Vaktija klasik
+
+on:
+  push:
+    branches: ['claude/vaktija-vidzeti']
+    paths:
+      - 'vaktija-klasik/**'
+      - '.github/workflows/apk-vaktija-klasik.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build unsigned APK
+        working-directory: vaktija-klasik
+        run: |
+          (python3 tools/quran.py && python3 tools/bg.py && gradle assembleRelease) > ../build.log 2>&1 || true
+      - name: Hand the result back to the branch
+        run: |
+          mkdir -p out-klasik
+          cp vaktija-klasik/app/build/outputs/apk/release/app-release-unsigned.apk out-klasik/ || true
+          (grep -E "AUDIO|SAMPLE|FONT|BG ok|quran ok|^e:|error:|SystemExit|Error" build.log || true; tail -n 80 build.log) > out-klasik/build.log
+          true "$(ls -d $ANDROID_HOME/build-tools/*/lib/apksigner.jar | sort -V | tail -n 1)" out-klasik/apksigner.jar || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f out-klasik
+          git commit -m "Build output"
+          git push
