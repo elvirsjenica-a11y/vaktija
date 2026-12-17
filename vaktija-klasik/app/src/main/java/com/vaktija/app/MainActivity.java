@@ -50,6 +50,14 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private final Qibla qibla = new Qibla();
     private final Zadaci zadaci = new Zadaci();
 
+    private class Ekran {
+        /** -1 follows the sensor; other values are ActivityInfo screen orientations. */
+        @JavascriptInterface
+        public void smjer(final int o) {
+            if (o == -1 || o == 0 || o == 1 || o == 8 || o == 9) runOnUiThread(() -> setRequestedOrientation(o));
+        }
+    }
+
     private class AlarmBridge {
         @JavascriptInterface
         public void schedule(String json) {
@@ -133,6 +141,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             }
         });
         web.addJavascriptInterface(new Speech(), "AndroidTTS");
+        web.addJavascriptInterface(new Ekran(), "AndroidEkran");
         web.addJavascriptInterface(new AlarmBridge(), "AndroidAlarms");
         web.addJavascriptInterface(new Vakat(), "AndroidVakat");
         web.addJavascriptInterface(qibla, "AndroidQibla");

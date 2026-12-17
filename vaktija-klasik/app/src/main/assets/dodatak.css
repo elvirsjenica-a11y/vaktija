@@ -94,3 +94,26 @@ button.b.s{background:var(--card);color:var(--tx);border:1px solid var(--line)}
 .app .wrap{z-index:1}
 .dx.half{top:34%;border-top:3px solid var(--acc);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0005}
 .dx .gr.ph button{min-height:90px}
+/* ostalo iz 11.6 */
+html.r90 body,html.r180 body,html.r270 body{position:fixed;left:0;top:0;transform-origin:0 0;overflow:auto}
+html.r90 body{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}
+html.r270 body{width:100vh;height:100vw;transform:translateY(100vh) rotate(270deg)}
+html.r180 body{width:100vw;height:100vh;transform:translate(100vw,100vh) rotate(180deg)}
+html.r90 .app,html.r270 .app{min-height:100vw}html.r90 .app.tv,html.r270 .app.tv,html.r90 .app.tv .wrap,html.r270 .app.tv .wrap{height:100vw}
+.vkTraka{display:none;overflow:hidden;white-space:nowrap;margin-top:12px;padding:8px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;flex:none}
+.vkTraka span{display:inline-block;padding-left:100%;animation:vkklizi linear infinite}
+@keyframes vkklizi{to{transform:translateX(-100%)}}
+#vkKrug{float:right;width:54px;height:54px;border-radius:50%;border:2px dashed var(--acc);background:transparent center/cover no-repeat;font-size:24px;padding:0;margin:0 0 4px 8px}
+#vkMj{margin-left:2px}
+.clock.an svg.a{height:2.6em;width:auto;overflow:visible}
+.clock svg{height:.92em;width:auto;fill:currentColor;vertical-align:middle;margin:0 .02em}.clock.an svg{fill:revert}
+.clock .tl{display:inline-block;background:var(--card);border-radius:.14em;padding:.04em .08em;margin:0 .02em}.clock .tl.ok{background:transparent;border:.035em solid var(--acc)}.clock .tl.sp{background:none;border:0}
+.tr .ikm{display:block;font-size:.55em;opacity:.7;font-weight:400}
+.dx .gr button i{position:absolute;top:0;left:0;right:0;bottom:0;opacity:.45}
+#vkEd{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:60;background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:8px;text-align:center}
+#vkEd.on{display:block}#vkEd button{font:inherit;min-width:52px;min-height:44px;margin:4px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
+.app.vkedit .clock,.app.vkedit .dates,.app.vkedit .cd,.app.vkedit .hadis,.app.vkedit .tab{outline:2px dashed var(--acc);touch-action:none}
+.dx .nr{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}.dx .nr small{display:block;opacity:.65}.dx .nr div{text-align:right}
+html.r90 .wrap,html.r270 .wrap{max-width:none}
+html.r90 .main,html.r270 .main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+html.r90 .clock,html.r270 .clock{font-size:12vh}

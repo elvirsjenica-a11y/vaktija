@@ -277,6 +277,7 @@ function hijri(y,m,d,after){
   return hijriTab(ms);
 }
 function dayTimes(y,m,d){
+  if(window.VK_TIMES){var alt=window.VK_TIMES(y,m,d,euOff(Date.UTC(y,m,d,12))-60);if(alt)return alt}
   var base=T.sarajevo[m][Math.min(d,T.sarajevo[m].length)-1],df=T.razlike[S.city][m];
   return base.map(function(v,i){return v+df[i]});
 }
@@ -296,6 +297,7 @@ function schedule(y,m,d){
   var pod=S.podne==='sezon'?720:t[2];
   var rows=[];
   function add(k,name,std,target){
+    std+=(window.VK_KOR&&window.VK_KOR[k])||0;
     var a=S.actions[k],mv=a&&a.manual?parseHM(a.manual):null;
     if(mv!=null){std=mv-(dst?60:0);name+=' ✎'}
     rows.push({k:k,name:name,std:std,inst:Date.UTC(y,m,d)+(std-60)*MIN,target:target,local:std+(dst?60:0)})}
@@ -400,7 +402,7 @@ function planAlarms(){
   try{window.AndroidAlarms.schedule(JSON.stringify(list))}catch(e){}
 }
 var toastT=null;
-function toast(msg){var e=$('#toast');e.textContent=msg;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none'},9000)}
+function toast(msg){if(window.VK_DUCK)window.VK_DUCK();var e=$('#toast');e.textContent=msg;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none'},9000)}
 var fired={};
 function checkAlerts(t){
   sched(0).rows.concat(sched(1).rows).forEach(function(r){
@@ -451,6 +453,7 @@ function render(){
   var hh=n.getUTCHours(),mm=n.getUTCMinutes(),ss=n.getUTCSeconds();
   var cl=$('#clock'),h12=hh%12||12;
   cl.innerHTML=(S.h24?pad(hh):h12)+':'+pad(mm)+'<span class="s">'+pad(ss)+'</span>'+(S.h24?'':'<span class="ap">'+(hh>=12?'PM':'AM')+'</span>');
+  if(window.VK_CLOCK)window.VK_CLOCK(cl,hh,mm,ss);
   document.title=(S.title||'Vaktija')+' · '+pad(hh)+':'+pad(mm);
   var aks=s0.rows.filter(function(r){return r.k==='aksam'})[0].inst,after=t>=aks;
   var h=hijri(y,m,d,after);
@@ -477,7 +480,8 @@ function buildTable(s0,next,t){
     b.className='tr'+(isNext?' next':'')+(r.inst<t&&!isNext?' past':'')+((!r.target)?' quiet':'');
     var a=S.actions[r.k]||{snd:false};
     b.innerHTML='<span class="nm"></span><span class="tm"></span><span class="ic"></span>';
-    b.children[0].textContent=r.name;b.children[1].textContent=fmtLocal(r.local);b.children[2].textContent=a.snd?'🔔':'🔕';
+    if(window.VK_ROW&&window.VK_ROW.hide[r.k])return;
+    b.children[0].textContent=r.name;b.children[1].textContent=fmtLocal(r.local);var ik=window.VK_ROW&&window.VK_ROW.ik[r.k];if(ik){var sm=document.createElement('small');sm.className='ikm';sm.textContent=' ikamet '+fmtLocal(r.local+ik);b.children[0].appendChild(sm)}b.children[2].textContent=a.snd?'🔔':'🔕';
     b.onclick=function(){guard(function(){openAct(r.k,r.name)})};
     tab.appendChild(b);
   });
@@ -767,12 +771,13 @@ document.addEventListener('click',function(){wakeUpd()},{once:true});
 /* ---------- start ---------- */
 updSnd();updMenu();wakeUpd();render();
 setInterval(function(){render();checkAlerts(Date.now())},1000);
-window.__v={schedule:schedule,todayP:todayP,S:function(){return S}};
+window.__v={schedule:schedule,todayP:todayP,S:function(){return S},refresh:function(){save();sig='';render()}};
 })();
 </script>
 <link rel="stylesheet" href="dodatak.css">
 <script src="q/index.js"></script>
 <script src="bg/index.js"></script>
+<script src="vk.js"></script>
 <script src="ikone.js"></script>
 <script src="dodatak.js"></script>
 </body>
