@@ -790,7 +790,7 @@ function dzApply(){
   if(cfg.nosec)css+='#app .clock .s{display:none}';
   Object.entries(cfg.pos||{}).forEach(([k,p])=>{css+=`#app ${EL[k][0]}{position:relative;transform:translate(${p.x}px,${p.y}px) scale(${p.s});z-index:2}`});
   dzSty.textContent=css;kr.textContent=cfg.krug?'':'＋';moon();setTimeout(pushNative,100)}
-const EL={clock:['.clock','Sat'],dates:['.dates','Datum'],cd:['.cd','Odbrojavanje'],hadis:['.hadis','Hadis'],tab:['.tab','Tabela']};
+const EL={zub:['#vkZub','Zupčanik'],ttl:['.ttl','Natpis'],clock:['.clock','Sat'],dates:['.dates','Datum'],cd:['.cd','Odbrojavanje'],hadis:['.hadis','Hadis'],tab:['.tab','Tabela']};
 const dp=panel('xDz','Dizajni, sat i pozadine');
 function dzBuild(){const b=body(dp),y=dp.querySelector('.bd').scrollTop;
   const bg=(k,l)=>`<h4>${l}</h4><div class="gr ph"><button data-k="${k}" data-v="" class="${cfg[k]?'':'on'}"><span>Bez</span></button>${PRES.map((p,i)=>`<button data-k="${k}" data-v="${i}" class="${cfg[k]===String(i)?'on':''}" style="background:url(&quot;${p[1].replace(/"/g,'%22')}&quot;) center/cover" aria-label="${esc(p[0])}"></button>`).join('')}<button data-img="${k}"><span>📁 Moja slika</span></button></div>`;
@@ -852,7 +852,7 @@ const cw=el('div');cw.id='vkSat';const ck=$('clock');ck.parentNode.insertBefore(
 const zub=el('button');zub.id='vkZub';zub.textContent='⚙';zub.setAttribute('aria-label','Zadaci, bilješke, ilahije i učenje');cw.appendChild(zub);cw.appendChild(ck);
 const zm=el('div');zm.id='vkZubM';zm.hidden=true;cw.appendChild(zm);
 zm.innerHTML='<button data-z="rm">🎙 Snimanje zadataka</button><button data-z="bp">📒 Bilješke i podsjetnici</button><button data-z="il">🎵 Ilahije</button><button data-z="uc">📖 Učenje (Kur’an)</button>';
-zub.onclick=e=>{e.stopPropagation();zm.hidden=!zm.hidden};
+zub.onclick=e=>{e.stopPropagation();const p=(cfg.pos||{}).zub||{x:0,y:0};zm.style.left=Math.max(0,zub.offsetLeft+p.x)+'px';zm.style.top=(zub.offsetTop+zub.offsetHeight+p.y+4)+'px';zm.hidden=!zm.hidden};
 document.addEventListener('click',()=>{zm.hidden=true});
 zm.onclick=e=>{const z=e.target.dataset.z;if(!z)return;zm.hidden=true;
   if(z==='rm'){rmNew();rmBuild();show(rmp)}else if(z==='bp'){bpNew();bpBuild();show(bpp)}else{tab=z==='il'?'il':'qr';auBuild();show(ap)}};
@@ -869,6 +869,85 @@ item('↔  Pomjeri i podesi veličinu',()=>edSet(true));
 item('🎵  Zvuk, temperatura i trake',()=>{zvBuild();show(zp)});
 item('🌙  Noć i važni datumi',()=>{noBuild();show(np)});
 document.body.appendChild(dzSty);
+/* ================= SAT, ODBROJAVANJE, NATPIS: boje, slova, pozadine, pomjeranje ================= */
+const mixc=(h,t,a)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,T=t?255:0,f=c=>Math.round(c+(T-c)*a);return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const WT=['#FFFFFF','#000000','#E7E6E6','#44546A','#4472C4','#ED7D31','#A5A5A5','#FFC000','#5B9BD5','#70AD47'];
+const WS=['#C00000','#FF0000','#FFC000','#FFFF00','#92D050','#00B050','#00B0F0','#0070C0','#002060','#7030A0'];
+const WR=[[1,.8],[1,.6],[1,.4],[0,.25],[0,.5]];
+const wordCols=()=>WT.map((c,i)=>[c].concat(WR.map(([l,a],j)=>i===0?mixc(c,0,[.05,.15,.25,.35,.5][j]):i===1?mixc(c,1,[.5,.35,.25,.15,.05][j]):mixc(c,l,a))));
+const GRAD=[['#ff9a9e','#fad0c4'],['#a18cd1','#fbc2eb'],['#84fab0','#8fd3f4'],['#f6d365','#fda085'],['#43e97b','#38f9d7'],['#4facfe','#00f2fe'],['#fa709a','#fee140'],['#30cfd0','#330867'],['#0f2027','#2c5364'],['#232526','#414345'],['#134e5e','#71b280'],['#614385','#516395'],['#c31432','#240b36'],['#1d976c','#93f9b9'],['#f12711','#f5af19'],['#000000','#434343']];
+const GF=['Arimo','Tinos','Cousine','Carlito','Caladea','Gelasio','Comic Neue','Roboto','Open Sans','Lato','Montserrat','Oswald','Raleway','Poppins','Nunito','Ubuntu','Rubik','Quicksand','Josefin Sans','PT Sans','PT Serif','Merriweather','Playfair Display','Cormorant Garamond','Cinzel','Abril Fatface','Alfa Slab One','Archivo Black','Anton','Bebas Neue','Teko','Staatliches','Righteous','Fredoka','Baloo 2','Bangers','Lobster','Pacifico','Dancing Script','Satisfy','Great Vibes','Caveat','Amatic SC','Orbitron','Audiowide','Press Start 2P','Share Tech Mono','Roboto Mono','Source Code Pro','Amiri','Scheherazade New','Lateef','Aref Ruqaa','Reem Kufi','Noto Naskh Arabic','Cairo','Tajawal'];
+const GS=['sans-serif','serif','monospace','cursive','system-ui'];
+const gfDone={};
+const gfLoad=n=>{if(gfDone[n]||GS.includes(n))return;gfDone[n]=1;const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+n.replace(/ /g,'+')+'&display=swap';document.head.appendChild(l)};
+const ST=()=>cfg.st||(cfg.st={});
+const STK={clock:['Sat',['.clock'],'.clock'],cd:['Odbrojavanje do namaza',['.cd .big','.cd .lab','.cd .lab b'],'.cd'],ttl:['Natpis na vrhu',['.ttl','.ttl small'],'.ttl']};
+const stSty=el('style');
+function stApply(){let css='';
+  Object.entries(ST()).forEach(([k,v])=>{const K=STK[k];if(!K)return;const T=K[1],B='#app '+K[2];
+    if(v.ff){gfLoad(v.ff);css+=T.map(x=>'#app '+x).join(',')+`{font-family:"${v.ff}",sans-serif!important}`}
+    if(v.col)css+=T.map(x=>'#app '+x).join(',')+`{color:${v.col}!important}`;
+    if(k==='clock'&&v.col)css+='#app .clock svg{fill:currentColor}';
+    if(v.sz&&v.sz!==100){const z=v.sz/100;css+=(k==='cd'?['#app .cd .big','#app .cd .lab']:[B]).map(x=>x+`{zoom:${z}}`).join('')}
+    if(v.bg){let b='';if(/^#/.test(v.bg)){const a=(v.bgA==null?100:v.bgA)/100,n=parseInt(v.bg.slice(1),16);b=`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+      else if(v.bg[0]==='g')b=`linear-gradient(135deg,${GRAD[+v.bg.slice(2)][0]},${GRAD[+v.bg.slice(2)][1]})`;
+      else if(v.bg[0]==='s'&&PRES[+v.bg.slice(2)])b=`url("${PRES[+v.bg.slice(2)][1]}") center/cover`;
+      else if(v.bg==='img'&&v.img)b=`url("${v.img}") center/cover`;
+      if(b)css+=`${B}{background:${b}!important;border-radius:20px;padding:12px 16px}`}});
+  css+='#app .clock,#app .cd,#app .ttl,#app .dates,#vkZub{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
+  stSty.textContent=css}
+const stp=panel('xSz','Postavke');
+let stK='clock';
+function stBuild(){const K=STK[stK],v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=stp.querySelector('.bd').scrollTop;
+  const pal=attr=>`<div class="wp">${wordCols().map(c=>`<div class="wc">${c.map(x=>`<button data-${attr}="${x}" style="background:${x}" aria-label="${x}"></button>`).join('')}</div>`).join('')}</div><div class="wp std">${WS.map(x=>`<button data-${attr}="${x}" style="background:${x}" aria-label="${x}"></button>`).join('')}</div><label>Ostale boje <input type="color" id="${attr}Cu" value="${/^#[0-9a-f]{6}$/i.test(v[attr==='c'?'col':'bgc']||'')?v[attr==='c'?'col':'bgc']:'#ffffff'}"></label>`;
+  const fl=GS.concat(GF);
+  b.innerHTML=`${stK==='ttl'?`<h4>Natpis</h4><input type="text" id="stT" maxlength="40" value="${esc(V.S().title||'Vaktija')}">`:''}
+  <h4>Boja</h4><div class="ch"><button id="stC0" class="${v.col?'':'on'}">Osnovna</button></div>${pal('c')}
+  <h4>Font</h4><div class="ch"><button id="stF0" class="${v.ff?'':'on'}">Osnovni</button></div><div class="fl">${fl.map(n=>`<button data-f="${esc(n)}" class="${v.ff===n?'on':''}" style="font-family:'${n}',sans-serif">${esc(n)}</button>`).join('')}</div><small>Slova s interneta se učitavaju kad ima mreže.</small>
+  <h4>Veličina</h4><input type="range" id="stS" min="40" max="260" step="5" value="${v.sz||100}"><small id="stSv">${v.sz||100}%</small>
+  <h4>Pozadina polja</h4><div class="ch"><button id="stB0" class="${v.bg?'':'on'}">Bez</button></div>${pal('bc')}
+  <label>Providnost boje</label><input type="range" id="stA" min="10" max="100" step="5" value="${v.bgA==null?100:v.bgA}">
+  <h4>Prelivi</h4><div class="gr ph">${GRAD.map((g,i)=>`<button data-g="${i}" class="${v.bg==='g:'+i?'on':''}" style="background:linear-gradient(135deg,${g[0]},${g[1]})"></button>`).join('')}</div>
+  <h4>Slike</h4><div class="gr ph">${PRES.map((p,i)=>`<button data-sc="${i}" class="${v.bg==='s:'+i?'on':''}" style="background:url(&quot;${p[1].replace(/"/g,'%22')}&quot;) center/cover"></button>`).join('')}<button id="stImg"><span>📁 Moja slika</span></button></div>
+  <button class="b s" id="stR" style="width:100%;margin-top:14px">Vrati sve na osnovno</button>`;
+  stp.querySelector('.bd').scrollTop=y;
+  stp.querySelector('header b').textContent=K[0];
+  const done=()=>{keep();stApply();V.refresh();stBuild()};
+  if(stK==='ttl')$('stT').oninput=e=>{V.S().title=e.target.value.trim();V.refresh()};
+  $('stC0').onclick=()=>{delete v.col;done()};$('stF0').onclick=()=>{delete v.ff;done()};$('stB0').onclick=()=>{delete v.bg;done()};
+  b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{v.col=x.dataset.c;done()});
+  b.querySelectorAll('[data-bc]').forEach(x=>x.onclick=()=>{v.bg=x.dataset.bc;done()});
+  $('cCu').onchange=e=>{v.col=e.target.value;done()};$('bcCu').onchange=e=>{v.bg=e.target.value;done()};
+  b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{v.ff=x.dataset.f;done()});
+  b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{v.bg='g:'+x.dataset.g;done()});
+  b.querySelectorAll('[data-sc]').forEach(x=>x.onclick=()=>{v.bg='s:'+x.dataset.sc;done()});
+  $('stS').oninput=e=>{v.sz=+e.target.value;$('stSv').textContent=v.sz+'%';keep();stApply()};
+  $('stA').oninput=e=>{v.bgA=+e.target.value;keep();stApply()};
+  $('stImg').onclick=()=>pick('image/*',f=>smanji(f,1000,u=>{v.img=u;v.bg='img';done()}));
+  $('stR').onclick=()=>{delete ST()[stK];if(stK==='ttl'){V.S().title='';V.refresh()}done()}}
+const stOpen=k=>{stK=k;GF.forEach(gfLoad);stBuild();show(stp)};
+let noClick=0;
+app.addEventListener('click',e=>{if(edit||Date.now()-noClick<500)return;
+  if(e.target.closest('#vkZub,#vkZubM'))return;
+  if(e.target.closest('#app .clock'))stOpen('clock');
+  else if(e.target.closest('#app .cd'))stOpen('cd');
+  else if(e.target.closest('#app .ttl'))stOpen('ttl')});
+const cg=el('button');cg.id='vkCdZub';cg.textContent='⚙';cg.setAttribute('aria-label','Postavke odbrojavanja');app.querySelector('.cd').appendChild(cg);
+/* dugi dodir = pomjeranje prstom */
+let lp=null,lpT=0,dragK=null;const LK=['zub','clock','cd','ttl','dates'];
+app.addEventListener('pointerdown',e=>{if(edit||document.querySelector('.dx.on'))return;const k=LK.find(k=>e.target.closest('#app '+EL[k][0]));if(!k)return;
+  lp={k,x:e.clientX,y:e.clientY};clearTimeout(lpT);
+  lpT=setTimeout(()=>{if(!lp)return;dragK=k;const p=posOf(k);lp.ox=lp.x-p.x;lp.oy=lp.y-p.y;try{navigator.vibrate(40)}catch(x){}app.classList.add('vkdrag')},k==='zub'?300:500)},true);
+document.addEventListener('pointermove',e=>{if(!lp)return;if(!dragK){if(Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10){clearTimeout(lpT);lp=null}return}
+  const p=posOf(dragK);p.x=Math.round(e.clientX-lp.ox);p.y=Math.round(e.clientY-lp.oy);dzApply();e.preventDefault()},true);
+const lpEnd=()=>{clearTimeout(lpT);if(dragK){keep();noClick=Date.now()}dragK=null;lp=null;app.classList.remove('vkdrag')};
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,lpEnd,true));
+document.addEventListener('touchmove',e=>{if(dragK)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#app .clock,#app .cd,#app .ttl,#app .dates,#vkZub'))e.preventDefault()});
+document.addEventListener('click',e=>{if(noClick&&Date.now()-noClick<500){e.stopPropagation();e.preventDefault()}},true);
+cg.onclick=e=>{e.stopPropagation();stOpen('cd')};
+stApply();
+document.body.appendChild(stSty);
 rowCfg();rotApply();startWx();ajeti();dzApply();V.refresh();
 rdStart();mute();
 if(cfg.snd){zvSet();document.addEventListener('click',()=>{if(zv.paused)zvApply()},{once:true})}
