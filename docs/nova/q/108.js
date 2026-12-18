@@ -1,0 +1,1 @@
+Q(108,[["إِ[g[نّ][o[َآ] أَعْطَيْنَ[n[ـٰ]كَ [h:14659[ٱ]لْكَوْثَرَ","Mi smo ti, uistinu, mnogō dobro dali,",602],["فَصَلِّ لِرَبِّكَ وَ[h:14660[ٱ]نْحَرْ","zato se Gospodaru svome moli i kurban kolji,",602],["إِ[g[نّ]َ شَانِئَكَ هُوَ [h:14661[ٱ]لْأَ[q:14662[بْ]تَرُ","onaj koji tebe mrzi sigurno će on bez spomena ostati.",602]])
