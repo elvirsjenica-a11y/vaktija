@@ -117,3 +117,10 @@ html.r90 .app,html.r270 .app{min-height:100vw}html.r90 .app.tv,html.r270 .app.tv
 html.r90 .wrap,html.r270 .wrap{max-width:none}
 html.r90 .main,html.r270 .main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
 html.r90 .clock,html.r270 .clock{font-size:12vh}
+/* zupčanik, linija za povlačenje */
+#vkSat{position:relative;display:flex;align-items:center;gap:8px}#vkSat .clock{flex:1;min-width:0}
+#vkZub{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:24px;padding:0;line-height:1}
+#vkZubM{position:absolute;left:0;top:100%;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px #0006;min-width:230px}
+#vkZubM[hidden]{display:none}#vkZubM button{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);background:none;border:0;border-radius:10px;padding:12px}
+#vkPovuci{margin:10px auto 4px;padding:10px 0 6px;text-align:center;color:var(--mut);font-size:13px;touch-action:none;cursor:pointer}
+#vkPovuci i{display:block;width:56px;height:5px;border-radius:9px;background:var(--mut);opacity:.6;margin:0 auto 6px}

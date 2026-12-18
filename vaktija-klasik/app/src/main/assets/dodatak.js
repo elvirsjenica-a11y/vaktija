@@ -43,7 +43,7 @@ const SN=("El-Fatiha,El-Bekare,Alu Imran,En-Nisa,El-Maida,El-En'am,El-A'raf,El-E
 const p3=n=>String(n).padStart(3,'0');
 const pl=new Audio();let queue=[],qi=0,plUrl='',plName='',plDuck=0;
 const playing=()=>queue.length&&!pl.paused;
-function queueStart(list,start=0){queue=list;qi=start;au.pause();plPlay()}
+function queueStart(list,start=0){queue=list;qi=start;au.pause();if(window.VK_SOUNDON)VK_SOUNDON();plPlay()}
 async function plPlay(){
   const it=queue[qi];if(!it)return;au.pause();
   if(plUrl){URL.revokeObjectURL(plUrl);plUrl=''}
@@ -689,28 +689,54 @@ const ajeti=()=>marq(traka2,cfg.aj?lines(cfg.aje).map(esc).join(' ✦ '):'');
 /* ---------- zvuk u pozadini ---------- */
 const zv=new Audio();zv.loop=true;let zvUrl='',zvT;
 const zvVol=()=>(cfg.svol==null?60:cfg.svol)/100;
-async function zvSet(){if(zvUrl){URL.revokeObjectURL(zvUrl);zvUrl=''}let src='hadisi.m4a';
-  if(cfg.mel){const f=await db('readonly',s=>s.get('mel')).catch(()=>null);if(f)src=zvUrl=URL.createObjectURL(f)}
-  zv.src=src;zvApply()}
-function zvApply(){zv.volume=zvVol();if(cfg.snd&&!document.hidden){const p=zv.play();if(p)p.catch(()=>{})}else zv.pause()}
-window.VK_DUCK=()=>{zv.volume=zvVol()*.1;clearTimeout(zvT);zvT=setTimeout(()=>zv.volume=zvVol(),9000)};
+let zi=0;
+async function zvSet(){if(zvUrl){URL.revokeObjectURL(zvUrl);zvUrl=''}let src='hadisi.m4a';const L=cfg.zl||[];
+  if(L.length){const f=await db('readonly',x=>x.get(L[zi%L.length].k)).catch(()=>null);if(f)src=zvUrl=URL.createObjectURL(f)}
+  else if(cfg.mel){const f=await db('readonly',x=>x.get('mel')).catch(()=>null);if(f)src=zvUrl=URL.createObjectURL(f)}
+  zv.loop=L.length<2;zv.src=src;zvApply()}
+zv.onended=()=>{const L=cfg.zl||[];if(L.length>1){zi=(zi+1)%L.length;zvSet()}};
+function zvApply(){zv.volume=zvVol();if(cfg.snd&&!document.hidden&&!queue.length){const p=zv.play();if(p)p.catch(()=>{})}else zv.pause()}
+window.VK_DUCK=ms=>{zv.volume=zvVol()*.1;pl.volume=.15;clearTimeout(zvT);zvT=setTimeout(()=>{zv.volume=zvVol();pl.volume=1},ms||9000)};
 document.addEventListener('visibilitychange',zvApply);
+['play','pause','ended'].forEach(n=>pl.addEventListener(n,()=>setTimeout(zvApply,0)));
+function mute(){const on=!!V.S().sound;pl.muted=zv.muted=au.muted=!on;if(!on){try{speechSynthesis.cancel()}catch(e){}}}
+$('bSnd').addEventListener('click',mute);
+window.VK_SOUNDON=()=>{const t=V.S();if(!t.sound){t.sound=true;V.refresh();const b=$('bSnd');b.textContent='🔊';b.classList.add('on')}mute();zvApply()};
+async function zvAdd(files){let n=0;cfg.zl=cfg.zl||[];
+  for(const f of files){const k='zl'+Date.now()+'_'+(n++);try{await db('readwrite',x=>x.put(f,k));cfg.zl.push({k,n:(f.name||'Snimak').replace(/\.[a-z0-9]{2,4}$/i,'')});keep()}catch(e){alert('Nije moguće sačuvati: '+f.name);break}}
+  if(n){cfg.snd=true;keep();zi=cfg.zl.length-n;VK_SOUNDON();await zvSet();if(zp.classList.contains('on'))zvBuild()}}
+const pickMany=(accept,done)=>{const i=el('input');i.type='file';i.accept=accept;i.multiple=true;i.style.display='none';document.body.appendChild(i);i.onchange=()=>{const f=[...i.files];i.remove();if(f.length)done(f)};i.click()};
+/* ---------- čitanje hadisa naglas ---------- */
+const rdList=()=>{const m=lines(cfg.rdt);return m.length?m:String(V.S().hadisi||'').split('\n').map(x=>x.trim()).filter(Boolean)};
+function rdSpeak(t){const s=V.S(),f=s.voiceGender==='f',want=f?s.voiceF:s.voiceM,pitch=f?1.15:.75;VK_DUCK(Math.min(120000,4000+t.length*80));
+  try{if(window.AndroidTTS){AndroidTTS.speak(t,want||'',pitch,+s.vol||1);return}
+    const u=new SpeechSynthesisUtterance(t);u.lang='hr-HR';u.pitch=pitch;u.rate=.95;u.volume=+s.vol||1;speechSynthesis.speak(u)}catch(e){}}
+function rdNext(force){const L=rdList();if(!L.length)return false;if(!force&&!V.S().sound)return true;const i=(cfg.rdi||0)%L.length;cfg.rdi=i+1;keep();rdSpeak(L[i]);return true}
+let rdTm;function rdStart(){clearInterval(rdTm);if(cfg.rdon)rdTm=setInterval(()=>rdNext(false),(cfg.rdMin||10)*60000)}
 const zp=panel('xZv','Zvuk u pozadini i trake');
 function zvBuild(){const b=body(zp),y=zp.querySelector('.bd').scrollTop;
-  b.innerHTML=`<h4>Zvuk u pozadini</h4>${chk('zvOn','Puštaj dok je aplikacija otvorena',cfg.snd)}<p>Sada: ${esc(cfg.mel||'zvučni hadisi')}</p><div class="ch"><button id="zvF">📁 Melodija s telefona</button><button id="zvD">Zvučni hadisi</button></div>${rng('zvV','Jačina',10,100,10,cfg.svol==null?60:cfg.svol)}
+  b.innerHTML=`<h4>Zvuk u pozadini</h4>${chk('zvOn','Puštaj dok je aplikacija otvorena',cfg.snd)}<p>Sada svira: ${(cfg.zl||[]).length?(cfg.zl.length+' vaših fajlova redom, u krug'):esc(cfg.mel||'zvučni hadisi')}</p><div class="ch"><button id="zvF">📁 Dodaj fajlove s telefona (mp3 i drugi)</button><button id="zvD">Vrati zvučne hadise</button></div>
+  ${(cfg.zl||[]).map((x,i)=>`<div class="row"><span>${i+1}. ${esc(x.n)}</span><button class="ib" data-zd="${i}">🗑</button></div>`).join('')}${rng('zvV','Jačina',10,100,10,cfg.svol==null?60:cfg.svol)}
+  <h4>Čitanje hadisa naglas</h4>${chk('rdOn','Čitaj hadise u pozadini',cfg.rdon)}<p>Čita po jedan hadis, redom, u izabranom razmaku.</p>${chips('rdMin',[[5,'5 min'],[10,'10 min'],[20,'20 min'],[30,'30 min'],[60,'60 min']],cfg.rdMin||10)}
+  <label>Vaš tekst za čitanje (svaki u novom redu; prazno = hadisi iz Postavki)</label><textarea id="rdT" rows="4">${esc(cfg.rdt||'')}</textarea><div class="ch"><button id="rdF">📁 Tekst iz fajla (.txt)</button><button id="rdNow">▶ Pročitaj sada</button></div>
   <h4>Temperatura po gradovima</h4>${chk('wxOn','Prikaži traku s temperaturom',cfg.wx)}<label>Gradovi (svaki u novom redu)</label><textarea id="wxC" rows="4">${esc(cities().join('\n'))}</textarea>
   <h4>Traka s ajetima (dolje)</h4>${chk('ajOn','Prikaži traku',cfg.aj)}<label>Tekst (svaki u novom redu)</label><textarea id="ajT" rows="4" placeholder="Upišite ajete ili poruke">${esc(cfg.aje||'')}</textarea>
   <h4>Brzina traka</h4>${chips('wspd',[[45,'Sporo'],[70,'Srednje'],[110,'Brzo']],cfg.wspd||70)}`;
   zp.querySelector('.bd').scrollTop=y;
   $('zvOn').onchange=e=>{cfg.snd=e.target.checked;keep();zv.src?zvApply():zvSet()};
-  $('zvF').onclick=()=>pick('audio/*',async f=>{try{await db('readwrite',s=>s.put(f,'mel'))}catch(x){return alert('Melodiju nije moguće sačuvati.')}cfg.mel=f.name||'vaša melodija';cfg.snd=true;keep();await zvSet();zvBuild()});
-  $('zvD').onclick=()=>{cfg.mel='';keep();zvSet();zvBuild()};
+  $('zvF').onclick=()=>pickMany('audio/*',zvAdd);
+  $('zvD').onclick=()=>{if((cfg.zl||[]).length&&!confirm('Ukloniti sve vaše fajlove iz pozadine?'))return;(cfg.zl||[]).forEach(x=>db('readwrite',t=>t.delete(x.k)));cfg.zl=[];cfg.mel='';zi=0;keep();zvSet();zvBuild()};
+  b.querySelectorAll('[data-zd]').forEach(x=>x.onclick=()=>{const i=+x.dataset.zd,it=cfg.zl[i];if(!confirm('Ukloniti: '+it.n+'?'))return;db('readwrite',t=>t.delete(it.k));cfg.zl.splice(i,1);zi=0;keep();zvSet();zvBuild()});
+  $('rdOn').onchange=e=>{cfg.rdon=e.target.checked;keep();rdStart();if(cfg.rdon&&!rdList().length)alert('Nema teksta za čitanje. Upišite ga ovdje ili u Postavkama (hadisi).')};
+  $('rdT').onchange=e=>{cfg.rdt=e.target.value;cfg.rdi=0;keep()};
+  $('rdNow').onclick=()=>{cfg.rdt=$('rdT').value;if(!rdNext(true))alert('Nema teksta za čitanje.')};
+  $('rdF').onclick=()=>pick('.txt,text/plain',f=>{const r=new FileReader();r.onload=()=>{cfg.rdt=lines(r.result).join('\n');cfg.rdi=0;keep();zvBuild()};r.readAsText(f)});
   $('zvV').oninput=e=>{cfg.svol=+e.target.value;keep();zv.volume=zvVol()};
   $('wxOn').onchange=e=>{cfg.wx=e.target.checked;keep();startWx()};
   $('wxC').onchange=e=>{cfg.wcities=e.target.value;keep();startWx()};
   $('ajOn').onchange=e=>{cfg.aj=e.target.checked;keep();ajeti()};
   $('ajT').onchange=e=>{cfg.aje=e.target.value;keep();ajeti()};
-  b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{cfg.wspd=+x.dataset.v;keep();startWx();ajeti();zvBuild()})}
+  b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{cfg[x.dataset.k]=+x.dataset.v;keep();startWx();ajeti();rdStart();zvBuild()})}
 
 /* ---------- 100 dizajna, slova, pozadine sata, kružić ---------- */
 const PALS=[];
@@ -819,8 +845,23 @@ function noBuild(){const p=V.todayP(),day=k=>{const d=new Date(Date.UTC(p[0],p[1
   const n=new Date(),now=n.getHours()*60+n.getMinutes();
   const a=now<t(0,'zora')?t(-1,'aksam')-1440:t(0,'aksam'),z=now<t(0,'zora')?t(0,'zora'):t(1,'zora')+1440,L=z-a,len=t(0,'aksam')-t(0,'svitanje');
   const red=(n,v)=>`<div class="nr"><span>${n}</span><b>${v}</b></div>`;
-  body(np).innerHTML=`<h4>Noć: akšam ${fm(a)} → zora ${fm(z)}</h4>${red('Pola noći',fm(a+L/2))}${red('Zadnja trećina noći počinje',fm(z-L/3))}${red('Dan od izlaska sunca do akšama',Math.floor(len/60)+' h '+pad2(len%60)+' min')}<h4>Islamski i bošnjački datumi</h4>${events()}`}
+  body(np).innerHTML=`<h4>Noć: akšam ${fm(a)} → zora ${fm(z)}</h4>${red('Pola noći',fm(a+L/2))}${red('Zadnja trećina noći počinje',fm(z-L/3))}${red('Dan od izlaska sunca do akšama',Math.floor(len/60)+' h '+pad2(len%60)+' min')}<h4>Islamski i bošnjački datumi</h4>${events()}<h4>Moji podsjetnici</h4>${(()=>{const L=(window.AndroidRok?rmList():[]).filter(r=>r.at&&r.at>Date.now()).sort((a,c)=>a.at-c.at);return L.length?L.map(r=>`<div class="nr"><span>${esc(r.t)}</span><b>${rmKad(r.at)}</b></div>`).join(''):'<p>Nema zakazanih podsjetnika.</p>'})()}`}
 
+item('📁  Dodaj fajl s telefona (ilahije, hadisi, snimci)',()=>pickMany('audio/*',zvAdd));
+const cw=el('div');cw.id='vkSat';const ck=$('clock');ck.parentNode.insertBefore(cw,ck);
+const zub=el('button');zub.id='vkZub';zub.textContent='⚙';zub.setAttribute('aria-label','Zadaci, bilješke, ilahije i učenje');cw.appendChild(zub);cw.appendChild(ck);
+const zm=el('div');zm.id='vkZubM';zm.hidden=true;cw.appendChild(zm);
+zm.innerHTML='<button data-z="rm">🎙 Snimanje zadataka</button><button data-z="bp">📒 Bilješke i podsjetnici</button><button data-z="il">🎵 Ilahije</button><button data-z="uc">📖 Učenje (Kur’an)</button>';
+zub.onclick=e=>{e.stopPropagation();zm.hidden=!zm.hidden};
+document.addEventListener('click',()=>{zm.hidden=true});
+zm.onclick=e=>{const z=e.target.dataset.z;if(!z)return;zm.hidden=true;
+  if(z==='rm'){rmNew();rmBuild();show(rmp)}else if(z==='bp'){bpNew();bpBuild();show(bpp)}else{tab=z==='il'?'il':'qr';auBuild();show(ap)}};
+const hb=el('div');hb.id='vkPovuci';hb.innerHTML='<i></i><span>Povucite prema gore: datumi u godini</span>';app.querySelector('.tab').insertAdjacentElement('afterend',hb);
+const openNo=()=>{if(edit||document.querySelector('.dx.on'))return;noBuild();show(np)};
+hb.onclick=openNo;
+let sw=null;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];sw={x:t.clientX,y:t.clientY,ok:!!e.target.closest('#vkPovuci')||document.documentElement.scrollHeight<=innerHeight+4}},{passive:true});
+document.addEventListener('touchend',e=>{if(!sw||!sw.ok){sw=null;return}const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;sw=null;if(dy<-60&&Math.abs(dx)<Math.abs(dy))openNo()},{passive:true});
 item('⟳  Okreni ekran',()=>{roBuild();show(rp)});
 item('🕰  Vrijeme i namazi',()=>{vrBuild();show(tp)});
 item('🌸  Dizajni, sat i pozadine',()=>{dzBuild();show(dp)});
@@ -829,6 +870,7 @@ item('🎵  Zvuk, temperatura i trake',()=>{zvBuild();show(zp)});
 item('🌙  Noć i važni datumi',()=>{noBuild();show(np)});
 document.body.appendChild(dzSty);
 rowCfg();rotApply();startWx();ajeti();dzApply();V.refresh();
+rdStart();mute();
 if(cfg.snd){zvSet();document.addEventListener('click',()=>{if(zv.paused)zvApply()},{once:true})}
 if(cfg.src==='ba')refreshYear(new Date().getFullYear());
 setInterval(moon,3600000);
