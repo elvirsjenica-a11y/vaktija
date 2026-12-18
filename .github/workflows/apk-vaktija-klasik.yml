@@ -26,6 +26,13 @@ jobs:
         working-directory: vaktija-klasik
         run: |
           (python3 tools/quran.py && python3 tools/bg.py && gradle assembleRelease) > ../build.log 2>&1 || true
+      - name: Web version for the TV browser
+        run: |
+          (cd vaktija-app && python3 tools/quran.py && python3 tools/bg.py) > build-nova.log 2>&1 || true
+          rm -rf docs && mkdir -p docs/nova
+          cp -r vaktija-klasik/app/src/main/assets/. docs/
+          cp -r vaktija-app/app/src/main/assets/. docs/nova/
+          touch docs/.nojekyll
       - name: Hand the result back to the branch
         run: |
           mkdir -p out-klasik
@@ -34,6 +41,7 @@ jobs:
           true "$(ls -d $ANDROID_HOME/build-tools/*/lib/apksigner.jar | sort -V | tail -n 1)" out-klasik/apksigner.jar || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f out-klasik
+          git add -f out-klasik docs
           git commit -m "Build output"
+          git pull --rebase || true
           git push
