@@ -16,6 +16,8 @@ import java.util.List;
 /** Read-only access to added files, only for apps the user chooses to open them with. */
 public class FilesProvider extends ContentProvider {
     static final String AUTHORITY = "ba.dubnice.hutbe.files";
+    /** "id/name" of the one file a camera app may write right now. */
+    static volatile String pending;
 
     static File root(Context c) {
         return new File(c.getFilesDir(), "files");
@@ -47,7 +49,13 @@ public class FilesProvider extends ContentProvider {
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
-        if (!"r".equals(mode)) throw new FileNotFoundException("read only");
+        if (mode.contains("w")) {
+            List<String> p = uri.getPathSegments();
+            if (p.size() != 2 || !(p.get(0) + "/" + p.get(1)).equals(pending) || !p.get(0).matches("\\d+"))
+                throw new FileNotFoundException("read only");
+            File f = new File(new File(root(getContext()), p.get(0)), p.get(1));
+            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.parseMode(mode) | ParcelFileDescriptor.MODE_CREATE);
+        }
         return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY);
     }
 

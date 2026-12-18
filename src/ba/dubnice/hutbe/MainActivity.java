@@ -8,6 +8,11 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.media.MediaPlayer;
+import android.media.MediaRecorder;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.webkit.JavascriptInterface;
@@ -33,8 +38,13 @@ import java.util.zip.ZipInputStream;
 public class MainActivity extends Activity {
     private static final String PDF_URL = "https://appassets.androidplatform.net/pdf/";
     private static final String FILE_URL = "https://appassets.androidplatform.net/files/";
-    private static final int PICK_TEXT = 1, PICK_FILE = 2, PICK_IMAGE = 3;
+    private static final int PICK_TEXT = 1, PICK_FILE = 2, PICK_IMAGE = 3, TAKE_PHOTO = 4, REQ_MIC = 7;
     private WebView web;
+    private MediaRecorder recorder;
+    private File recFile;
+    private String recId, photoId;
+    private MediaPlayer player;
+    private long seq;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -69,8 +79,63 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        if (state == null || web.restoreState(state) == null)
-            web.loadUrl("file:///android_asset/index.html");
+        if (state == null || web.restoreState(state) == null) {
+            String go = goId(getIntent());
+            web.loadUrl("file:///android_asset/index.html" + (go == null ? "" : "#/a/" + go + "/s"));
+        }
+    }
+
+    private static String goId(Intent i) {
+        String g = i == null ? null : i.getStringExtra("go");
+        return g != null && g.matches("[A-Za-z0-9]{1,30}") ? g : null;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        String go = goId(i);
+        if (go != null) js("window.goA&&window.goA('" + go + "')");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopRecording(true);
+        stopPlaying();
+    }
+
+    private String newId() {
+        long t = System.currentTimeMillis();
+        seq = Math.max(seq + 1, t);
+        return String.valueOf(seq);
+    }
+
+    private void stopPlaying() {
+        if (player != null) {
+            try { player.release(); } catch (Exception ignored) { }
+            player = null;
+        }
+    }
+
+    /** Stops recording; returns the new media JSON, or null. */
+    private synchronized String stopRecording(boolean discard) {
+        if (recorder == null) return null;
+        boolean ok = true;
+        try { recorder.stop(); } catch (RuntimeException e) { ok = false; }
+        try { recorder.release(); } catch (Exception ignored) { }
+        recorder = null;
+        File dir = recFile.getParentFile();
+        if (discard || !ok || recFile.length() == 0) { delete(dir); return null; }
+        try {
+            return new JSONObject().put("id", recId).put("kind", "audio").put("name", "Glas").toString();
+        } catch (Exception e) { return null; }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == REQ_MIC)
+            js("window.onMic&&window.onMic(" + (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) + ")");
     }
 
     @Override
@@ -139,6 +204,135 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void toast(String t) {
+            MainActivity.this.toast(t);
+        }
+
+        @JavascriptInterface
+        public void takePhoto() {
+            runOnUiThread(() -> {
+                String id = newId();
+                File dir = new File(FilesProvider.root(MainActivity.this), id);
+                if (!dir.mkdirs()) { toast("Nema mjesta za fotografiju."); return; }
+                photoId = id;
+                FilesProvider.pending = id + "/foto.jpg";
+                Uri u = new Uri.Builder().scheme("content").authority(FilesProvider.AUTHORITY)
+                        .appendPath(id).appendPath("foto.jpg").build();
+                Intent c = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+                        .putExtra(android.provider.MediaStore.EXTRA_OUTPUT, u)
+                        .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                c.setClipData(ClipData.newRawUri("foto", u));
+                try {
+                    startActivityForResult(c, TAKE_PHOTO);
+                } catch (Exception e) {
+                    delete(dir);
+                    toast("Na uređaju nema aplikacije za kameru.");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String saveImage(String b64) {
+            String id = newId();
+            File dir = new File(FilesProvider.root(MainActivity.this), id);
+            try {
+                if (!dir.mkdirs()) throw new IOException("dir");
+                try (OutputStream out = new FileOutputStream(new File(dir, "rukopis.jpg"))) {
+                    out.write(android.util.Base64.decode(b64, android.util.Base64.DEFAULT));
+                }
+                return new JSONObject().put("id", id).put("kind", "slika").put("name", "Rukopis").toString();
+            } catch (Exception e) {
+                delete(dir);
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String recStart() {
+            if (Build.VERSION.SDK_INT >= 23 &&
+                    checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC));
+                return "perm";
+            }
+            stopRecording(true);
+            String id = newId();
+            File dir = new File(FilesProvider.root(MainActivity.this), id);
+            try {
+                if (!dir.mkdirs()) throw new IOException("dir");
+                recFile = new File(dir, "glas.m4a");
+                recId = id;
+                MediaRecorder r = new MediaRecorder();
+                r.setAudioSource(MediaRecorder.AudioSource.MIC);
+                r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+                r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+                r.setAudioSamplingRate(44100);
+                r.setAudioEncodingBitRate(96000);
+                r.setOutputFile(recFile.getAbsolutePath());
+                r.prepare();
+                r.start();
+                recorder = r;
+                return "ok";
+            } catch (Exception e) {
+                delete(dir);
+                recorder = null;
+                return "err";
+            }
+        }
+
+        @JavascriptInterface
+        public String recStop() {
+            String r = stopRecording(false);
+            return r == null ? "" : r;
+        }
+
+        @JavascriptInterface
+        public void recCancel() {
+            stopRecording(true);
+        }
+
+        @JavascriptInterface
+        public void play(String id) {
+            File f = FilesProvider.find(MainActivity.this, id);
+            stopPlaying();
+            if (f == null) { toast("Snimak ne postoji."); return; }
+            try {
+                MediaPlayer p = new MediaPlayer();
+                p.setDataSource(f.getAbsolutePath());
+                p.setOnCompletionListener(m -> { stopPlaying(); js("window.onPlayEnd&&window.onPlayEnd()"); });
+                p.prepare();
+                p.start();
+                player = p;
+            } catch (Exception e) {
+                toast("Snimak se ne može pustiti.");
+                js("window.onPlayEnd&&window.onPlayEnd()");
+            }
+        }
+
+        @JavascriptInterface
+        public void stopPlay() {
+            stopPlaying();
+        }
+
+        @JavascriptInterface
+        public String pin(String id, String label) {
+            if (Build.VERSION.SDK_INT < 26 || id == null || !id.matches("[A-Za-z0-9]{1,30}")) return "no";
+            try {
+                android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
+                if (sm == null || !sm.isRequestPinShortcutSupported()) return "no";
+                String l = label == null || label.trim().isEmpty() ? "Hutbe" : label.trim();
+                if (l.length() > 24) l = l.substring(0, 24);
+                Intent i = new Intent(MainActivity.this, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra("go", id);
+                android.content.pm.ShortcutInfo info = new android.content.pm.ShortcutInfo.Builder(MainActivity.this, "a" + id)
+                        .setShortLabel(l).setLongLabel(l)
+                        .setIcon(android.graphics.drawable.Icon.createWithResource(MainActivity.this, getApplicationInfo().icon))
+                        .setIntent(i).build();
+                return sm.requestPinShortcut(info, null) ? "ok" : "no";
+            } catch (Exception e) {
+                return "no";
+            }
+        }
+
+        @JavascriptInterface
         public void remove(String page) {
             if (page == null || !page.startsWith(PDF_URL)) return;
             String dir = page.substring(PDF_URL.length()).split("/")[0];
@@ -171,6 +365,17 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
+        if (code == TAKE_PHOTO) {
+            FilesProvider.pending = null;
+            File dir = new File(FilesProvider.root(this), String.valueOf(photoId));
+            File f = new File(dir, "foto.jpg");
+            if (result == RESULT_OK && f.length() > 0) {
+                try {
+                    js("window.onMedia&&window.onMedia(" + new JSONObject().put("id", photoId).put("kind", "slika").put("name", "Fotografija") + ")");
+                } catch (Exception ignored) { }
+            } else delete(dir);
+            return;
+        }
         if (result != RESULT_OK || data == null) return;
         if (code == PICK_TEXT) {
             Uri uri = data.getData();
@@ -185,8 +390,7 @@ public class MainActivity extends Activity {
         String kind = code == PICK_IMAGE ? "slika" : "fajl";
         toast("Dodajem…");
         new Thread(() -> {
-            long id = System.currentTimeMillis();
-            for (Uri uri : uris) keep(uri, String.valueOf(id++), kind);
+            for (Uri uri : uris) keep(uri, newId(), kind);
         }).start();
     }
 
