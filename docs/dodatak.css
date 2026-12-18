@@ -124,3 +124,10 @@ html.r90 .clock,html.r270 .clock{font-size:12vh}
 #vkZubM[hidden]{display:none}#vkZubM button{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);background:none;border:0;border-radius:10px;padding:12px}
 #vkPovuci{margin:10px auto 4px;padding:10px 0 6px;text-align:center;color:var(--mut);font-size:13px;touch-action:none;cursor:pointer}
 #vkPovuci i{display:block;width:56px;height:5px;border-radius:9px;background:var(--mut);opacity:.6;margin:0 auto 6px}
+/* postavke sata, odbrojavanja, natpisa */
+.cd{position:relative}#vkCdZub{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:18px;padding:0;line-height:1;opacity:.85}
+.app.vkdrag .clock,.app.vkdrag .cd,.app.vkdrag .ttl,.app.vkdrag .dates,.app.vkdrag #vkZub{touch-action:none}
+.wp{display:flex;gap:3px;margin:4px 0}.wp.std{margin-bottom:8px}.wp .wc{display:flex;flex-direction:column;gap:3px;flex:1}
+.wp button{height:26px;min-width:0;flex:1;border:1px solid #8886;border-radius:4px;padding:0}.wp.std button{height:30px}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:300px;overflow:auto;margin:6px 0}.fl button{font-size:17px;padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--tx);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl button.on,.dx .gr button.on{outline:3px solid var(--acc)}
