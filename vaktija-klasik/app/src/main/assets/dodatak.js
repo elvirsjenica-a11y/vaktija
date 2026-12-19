@@ -913,6 +913,77 @@ function njBuild(){const n=NJ(),b=body(njp),y=njp.querySelector('.bd').scrollTop
   b.querySelectorAll('[data-pl]').forEach(x=>x.onclick=()=>A.play(n.mv[x.dataset.pl]));
   b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const m=x.dataset.del;try{A.forget(n.mv[m])}catch(e){}delete n.mv[m];save()})}
 item('🔔  Najava prije namaza i treperenje',()=>{njBuild();show(njp)});
+
+/* ================= TEMA POČETNOG EKRANA: 100 boja, 500 šara, slike ================= */
+const TH=()=>cfg.th||(cfg.th={});
+const hsl=(h,a,b)=>`hsl(${Math.round(h)},${a}%,${b}%)`;
+const THC=Array.from({length:100},(_,i)=>{const h=Math.floor(i/2)*7.2,d=i%2;
+  return d?{dark:1,paper:hsl(h,35,10),card:hsl(h,30,16),tx:hsl(h,20,92),mut:hsl(h,12,68),line:hsl(h,25,26),acc:hsl(h,70,62)}
+         :{dark:0,paper:hsl(h,45,94),card:hsl(h,40,99),tx:hsl(h,30,15),mut:hsl(h,15,40),line:hsl(h,25,82),acc:hsl(h,60,38)}});
+let sd=1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const f1=x=>Math.round(x*10)/10;
+const starp=(cx,cy,r1,r2,n,rot)=>{let p=[];for(let i=0;i<n*2;i++){const a=rot+Math.PI*i/n,r=i%2?r2:r1;p.push(f1(cx+r*Math.cos(a))+' '+f1(cy+r*Math.sin(a)))}return 'M'+p.join('L')+'Z'};
+const FILL="fill='#000' stroke='none'";
+const MOT={
+ ar:[
+  (S,v)=>`<path d='${starp(S/2,S/2,S*.45,S*.2,6+2*(v%4),0)}'/><circle cx='${S/2}' cy='${S/2}' r='${S*.12}'/><path d='M0 0l${S*.14} ${S*.14}M${S} 0l-${S*.14} ${S*.14}M0 ${S}l${S*.14} -${S*.14}M${S} ${S}l-${S*.14} -${S*.14}'/>`,
+  (S,v)=>[[S/2,S/2],[0,0],[S,0],[0,S],[S,S]].map(c=>`<circle cx='${c[0]}' cy='${c[1]}' r='${S*(.34+(v%4)*.04)}'/>`).join(''),
+  (S,v)=>`<path d='M${S/2} 2L${S-2} ${S/2}L${S/2} ${S-2}L2 ${S/2}Z'/><path d='M${S/2} ${S*(.2+(v%4)*.04)}L${S*.8} ${S/2}L${S/2} ${S*.8}L${S*.2} ${S/2}Z'/>`,
+  (S,v)=>`<path d='M3 ${S}V${S*.5}Q3 ${S*.15} ${S/2} 3Q${S-3} ${S*.15} ${S-3} ${S*.5}V${S}'/><path d='M${S*.25} ${S}V${S*.55}Q${S/2} ${S*(.3+(v%4)*.05)} ${S*.75} ${S*.55}V${S}'/>`,
+  (S,v)=>{const n=6+2*(v%4);let o='';for(let i=0;i<n;i++){const a=2*Math.PI*i/n;o+=`<circle cx='${f1(S/2+S*.22*Math.cos(a))}' cy='${f1(S/2+S*.22*Math.sin(a))}' r='${S*.2}'/>`}return o+`<circle cx='${S/2}' cy='${S/2}' r='${S*.06}'/>`}],
+ pr:[
+  (S,v)=>{let o='';for(let i=0;i<3+(v%3);i++){const x=S*(.2+rnd()*.6),y=S*(.2+rnd()*.6),r=f1(rnd()*180);o+=`<ellipse cx='${f1(x)}' cy='${f1(y)}' rx='${S*.07}' ry='${S*.18}' transform='rotate(${r} ${f1(x)} ${f1(y)})' ${FILL}/>`}return o},
+  (S,v)=>{let o='',n=5+(v%4);for(let i=0;i<n;i++){const a=360*i/n;o+=`<ellipse cx='${S/2}' cy='${S*.3}' rx='${S*.09}' ry='${S*.17}' transform='rotate(${a} ${S/2} ${S/2})' ${FILL}/>`}return o+`<circle cx='${S/2}' cy='${S/2}' r='${S*.07}' fill='none'/>`},
+  (S,v)=>`<path d='M${S/2} 4L${S*.2} ${S*.4}H${S*.8}Z M${S/2} ${S*.25}L${S*.12} ${S*.7}H${S*.88}Z' ${FILL}/><rect x='${S*.45}' y='${S*.7}' width='${S*.1}' height='${S*.25}' ${FILL}/>`,
+  (S,v)=>`<path d='M0 ${S*.8}L${S*.25} ${S*.35}L${S*.45} ${S*.65}L${S*.65} ${S*.25}L${S} ${S*.8}'/><circle cx='${S*.82}' cy='${S*.2}' r='${S*(.06+(v%3)*.02)}'/>`,
+  (S,v)=>{let o=`<path d='M${S*.1} ${S*.9}Q${S*.5} ${S*.5} ${S*.9} ${S*.1}'/>`;for(let i=1;i<4+(v%2);i++){const t=i/5,x=S*(.1+.8*t),y=S*(.9-.8*t);o+=`<ellipse cx='${f1(x+S*.07)}' cy='${f1(y+S*.07)}' rx='${S*.05}' ry='${S*.11}' transform='rotate(45 ${f1(x+S*.07)} ${f1(y+S*.07)})' ${FILL}/><ellipse cx='${f1(x-S*.07)}' cy='${f1(y-S*.07)}' rx='${S*.05}' ry='${S*.11}' transform='rotate(45 ${f1(x-S*.07)} ${f1(y-S*.07)})' ${FILL}/>`}return o}],
+ vo:[
+  (S,v)=>{let o='';for(let r=0;r<2+(v%2);r++){const y=S*(.25+r*.3);o+=`<path d='M0 ${y}Q${S*.25} ${y-S*.15} ${S*.5} ${y}T${S} ${y}'/>`}return o},
+  (S,v)=>`<path d='M${S*.15} ${S/2}Q${S*.45} ${S*.2} ${S*.75} ${S/2}Q${S*.45} ${S*.8} ${S*.15} ${S/2}ZM${S*.75} ${S/2}L${S*.92} ${S*.3}V${S*.7}Z' ${FILL}/><circle cx='${S*.32}' cy='${S*.44}' r='${S*.03}' fill='#fff' stroke='none' style='display:none'/>`,
+  (S,v)=>{let o='',n=4+(v%4);for(let i=0;i<n;i++){const a=Math.PI*(1+i/(n-1));o+=`<path d='M${S/2} ${S*.8}L${f1(S/2+S*.4*Math.cos(a))} ${f1(S*.8+S*.5*Math.sin(a))}'/>`}return o+`<path d='M${S*.1} ${S*.8}Q${S/2} ${S*.95} ${S*.9} ${S*.8}'/>`},
+  (S,v)=>{let o='';for(let i=0;i<4+(v%3);i++)o+=`<circle cx='${f1(S*(.15+rnd()*.7))}' cy='${f1(S*(.15+rnd()*.7))}' r='${f1(S*(.04+rnd()*.1))}'/>`;return o},
+  (S,v)=>{let o=`<path d='M${S/2} ${S}V${S*.4}M${S/2} ${S*.7}L${S*.25} ${S*.5}M${S/2} ${S*.55}L${S*.75} ${S*.35}M${S/2} ${S*.4}L${S/2} ${S*.1}'/>`;return o+`<circle cx='${S/2}' cy='${S*.1}' r='${S*.05}'/><circle cx='${S*.25}' cy='${S*.5}' r='${S*.05}'/><circle cx='${S*.75}' cy='${S*.35}' r='${S*.05}'/>`}],
+ ko:[
+  (S,v)=>{let o='';for(let i=0;i<3;i++)o+=`<path d='${starp(f1(S*(.2+rnd()*.6)),f1(S*(.2+rnd()*.6)),S*(.07+rnd()*.07),S*.03,4+(v%3)*2/ (v%3?1:2),0)}' ${FILL}/>`;return o},
+  (S,v)=>`<circle cx='${S/2}' cy='${S/2}' r='${S*.18}'/><ellipse cx='${S/2}' cy='${S/2}' rx='${S*.4}' ry='${S*(.08+(v%3)*.03)}' transform='rotate(-20 ${S/2} ${S/2})'/>`,
+  (S,v)=>`<path d='M${S*.55} ${S*.15}A${S*.3} ${S*.3} 0 1 0 ${S*.55} ${S*.85}A${S*.23} ${S*.23} 0 1 1 ${S*.55} ${S*.15}Z' ${FILL}/><path d='${starp(S*.8,S*.25,S*.07,S*.025,4,0)}' ${FILL}/>`,
+  (S,v)=>{let p=[];for(let i=0;i<60;i++){const a=i*.35,r=S*.02+i*S*.0065;p.push(f1(S/2+r*Math.cos(a+(v%5)))+' '+f1(S/2+r*Math.sin(a+(v%5))))}return `<path d='M${p.join('L')}'/><circle cx='${S/2}' cy='${S/2}' r='${S*.04}' ${FILL}/>`},
+  (S,v)=>{const a=[0,1,2,3].map(()=>[f1(S*(.15+rnd()*.7)),f1(S*(.15+rnd()*.7))]);return `<path d='M${a.map(x=>x.join(' ')).join('L')}'/>`+a.map(x=>`<circle cx='${x[0]}' cy='${x[1]}' r='${S*.04}' ${FILL}/>`).join('')}]};
+const CATS=[['ar','Arabeske'],['pr','Priroda'],['vo','Vodeni svijet'],['ko','Kosmos']];
+const patC={};
+function patOf(c,i){const k=c+i;if(patC[k])return patC[k];sd=i*977+13;const m=i%5,v=(i/5|0),S=44+(v%5)*14,sw=1.4+(v%3)*.5;
+  return patC[k]=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${S}' height='${S}' viewBox='0 0 ${S} ${S}' fill='none' stroke='#000' stroke-width='${sw}' stroke-linecap='round' stroke-linejoin='round'>${MOT[c][m](S,v)}</svg>`)}")`}
+const IMGC=[['priroda','Priroda','nature,forest,flowers'],['voda','Vodeni svijet','ocean,underwater,coral'],['kosmos','Kosmos','galaxy,nebula,stars'],['arh','Džamije i arhitektura','mosque,islamic,architecture']];
+const imgU=(kw,i,w,h)=>`https://loremflickr.com/${w}/${h}/${kw}?lock=${i+1}`;
+const thSty=el('style'),thP=el('div');thP.id='vkThP';app.appendChild(thP);
+function thApply(){const t=TH();let css='';
+  if(t.c!=null){const p=THC[t.c];css+=`#app{--bg:${p.paper}!important;--card:${p.card}!important;--card2:${p.card}!important;--tx:${p.tx}!important;--mut:${p.mut}!important;--line:${p.line}!important;--acc:${p.acc}!important;--accTx:${p.dark?'#111':'#fff'}!important}#app .sky{display:none}`}
+  if(t.img){const d=(t.dim==null?35:t.dim)/100;css+=`#app{background:linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url("${t.img}") center/cover fixed!important}#app .sky{display:none}`}
+  if(t.p){const [c,i]=t.p.split(':');thP.style.cssText=`display:block;-webkit-mask:${patOf(c,+i)} repeat;mask:${patOf(c,+i)} repeat;opacity:${(t.po||14)/100}`}else thP.style.display='none';
+  thSty.textContent=css}
+const thp=panel('xTh','Tema početnog ekrana');let thTab='c';
+function thBuild(){const t=TH(),b=body(thp),y=thp.querySelector('.bd').scrollTop;
+  const tabs=[['c','100 boja'],['ar','Arabeske'],['pr','Priroda'],['vo','Vodeni svijet'],['ko','Kosmos'],['im','Slike s interneta']];
+  let g='';
+  if(thTab==='c')g=`<div class="gr">${THC.map((p,i)=>`<button data-c="${i}" class="${t.c===i?'on':''}" style="background:${p.paper};color:${p.tx}"><i style="background:${p.acc};opacity:1;border-radius:50%;width:22px;height:22px;position:static;display:block;margin:0 auto 4px"></i><span>${i+1}</span></button>`).join('')}</div>`;
+  else if(thTab==='im')g=IMGC.map(([k,n,kw])=>`<h4>${n}</h4><div class="gr ph">${Array.from({length:12},(_,i)=>`<button data-im="${imgU(kw,i,720,1280)}" class="${t.img===imgU(kw,i,720,1280)?'on':''}" style="background:url(${imgU(kw,i,120,180)}) center/cover"></button>`).join('')}</div>`).join('')+`<h4>Vaša adresa slike</h4><input type="text" id="thU" placeholder="https://…jpg" value="${esc(t.img&&!/loremflickr/.test(t.img)?t.img:'')}"><small>Slike se učitavaju s interneta.</small>${rng('thD','Zatamnjenje slike',0,80,5,t.dim==null?35:t.dim)}<button class="b s" id="thI0" style="width:100%;margin-top:8px">Ukloni sliku</button>`;
+  else g=`<div class="gr">${Array.from({length:125},(_,i)=>`<button data-p="${thTab}:${i}" class="${t.p===thTab+':'+i?'on':''}"><i data-pm="${thTab}:${i}" style="background:var(--acc);opacity:.8"></i><span>${i+1}</span></button>`).join('')}</div>${rng('thO','Jačina šare',6,70,3,t.po||14)}<button class="b s" id="thP0" style="width:100%;margin-top:8px">Ukloni šaru</button>`;
+  b.innerHTML=`<div class="ch">${tabs.map(([k,n])=>`<button data-tab="${k}" class="${thTab===k?'on':''}">${n}</button>`).join('')}</div>${g}<button class="b s" id="thR" style="width:100%;margin-top:14px">Vrati sve na osnovno</button>`;
+  b.querySelectorAll('[data-pm]').forEach(x=>{const [c,i]=x.dataset.pm.split(':'),m=patOf(c,+i);x.style.webkitMask=x.style.mask=m+' repeat'});
+  thp.querySelector('.bd').scrollTop=y;
+  const done=()=>{keep();thApply();thBuild()};
+  b.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{thTab=x.dataset.tab;thp.querySelector('.bd').scrollTop=0;thBuild()});
+  b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{t.c=+x.dataset.c;done()});
+  b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{t.p=x.dataset.p;done()});
+  b.querySelectorAll('[data-im]').forEach(x=>x.onclick=()=>{t.img=x.dataset.im;done()});
+  if($('thU'))$('thU').onchange=e=>{const u=e.target.value.trim();if(/^https?:\/\//.test(u)){t.img=u;done()}};
+  if($('thD'))$('thD').oninput=e=>{t.dim=+e.target.value;keep();thApply()};
+  if($('thO'))$('thO').oninput=e=>{t.po=+e.target.value;keep();thApply()};
+  if($('thI0'))$('thI0').onclick=()=>{delete t.img;done()};
+  if($('thP0'))$('thP0').onclick=()=>{delete t.p;done()};
+  $('thR').onclick=()=>{cfg.th={};done()}}
+const thB=item('🎨  Tema početnog ekrana (100 boja, 500 šara)',()=>{thBuild();show(thp)});mnu.insertBefore(thB,mnu.firstChild);
+thApply();
 document.body.appendChild(dzSty);
 /* ================= SAT, ODBROJAVANJE, NATPIS: boje, slova, pozadine, pomjeranje ================= */
 const mixc=(h,t,a)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,T=t?255:0,f=c=>Math.round(c+(T-c)*a);return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
@@ -998,7 +1069,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 document.addEventListener('click',e=>{if(noClick&&Date.now()-noClick<500){e.stopPropagation();e.preventDefault()}},true);
 cg.onclick=e=>{e.stopPropagation();stOpen('cd')};
 stApply();
-document.body.appendChild(stSty);
+document.body.appendChild(stSty);document.body.appendChild(thSty);
 rowCfg();rotApply();startWx();ajeti();dzApply();V.refresh();
 rdStart();mute();
 if(cfg.snd){zvSet();document.addEventListener('click',()=>{if(zv.paused)zvApply()},{once:true})}

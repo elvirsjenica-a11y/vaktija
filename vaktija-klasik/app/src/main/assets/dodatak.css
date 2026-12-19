@@ -137,3 +137,6 @@ html.r90 .clock,html.r270 .clock{font-size:12vh}
 .cd.vkAlarm>:not(#vkCdZub){position:relative;z-index:1}
 .cd.vkAlarm .big,.cd.vkAlarm .lab,.cd.vkAlarm .lab b{color:#fff!important;text-shadow:0 2px 6px #000a}
 @keyframes vkRgb{0%{background:#e00000}12%{background:#ff6a00}25%{background:#ffd400}38%{background:#e00000}50%{background:#d100d1}62%{background:#e00000}75%{background:#0090ff}88%{background:#00c853}100%{background:#e00000}}
+/* tema pocetnog ekrana */
+#vkThP{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;background:var(--acc)}
+.dx .gr button i[data-pm]{position:absolute;inset:0}
