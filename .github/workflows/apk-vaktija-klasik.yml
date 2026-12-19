@@ -33,6 +33,7 @@ jobs:
           cp -r vaktija-klasik/app/src/main/assets/. docs/
           cp -r vaktija-app/app/src/main/assets/. docs/nova/
           touch docs/.nojekyll
+          echo "$GITHUB_SHA" > docs/version.txt
       - name: Hand the result back to the branch
         run: |
           mkdir -p out-klasik
