@@ -882,9 +882,12 @@ const gfDone={};
 const gfLoad=n=>{if(gfDone[n]||GS.includes(n))return;gfDone[n]=1;const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+n.replace(/ /g,'+')+'&display=swap';document.head.appendChild(l)};
 const ST=()=>cfg.st||(cfg.st={});
 const STK={clock:['Sat',['.clock'],'.clock'],cd:['Odbrojavanje do namaza',['.cd .big','.cd .lab','.cd .lab b'],'.cd'],ttl:['Natpis na vrhu',['.ttl','.ttl small'],'.ttl']};
+const RS={n:[' .nm','ime'],t:[' .tm','vrijeme'],r:['','cijeli red']};
+const rowNm=k=>{const x=NAM.find(n=>n[0]===k);return x?x[1]:k};
+function stDef(k){const m=/^r([ntr])_(.+)$/.exec(k);if(!m)return STK[k];const sel=`#tab .tr[data-k="${m[2]}"]`+RS[m[1]][0];return[rowNm(m[2])+': '+RS[m[1]][1],[sel],sel]}
 const stSty=el('style');
 function stApply(){let css='';
-  Object.entries(ST()).forEach(([k,v])=>{const K=STK[k];if(!K)return;const T=K[1],B='#app '+K[2];
+  Object.entries(ST()).forEach(([k,v])=>{const K=stDef(k);if(!K)return;const T=K[1],B='#app '+K[2];
     if(v.ff){gfLoad(v.ff);css+=T.map(x=>'#app '+x).join(',')+`{font-family:"${v.ff}",sans-serif!important}`}
     if(v.col)css+=T.map(x=>'#app '+x).join(',')+`{color:${v.col}!important}`;
     if(k==='clock'&&v.col)css+='#app .clock svg{fill:currentColor}';
@@ -898,10 +901,11 @@ function stApply(){let css='';
   stSty.textContent=css}
 const stp=panel('xSz','Postavke');
 let stK='clock';
-function stBuild(){const K=STK[stK],v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=stp.querySelector('.bd').scrollTop;
+function stBuild(){const K=stDef(stK),v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=stp.querySelector('.bd').scrollTop;
   const pal=attr=>`<div class="wp">${wordCols().map(c=>`<div class="wc">${c.map(x=>`<button data-${attr}="${x}" style="background:${x}" aria-label="${x}"></button>`).join('')}</div>`).join('')}</div><div class="wp std">${WS.map(x=>`<button data-${attr}="${x}" style="background:${x}" aria-label="${x}"></button>`).join('')}</div><label>Ostale boje <input type="color" id="${attr}Cu" value="${/^#[0-9a-f]{6}$/i.test(v[attr==='c'?'col':'bgc']||'')?v[attr==='c'?'col':'bgc']:'#ffffff'}"></label>`;
   const fl=GS.concat(GF);
-  b.innerHTML=`${stK==='ttl'?`<h4>Natpis</h4><input type="text" id="stT" maxlength="40" value="${esc(V.S().title||'Vaktija')}">`:''}
+  const rm=/^r[ntr]_(.+)$/.exec(stK);
+  b.innerHTML=`${rm?`<div class="ch">${Object.entries(RS).map(([c,d])=>`<button data-rs="${c}_${rm[1]}" class="${stK[1]===c?'on':''}">${d[1]}</button>`).join('')}</div>`:''}${stK==='ttl'?`<h4>Natpis</h4><input type="text" id="stT" maxlength="40" value="${esc(V.S().title||'Vaktija')}">`:''}
   <h4>Boja</h4><div class="ch"><button id="stC0" class="${v.col?'':'on'}">Osnovna</button></div>${pal('c')}
   <h4>Font</h4><div class="ch"><button id="stF0" class="${v.ff?'':'on'}">Osnovni</button></div><div class="fl">${fl.map(n=>`<button data-f="${esc(n)}" class="${v.ff===n?'on':''}" style="font-family:'${n}',sans-serif">${esc(n)}</button>`).join('')}</div><small>Slova s interneta se učitavaju kad ima mreže.</small>
   <h4>Veličina</h4><input type="range" id="stS" min="40" max="260" step="5" value="${v.sz||100}"><small id="stSv">${v.sz||100}%</small>
@@ -913,6 +917,7 @@ function stBuild(){const K=STK[stK],v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=st
   stp.querySelector('.bd').scrollTop=y;
   stp.querySelector('header b').textContent=K[0];
   const done=()=>{keep();stApply();V.refresh();stBuild()};
+  b.querySelectorAll('[data-rs]').forEach(x=>x.onclick=()=>{stK='r'+x.dataset.rs;stBuild()});
   if(stK==='ttl')$('stT').oninput=e=>{V.S().title=e.target.value.trim();V.refresh()};
   $('stC0').onclick=()=>{delete v.col;done()};$('stF0').onclick=()=>{delete v.ff;done()};$('stB0').onclick=()=>{delete v.bg;done()};
   b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{v.col=x.dataset.c;done()});
@@ -927,6 +932,7 @@ function stBuild(){const K=STK[stK],v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=st
   $('stR').onclick=()=>{delete ST()[stK];if(stK==='ttl'){V.S().title='';V.refresh()}done()}}
 const stOpen=k=>{stK=k;GF.forEach(gfLoad);stBuild();show(stp)};
 let noClick=0;
+$('tab').addEventListener('click',e=>{const t=e.target.closest('.nm,.tm'),r=e.target.closest('.tr');if(!t||!r||Date.now()-noClick<500)return;e.stopPropagation();e.preventDefault();stOpen('r'+(t.classList.contains('nm')?'n':'t')+'_'+r.dataset.k)},true);
 app.addEventListener('click',e=>{if(edit||Date.now()-noClick<500)return;
   if(e.target.closest('#vkZub,#vkZubM'))return;
   if(e.target.closest('#app .clock'))stOpen('clock');
