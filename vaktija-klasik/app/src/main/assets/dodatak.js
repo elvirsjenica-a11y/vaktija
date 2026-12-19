@@ -868,6 +868,51 @@ item('🌸  Dizajni, sat i pozadine',()=>{dzBuild();show(dp)});
 item('↔  Pomjeri i podesi veličinu',()=>edSet(true));
 item('🎵  Zvuk, temperatura i trake',()=>{zvBuild();show(zp)});
 item('🌙  Noć i važni datumi',()=>{noBuild();show(np)});
+
+/* ================= NAJAVA PRIJE NAMAZA + TREPERENJE ================= */
+const NJ=()=>cfg.nj||(cfg.nj={mins:[5],off:{},src:'tel',flash:true,fm:5,mv:{}});
+const njSay=(src,text,m)=>{const t=V.S();if(!t.sound)return;VK_DUCK(9000);
+  const tel=()=>{try{V.speak(text)}catch(e){}};
+  if(src==='net'){const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bs&q='+encodeURIComponent(text));a.volume=Math.min(1,+t.vol||1);a.onerror=tel;const p=a.play();if(p)p.catch(tel)}
+  else if(src==='moj'&&window.AndroidRok&&NJ().mv[m])window.AndroidRok.play(NJ().mv[m]);
+  else tel()};
+const njRows=()=>{const hide=cfg.hide||{};return V.sched(0).rows.concat(V.sched(1).rows).filter(r=>!hide[r.k]&&!NJ().off[r.k])};
+window.VK_PLAN=now=>{const n=NJ();if(n.src!=='tel')return[];const t=V.S(),f=t.voiceGender==='f',out=[];
+  for(let d=0;d<30;d++)V.sched(d).rows.forEach(r=>{if(n.off[r.k]||(cfg.hide||{})[r.k])return;n.mins.forEach(m=>{const at=r.inst-m*60000;if(at>now+2000)out.push({at,clip:0,text:V.voiceText(r.k,r.name,m),voice:(f?t.voiceF:t.voiceM)||'',pitch:f?1.15:.75})})});
+  return out};
+const njFired={};const cdEl=app.querySelector('.cd');
+setInterval(()=>{const n=NJ(),now=Date.now(),rows=njRows().filter(r=>r.inst>now).sort((a,b)=>a.inst-b.inst);
+  const nx=rows[0];cdEl.classList.toggle('vkAlarm',!!(n.flash!==false&&nx&&nx.inst-now<=(n.fm||5)*60000));
+  if(!nx)return;
+  rows.forEach(r=>n.mins.forEach(m=>{const at=r.inst-m*60000,id=r.k+'@'+r.inst+'@'+m;
+    if(now>=at&&now<at+45000&&!njFired[id]){njFired[id]=1;if(n.src==='tel'&&window.AndroidAlarms)return;njSay(n.src,V.voiceText(r.k,r.name,m),m)}}))},1000);
+let njRec=0;
+const njp=panel('xNj','Najava i treperenje');
+function njBuild(){const n=NJ(),b=body(njp),y=njp.querySelector('.bd').scrollTop,A=window.AndroidRok,t=V.S();
+  let vs=[];try{if(window.AndroidTTS)vs=JSON.parse(AndroidTTS.voices()).filter(v=>/^(bs|hr|sr)/i.test(v.lang))}catch(e){}
+  const key=t.voiceGender==='f'?'voiceF':'voiceM';
+  b.innerHTML=`<h4>Koliko minuta prije namaza najaviti</h4><div class="ch">${[5,10,15,20,25,30].map(m=>`<button data-m="${m}" class="${n.mins.includes(m)?'on':''}">${m} min</button>`).join('')}</div>
+  <h4>Za koje namaze</h4>${V.sched(0).rows.map(r=>chk('np_'+r.k,esc(r.name),!n.off[r.k])).join('')}
+  <h4>Glas</h4>${chips('src',[['tel','Glas telefona'],['net','Ženski glas s interneta'],['moj','Moj glas']],n.src)}
+  ${n.src==='tel'?`${chips('vg',[['f','Ženski'],['m','Muški']],t.voiceGender)}${vs.length?`<label>Glas na telefonu</label><select id="njV"><option value="">Automatski</option>${vs.map(v=>`<option value="${esc(v.name)}" ${t[key]===v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>`:''}<small>Ovaj glas najavljuje i kad je aplikacija zatvorena ili je telefon zaključan.</small>`:''}
+  ${n.src==='net'?'<small>Treba internet. Ako nema mreže, najavu izgovara glas telefona. Radi dok je aplikacija otvorena.</small>':''}
+  ${n.src==='moj'?(A?`<small>Snimite svoj glas za svaku najavu (npr. „Još pet minuta do namaza“). Radi dok je aplikacija otvorena.</small>${n.mins.slice().sort((a,c)=>a-c).map(m=>`<div class="rmi"><b>${m} min</b><div class="ch"><button data-rec="${m}">${njRec===m?'■ Zaustavi':'● Snimi'}</button>${n.mv[m]?`<button data-pl="${m}">▶</button><button data-del="${m}">🗑</button>`:'<span> nije snimljeno</span>'}</div></div>`).join('')}`:'<small>Snimanje glasa radi samo u Android aplikaciji.</small>'):''}
+  <div class="ch"><button id="njT">▶ Probaj najavu</button></div>
+  <h4>Treperenje polja s odbrojavanjem</h4>${chk('njF','Polje treperi crveno i mijenja boje pred namaz',n.flash!==false)}<label>Počni treperiti</label>${chips('fm',[[1,'1 min'],[2,'2 min'],[3,'3 min'],[5,'5 min'],[10,'10 min'],[15,'15 min']],n.fm||5)}`;
+  njp.querySelector('.bd').scrollTop=y;
+  const save=()=>{keep();if(V.refresh)V.refresh();njBuild()};
+  b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{const m=+x.dataset.m,i=n.mins.indexOf(m);if(i<0)n.mins.push(m);else if(n.mins.length>1)n.mins.splice(i,1);n.mins.sort((a,c)=>a-c);save()});
+  V.sched(0).rows.forEach(r=>{$('np_'+r.k).onchange=e=>{n.off[r.k]=!e.target.checked;save()}});
+  b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k,v=x.dataset.v;if(k==='src')n.src=v;else if(k==='vg')t.voiceGender=v;else if(k==='fm')n.fm=+v;save()});
+  if($('njV'))$('njV').onchange=e=>{t[key]=e.target.value;save()};
+  $('njF').onchange=e=>{n.flash=e.target.checked;save()};
+  $('njT').onclick=()=>{const m=n.mins[0]||5;const wasOn=t.sound;if(!wasOn){t.sound=true}njSay(n.src,V.voiceText('podne','Podne',m),m);t.sound=wasOn};
+  b.querySelectorAll('[data-rec]').forEach(x=>x.onclick=()=>{const m=+x.dataset.rec;
+    if(njRec===m){njRec=0;const f=A.recStop();if(f)n.mv[m]=f;save();return}
+    const r=A.recStart();if(r==='perm')return;if(r)return alert('Mikrofon nije dostupan.');njRec=m;njBuild()});
+  b.querySelectorAll('[data-pl]').forEach(x=>x.onclick=()=>A.play(n.mv[x.dataset.pl]));
+  b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const m=x.dataset.del;try{A.forget(n.mv[m])}catch(e){}delete n.mv[m];save()})}
+item('🔔  Najava prije namaza i treperenje',()=>{njBuild();show(njp)});
 document.body.appendChild(dzSty);
 /* ================= SAT, ODBROJAVANJE, NATPIS: boje, slova, pozadine, pomjeranje ================= */
 const mixc=(h,t,a)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,T=t?255:0,f=c=>Math.round(c+(T-c)*a);return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
