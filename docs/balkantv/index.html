@@ -33,6 +33,30 @@
   .tile .bd { font-size:13px; color:var(--acc); min-height:16px; }
   .tile:focus .bd, .tile:focus .ini { color:#000; }
   .hint { color:var(--dim); font-size:14px; }
+  /* početna */
+  .clock { font-size:26px; }
+  .tiles { flex:1; display:flex; gap:34px; padding:30px 14px 22px; }
+  .big { flex:1; border-radius:30px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    outline:none; cursor:pointer; transition:transform .15s, box-shadow .15s; box-shadow:0 8px 24px rgba(0,0,0,.35); border:5px solid transparent; }
+  .big .ic { font-size:84px; line-height:1.1; }
+  .big .tt { font-size:46px; font-weight:800; text-shadow:0 2px 8px rgba(0,0,0,.4); }
+  .big .sb { font-size:19px; color:#eef3ff; margin-top:6px; text-align:center; padding:0 14px; }
+  .big:focus { transform:scale(1.07); border-color:#fff; box-shadow:0 16px 40px rgba(0,0,0,.55); }
+  .g1 { background:linear-gradient(135deg,#e53935,#8e1b3a); }
+  .g2 { background:linear-gradient(135deg,#7e57c2,#3a1f86); }
+  .g3 { background:linear-gradient(135deg,#ffa726,#d84315); }
+  .foot { display:flex; justify-content:space-between; color:var(--dim); font-size:15px; padding:4px 8px; }
+  /* filmovi i serije */
+  .vbody { flex:1; display:flex; gap:14px; padding-top:8px; overflow:hidden; }
+  .vcats { flex:1; background:rgba(0,0,0,.27); border-radius:14px; padding:8px; overflow:hidden; display:flex; flex-direction:column; gap:3px; }
+  .vgrid { flex:3.4; overflow:hidden; display:grid; grid-template-columns:repeat(5,1fr); gap:14px; align-content:start; padding:4px; }
+  .poster { background:var(--card); border-radius:12px; overflow:hidden; outline:none; cursor:pointer; transition:transform .12s; height:262px; display:flex; flex-direction:column; }
+  .poster .im { height:190px; background:#101a3a center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:44px; color:rgba(255,255,255,.35); }
+  .poster .pn { font-size:15px; padding:6px 8px 0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .poster .pr { font-size:13px; color:var(--acc); padding:0 8px; }
+  .poster:focus { transform:scale(1.06); background:var(--acc); color:#000; }
+  .poster:focus .pr { color:#000; }
+  #search { font-size:20px; padding:10px 14px; border-radius:10px; border:0; background:#24346a; color:#fff; width:260px; outline:none; }
   /* plejer */
   #player { position:absolute; inset:0; background:#000; display:none; }
   #player.on { display:block; }
@@ -62,20 +86,56 @@
 </head>
 <body>
 
-<!-- POČETNA -->
-<section id="home" class="screen on">
-  <div class="head"><h1>📺 Balkan TV</h1><div class="mail">Elvir Fijuljanin · elvirfijuljanin@hotmail.com</div></div>
-  <div class="row" id="actions">
+<!-- POČETNA: tri velika prozora -->
+<section id="start" class="screen on">
+  <div class="head"><h1 style="font-size:40px">📺 Balkan TV</h1><div class="clock" id="clock"></div></div>
+  <div class="tiles">
+    <div class="big g1" tabindex="0" id="tLive"><div class="ic">📡</div><div class="tt">Uživo TV</div><div class="sb" id="sLive"></div></div>
+    <div class="big g2" tabindex="0" id="tSeries"><div class="ic">🎭</div><div class="tt">Serije</div><div class="sb" id="sSeries">Serije iz vašeg paketa</div></div>
+    <div class="big g3" tabindex="0" id="tMovies"><div class="ic">🎬</div><div class="tt">Filmovi</div><div class="sb" id="sMovies">Filmovi iz vašeg paketa</div></div>
+  </div>
+  <div class="row">
     <button class="btn" id="bContinue">▶ Nastavi gledati</button>
     <button class="btn purple" id="bBack">⟲ Unazad 7 dana</button>
-    <button class="btn" id="bSettings">⚙ Lista kanala</button>
+    <button class="btn" id="bFav">★ Omiljeni</button>
+    <button class="btn" id="bSettings">⚙ Postavke</button>
     <button class="btn" id="bRefresh">↻ Osvježi</button>
     <button class="btn" id="bHelp">❔ Pomoć</button>
+  </div>
+  <div class="foot"><span id="startStatus"></span><span>Elvir Fijuljanin · elvirfijuljanin@hotmail.com</span></div>
+</section>
+
+<!-- UŽIVO TV -->
+<section id="home" class="screen">
+  <div class="head"><h1>📡 Uživo TV</h1><div class="mail">Nazad = početna · Elvir Fijuljanin · elvirfijuljanin@hotmail.com</div></div>
+  <div class="row" id="actions">
+    <button class="btn" id="bContinue2">▶ Nastavi gledati</button>
+    <button class="btn purple" id="bBack2">⟲ Unazad 7 dana</button>
+    <button class="btn" id="bSettings2">⚙ Lista kanala</button>
+    <button class="btn" id="bHome">⌂ Početna</button>
   </div>
   <div class="row" id="cats"></div>
   <div id="status"></div>
   <div id="grid"></div>
   <div class="hint">Strelice = kretanje · OK = gledaj · dugo OK ili žuto/plavo dugme = ★ omiljeni</div>
+</section>
+
+<!-- FILMOVI / SERIJE -->
+<section id="vod" class="screen">
+  <div class="head"><h1 id="vodTitle">🎬 Filmovi</h1>
+    <div class="row" style="padding:0"><input type="text" id="search" placeholder="🔍 Traži…"><button class="btn" id="bVodLive">📡 Uživo TV</button><button class="btn" id="bVodHome">⌂ Početna</button></div></div>
+  <div id="vodStatus" class="note"></div>
+  <div class="vbody"><div class="vcats" id="vodCats"></div><div class="vgrid" id="vodGrid"></div></div>
+</section>
+
+<!-- EPIZODE -->
+<section id="episodes" class="screen">
+  <div class="head"><h1 id="epTitle">🎭</h1><div class="mail">Nazad = serije</div></div>
+  <div id="epStatus" class="note"></div>
+  <div class="cols">
+    <div class="col" style="flex:1"><div id="epPoster" style="height:200px;background:center/contain no-repeat"></div><h3>Sezone</h3><div class="list" id="epSeasons"></div></div>
+    <div class="col" style="flex:2.6"><h3>Epizode</h3><div class="list" id="epList"></div></div>
+  </div>
 </section>
 
 <!-- UNAZAD 7 DANA -->
@@ -143,6 +203,15 @@
     <button class="btn" id="mFit">⛶ Slika</button>
     <button class="btn" id="mList">☰ Kanali</button>
   </div>
+  <div id="vmenu" style="position:absolute;bottom:34px;left:50%;transform:translateX(-50%);background:rgba(11,20,48,.92);border-radius:18px;padding:10px 14px;display:none;gap:10px">
+    <button class="btn" id="vPause">⏸ Pauza</button>
+    <button class="btn" id="vBack5">⏪ 5 min</button>
+    <button class="btn" id="vFwd5">5 min ⏩</button>
+    <button class="btn" id="vStart">⏮ Od početka</button>
+    <button class="btn" id="vNext">⏭ Sljedeća epizoda</button>
+    <button class="btn" id="vFit">⛶ Slika</button>
+    <button class="btn" id="vOut">☰ Nazad</button>
+  </div>
 </div>
 
 <script>
@@ -196,12 +265,32 @@ function parse(text) {
       if (!cur.group && grp) cur.group = grp;
       cur.url = l;
       if (!cur.name) cur.name = 'Kanal ' + (out.length + 1);
+      cur.kind = kindOf(cur);
       cur.cats = categorize(cur);
       out.push(cur);
       cur = null; grp = null;
     }
   });
   return out;
+}
+
+var SXE = /\bS(\d{1,2})\s?E(\d{1,3})\b/i;
+function kindOf(c) {
+  var path = c.url.toLowerCase().split('?')[0];
+  if (path.indexOf('/series/') >= 0) return 'series';
+  if (path.indexOf('/movie/') >= 0 || path.indexOf('/movies/') >= 0) return 'movie';
+  if (/\.(mp4|mkv|avi|m4v|mov|wmv|flv|webm)$/.test(path)) {
+    if (/serij|series|sezona|season|epizod/.test(norm(c.group + ' ' + c.name)) || SXE.test(c.name)) return 'series';
+    return 'movie';
+  }
+  if (SXE.test(c.name)) return 'series';
+  return 'live';
+}
+var m3uMovies = [], m3uSeries = [];
+function split(l) {
+  all = l.filter(function (c) { return c.kind === 'live'; });
+  m3uMovies = l.filter(function (c) { return c.kind === 'movie'; });
+  m3uSeries = l.filter(function (c) { return c.kind === 'series'; });
 }
 
 var KW = {
@@ -257,8 +346,9 @@ function load(cb) {
       if (!l.length) { cb(false, 'Lista je prazna ili nije M3U'); return; }
       try { localStorage.setItem('btv_cache', text); } catch (e) {}
       applyArchive(l);
-      all = l;
-      cb(true, 'Učitano kanala: ' + l.length);
+      split(l);
+      VOD.movie = null; VOD.series = null;
+      cb(true, 'Kanala uživo: ' + all.length + (m3uMovies.length ? ' · filmova: ' + m3uMovies.length : '') + (m3uSeries.length ? ' · epizoda: ' + m3uSeries.length : ''));
     } else cb(false, why);
   };
   var url = c.server ? xtreamUrl(c) : c.m3u;
@@ -280,7 +370,7 @@ function load(cb) {
     });
 }
 function loadCache() {
-  try { var t = localStorage.getItem('btv_cache'); if (t) { all = parse(t); applyArchive(all); } } catch (e) {}
+  try { var t = localStorage.getItem('btv_cache'); if (t) { var l = parse(t); applyArchive(l); split(l); } } catch (e) {}
 }
 
 // ---------------- početna ----------------
@@ -309,7 +399,7 @@ function showCat(cat, keepPage) {
   buildCats();
   renderGrid();
   var last = byUrl(LS.get('last', ''));
-  $('bContinue').textContent = last ? '▶ Nastavi: ' + last.name : '▶ Nastavi gledati';
+  $('bContinue2').textContent = last ? '▶ Nastavi: ' + last.name : '▶ Nastavi gledati';
   if (!shown.length && all.length) {
     status(cat === 'Omiljeni' ? 'Nemate omiljenih kanala. Dugo pritisnite OK na kanalu.' :
       cat === 'Arhiva' ? 'Vaša lista nema kanala sa arhivom.' : 'U kategoriji ' + cat + ' nema kanala.');
@@ -327,16 +417,159 @@ function renderGrid() {
   }).join('');
   if (shown.length > PER) status('Strana ' + (PAGE + 1) + ' od ' + pages + ' · ' + shown.length + ' kanala (strelica dolje na zadnjem redu = sljedeća strana)');
 }
-function status(t) { $('status').textContent = t; }
+function status(t) { $('status').textContent = t; $('startStatus').textContent = t; }
+function updateStart() {
+  $('sLive').textContent = all.length ? all.length + ' kanala · unazad 7 dana · omiljeni' : 'Dodajte listu u ⚙ Postavke';
+  var cnt = function (m, w) { if (!m) return null; var n = 0, k = Object.keys(m); k.forEach(function (x) { n += m[x].length; }); return n + ' ' + w + ' · ' + k.length + ' kategorija'; };
+  $('sSeries').textContent = cnt(VOD.series, 'serija') || 'Serije iz vašeg paketa';
+  $('sMovies').textContent = cnt(VOD.movie, 'filmova') || 'Filmovi iz vašeg paketa';
+  var last = byUrl(LS.get('last', ''));
+  $('bContinue').textContent = last ? '▶ Nastavi: ' + last.name : '▶ Nastavi gledati';
+}
+function tickClock() {
+  var d = new Date(), D = ['nedjelja', 'ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota'];
+  var M = ['januar', 'februar', 'mart', 'april', 'maj', 'juni', 'juli', 'august', 'septembar', 'oktobar', 'novembar', 'decembar'];
+  $('clock').textContent = two(d.getHours()) + ':' + two(d.getMinutes()) + '   ' + D[d.getDay()] + ', ' + d.getDate() + '. ' + M[d.getMonth()];
+}
+setInterval(tickClock, 15000);
+
+// ---------------- filmovi i serije ----------------
+var VOD = { movie: null, series: null }, vodType = 'movie', vodCats = [], vodShown = [], vodPage = 0, VPER = 15, epData = null, epSeasons = [], epList = [], epShow = null;
+function xt() { var c = cfg(); return !!(c.server && c.user); }
+function api(action, extra) { var c = cfg(); return srv(c) + '/player_api.php?username=' + encodeURIComponent(c.user) + '&password=' + encodeURIComponent(c.pass) + '&action=' + action + (extra || ''); }
+function getJson(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('greška ' + r.status); return r.json(); }); }
+function addTo(m, k, it) { (m[k] = m[k] || []).push(it); }
+function loadVod(type, force, cb) {
+  if (VOD[type] && !force) { cb(VOD[type], null); return; }
+  var c = cfg(), m = {};
+  if (!xt()) {
+    if (type === 'movie') m3uMovies.forEach(function (x) { addTo(m, x.group || 'Filmovi', { name: x.name, poster: x.logo, url: x.url }); });
+    else {
+      var shows = {};
+      m3uSeries.forEach(function (x) {
+        var mt = /^(.*?)[\s._-]*S(\d{1,2})[\s._-]?E(\d{1,3})(.*)$/i.exec(x.name), show = x.name, ep = { url: x.url, title: x.name, season: 1, num: 1 };
+        if (mt) { show = mt[1].trim(); ep.season = +mt[2]; ep.num = +mt[3]; var rest = mt[4].replace(/^[\s._-]+/, '').trim(); ep.title = 'Epizoda ' + ep.num + (rest ? ' · ' + rest : ''); }
+        if (!show) show = x.group || 'Serija';
+        if (!shows[show]) { shows[show] = { id: show, name: show, poster: x.logo, eps: [] }; addTo(m, x.group || 'Serije', shows[show]); }
+        if (!mt) ep.num = shows[show].eps.length + 1;
+        shows[show].eps.push(ep);
+      });
+    }
+    var none = !Object.keys(m).length;
+    if (!none) VOD[type] = m;
+    cb(m, none ? (type === 'movie' ? 'Vaša lista nema filmova.' : 'Vaša lista nema serija.') + ' Sa Xtream prijavom (⚙ Postavke) učitavaju se direktno sa servera.' : null);
+    return;
+  }
+  var catA = type === 'movie' ? 'get_vod_categories' : 'get_series_categories', listA = type === 'movie' ? 'get_vod_streams' : 'get_series';
+  var cats = {};
+  getJson(api(catA)).then(function (a) { (a || []).forEach(function (o) { cats[o.category_id] = o.category_name; }); }).catch(function () {})
+    .then(function () { return getJson(api(listA)); })
+    .then(function (a) {
+      (a || []).forEach(function (o) {
+        var cat = cats[o.category_id] || 'Ostalo';
+        if (type === 'movie') addTo(m, cat, { name: o.name, poster: o.stream_icon, rating: o.rating,
+          url: srv(c) + '/movie/' + encodeURIComponent(c.user) + '/' + encodeURIComponent(c.pass) + '/' + o.stream_id + '.' + (o.container_extension || 'mp4') });
+        else addTo(m, cat, { id: o.series_id, name: o.name, poster: o.cover, rating: o.rating });
+      });
+      var none = !Object.keys(m).length;
+      if (!none) VOD[type] = m;
+      cb(m, none ? 'Vaš paket nema ' + (type === 'movie' ? 'filmova.' : 'serija.') : null);
+    })
+    .catch(function () { cb({}, 'Preglednik nije mogao učitati ' + (type === 'movie' ? 'filmove' : 'serije') + ' sa servera (server ne dozvoljava pristup iz preglednika). Koristite Android aplikaciju.'); });
+}
+function openVod(type) {
+  vodType = type;
+  $('vodTitle').textContent = type === 'movie' ? '🎬 Filmovi' : '🎭 Serije';
+  $('vodCats').innerHTML = ''; $('vodGrid').innerHTML = ''; $('search').value = '';
+  $('vodStatus').textContent = type === 'movie' ? 'Učitavam filmove…' : 'Učitavam serije…';
+  go('vod');
+  loadVod(type, false, function (m, err) {
+    var keys = Object.keys(m), total = 0;
+    keys.forEach(function (k) { total += m[k].length; });
+    vodCats = total ? [null].concat(keys) : [];
+    $('vodCats').innerHTML = vodCats.map(function (k, i) {
+      return '<div class="li" tabindex="0" data-vc="' + i + '">' + esc(k === null ? 'Sve' : k) + '  (' + (k === null ? total : m[k].length) + ')</div>';
+    }).join('');
+    $('vodStatus').textContent = err || ((type === 'movie' ? 'Filmova: ' : 'Serija: ') + total + ' · OK = ' + (type === 'movie' ? 'gledaj (nastavlja gdje ste stali)' : 'otvori seriju'));
+    if (total) { vodCat(vodCats.length > 1 ? 1 : 0); var f = $('vodCats').querySelector('.chk'); if (f) f.focus(); }
+    else $('bVodHome').focus();
+    updateStart();
+  });
+}
+function vodCat(i) {
+  var m = VOD[vodType] || {}, k = vodCats[i];
+  vodShown = k === null ? Object.keys(m).reduce(function (a, x) { return a.concat(m[x]); }, []) : (m[k] || []).slice();
+  Array.prototype.forEach.call($('vodCats').children, function (e, n) { e.classList.toggle('chk', n === i); });
+  vodPage = 0; renderVod();
+}
+function renderVod() {
+  var pages = Math.max(1, Math.ceil(vodShown.length / VPER));
+  if (vodPage >= pages) vodPage = pages - 1;
+  $('vodGrid').innerHTML = vodShown.slice(vodPage * VPER, vodPage * VPER + VPER).map(function (it, i) {
+    var r = it.rating && it.rating !== '0' ? '★ ' + esc(it.rating) : '';
+    var bg = it.poster ? ' style="background-image:url(\'' + esc(it.poster).replace(/'/g, '%27') + '\')"' : '';
+    return '<div class="poster" tabindex="0" data-vp="' + (vodPage * VPER + i) + '"><div class="im"' + bg + '>' + (it.poster ? '' : (vodType === 'movie' ? '🎬' : '🎭')) + '</div><div class="pn">' + esc(it.name) + '</div><div class="pr">' + r + '</div></div>';
+  }).join('');
+  if (vodShown.length > VPER) $('vodStatus').textContent = 'Strana ' + (vodPage + 1) + ' od ' + pages + ' · ' + vodShown.length + ' naslova (strelica dolje na zadnjem redu = sljedeća strana)';
+}
+function vodSearch(q) {
+  q = (q || '').toLowerCase().trim(); if (!q) return;
+  var m = VOD[vodType] || {};
+  vodShown = Object.keys(m).reduce(function (a, x) { return a.concat(m[x]); }, []).filter(function (it) { return it.name.toLowerCase().indexOf(q) >= 0; });
+  vodPage = 0; renderVod();
+  $('vodStatus').textContent = 'Rezultata za „' + q + '”: ' + vodShown.length;
+  var f = $('vodGrid').querySelector('.poster'); if (f) f.focus();
+}
+function openPoster(it) {
+  if (vodType === 'movie') { openVodPlayer(it.url, it.name, null, -1, 'vod'); return; }
+  epShow = it;
+  $('epTitle').textContent = '🎭 ' + it.name;
+  $('epPoster').style.backgroundImage = it.poster ? 'url("' + it.poster.replace(/"/g, '%22') + '")' : 'none';
+  $('epSeasons').innerHTML = ''; $('epList').innerHTML = '';
+  $('epStatus').textContent = 'Učitavam epizode…';
+  go('episodes');
+  var done = function (eps, err) {
+    epData = {};
+    eps.forEach(function (e) { (epData[e.season] = epData[e.season] || []).push(e); });
+    epSeasons = Object.keys(epData).map(Number).sort(function (a, b) { return a - b; });
+    epSeasons.forEach(function (k) { epData[k].sort(function (a, b) { return a.num - b.num; }); });
+    $('epSeasons').innerHTML = epSeasons.map(function (k, i) { return '<div class="li" tabindex="0" data-se="' + i + '">Sezona ' + k + '  (' + epData[k].length + ')</div>'; }).join('');
+    $('epStatus').textContent = err || ('Sezona: ' + epSeasons.length + ' · epizoda: ' + eps.length + ' · OK = gledaj (nastavlja gdje ste stali)');
+    if (epSeasons.length) { epSeason(0); var f = $('epList').querySelector('.li'); if (f) f.focus(); }
+  };
+  if (!xt()) { done(it.eps || [], (it.eps || []).length ? null : 'Nema epizoda.'); return; }
+  var c = cfg();
+  getJson(api('get_series_info', '&series_id=' + it.id)).then(function (o) {
+    var eps = [], E = o && o.episodes || {};
+    Object.keys(E).forEach(function (s) {
+      (E[s] || []).forEach(function (e, i) {
+        eps.push({ season: +s || +e.season || 1, num: +e.episode_num || i + 1, title: 'Epizoda ' + (+e.episode_num || i + 1) + (e.title ? ' · ' + e.title : ''),
+          url: srv(c) + '/series/' + encodeURIComponent(c.user) + '/' + encodeURIComponent(c.pass) + '/' + e.id + '.' + (e.container_extension || 'mp4') });
+      });
+    });
+    done(eps, eps.length ? null : 'Nema epizoda za ovu seriju.');
+  }).catch(function () { done([], 'Epizode se nisu učitale u pregledniku.'); });
+}
+function epSeason(i) {
+  epList = epData[epSeasons[i]] || [];
+  Array.prototype.forEach.call($('epSeasons').children, function (e, n) { e.classList.toggle('chk', n === i); });
+  $('epList').innerHTML = epList.map(function (e, n) {
+    var p = LS.get('pos_' + hash(e.url), 0);
+    return '<div class="li" tabindex="0" data-ep="' + n + '">▶  ' + esc(e.title) + (p > 60 ? '   · nastavi od ' + Math.floor(p / 60) + ' min' : '') + '</div>';
+  }).join('');
+}
+function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
 function byUrl(u) { for (var i = 0; i < all.length; i++) if (all[i].url === u) return all[i]; return null; }
 
 // ---------------- ekrani ----------------
 var screen = 'home';
 function go(id) {
-  ['home', 'catchup', 'settings', 'help'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+  ['start', 'home', 'vod', 'episodes', 'catchup', 'settings', 'help'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
   screen = id;
   var f = document.querySelector('#' + id + ' [tabindex="0"], #' + id + ' button, #' + id + ' input');
-  if (id === 'home') f = $('grid').querySelector('.tile') || $('bContinue');
+  if (id === 'home') f = $('grid').querySelector('.tile') || $('bContinue2');
+  if (id === 'start') { f = $('tLive'); updateStart(); }
+  if (id === 'vod') f = $('vodCats').querySelector('.chk') || $('vodCats').querySelector('.li') || $('bVodHome');
   if (f) f.focus();
 }
 
@@ -365,8 +598,8 @@ function playUrl(url) {
   var p = video.play(); if (p && p.catch) p.catch(function () {});
 }
 function onErr() {
-  if (!pc) return;
-  if (retries < 3) { retries++; msg('Veza je prekinuta, pokušavam ponovo… (' + retries + '/3)'); setTimeout(play, 2500); }
+  if (!pc && !vodMode) return;
+  if (retries < 3) { retries++; msg('Veza je prekinuta, pokušavam ponovo… (' + retries + '/3)'); setTimeout(vodMode ? function () { playVod(false); } : play, 2500); }
   else msg('Kanal ne radi u pregledniku.\nMoguć uzrok: http adresa ili server ne dozvoljava preglednik.\nPokušajte drugi kanal (▲▼) ili Android aplikaciju.');
 }
 video.addEventListener('error', onErr);
@@ -374,7 +607,70 @@ video.addEventListener('playing', function () { retries = 0; $('msg').style.disp
 video.addEventListener('ended', function () { if (archStart > 0) msg('Kraj snimka iz arhive.'); });
 function msg(t) { $('msg').textContent = t; $('msg').style.display = 'block'; }
 
+var vodMode = null, vodUrlP = null, vodTitleP = '', vodEps = null, vodIdx = -1, vodFrom = 'vod', lastSave = 0;
+function openVodPlayer(url, title, eps, idx, from) {
+  vodMode = true; vodUrlP = url; vodTitleP = title; vodEps = eps; vodIdx = idx; vodFrom = from || screen;
+  pc = null; archStart = -1; retries = 0;
+  $('player').classList.add('on'); screen = 'player';
+  playVod(true);
+}
+function playVod(resume) {
+  $('msg').style.display = 'none';
+  var pos = resume ? LS.get('pos_' + hash(vodUrlP), 0) : video.currentTime;
+  playUrl(vodUrlP);
+  if (pos > 60) {
+    var seek = function () { video.removeEventListener('loadedmetadata', seek); try { video.currentTime = pos; } catch (e) {} };
+    video.addEventListener('loadedmetadata', seek);
+    if (resume) msg('Nastavljam od ' + tfmt(pos)), setTimeout(function () { $('msg').style.display = 'none'; }, 2000);
+  }
+  $('info').textContent = '▶ ' + vodTitleP + '\nOK = meni · ◀ ▶ 30 s · ▲ ▼ 5 min';
+  $('info').style.display = 'block';
+  clearTimeout(hideT); hideT = setTimeout(function () { $('info').style.display = 'none'; }, 5000);
+}
+function tfmt(t) { t = Math.floor(t || 0); var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60; return (h ? h + ':' + two(m) : m) + ':' + two(s); }
+function savePos() {
+  if (!vodMode || !vodUrlP) return;
+  var p = video.currentTime, d = video.duration;
+  if (d && p > d - 120) LS.set('pos_' + hash(vodUrlP), 0); else if (p > 60) LS.set('pos_' + hash(vodUrlP), Math.floor(p));
+}
+video.addEventListener('timeupdate', function () { if (vodMode && Date.now() - lastSave > 10000) { lastSave = Date.now(); savePos(); } });
+video.addEventListener('ended', function () {
+  if (!vodMode) return;
+  LS.set('pos_' + hash(vodUrlP), 0);
+  if (vodEps && vodIdx + 1 < vodEps.length) nextEp(); else msg('Kraj. Pritisnite Nazad za povratak.');
+});
+function nextEp() {
+  if (!(vodEps && vodIdx + 1 < vodEps.length)) { msg('Ovo je zadnja epizoda.'); return; }
+  savePos(); vodIdx++;
+  var e = vodEps[vodIdx];
+  vodUrlP = e.url; vodTitleP = (epShow ? epShow.name : '') + ' · S' + e.season + ' E' + e.num; retries = 0;
+  playVod(true);
+}
+function seekBy(sec) {
+  var d = video.duration, t = Math.max(0, (video.currentTime || 0) + sec);
+  if (d && isFinite(d)) t = Math.min(t, d - 1);
+  video.currentTime = t; showProg();
+}
+function showProg() {
+  var d = video.duration;
+  $('info').textContent = (vodMode ? vodTitleP : pc ? pc.name : '') + '\n' + (video.paused ? '⏸ ' : '▶ ') + tfmt(video.currentTime) + (d && isFinite(d) ? ' / ' + tfmt(d) : '');
+  $('info').style.display = 'block';
+  clearTimeout(hideT); hideT = setTimeout(function () { $('info').style.display = 'none'; }, 4000);
+}
+function vmenuOpen() { return $('vmenu').style.display === 'flex'; }
+function openVmenu() {
+  $('vPause').textContent = video.paused ? '▶ Nastavi' : '⏸ Pauza';
+  $('vNext').style.display = vodEps && vodIdx + 1 < vodEps.length ? '' : 'none';
+  $('vmenu').style.display = 'flex'; $('vPause').focus(); bumpMenu(); showProg();
+}
+function closeVodPlayer() {
+  savePos(); stopMedia(); vodMode = null; $('player').classList.remove('on'); closeMenu();
+  go(vodFrom === 'episodes' ? 'episodes' : 'vod');
+  if (vodFrom === 'episodes') { var i = Array.prototype.indexOf.call($('epSeasons').children, $('epSeasons').querySelector('.chk')); epSeason(Math.max(0, i)); var f = $('epList').children[vodIdx] || $('epList').querySelector('.li'); if (f) f.focus(); }
+}
+
 function openPlayer(c, start) {
+  vodMode = null;
   pc = c; archStart = start || -1; retries = 0;
   pIndex = current.indexOf(c); if (pIndex < 0) { current = all.slice(); pIndex = current.indexOf(c); }
   $('player').classList.add('on');
@@ -406,15 +702,15 @@ function zap(d) {
 }
 function closePlayer() {
   stopMedia(); $('player').classList.remove('on'); closeMenu(); pc = null;
-  go('home'); showCat(category, true);
+  showCat(category, true); go('home');
 }
-function menuOpen() { return $('pmenu').style.display === 'flex'; }
+function menuOpen() { return $('pmenu').style.display === 'flex' || $('vmenu').style.display === 'flex'; }
 function openMenu() {
   $('mFav').textContent = isFav(pc.url) ? '★ Ukloni iz omiljenih' : '☆ Dodaj u omiljene';
   $('pmenu').style.display = 'flex'; $('mFav').focus(); bumpMenu(); showInfo();
 }
 function bumpMenu() { clearTimeout(menuT); menuT = setTimeout(closeMenu, 8000); }
-function closeMenu() { $('pmenu').style.display = 'none'; if (document.activeElement) document.activeElement.blur(); }
+function closeMenu() { $('pmenu').style.display = 'none'; $('vmenu').style.display = 'none'; if (document.activeElement) document.activeElement.blur(); }
 
 // ---------------- arhiva ----------------
 function two(n) { return (n < 10 ? '0' : '') + n; }
@@ -512,29 +808,47 @@ function saveSettings() {
   $('setStatus').textContent = 'Učitavam kanale…';
   load(function (ok, m) {
     $('setStatus').textContent = (ok ? '✔ ' : '✖ ') + m;
-    if (ok) { status(m); setTimeout(function () { showCat(category); go('home'); }, 1000); }
+    if (ok) { status(m); setTimeout(function () { showCat(category); go('start'); }, 1000); }
   });
 }
 
 // ---------------- klikovi ----------------
 document.addEventListener('click', function (e) {
-  var t = e.target.closest ? e.target.closest('[data-cat],[data-i],[data-ci],[data-di],[data-t],button,.chk') : null;
+  var t = e.target.closest ? e.target.closest('[data-cat],[data-i],[data-ci],[data-di],[data-t],[data-vc],[data-vp],[data-se],[data-ep],.big,button,.chk') : null;
   if (!t) return;
   if (t.dataset.cat) { showCat(t.dataset.cat); t.focus(); return; }
+  if (t.dataset.vc) { vodCat(+t.dataset.vc); var p0 = $('vodGrid').querySelector('.poster'); if (p0) p0.focus(); return; }
+  if (t.dataset.vp) { openPoster(vodShown[+t.dataset.vp]); return; }
+  if (t.dataset.se) { epSeason(+t.dataset.se); var e0 = $('epList').querySelector('.li'); if (e0) e0.focus(); return; }
+  if (t.dataset.ep) { var n = +t.dataset.ep, ep = epList[n]; openVodPlayer(ep.url, epShow.name + ' · S' + ep.season + ' E' + ep.num, epList.slice(), n, 'episodes'); return; }
+  if (t.id === 'tLive') { showCat(category); go('home'); return; }
+  if (t.id === 'tMovies') { openVod('movie'); return; }
+  if (t.id === 'tSeries') { openVod('series'); return; }
   if (t.dataset.i) { current = shown.slice(); openPlayer(shown[+t.dataset.i], -1); return; }
   if (t.dataset.ci) { cuPick(+t.dataset.ci); var dd = $('cuDay').children[0]; if (dd) dd.focus(); return; }
   if (t.dataset.di) { cuPickDay(+t.dataset.di); var ts2 = $('cuTime').querySelectorAll('[tabindex="0"]'); if (ts2.length) (cuDay === 0 ? ts2[ts2.length - 1] : ts2[Math.min(ts2.length - 1, 40)]).focus(); return; }
   if (t.dataset.t) { if (current.indexOf(cuSel) < 0) current = cuList.slice(); openPlayer(cuSel, +t.dataset.t); return; }
   if (t.id === 'cAuto' || t.id === 'cAll') { var cb = t.querySelector('input'); if (e.target !== cb) cb.checked = !cb.checked; return; }
   switch (t.id) {
+    case 'bContinue2':
     case 'bContinue': var l = byUrl(LS.get('last', '')); if (l) { current = all.slice(); openPlayer(l, -1); } else status('Još niste gledali nijedan kanal.'); break;
-    case 'bBack': openCatchup(); break;
-    case 'bSettings': openSettings(); break;
+    case 'bBack': case 'bBack2': openCatchup(); break;
+    case 'bSettings': case 'bSettings2': openSettings(); break;
+    case 'bFav': showCat('Omiljeni'); go('home'); break;
+    case 'bHome': case 'bVodHome': go('start'); break;
+    case 'bVodLive': showCat(category); go('home'); break;
+    case 'vPause': if (video.paused) video.play(); else video.pause(); $('vPause').textContent = video.paused ? '▶ Nastavi' : '⏸ Pauza'; showProg(); bumpMenu(); break;
+    case 'vBack5': seekBy(-300); bumpMenu(); break;
+    case 'vFwd5': seekBy(300); bumpMenu(); break;
+    case 'vStart': video.currentTime = 0; showProg(); bumpMenu(); break;
+    case 'vNext': closeMenu(); nextEp(); break;
+    case 'vFit': fit = (fit + 1) % 3; video.style.objectFit = ['contain', 'cover', 'fill'][fit]; bumpMenu(); break;
+    case 'vOut': closeVodPlayer(); break;
     case 'bHelp': go('help'); break;
-    case 'bHelpBack': go('home'); break;
-    case 'bRefresh': status('Osvježavam…'); load(function (ok, m) { status(ok ? m : 'Greška: ' + m); showCat(category); }); break;
+    case 'bHelpBack': go('start'); break;
+    case 'bRefresh': status('Osvježavam…'); load(function (ok, m) { status(ok ? m : 'Greška: ' + m); showCat(category); updateStart(); }); break;
     case 'bSave': saveSettings(); break;
-    case 'bCancel': go('home'); break;
+    case 'bCancel': go('start'); break;
     case 'mFav': var f = toggleFav(pc.url); $('mFav').textContent = f ? '★ Ukloni iz omiljenih' : '☆ Dodaj u omiljene'; bumpMenu(); break;
     case 'mBack': var u = pc.url; closeMenu(); stopMedia(); $('player').classList.remove('on'); openCatchup(u); break;
     case 'mLive': archStart = -1; closeMenu(); play(); break;
@@ -548,7 +862,7 @@ var KEY = { L: [37], U: [38], R: [39], D: [40], OK: [13], BACK: [461, 8, 27, 100
   CHUP: [427, 33], CHDN: [428, 34], PLAY: [415, 19, 179], FF: [417], RW: [412] };
 function is(k, n) { return KEY[n].indexOf(k) >= 0; }
 function focusables() {
-  var scope = screen === 'player' ? $('pmenu') : $(screen);
+  var scope = screen === 'player' ? (vmenuOpen() ? $('vmenu') : $('pmenu')) : $(screen);
   return Array.prototype.filter.call(scope.querySelectorAll('[tabindex="0"], button, input'), function (e) {
     var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.disabled && e.tabIndex >= 0;
   });
@@ -573,6 +887,24 @@ var okDown = 0, longDone = false;
 document.addEventListener('keydown', function (e) {
   var k = e.keyCode, ae = document.activeElement;
   var typing = ae && ae.tagName === 'INPUT' && (ae.type === 'text' || ae.type === 'password');
+  if (screen === 'player' && vodMode) {
+    if (vmenuOpen()) {
+      bumpMenu();
+      if (is(k, 'BACK')) { closeMenu(); e.preventDefault(); return; }
+      if (is(k, 'L') || is(k, 'R')) { move(is(k, 'L') ? 'L' : 'R'); e.preventDefault(); return; }
+      if (is(k, 'U') || is(k, 'D')) { e.preventDefault(); return; }
+      return;
+    }
+    if (is(k, 'L') || is(k, 'RW')) seekBy(-30);
+    else if (is(k, 'R') || is(k, 'FF')) seekBy(30);
+    else if (is(k, 'U')) seekBy(300);
+    else if (is(k, 'D')) seekBy(-300);
+    else if (is(k, 'OK')) openVmenu();
+    else if (is(k, 'PLAY')) { if (video.paused) video.play(); else video.pause(); showProg(); }
+    else if (is(k, 'BACK')) closeVodPlayer();
+    else return;
+    e.preventDefault(); return;
+  }
   if (screen === 'player') {
     if (menuOpen()) {
       bumpMenu();
@@ -594,7 +926,8 @@ document.addEventListener('keydown', function (e) {
     e.preventDefault(); return;
   }
   if (is(k, 'BACK') && !(typing && k === 8)) {
-    if (screen !== 'home') { go('home'); showCat(category, true); e.preventDefault(); }
+    if (screen === 'episodes') { go('vod'); e.preventDefault(); }
+    else if (screen !== 'start') { go('start'); e.preventDefault(); }
     return;
   }
   if (typing && (is(k, 'L') || is(k, 'R'))) return;
@@ -608,6 +941,13 @@ document.addEventListener('keydown', function (e) {
   if (dir) {
     e.preventDefault();
     var moved = move(dir);
+    if (!moved && screen === 'vod' && ae && ae.dataset && ae.dataset.vp) {
+      var vp = Math.ceil(vodShown.length / VPER);
+      if (dir === 'D' && vodPage < vp - 1) { vodPage++; renderVod(); var q = $('vodGrid').querySelector('.poster'); if (q) q.focus(); }
+    }
+    if (screen === 'vod' && dir === 'U' && ae && ae.dataset && ae.dataset.vp && +ae.dataset.vp - vodPage * VPER < 5 && vodPage > 0 && !moved) {
+      vodPage--; renderVod(); var pl = $('vodGrid').querySelectorAll('.poster'); if (pl.length) pl[pl.length - 1].focus();
+    }
     if (!moved && screen === 'home' && ae && ae.dataset && ae.dataset.i) {
       var pages = Math.ceil(shown.length / PER);
       if (dir === 'D' && PAGE < pages - 1) { PAGE++; renderGrid(); var t = $('grid').querySelector('.tile'); if (t) t.focus(); }
@@ -617,7 +957,8 @@ document.addEventListener('keydown', function (e) {
     }
     return;
   }
-  if (is(k, 'OK') && ae && (ae.classList.contains('chk'))) { ae.click(); e.preventDefault(); }
+  if (is(k, 'OK') && ae && ae.id === 'search') { vodSearch(ae.value); e.preventDefault(); return; }
+  if (is(k, 'OK') && ae && (ae.classList.contains('chk') || ae.classList.contains('big') || ae.classList.contains('poster') || ae.classList.contains('li'))) { ae.click(); e.preventDefault(); }
 });
 document.addEventListener('keyup', function (e) {
   var ae = document.activeElement;
@@ -640,16 +981,17 @@ function favTile(el) {
 
 // ---------------- start ----------------
 loadCache();
+tickClock();
 showCat(category);
 if (!hasSource()) { status('Dobrodošli! Prvo dodajte listu kanala od svog IPTV paketa.'); openSettings(); }
 else {
   var c0 = cfg(), last = byUrl(LS.get('last', ''));
   if (c0.auto !== false && last) { current = all.slice(); openPlayer(last, -1); }
-  else go('home');
+  else go('start');
   status(all.length ? 'Osvježavam listu…' : 'Učitavam listu…');
   load(function (ok, m) {
     status(ok ? m : 'Lista nije osvježena: ' + m + (all.length ? ' (prikazana je zadnja sačuvana)' : ''));
-    if (screen === 'home') { showCat(category, true); go('home'); } else showCat(category, true);
+    showCat(category, true); updateStart();
   });
 }
 })();
