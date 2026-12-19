@@ -119,11 +119,36 @@ public class PlayerActivity extends Activity {
         ilp.setMargins(Ui.dp(this, 30), Ui.dp(this, 24), 0, 0);
         root.addView(info, ilp);
 
-        recBadge = Ui.label(this, "", 20, Color.WHITE);
+        // prozirni sloj za prst: lijevo/desno = kanali, dodir = meni
+        View touch = new View(this);
+        final android.view.GestureDetector gd = new android.view.GestureDetector(this, new android.view.GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onDown(android.view.MotionEvent e) { return true; }
+            @Override public boolean onSingleTapUp(android.view.MotionEvent e) {
+                if (menu.getVisibility() == View.VISIBLE || vodMenu.getVisibility() == View.VISIBLE) closeMenu(); else openMenu();
+                return true;
+            }
+            @Override public boolean onFling(android.view.MotionEvent a, android.view.MotionEvent b, float vx, float vy) {
+                if (a == null || b == null) return false;
+                float dx = b.getX() - a.getX(), dy = b.getY() - a.getY();
+                if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > Ui.dp(PlayerActivity.this, 60)) {
+                    if (media() || archiveStart > 0) seekBy(dx > 0 ? 30000 : -30000);
+                    else zap(dx > 0 ? 1 : -1);
+                    return true;
+                }
+                if (media() && Math.abs(dy) > Ui.dp(PlayerActivity.this, 60)) { seekBy(dy < 0 ? 300000 : -300000); return true; }
+                return false;
+            }
+        });
+        touch.setOnTouchListener((v, e) -> gd.onTouchEvent(e));
+        root.addView(touch, new FrameLayout.LayoutParams(-1, -1));
+
+        recBadge = Ui.label(this, "⏺ Snimanje", 18, Color.WHITE);
         recBadge.setTypeface(Typeface.DEFAULT_BOLD);
-        recBadge.setBackground(Ui.round(0xDDE53935, Ui.dp(this, 10)));
+        recBadge.setBackground(Ui.round(0xEEE53935, Ui.dp(this, 22)));
         recBadge.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
-        recBadge.setVisibility(View.GONE);
+        recBadge.setElevation(Ui.dp(this, 8));
+        recBadge.setClickable(true);
+        recBadge.setOnClickListener(v -> toggleRecord());
         FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
         rlp.setMargins(0, Ui.dp(this, 24), Ui.dp(this, 30), 0);
         root.addView(recBadge, rlp);
@@ -273,6 +298,7 @@ public class PlayerActivity extends Activity {
         player.setPlayWhenReady(true);
         showInfo();
         updateMenu();
+        updateRecBadge();
     }
 
     private void playVod(boolean resume) {
@@ -415,14 +441,20 @@ public class PlayerActivity extends Activity {
         bFav.setText(store.isFavorite(channel.url) ? "★ Ukloni iz omiljenih" : "☆ Dodaj u omiljene");
     }
 
+    private boolean blink;
+
     private void updateRecBadge() {
+        boolean live = channel != null && archiveStart <= 0 && !media();
+        if (!live) { recBadge.setVisibility(View.GONE); return; }
         int n = RecordService.activeCount();
-        if (n == 0) { recBadge.setVisibility(View.GONE); return; }
         String t;
-        if (channel != null && RecordService.isRecording(channel.url)) {
-            t = "● SNIMA  " + RecordService.elapsed(channel.url);
+        if (RecordService.isRecording(channel.url)) {
+            blink = !blink;
+            t = (blink ? "⏹ " : "■ ") + "SNIMA " + RecordService.elapsed(channel.url);
+            recBadge.setBackground(Ui.round(blink ? 0xFFE53935 : 0xFFB71C1C, Ui.dp(this, 22)));
         } else {
-            t = "● SNIMA (" + n + ")";
+            t = "⏺ Snimanje" + (n > 0 ? "  (" + n + ")" : "");
+            recBadge.setBackground(Ui.round(0xEEE53935, Ui.dp(this, 22)));
         }
         recBadge.setText(t);
         recBadge.setVisibility(View.VISIBLE);

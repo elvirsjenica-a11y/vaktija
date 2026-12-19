@@ -68,6 +68,7 @@ public class LiveActivity extends Activity {
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView t = Ui.title(this, "📡 Uživo TV");
         head.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        head.addView(RecordMenu.button(this));
         head.addView(Ui.footer(this));
         root.addView(head);
 
@@ -126,7 +127,7 @@ public class LiveActivity extends Activity {
         root.addView(status);
 
         grid = new GridView(this);
-        grid.setNumColumns(6);
+        grid.setNumColumns(8);
         grid.setVerticalSpacing(Ui.dp(this, 4));
         grid.setHorizontalSpacing(Ui.dp(this, 4));
         grid.setSelector(Ui.round(Ui.ACCENT, Ui.dp(this, 12)));
@@ -224,24 +225,24 @@ public class LiveActivity extends Activity {
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setGravity(Gravity.CENTER_HORIZONTAL);
                 card.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 10)));
-                card.setPadding(pad * 2, pad * 2, pad * 2, pad * 2);
+                card.setPadding(pad, pad, pad, pad);
                 h = new Holder();
                 h.logo = new ImageView(c);
                 h.logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                card.addView(h.logo, new LinearLayout.LayoutParams(-1, Ui.dp(c, 64)));
-                h.letter = Ui.label(c, "", 26, Ui.ACCENT);
+                card.addView(h.logo, new LinearLayout.LayoutParams(-1, Ui.dp(c, 42)));
+                h.letter = Ui.label(c, "", 20, Ui.ACCENT);
                 h.letter.setTypeface(Typeface.DEFAULT_BOLD);
                 h.letter.setGravity(Gravity.CENTER);
-                h.name = Ui.label(c, "", 14, Ui.TEXT);
+                h.name = Ui.label(c, "", 12, Ui.TEXT);
                 h.name.setGravity(Gravity.CENTER);
                 h.name.setMaxLines(2);
                 h.name.setEllipsize(TextUtils.TruncateAt.END);
                 card.addView(h.name, new LinearLayout.LayoutParams(-1, -2));
-                h.badge = Ui.label(c, "", 11, Ui.ACCENT);
+                h.badge = Ui.label(c, "", 10, Ui.ACCENT);
                 h.badge.setGravity(Gravity.CENTER);
                 card.addView(h.badge, new LinearLayout.LayoutParams(-1, -2));
-                outer.addView(card, new FrameLayout.LayoutParams(-1, Ui.dp(c, 128)));
-                outer.addView(h.letter, new FrameLayout.LayoutParams(-1, Ui.dp(c, 80)));
+                outer.addView(card, new FrameLayout.LayoutParams(-1, Ui.dp(c, 92)));
+                outer.addView(h.letter, new FrameLayout.LayoutParams(-1, Ui.dp(c, 56)));
                 outer.setTag(h);
                 cv = outer;
             } else {

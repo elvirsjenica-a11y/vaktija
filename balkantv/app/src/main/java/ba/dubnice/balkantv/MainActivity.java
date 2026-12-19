@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
         head.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         clock = Ui.label(this, "", 22, Ui.TEXT);
         head.addView(clock);
+        head.addView(RecordMenu.button(this));
         root.addView(head);
 
         // tri velika prozora
