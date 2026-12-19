@@ -155,3 +155,7 @@ html.r90 .clock,html.r270 .clock{font-size:12vh}
 /* meni: povlačenje stavki */
 #menu button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #menu button.mdrag{background:var(--acc)!important;color:#fff!important;transform:scale(1.03);box-shadow:0 6px 18px #0008;position:relative;z-index:2}
+/* 3D slova, prelaz boja */
+#vkCyc{position:fixed;inset:0;z-index:1;pointer-events:none;display:none}
+.vkcyc .wrap{position:relative;z-index:2}
+.fl.td{grid-template-columns:repeat(4,1fr)}.fl.td button{padding:8px 2px;line-height:1.3;overflow:visible}

@@ -1022,11 +1022,32 @@ const rowNm=k=>{const x=NAM.find(n=>n[0]===k);return x?x[1]:k};
 function stDef(k){const m=/^r([ntr])_(.+)$/.exec(k);if(!m)return STK[k];const sel=`#tab .tr[data-k="${m[2]}"]`+RS[m[1]][0];return[rowNm(m[2])+': '+RS[m[1]][1],[sel],sel]}
 const FRN=['Bez','Tanki','Debeli','Dvostruki','Crtkani','Točkasti','Ugravirani','Izbočeni','Sjaj','Zlatni','Duga','Obli debeli'];
 const FR=(i,c)=>{i=+i;const w=['','2px solid C','5px solid C','6px double C','3px dashed C','4px dotted C','6px groove C','6px ridge C','1px solid C;box-shadow:0 0 14px 2px C','4px solid transparent;border-image:linear-gradient(135deg,#7a5200,#ffd966,#b8860b,#fff2b0,#7a5200) 1','4px solid transparent;border-image:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00) 1','8px solid C;border-radius:28px!important'][i]||'';return w.replace(/C/g,c)};
+const TDK=['Izbočeno','Duboko izbočeno','Crtano','Duga sjena','Retro','Neon','Utisnuto','Sjajno','Zlatno','Dvostruko'];
+function tdCss(i,k){k=k||1;const kind=Math.floor(i/20),w=i%20,ang=(w%8)*Math.PI/4,vr=Math.floor(w/8),dx=Math.cos(ang),dy=Math.sin(ang);
+  const px=x=>f1(x*k)+'px',P=(j,c,m)=>`${px(dx*j*(m||1))} ${px(dy*j*(m||1))} 0 ${c}`,L=(n,fn)=>{const a=[];for(let j=1;j<=n;j++)a.push(fn(j,n));return a.join(',')};
+  const A=['#00e5ff','#ff00e5','#76ff03'][vr],RC=[['#ff4081','#3f51b5'],['#ffeb3b','#e91e63'],['#00e5ff','#2962ff']][vr],ex=vr===0?(j,n)=>`rgba(0,0,0,${f1(.3+.5*j/n)})`:vr===1?()=>'var(--acc)':()=>'#ff7043';
+  const GO=['#ffe082','#ffc107','#ff8f00','#b26a00'];let t='',x='';
+  if(kind===0)t=L(5,(j,n)=>P(j,ex(j,n)));
+  else if(kind===1)t=L(11,(j,n)=>P(j,ex(j,n)));
+  else if(kind===2){t=L(4,j=>P(j,'#111'));x=`-webkit-text-stroke:${px(1)} #fff;`}
+  else if(kind===3)t=L(28,(j,n)=>P(j,`rgba(0,0,0,${f1(.6*(1-j/n))})`));
+  else if(kind===4)t=[P(3,RC[0]),P(6,RC[1]),P(9,'#000')].join(',');
+  else if(kind===5)t=`0 0 ${px(6)} #fff,0 0 ${px(14)} ${A},0 0 ${px(28)} ${A},${L(3,j=>P(j,A))}`;
+  else if(kind===6)t=`${px(-dx)} ${px(-dy)} ${px(1)} rgba(0,0,0,.75),${px(dx)} ${px(dy)} ${px(1)} rgba(255,255,255,.65)`;
+  else if(kind===7)t=`${px(-dx*1.5)} ${px(-dy*1.5)} 0 rgba(255,255,255,.9),${L(4,(j,n)=>P(j,ex(j,n)))},${px(dx*8)} ${px(dy*8)} ${px(8)} rgba(0,0,0,.5)`;
+  else if(kind===8)t=`${L(6,j=>P(j,GO[(j-1)%4]))},${px(dx*10)} ${px(dy*10)} ${px(8)} rgba(0,0,0,.5)`;
+  else t=`${L(4,j=>P(j,RC[0]))},${L(4,j=>P(-j,RC[1]))}`;
+  return `text-shadow:${t}!important;${x}`}
+const CYS=[[60,'Brzo (1 min)'],[300,'Srednje (5 min)'],[900,'Sporo (15 min)'],[2400,'Vrlo sporo (40 min)']];
+const cycSty=el('style'),cyc=el('div');cyc.id='vkCyc';app.insertBefore(cyc,app.firstChild);
+cycSty.textContent='@keyframes vkCyc{'+Array.from({length:101},(_,i)=>`${i}%{background:hsl(${(i%100)*3.6},72%,${i%2?50:56}%)}`).join('')+'}';
+function cycApply(){const c=cfg.cyc||{};app.classList.toggle('vkcyc',!!c.on);cyc.style.cssText=c.on?`display:block;opacity:${(c.a==null?45:c.a)/100};animation:vkCyc ${c.sp||300}s linear infinite`:'display:none'}
 const stSty=el('style');
 function stApply(){let css='';
   Object.entries(ST()).forEach(([k,v])=>{const K=stDef(k);if(!K)return;const T=K[1],B='#app '+K[2];
     if(v.ff){gfLoad(v.ff);css+=T.map(x=>'#app '+x).join(',')+`{font-family:"${v.ff}",sans-serif!important}`}
     if(v.col)css+=T.map(x=>'#app '+x).join(',')+`{color:${v.col}!important}`;
+    if(v.td!=null)css+=T.map(x=>'#app '+x).join(',')+`{${tdCss(v.td)}}`;
     if(k==='clock'&&v.col)css+='#app .clock svg{fill:currentColor}';
     if(v.sz&&v.sz!==100){const z=v.sz/100;css+=(k==='cd'?['#app .cd .big','#app .cd .lab']:[B]).map(x=>x+`{zoom:${z}}`).join('')}
     if(v.bg){let b='';if(/^#/.test(v.bg)){const a=(v.bgA==null?100:v.bgA)/100,n=parseInt(v.bg.slice(1),16);b=`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
@@ -1048,10 +1069,12 @@ function stBuild(){const K=stDef(stK),v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=
   <h4>Boja</h4><div class="ch"><button id="stC0" class="${v.col?'':'on'}">Osnovna</button></div>${pal('c')}
   <h4>Font</h4><div class="ch"><button id="stF0" class="${v.ff?'':'on'}">Osnovni</button></div><div class="fl">${fl.map(n=>`<button data-f="${esc(n)}" class="${v.ff===n?'on':''}" style="font-family:'${n}',sans-serif">${esc(n)}</button>`).join('')}</div><small>Slova s interneta se učitavaju kad ima mreže.</small>
   <h4>Veličina</h4><input type="range" id="stS" min="40" max="260" step="5" value="${v.sz||100}"><small id="stSv">${v.sz||100}%</small>
+  <h4>3D slova (200 stilova)</h4><div class="ch"><button id="tdN" class="${v.td==null?'on':''}">Bez 3D</button></div><div class="fl td">${Array.from({length:200},(_,i)=>`<button data-td="${i}" class="${v.td===i?'on':''}" style="color:var(--tx);font-size:22px;${tdCss(i,.45)}">Aa</button>`).join('')}</div><small>${v.td!=null?TDK[Math.floor(v.td/20)]+', ugao '+((v.td%20)%8*45)+'°':'Deset vrsta, osam uglova, tri boje.'}</small>
   <h4>Pozadina polja</h4><div class="ch"><button id="stB0" class="${v.bg?'':'on'}">Bez</button></div>${pal('bc')}
   <label>Providnost boje</label><input type="range" id="stA" min="10" max="100" step="5" value="${v.bgA==null?100:v.bgA}">
   <h4>Prelivi</h4><div class="gr ph">${GRAD.map((g,i)=>`<button data-g="${i}" class="${v.bg==='g:'+i?'on':''}" style="background:linear-gradient(135deg,${g[0]},${g[1]})"></button>`).join('')}</div>
   <h4>Slike</h4><div class="gr ph">${PRES.map((p,i)=>`<button data-sc="${i}" class="${v.bg==='s:'+i?'on':''}" style="background:url(&quot;${p[1].replace(/"/g,'%22')}&quot;) center/cover"></button>`).join('')}<button id="stImg"><span>📁 Moja slika</span></button></div>
+  <h4>Pozadina aplikacije: prelaz boja</h4>${chk('cyOn','Pozadina polako prelazi iz boje u boju (100 boja)',(cfg.cyc||{}).on)}<label>Brzina</label><div class="ch">${CYS.map(([n,l])=>`<button data-cys="${n}" class="${((cfg.cyc||{}).sp||300)===n?'on':''}">${l}</button>`).join('')}</div>${rng('cyA','Jačina boje',10,90,5,(cfg.cyc||{}).a==null?45:cfg.cyc.a)}
   <button class="b s" id="stR" style="width:100%;margin-top:14px">Vrati sve na osnovno</button>`;
   stp.querySelector('.bd').scrollTop=y;
   stp.querySelector('header b').textContent=K[0];
@@ -1073,6 +1096,9 @@ function stBuild(){const K=stDef(stK),v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=
   $('stS').oninput=e=>{v.sz=+e.target.value;$('stSv').textContent=v.sz+'%';keep();stApply()};
   $('stA').oninput=e=>{v.bgA=+e.target.value;keep();stApply()};
   $('stImg').onclick=()=>pick('image/*',f=>smanji(f,1000,u=>{v.img=u;v.bg='img';done()}));
+  $('tdN').onclick=()=>{delete v.td;done()};b.querySelectorAll('[data-td]').forEach(x=>x.onclick=()=>{v.td=+x.dataset.td;done()});
+  const cy=()=>cfg.cyc||(cfg.cyc={});$('cyOn').onchange=e=>{cy().on=e.target.checked;keep();cycApply()};
+  b.querySelectorAll('[data-cys]').forEach(x=>x.onclick=()=>{cy().sp=+x.dataset.cys;keep();cycApply();stBuild()});$('cyA').oninput=e=>{cy().a=+e.target.value;keep();cycApply()};
   $('stR').onclick=()=>{if(stK==='pot')cfg.pot={};delete ST()[stK];if(stK==='ttl'){V.S().title='';V.refresh()}done()}}
 stp.onShut=()=>{potOK=false};
 const stOpen=k=>{if(k==='pot'&&!potOK)return;stK=k;GF.forEach(gfLoad);stBuild();show(stp)};
@@ -1127,7 +1153,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 document.addEventListener('click',e=>{if(noClick&&Date.now()-noClick<500){e.stopPropagation();e.preventDefault()}},true);
 cg.onclick=e=>{e.stopPropagation();stOpen('cd')};
 stApply();
-document.body.appendChild(stSty);document.body.appendChild(thSty);
+document.body.appendChild(stSty);document.body.appendChild(cycSty);cycApply();document.body.appendChild(thSty);
 rowCfg();rotApply();startWx();ajeti();dzApply();V.refresh();
 rdStart();mute();
 if(cfg.snd){zvSet();document.addEventListener('click',()=>{if(zv.paused)zvApply()},{once:true})}
