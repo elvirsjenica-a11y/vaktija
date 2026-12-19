@@ -8,7 +8,7 @@ body{margin:0;font-family:Arial,sans-serif;overflow:hidden;height:100vh;backgrou
 .el{position:absolute;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 8px;border-radius:10px;text-align:center}
 .sel{outline:3px dashed #ff7a00}
 #clock{left:2%;top:2%;font-size:56px;width:max-content;max-width:98vw;font-weight:700;color:#0a7a42;white-space:nowrap}
-#date{left:4%;top:13%;font-size:22px;width:max-content;max-width:96vw;line-height:1.3}
+#date{left:4%;top:11%;font-size:19px;width:max-content;max-width:96vw;line-height:1.3}
 #times{display:none}
 .rw{left:6%;width:88%;font-size:30px;line-height:1.5;display:flex;justify-content:space-between;text-align:left}
 #count{left:2%;bottom:6%;font-size:24px;font-weight:700;color:#0a7a42;width:max-content;max-width:98vw}
@@ -17,7 +17,14 @@ body{margin:0;font-family:Arial,sans-serif;overflow:hidden;height:100vh;backgrou
 #tb{position:fixed;z-index:25;left:50%;top:8px;transform:translateX(-50%);display:none;background:#222e;border-radius:14px;padding:4px;gap:2px;box-shadow:0 4px 16px #0008;max-width:98vw}
 #tb button{margin:2px;padding:8px 11px;font-size:20px;border:0;background:#fff;color:#123;min-width:44px}
 #imgbox{left:3%;bottom:15%;width:36%;display:none}
-#imgbox img{width:100%;display:block;border-radius:8px;pointer-events:none}
+#imgbox img{width:100%;height:100%;object-fit:cover;display:block;border-radius:8px;pointer-events:none}
+.in{display:block;width:100%}.rw .in{display:flex;justify-content:space-between}
+#ticker{left:2%;bottom:10.5%;width:96%;overflow:hidden;white-space:nowrap;font-size:22px;padding:6px 0;background:#0a7a42cc;color:#fff;border-radius:12px;text-align:left}
+#tkin{display:inline-block;will-change:transform}
+#weather{left:3%;top:71%;width:max-content;max-width:62vw;font-size:16px;line-height:1.35;text-align:left}
+.wr{display:flex;justify-content:space-between;gap:14px}.wr span{white-space:nowrap}.wf{font-size:.7em;opacity:.7;margin-top:2px}
+.cl{max-height:150px;overflow:auto;border:1px solid #ccc;border-radius:8px;padding:4px}.cl label{display:inline-block;margin:2px 8px 2px 0;font-weight:400}
+#panel textarea{width:100%;min-height:90px;font-size:15px}
 #custom{right:4%;bottom:15%;font-size:24px;font-weight:700;color:#e65100}
 #gear{position:fixed;right:14px;top:14px;z-index:10;width:56px;height:56px;border-radius:50%;border:0;background:#ff7a00;color:#fff;font-size:32px;box-shadow:0 3px 10px #0005}
 #panel{position:fixed;z-index:11;right:8px;top:78px;width:min(92vw,360px);max-height:82vh;overflow:auto;background:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 30px #0006;display:none}
@@ -49,11 +56,28 @@ label{display:block;margin-top:10px;font-weight:700}
 <div class="el" id="imgbox"><img id="pic" alt="slika"></div>
 <div class="el" id="custom">Vaktija</div>
 <div class="el" id="count"></div>
-<div class="el" id="mail">elvirfijuljanin@hotmail.com</div>
+<div class="el" id="mail"></div>
+<div class="el" id="ticker"><span id="tkin"></span></div>
+<div class="el" id="weather"></div>
 <div id="panel">
 <h2>⚙️ Podešavanja</h2>
 <p><b>Jedan dodir</b> na polje: pojavi se traka za pomjeranje (strelice, veličina, centriranje) i polje možeš vući prstom gdje želiš. <b>Dodir i zadrži</b>: font, boje, šare, pozadina, 3D slova i brojevi, okvir. Svaki red vremena namaza je posebno polje.</p>
-<label>Hidžretski datum: korekcija</label><select id="hadj"><option value="-2">-2 dana</option><option value="-1">-1 dan</option><option value="0" selected>bez korekcije</option><option value="1">+1 dan</option><option value="2">+2 dana</option></select>
+<label>Hidžretski datum: korekcija</label><select id="hadj"><option value="-2">-2 dana</option><option value="-1">-1 dan</option><option value="0">bez korekcije</option><option value="1">+1 dan (kao u Bosni)</option><option value="2">+2 dana</option></select>
+<label>Hidžretski datum: prikaz</label><select id="hmode"><option value="both">Bosanski + arapski tekst</option><option value="bs">Samo bosanski</option><option value="ar">Samo arapski tekst</option></select>
+<label>Klizajući hadisi i obavijest</label>
+<div><label style="font-weight:400"><input type="checkbox" id="tkon" checked> Prikaži polje s hadisima</label></div>
+<small>Obavijest džematu (ako je upisana, klizi umjesto hadisa):</small>
+<textarea id="tknotice" style="min-height:50px"></textarea>
+<small>Hadisi (jedan po redu):</small>
+<textarea id="tkhadisi"></textarea>
+<label>Brzina klizanja</label><input type="range" id="tkspeed" min="1" max="14" value="5">
+<button id="tkreset">Vrati početne hadise</button>
+<label>🌡 Temperatura po gradovima</label>
+<div><label style="font-weight:400"><input type="checkbox" id="wxon" checked> Prikaži polje s temperaturom</label></div>
+<div id="wxlist" class="cl"></div>
+<input id="wxq" placeholder="Dodaj grad (upiši ime)" style="width:62%"><button id="wxfind">Traži</button>
+<div id="wxres"></div>
+<button id="wxrefresh">🔄 Osvježi temperaturu</button> <small id="wxst"></small>
 <label>Pozadina ekrana: boje i prelazi (100)</label><div id="bgc" class="grid"></div>
 <label>Pozadina ekrana: šare i arabeske (100)</label><div id="bgp" class="grid"></div>
 <label>Slika</label>
@@ -75,18 +99,22 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const times=[["Imsak","5:26"],["Sabah","6:25"],["Izlazak sunca","7:05"],["Podne","11:38"],["Ikindija","13:47"],["Akšam","16:09"],["Jacija","17:42"]];
 const wrapNum=s=>esc(s).replace(/\n/g,'<br>').replace(/\d+/g,m=>'<span class="num">'+m+'</span>');
-function setText(el,txt){if(el._txt===txt)return;el._txt=txt;el.innerHTML=wrapNum(txt);applyNum(el)}
+function setText(el,txt){if(el._txt===txt)return;el._txt=txt;el.innerHTML='<div class="in">'+wrapNum(txt)+'</div>';applyNum(el)}
 /* redovi vremena namaza: svaki je posebno polje */
-times.forEach((x,i)=>{const e=document.createElement('div');e.className='el rw';e.id='r'+i;e.style.top='calc(21% + '+(i*54)+'px)';e.dataset.nm=x[0];
- e.innerHTML='<span>'+x[0]+'</span><span class="tm">'+wrapNum(x[1])+'</span>';e._ns={color:'#b8860b',fontWeight:'700'};document.body.appendChild(e)});
+times.forEach((x,i)=>{const e=document.createElement('div');e.className='el rw';e.id='r'+i;e.style.top='calc(22.5% + '+(i*52)+'px)';e.dataset.nm=x[0];
+ e.innerHTML='<div class="in"><span>'+x[0]+'</span><span class="tm">'+wrapNum(x[1])+'</span></div>';e._ns={color:'#b8860b',fontWeight:'700'};document.body.appendChild(e)});
 const DN=['Nedjelja','Ponedjeljak','Utorak','Srijeda','Četvrtak','Petak','Subota'];
 const MJ=['januar','februar','mart','april','maj','juni','juli','august','septembar','oktobar','novembar','decembar'];
-const HM=['muharrem','safer','rebiu-l-evvel','rebiu-l-ahir','džumade-l-ula','džumade-l-uhra','redžeb','ša\'ban','ramazan','ševval','zu-l-ka\'de','zu-l-hidždže'];
-function hijri(d){for(const c of ['islamic-umalqura','islamic-civil','islamic']){try{const p=new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);const g=t=>+p.find(x=>x.type==t).value;return g('day')+'. '+HM[g('month')-1]+' '+g('year')+'. h.g.'}catch(e){}}return ''}
+const HM=['Muharrem','Safer','Rebiu-l-evvel','Rebiu-l-ahir','Džumade-l-ula','Džumade-l-uhra','Redžeb','Ša\'ban','Ramazan','Ševval','Zu-l-ka\'de','Zu-l-hidždže'];
+const AM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+function hparts(d){for(const c of ['islamic-umalqura','islamic-civil','islamic']){try{const p=new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);const g=t=>+p.find(x=>x.type==t).value;return {d:g('day'),m:g('month'),y:g('year')}}catch(e){}}return null}
+function ls(k,def){try{const v=localStorage.getItem(k);return v===null?def:v}catch(e){return def}}
 function tick(){let d=new Date();
  setText($('clock'),d.toTimeString().slice(0,8));
- let adj=0;try{adj=+(localStorage.hadj||0)}catch(e){}
- setText($('date'),DN[d.getDay()]+', '+d.getDate()+'. '+MJ[d.getMonth()]+' '+d.getFullYear()+'.\n'+hijri(new Date(d.getTime()+adj*864e5)));
+ const adj=+ls('hadj','1'),hm=ls('hmode','both'),h=hparts(new Date(d.getTime()+adj*864e5));
+ let t=DN[d.getDay()]+', '+d.getDate()+'. '+MJ[d.getMonth()]+' '+d.getFullYear()+'.';
+ if(h){if(hm!='ar')t+='\n'+h.d+'. '+HM[h.m-1]+' '+h.y+'. h.g.';if(hm!='bs')t+='\n\u202B'+h.d+' '+AM[h.m-1]+' '+h.y+' هـ\u202C'}
+ setText($('date'),t);
  let now=d.getHours()*3600+d.getMinutes()*60+d.getSeconds(),next=null;
  for(let t of times){let[a,b]=t[1].split(':').map(Number);let s=a*3600+b*60;if(s>now){next=s-now;break}}
  if(next===null){let[a,b]=times[0][1].split(':').map(Number);next=a*3600+b*60+86400-now}
@@ -143,8 +171,9 @@ $('file').onchange=()=>{let f=$('file').files[0];if(!f)return;shrink(f,900,u=>{$
 $('delimg').onclick=()=>{$('imgbox').style.display='none';localStorage.removeItem('pic3');save()};
 $('imgsize').oninput=()=>{$('imgbox').style.width=$('imgsize').value+'%';save()};
 $('settext').onclick=()=>{setText($('custom'),$('text').value);save()};
-try{$('hadj').value=localStorage.hadj||'0'}catch(e){}
+$('hadj').value=ls('hadj','1');$('hmode').value=ls('hmode','both');
 $('hadj').onchange=()=>{try{localStorage.hadj=$('hadj').value}catch(e){}tick()};
+$('hmode').onchange=()=>{try{localStorage.hmode=$('hmode').value}catch(e){}tick()};
 let audio;
 $('playsound').onclick=()=>{if($('sound').value=='0')return;audio=audio||new(window.AudioContext||webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=$('sound').value=='1'?220:880;o.type='sine';g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+3);o.stop(audio.currentTime+3)};
 
@@ -181,6 +210,23 @@ function applyNum(el){const sp=el.querySelectorAll('.num');if(!sp.length)return;
 function numNode(el){el._ns=el._ns||{};return {style:new Proxy({},{set:(t,p,v)=>{el._ns[p]=v;applyNum(el);return true},get:(t,p)=>el._ns[p]})}}
 function applyAll(el){apply3D(el,el._t3);applyNum(el)}
 
+/* ===== oblici polja ===== */
+function starPts(n,ro,ri){const o=[];for(let i=0;i<2*n;i++){const a=(-90+i*180/n)*Math.PI/180,r=i%2?ri:ro;o.push((50+r*Math.cos(a)).toFixed(1)+'% '+(50+r*Math.sin(a)).toFixed(1)+'%')}return 'polygon('+o.join(',')+')'}
+const SHAPES=[
+ {n:'Pravougaonik',reset:1},{n:'Zaobljen',br:'18px'},{n:'Pilula',br:'999px'},{n:'Kvadrat',ar:1,br:'0'},{n:'Kvadrat zaobljen',ar:1,br:'22%'},{n:'Krug',ar:1,br:'50%'},{n:'Oval',br:'50%'},
+ {n:'Luk gore (mihrab)',br:'50% 50% 0 0 / 100% 100% 0 0'},{n:'Luk dolje',br:'0 0 50% 50% / 0 0 100% 100%'},{n:'Luk lijevo',br:'50% 0 0 50% / 100% 0 0 100%'},{n:'Luk desno',br:'0 50% 50% 0 / 0 100% 100% 0'},{n:'List',br:'100% 0 100% 0'},
+ {n:'Šiljasti luk',cp:'polygon(0 100%,0 42%,6% 30%,16% 19%,30% 9%,50% 0,70% 9%,84% 19%,94% 30%,100% 42%,100% 100%)',pad:'.7em 1.2em'},
+ {n:'Šesterokut',cp:'polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)',pad:'.4em 1.4em'},
+ {n:'Osmerokut',cp:'polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)',pad:'.5em 1em'},
+ {n:'Romb',cp:'polygon(50% 0,100% 50%,50% 100%,0 50%)',pad:'.8em 1.8em'},
+ {n:'Zvijezda 8',ar:1,cp:starPts(8,50,38),pad:'1.1em'},{n:'Zvijezda 6',ar:1,cp:starPts(6,50,36),pad:'1.1em'},{n:'Zvijezda 12',ar:1,cp:starPts(12,50,40),pad:'1.1em'},
+ {n:'Oznaka',cp:'polygon(0 0,88% 0,100% 50%,88% 100%,0 100%)',pad:'.3em 1.3em .3em .6em'}];
+function shapeApply(n,sh,isNum){const st=n.style;st.borderRadius='';st.clipPath='';st.aspectRatio='';st.overflow='';
+ if(sh.br)st.borderRadius=sh.br;if(sh.cp)st.clipPath=sh.cp;if(sh.br||sh.cp)st.overflow='hidden';
+ if(sh.pad&&!isNum)st.padding=sh.pad;
+ if(!isNum){if(sh.ar)st.aspectRatio='1 / 1';
+  const noFlex=cur.classList.contains('rw')||cur.id=='imgbox'||cur.id=='ticker'||cur.id=='weather';
+  if(!noFlex){if(sh.ar||sh.cp){st.display='flex';st.alignItems='center';st.justifyContent='center'}else{st.display='';st.alignItems='';st.justifyContent=''}}}}
 /* ===== dinamička polja ===== */
 let dynN=0;
 function addDyn(txt,css,t3){const el=document.createElement('div');el.className='el dyn';el.id='dyn'+(++dynN);el.style.cssText=css||('left:20%;top:30%;font-size:38px;white-space:nowrap;font-weight:700;color:#0a7a42;font-family:vf'+Math.floor(Math.random()*100));el._t3=t3||{s:[0,1,5,7,8][Math.floor(Math.random()*5)],a:[45,135,315,225,90][Math.floor(Math.random()*5)],d:14,c:'#7a5a00',r:[0,0,0]};document.body.appendChild(el);setText(el,txt);bind(el);apply3D(el,el._t3);return el}
@@ -216,10 +262,10 @@ document.querySelectorAll('.el').forEach(bind);
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.el,#tb,#ep,#panel,#gear')){hideTB();cur=null}});
 
 /* ===== polje: podešavanja ===== */
-const TABS=[['font','🔤 Font'],['col','🎨 Boja slova'],['bgc','🖼 Pozadina'],['pat','✨ Šare'],['t3','🧊 3D slova'],['bor','▭ Okvir i širina']];
+const TABS=[['font','🔤 Font'],['col','🎨 Boja slova'],['bgc','🖼 Pozadina'],['pat','✨ Šare'],['shape','⬭ Oblik'],['t3','🧊 3D slova'],['bor','▭ Okvir i širina']];
 let tab='font';
 const ROTP=[['Ravno',[0,0,0]],['Izometrijski lijevo',[-20,-30,0]],['Izometrijski desno',[-20,30,0]],['Odozgo',[45,0,0]],['Odozdo',[-45,0,0]],['Perspektiva lijevo',[0,-40,0]],['Perspektiva desno',[0,40,0]],['Nagnuto lijevo',[20,-25,-8]],['Nagnuto desno',[20,25,8]],['Poluokret',[0,60,0]],['Naslonjeno',[55,0,-12]],['Dijagonalno',[25,-30,-20]]];
-function nameOf(el){if(el.classList.contains('rw'))return 'Namaz: '+el.dataset.nm;return {clock:'Sat',date:'Datum',imgbox:'Slika',custom:'Naziv',count:'Odbrojavanje',mail:'E-mail'}[el.id]||'3D tekst'}
+function nameOf(el){if(el.classList.contains('rw'))return 'Namaz: '+el.dataset.nm;return {clock:'Sat',date:'Datum',imgbox:'Slika',custom:'Naziv',count:'Odbrojavanje',mail:'E-mail',ticker:'Hadisi i obavijest',weather:'Temperatura'}[el.id]||'3D tekst'}
 function openEP(el){hideTB();cur=el;document.querySelectorAll('.el').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
  if(!el.querySelector('.num'))nm=false;
  $('eptitle').textContent='Polje: '+nameOf(el);$('epdel').style.display=el.classList.contains('dyn')?'':'none';
@@ -260,6 +306,11 @@ function draw(){const b=$('epb');b.innerHTML='';
   sw(g,'repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px',()=>{tg().style.backgroundImage='none'});
   PATS.forEach(u=>sw(g,'url("'+u+'")',()=>bgPat(tg(),u,cur._ps||64)).style.backgroundSize='32px');b.appendChild(g);
   slider(b,'Veličina šare',24,160,64,v=>{cur._ps=v;const n=tg();if(String(n.style.backgroundImage).indexOf('svg')>0){n.style.backgroundSize=v+'px';save()}})}
+ if(tab=='shape'){const lab=document.createElement('label');lab.textContent='Oblik polja (luk, kvadrat, krug, zvijezda...)';b.appendChild(lab);
+  const g=document.createElement('div');g.className='grid';g.style.gridTemplateColumns='repeat(3,1fr)';
+  SHAPES.forEach(sh=>{const x=document.createElement('button');x.className='fb';x.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px';
+   const pv=document.createElement('div');pv.style.cssText='width:46px;height:34px;background:#c9a227;'+(sh.br?'border-radius:'+sh.br+';':'')+(sh.cp?'clip-path:'+sh.cp+';':'');x.appendChild(pv);
+   const t=document.createElement('small');t.textContent=sh.n;x.appendChild(t);x.onclick=()=>{shapeApply(tg(),sh,nm);save()};g.appendChild(x)});b.appendChild(g)}
  if(tab=='t3'){const t=getT3()||dflt3();
   const sg=document.createElement('div');sg.className='grid f';T3N.forEach((n,i)=>{const x=document.createElement('button');x.className='fb';x.textContent=n;x.onclick=()=>{Object.assign(needT3(),{s:i});up3()};sg.appendChild(x)});b.appendChild(sg);
   const l1=document.createElement('label');l1.textContent='Smjer dubine';b.appendChild(l1);
@@ -283,14 +334,61 @@ function draw(){const b=$('epb');b.innerHTML='';
   const o=document.createElement('button');o.textContent='Bez okvira';o.onclick=()=>{const n=tg();n.style.border='0';n.style.boxShadow='none';save()};b.appendChild(o)}
 }
 
+/* ===== klizajući hadisi i obavijest ===== */
+const DEFH=["Djela se vrednuju prema namjerama. (Buhari, Muslim)","Čistoća je polovina vjere. (Muslim)","Najbolji među vama je onaj ko nauči Kur'an i druge ga poduči. (Buhari)","Ko vjeruje u Allaha i u Sudnji dan, neka govori dobro ili neka šuti. (Buhari, Muslim)","Osmijeh upućen bratu tvome je sadaka. (Tirmizi)","Vjernik vjerniku je kao zgrada čiji dijelovi jedan drugoga učvršćuju. (Buhari, Muslim)","Nijedan od vas neće vjerovati dok ne poželi svome bratu ono što želi sebi. (Buhari, Muslim)","Allahu su najdraža ona djela koja su stalna, makar bila i mala. (Buhari, Muslim)"];
+const TK={i:0,x:0,last:0,key:''};
+function tkList(){const n=ls('tknotice','').trim();if(n)return [n.slice(0,300)];return ls('tkhadisi',DEFH.join('\n')).split('\n').map(x=>x.trim()).filter(Boolean)}
+function tkShow(){const L=tkList(),sp=$('tkin');if(!L.length){sp.textContent='';return}sp.textContent=L[TK.i%L.length];TK.x=$('ticker').clientWidth}
+function tkStep(ts){const sp=$('tkin'),box=$('ticker');if(box.style.display!='none'&&box.clientWidth){
+  const key=ls('tknotice','')+'|'+ls('tkhadisi','');if(key!==TK.key){TK.key=key;TK.i=0;tkShow()}
+  const dt=Math.min(.1,(ts-TK.last)/1000);TK.last=ts;const fs=parseFloat(getComputedStyle(box).fontSize)||20;
+  TK.x-=dt*(+ls('tkspeed','5'))*fs;if(TK.x<-sp.offsetWidth){TK.i++;tkShow()}else sp.style.transform='translateX('+TK.x+'px)'}
+ requestAnimationFrame(tkStep)}
+$('tknotice').value=ls('tknotice','');$('tkhadisi').value=ls('tkhadisi',DEFH.join('\n'));$('tkspeed').value=ls('tkspeed','5');
+$('tknotice').oninput=()=>{try{localStorage.tknotice=$('tknotice').value}catch(e){}};
+$('tkhadisi').oninput=()=>{try{localStorage.tkhadisi=$('tkhadisi').value}catch(e){}};
+$('tkspeed').oninput=()=>{try{localStorage.tkspeed=$('tkspeed').value}catch(e){}};
+$('tkreset').onclick=()=>{$('tkhadisi').value=DEFH.join('\n');try{localStorage.tkhadisi=$('tkhadisi').value}catch(e){}};
+$('tkon').onchange=()=>{$('ticker').style.display=$('tkon').checked?'':'none';save()};
+requestAnimationFrame(tkStep);
+/* ===== temperatura po gradovima (Open-Meteo, internet) ===== */
+const CITIES=[['Dubnica',48.96,18.17],['Sjenica',43.27,20.00],['Novi Pazar',43.14,20.52],['Tutin',42.99,20.34],['Priboj',43.58,19.52],['Prijepolje',43.39,19.65],['Beograd',44.79,20.45],['Sarajevo',43.86,18.41],['Tuzla',44.54,18.67],['Zenica',44.20,17.91],['Mostar',43.34,17.81],['Banja Luka',44.77,17.19],['Bihać',44.82,15.87],['Travnik',44.23,17.67],['Goražde',43.67,18.98],['Zagreb',45.81,15.98],['Ljubljana',46.05,14.51],['Podgorica',42.44,19.26],['Skoplje',41.99,21.43],['Priština',42.66,21.17],['Bratislava',48.15,17.11],['Trenčín',48.89,18.04],['Žilina',49.22,18.74],['Beč',48.21,16.37],['Berlin',52.52,13.41],['München',48.14,11.58],['Istanbul',41.01,28.98],['Meka',21.42,39.83],['Medina',24.47,39.61]].map(x=>({n:x[0],la:x[1],lo:x[2]}));
+let WXC=[];try{WXC=JSON.parse(localStorage.wxc||'null')||[]}catch(e){}
+if(!WXC.length)WXC=CITIES.filter(c=>['Dubnica','Sjenica','Sarajevo','Beograd'].includes(c.n));
+let WXALL=CITIES.slice();try{(JSON.parse(localStorage.wxextra||'[]')).forEach(c=>WXALL.push(c))}catch(e){}
+const sameC=(a,b)=>a.n==b.n&&Math.abs(a.la-b.la)<.01;
+function wxSave(){try{localStorage.wxc=JSON.stringify(WXC)}catch(e){}}
+function wxList(){const d=$('wxlist');d.innerHTML='';WXALL.forEach(c=>{const l=document.createElement('label');const i=document.createElement('input');i.type='checkbox';i.checked=WXC.some(x=>sameC(x,c));i.onchange=()=>{if(i.checked)WXC.push(c);else WXC=WXC.filter(x=>!sameC(x,c));wxSave();wxLoad()};l.appendChild(i);l.appendChild(document.createTextNode(' '+c.n));d.appendChild(l)})}
+const WMO=c=>c==0?'☀️':c<=2?'🌤':c==3?'☁️':c<=48?'🌫':c<=57?'🌦':c<=67?'🌧':c<=77?'❄️':c<=82?'🌧':c<=86?'🌨':'⛈';
+function wxRender(data,note){const el=$('weather');if(!data||!data.rows.length){el.innerHTML='<div class="in">'+(note||'Odaberi gradove u ⚙️')+'</div>';return}
+ const t=new Date(data.t),hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+ el.innerHTML='<div class="in">'+data.rows.map(r=>'<div class="wr"><span>'+esc(r.n)+'</span><span>'+r.e+' '+wrapNum((r.t>0?'+':'')+Math.round(r.t)+'°C')+'</span></div>').join('')+'<div class="wf">'+(note?esc(note)+' · ':'')+'Ažurirano: '+wrapNum(hh)+'</div></div>';applyNum(el)}
+async function wxLoad(){const st=$('wxst');let cached=null;try{cached=JSON.parse(localStorage.wxdata||'null')}catch(e){}
+ if(!WXC.length){wxRender(null);return}
+ try{st.textContent='Učitavam...';
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+WXC.map(c=>c.la).join(',')+'&longitude='+WXC.map(c=>c.lo).join(',')+'&current=temperature_2m,weather_code&timezone=auto';
+  const r=await fetch(u);if(!r.ok)throw 0;let j=await r.json();if(!Array.isArray(j))j=[j];
+  const data={t:Date.now(),rows:WXC.map((c,i)=>({n:c.n,t:j[i].current.temperature_2m,e:WMO(j[i].current.weather_code)}))};
+  try{localStorage.wxdata=JSON.stringify(data)}catch(e){}wxRender(data);st.textContent='Ažurirano.'}
+ catch(e){st.textContent='Nema interneta.';if(cached&&cached.rows.length)wxRender(cached,'Nema interneta');else wxRender(null,'Nema interneta')}}
+$('wxon').onchange=()=>{$('weather').style.display=$('wxon').checked?'':'none';save()};
+$('wxrefresh').onclick=wxLoad;
+$('wxfind').onclick=async()=>{const q=$('wxq').value.trim();if(!q)return;const d=$('wxres');d.textContent='Tražim...';
+ try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=bs&format=json&name='+encodeURIComponent(q));const j=await r.json();d.innerHTML='';
+  (j.results||[]).forEach(x=>{const b=document.createElement('button');b.textContent='+ '+x.name+(x.admin1?', '+x.admin1:'')+' ('+x.country_code+')';b.onclick=()=>{const c={n:x.name,la:+x.latitude.toFixed(2),lo:+x.longitude.toFixed(2)};if(!WXALL.some(y=>sameC(y,c))){WXALL.push(c);try{const ex=JSON.parse(localStorage.wxextra||'[]');ex.push(c);localStorage.wxextra=JSON.stringify(ex)}catch(e){}}if(!WXC.some(y=>sameC(y,c)))WXC.push(c);wxSave();wxList();wxLoad();d.innerHTML=''};d.appendChild(b)});
+  if(!(j.results||[]).length)d.textContent='Nema rezultata.'}catch(e){d.textContent='Nema interneta.'}};
+wxList();
 /* ===== čuvanje ===== */
 function save(){try{localStorage.vak4=JSON.stringify({bg:$('bg').style.cssText,els:[...document.querySelectorAll('.el')].map(e=>[e.id,e.style.cssText,e.classList.contains('dyn')||e.id=='custom'||e.id=='mail'?(e._txt||''):'',e._t3||null,e.classList.contains('dyn')?1:0,e._ns||null,e._n3||null])})}catch(e){}}
 function restore(){let first=true;try{const s=JSON.parse(localStorage.vak4||'null');if(s){first=false;$('bg').style.cssText=s.bg;
  s.els.forEach(([id,css,txt,t3,dyn,ns,n3])=>{let e=document.getElementById(id);if(!e&&dyn){e=addDyn(txt,css,t3)}if(!e)return;e.style.cssText=css;if(txt&&id!='x')setText(e,txt);e._t3=t3;e._n3=n3;if(ns)e._ns=ns;applyAll(e)});
  if(localStorage.pic3){$('pic').src=localStorage.pic3}}}catch(e){}
  if(first){['clock','date','count','mail'].forEach(i=>{const e=$(i);e.style.left=Math.max(0,(innerWidth-e.offsetWidth)/2)+'px'});document.querySelectorAll('.rw').forEach(applyNum)}}
+setText($('mail'),'elvirfijuljanin@hotmail.com');setText($('custom'),'Vaktija');
 tick();setInterval(tick,1000);
 restore();
+$('tkon').checked=$('ticker').style.display!='none';$('wxon').checked=$('weather').style.display!='none';
+wxRender((()=>{try{return JSON.parse(localStorage.wxdata||'null')}catch(e){return null}})(),'');wxLoad();setInterval(wxLoad,20*60*1000);
 document.fonts&&document.fonts.ready.then(()=>{});
 $('resetall').onclick=()=>{if(confirm('Vratiti sve na početno?')){try{localStorage.removeItem('vak4');localStorage.removeItem('pic3')}catch(e){}location.reload()}};
 
