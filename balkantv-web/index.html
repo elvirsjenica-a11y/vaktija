@@ -25,12 +25,12 @@
   .btn.sel { background:#3a5bb5; }
   .btn:focus, .tile:focus, .li:focus, input:focus, select:focus { background:var(--acc) !important; color:#000 !important; transform:scale(1.07); }
   #status { color:var(--dim); font-size:17px; padding:2px 8px 6px; min-height:24px; }
-  #grid { flex:1; overflow:hidden; display:grid; grid-template-columns:repeat(6,1fr); grid-gap:14px; gap:14px; padding:8px; align-content:start; }
-  .tile { background:var(--card); border-radius:14px; height:150px; padding:10px; display:flex; flex-direction:column;
+  #grid { flex:1; overflow:hidden; display:grid; grid-template-columns:repeat(8,1fr); grid-gap:14px; gap:14px; padding:8px; align-content:start; }
+  .tile { background:var(--card); border-radius:12px; height:108px; padding:6px; display:flex; flex-direction:column;
     align-items:center; justify-content:center; text-align:center; outline:none; transition:transform .12s; cursor:pointer; }
-  .tile img { max-width:90%; height:66px; object-fit:contain; }
-  .tile .ini { font-size:32px; font-weight:800; color:var(--acc); height:66px; line-height:66px; }
-  .tile .nm { font-size:17px; margin-top:6px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .tile img { max-width:90%; height:46px; object-fit:contain; }
+  .tile .ini { font-size:24px; font-weight:800; color:var(--acc); height:46px; line-height:46px; }
+  .tile .nm { font-size:14px; margin-top:4px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .tile .bd { font-size:13px; color:var(--acc); min-height:16px; }
   .tile:focus .bd, .tile:focus .ini { color:#000; }
   .hint { color:var(--dim); font-size:14px; }
@@ -342,7 +342,12 @@ function cfg() {
   return c;
 }
 function hasSource() { var c = cfg(); return c.mode === 'xt' ? !!(c.server && c.user) : !!c.m3u; }
-function srv(c) { var s = c.server.trim(); if (!/^https?:/.test(s)) s = 'http://' + s; return s.replace(/\/+$/, ''); }
+function srv(c) { var s = c.server.trim(); if (!/^https?:/.test(s)) s = 'http://' + s; return fixUrl(s.replace(/\/+$/, '')); }
+var PAGE_HTTPS = location.protocol === 'https:';
+var secure = LS.get('secure', false);
+/** Ako server radi i preko https, koristi https (preglednik blokira http na https stranici). */
+function fixUrl(u) { return (PAGE_HTTPS && secure && /^http:/i.test(u)) ? 'https:' + u.slice(5) : u; }
+function toHttps(u) { return 'https:' + u.slice(5); }
 function xtreamUrl(c) {
   return srv(c) + '/get.php?username=' + encodeURIComponent(c.user) + '&password=' + encodeURIComponent(c.pass) + '&type=m3u_plus&output=m3u8';
 }
@@ -376,7 +381,17 @@ function load(cb) {
   var url = c.mode === 'xt' ? (c.server && c.user ? xtreamUrl(c) : '') : c.m3u;
   if (!url) { cb(false, 'Nije unesena lista'); return; }
   httpWarn = location.protocol === 'https:' && /^http:/i.test(url);
-  fetch(url).then(function (r) { if (!r.ok) throw new Error('Server je vratio grešku ' + r.status); return r.text(); })
+  var getText = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('Server je vratio grešku ' + r.status); return r.text(); }); };
+  url = fixUrl(url);
+  var tried = '';
+  getText(url).catch(function (e) {
+      // http je blokiran na https stranici: probaj isti server preko https
+      if (PAGE_HTTPS && /^http:/i.test(url)) {
+        tried = ' (probao sam i https://, server ga ne podržava)';
+        return getText(toHttps(url)).then(function (t) { secure = true; LS.set('secure', true); return t; });
+      }
+      throw e;
+    })
     .then(function (t) {
       if (c.mode === 'xt') {
         var api = srv(c) + '/player_api.php?username=' + encodeURIComponent(c.user) + '&password=' + encodeURIComponent(c.pass) + '&action=get_live_streams';
@@ -389,7 +404,7 @@ function load(cb) {
     .catch(function (e) {
       var msg = String(e && e.message || e);
       if (/fetch|network|Failed|Load/i.test(msg)) msg = httpWarn
-        ? 'Preglednik je blokirao listu jer je na http:// adresi. Pokušajte https:// link ili Android aplikaciju.'
+        ? 'TV preglednik ne dozvoljava listu sa http:// adrese na ovoj stranici' + tried + '.\nOva lista radi samo u Android aplikaciji Balkan TV (TV box), ili ako vaš IPTV prodavac da https:// link.'
         : 'Lista se nije mogla pročitati. Provjerite link / server, korisničko ime i lozinku.';
       done(false, null, msg);
     });
@@ -417,7 +432,7 @@ function buildCats() {
     return '<button class="btn' + (c === category ? ' sel' : '') + '" data-cat="' + esc(c) + '" style="font-size:18px">' + esc(c) + '  ' + filter(c).length + '</button>';
   }).join('');
 }
-var PAGE = 0, PER = 18;
+var PAGE = 0, PER = 32;
 function showCat(cat, keepPage) {
   category = cat; LS.set('cat', cat);
   shown = filter(cat);
@@ -608,6 +623,13 @@ function stopMedia() {
 }
 function playUrl(url) {
   stopMedia();
+  url = fixUrl(url);
+  if (PAGE_HTTPS && /^http:/i.test(url)) {
+    // http kanal na https stranici: samo ugrađeni plejer TV-a ima šansu da ga pusti
+    video.src = url;
+    var p0 = video.play(); if (p0 && p0.catch) p0.catch(function () {});
+    return;
+  }
   var low = url.toLowerCase();
   var isHls = /\.m3u8|type=m3u|\/hls\//.test(low);
   var isTs = !isHls && (/\.ts(\?|$)/.test(low) || XC.test(url));
@@ -626,7 +648,7 @@ function playUrl(url) {
 function onErr() {
   if (!pc && !vodMode) return;
   if (retries < 3) { retries++; msg('Veza je prekinuta, pokušavam ponovo… (' + retries + '/3)'); setTimeout(vodMode ? function () { playVod(false); } : play, 2500); }
-  else msg('Kanal ne radi u pregledniku.\nMoguć uzrok: http adresa ili server ne dozvoljava preglednik.\nPokušajte drugi kanal (▲▼) ili Android aplikaciju.');
+  else msg('Kanal ne radi u pregledniku TV-a.' + (PAGE_HTTPS && /^http:/i.test(fixUrl(vodMode ? vodUrlP : pc.url)) ? '\nKanal je na http:// adresi, a TV preglednik to blokira.' : '') + '\nPokušajte drugi kanal (▲▼) ili Android aplikaciju.');
 }
 video.addEventListener('error', onErr);
 video.addEventListener('playing', function () { retries = 0; $('msg').style.display = 'none'; });
@@ -838,6 +860,7 @@ function saveSettings() {
   if (c.mode === 'xt' && (!c.server || !c.user || !c.pass)) { $('setStatus').textContent = '✖ Upišite server, korisničko ime i lozinku.'; return; }
   LS.set('cfg', c);
   LS.set('xArchive', {});
+  LS.set('secure', false); secure = false;
   try { localStorage.removeItem('btv_cache'); } catch (e) {}
   all = []; m3uMovies = []; m3uSeries = []; VOD.movie = null; VOD.series = null;
   $('setStatus').textContent = 'Učitavam kanale…';
@@ -998,7 +1021,7 @@ document.addEventListener('keydown', function (e) {
       var pages = Math.ceil(shown.length / PER);
       if (dir === 'D' && PAGE < pages - 1) { PAGE++; renderGrid(); var t = $('grid').querySelector('.tile'); if (t) t.focus(); }
     }
-    if (screen === 'home' && dir === 'U' && ae && ae.dataset && ae.dataset.i && +ae.dataset.i - PAGE * PER < 6 && PAGE > 0) {
+    if (screen === 'home' && dir === 'U' && ae && ae.dataset && ae.dataset.i && +ae.dataset.i - PAGE * PER < 8 && PAGE > 0) {
       PAGE--; renderGrid(); var tl = $('grid').querySelectorAll('.tile'); if (tl.length) tl[tl.length - 1].focus();
     }
     return;
