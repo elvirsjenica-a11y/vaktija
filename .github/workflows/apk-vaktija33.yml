@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -30,3 +30,14 @@ jobs:
         with:
           name: Vaktija33-apk
           path: vaktija33/app/build/outputs/apk/debug/app-debug.apk
+      - name: Spremi APK u repozitorij
+        run: |
+          mkdir -p /tmp/apkout && cp vaktija33/app/build/outputs/apk/debug/app-debug.apk /tmp/apkout/Vaktija33.apk
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan vaktija33-apk
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/apkout/Vaktija33.apk .
+          git add Vaktija33.apk
+          git commit -m "Vaktija33.apk"
+          git push -f origin vaktija33-apk
