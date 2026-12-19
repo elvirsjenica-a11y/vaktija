@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vaktija</title>
+<meta name="description" content="Vaktija: vremena namaza, veliki sat i odbrojavanje do namaza. Radi na telefonu, računaru i pametnom TV-u.">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Vaktija"><meta property="og:description" content="Vremena namaza, sat i odbrojavanje do namaza.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Vaktija za džemat: veliki sat, odbrojavanje do sljedećeg namaza, tabela vremena namaza (zora, sabah, svitanje, podne, ikindija, akšam, jacija), hidžretski i gregorijanski datum, hadis i obavijest džematu. Podešavanja za temu, ramazan, džumu i zvučni signal. Radi bez interneta, pogodna za ekran u džamiji ili telefon.">
 <style>
 :root{color-scheme:dark light}
@@ -448,7 +456,7 @@ function render(){
   var pk=ver+'|'+y+'.'+m+'.'+d;if(pk!==planKey){planKey=pk;planAlarms()}
   var app=$('#app');app.dataset.theme=th;app.style.setProperty('--acc',S.accent);
   paintBg(t,s0,th);
-  app.classList.toggle('tv',S.tv==='on'||(S.tv==='auto'&&/smart-?tv|tizen|web0s|webos|android ?tv|google ?tv|hbbtv|bravia|aft[a-z]/i.test(navigator.userAgent)||(window.innerWidth>=1100&&window.innerWidth/window.innerHeight>1.4&&!('ontouchstart' in window))));
+  app.classList.toggle('tv',S.tv==='on'||(S.tv==='auto'&&(function(){var rt=/\br(90|270)\b/.test(document.documentElement.className),lw=rt?window.innerHeight:window.innerWidth,lh=rt?window.innerWidth:window.innerHeight;return(/smart-?tv|tizen|web0s|webos|android ?tv|google ?tv|hbbtv|bravia|aft[a-z]/i.test(navigator.userAgent)||(lw>=1100&&!('ontouchstart' in window)))&&lw/lh>1.15})()));
   $('#title').textContent=S.title||'Vaktija';
   var gradN=T.gradovi[S.city];$('#sub').textContent=(S.sub||'').trim()||('Vremena za '+gradN);
   var hh=n.getUTCHours(),mm=n.getUTCMinutes(),ss=n.getUTCSeconds();

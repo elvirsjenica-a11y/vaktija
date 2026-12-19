@@ -555,7 +555,12 @@ const rng=(id,l,min,max,step,v)=>`<label>${l}</label><input type="range" id="${i
 const wrap=app.querySelector('.wrap');
 
 /* ---------- okretanje ekrana ---------- */
-function rotApply(){const r=+cfg.rot||0,h=document.documentElement;h.classList.remove('r90','r180','r270');if(r)h.classList.add('r'+r);
+function swapTV(){if(swapTV.d)return;swapTV.d=1;let out='';
+  for(const sh of document.styleSheets){let rl;try{rl=sh.cssRules}catch(e){continue}
+    for(const r of rl){if(r.selectorText&&/\.app\.tv/.test(r.selectorText)&&/\dv[hw]/.test(r.cssText)){const sel=r.selectorText.split(',').map(x=>`html.r90 ${x.trim()},html.r270 ${x.trim()}`).join(',');
+      out+=sel+'{'+r.style.cssText.replace(/(\d)vh/g,'$1§').replace(/(\d)vw/g,'$1vh').replace(/§/g,'vw')+'}\n'}}}
+  const st=el('style');st.textContent=out;document.body.appendChild(st)}
+function rotApply(){if(+cfg.rot)swapTV();const r=+cfg.rot||0,h=document.documentElement;h.classList.remove('r90','r180','r270');if(r)h.classList.add('r'+r);
   try{window.AndroidEkran.smjer(+(cfg.ori==null?-1:cfg.ori))}catch(e){}}
 const rp=panel('xRo','Okretanje ekrana');
 function roBuild(){const b=body(rp);
@@ -1003,6 +1008,22 @@ document.addEventListener('touchmove',e=>{if(md&&md.on)e.preventDefault()},{pass
 mnu.addEventListener('click',e=>{if(Date.now()-mflag<500){e.stopPropagation();e.preventDefault()}},true);
 mnu.addEventListener('contextmenu',e=>e.preventDefault());
 mApply();
+
+/* ---------- veb verzija: instalacija, bookmark, samoažuriranje ---------- */
+const WEB=/^https?:$/.test(location.protocol);
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+if(WEB){try{navigator.serviceWorker&&navigator.serviceWorker.register('sw.js')}catch(e){}
+  const chk=async()=>{try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!v||v.length>80||/</.test(v))return;
+    const o=localStorage.getItem('vk_ver');if(o&&o!==v){localStorage.setItem('vk_ver',v);location.reload()}else localStorage.setItem('vk_ver',v)}catch(e){}};
+  chk();setInterval(chk,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
+const wp=panel('xWb','Dodaj na TV ili početni ekran');
+function wbBuild(){const u=location.href.replace(/[?#].*$/,'');body(wp).innerHTML=`<p>Adresa ove stranice:</p><input type="text" id="wbU" readonly value="${esc(u)}"><div class="ch"><button id="wbC">📋 Kopiraj adresu</button>${instEv?'<button id="wbI">⬇ Instaliraj kao aplikaciju</button>':''}</div>
+  <h4>Pametni TV (LG webOS)</h4><p>1. Otvorite preglednik (plavi globus) i ukucajte adresu iznad.<br>2. Kad se Vaktija otvori, dodirnite zvjezdicu ☆ (Dodaj u zabilješke) na traci preglednika.<br>3. Sljedeći put je birate u zabilješkama, bez tipkanja.</p>
+  <h4>Telefon (Chrome)</h4><p>⋮ meni preglednika, pa „Dodaj na početni ekran“.</p>
+  <h4>Ažuriranje</h4><p>Stranica se sama osvježi kad izađe nova verzija.</p>`;
+  $('wbC').onclick=()=>{const i=$('wbU');i.select();try{navigator.clipboard.writeText(u)}catch(e){document.execCommand('copy')}};
+  if($('wbI'))$('wbI').onclick=()=>{instEv.prompt();instEv=null}}
+item('📺  Dodaj na TV / početni ekran',()=>{wbBuild();show(wp)});
 document.body.appendChild(dzSty);
 /* ================= SAT, ODBROJAVANJE, NATPIS: boje, slova, pozadine, pomjeranje ================= */
 const mixc=(h,t,a)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,T=t?255:0,f=c=>Math.round(c+(T-c)*a);return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
