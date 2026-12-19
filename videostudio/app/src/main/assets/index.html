@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Video Studio</title>
+<style>
+:root{--bg:#111216;--p1:#1b1d23;--p2:#262931;--p3:#333743;--ln:#3a3f4b;--ink:#eef0f4;--mut:#9aa1ae;--ac:#ff5a4e;--ac2:#2ec4b6;--ac3:#ffd166;--ac4:#8f7cff;--ac5:#5aa9ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Roboto,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:var(--p2);border:0;border-radius:10px;padding:9px 12px;min-height:40px;cursor:pointer}
+button:active{filter:brightness(1.3)}
+button.pri{background:var(--ac);color:#fff;font-weight:600}
+button.gh{background:transparent}
+button:disabled{opacity:.35}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:8px 10px;width:100%}
+textarea{min-height:84px;resize:vertical;user-select:text;-webkit-user-select:text}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;border:0;padding:0;height:34px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--p3);border-radius:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ac);margin-top:-9px;border:3px solid #fff}
+input[type=color]{padding:2px;height:40px;width:56px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+.row{display:flex;gap:8px;align-items:center}
+.wrap{flex-wrap:wrap}
+.grow{flex:1}
+.mut{color:var(--mut);font-size:13px}
+.hide{display:none!important}
+#app{display:flex;flex-direction:column;height:100%}
+#top{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--p1);border-bottom:1px solid #000}
+#top h1{font-size:17px;margin:0 6px 0 4px;white-space:nowrap}
+#top .pn{flex:1;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top button{padding:8px 10px}
+main{flex:1;position:relative;overflow:hidden}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.scrollpage{overflow-y:auto;padding:14px;display:block}
+nav{display:flex;background:var(--p1);border-top:1px solid #000}
+nav button{flex:1;background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);padding:6px 0}
+nav button.on{color:var(--ac)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header id="top">
+  <h1>Video Studio</h1>
+  <span class="pn" id="projName"></span>
+  <button class="gh" id="bUndo" title="Poništi"></button>
+  <button class="gh" id="bRedo" title="Ponovi"></button>
+  <button class="gh" id="bSettings" title="Format projekta"></button>
+  <button class="pri" id="bExport">Izvezi</button>
+</header>
+<main>
+
+<style>
+#pgEdit{display:grid;grid-template-rows:auto auto auto auto 1fr}
+#stage{position:relative;background:#000;display:flex;align-items:center;justify-content:center;height:34vh;min-height:170px;overflow:hidden;touch-action:none}
+#cv{max-width:100%;max-height:100%;background:#000;display:block}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mut);text-align:center;padding:16px}
+#transport{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--p1)}
+#tm{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut);flex:1}
+#tm b{color:var(--ink);font-weight:500}
+#bPlay{width:52px;height:44px;border-radius:22px;background:var(--ac);color:#fff}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--p1);scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;min-width:64px;padding:6px 6px;background:var(--p2)}
+#selbar{background:#22252d;border-top:1px solid #000}
+#selbar button{background:#2e323c}
+#selbar button.del{color:#ff8b82}
+@media (orientation:landscape) and (min-width:700px){
+ #pgEdit{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto}
+ #stage{grid-row:1/5;height:auto}
+ #transport{grid-column:2}
+ #tools,#selbar{grid-column:2}
+ #tlbox{grid-column:2;grid-row:1}
+}
+</style>
+<section class="page" id="pgEdit">
+  <div id="stage">
+    <canvas id="cv" width="1280" height="720"></canvas>
+    <div id="empty">
+      <div style="font-size:18px;color:var(--ink)">Počni novi video</div>
+      <div>Dodaj videe i slike s telefona. Sve se slaže na vremensku liniju ispod.</div>
+      <button class="pri" id="bEmptyAdd">Dodaj video ili sliku</button>
+    </div>
+  </div>
+  <div id="transport">
+    <button class="gh" id="bStart" title="Na početak"></button>
+    <button id="bPlay" title="Pusti"></button>
+    <button class="gh" id="bEnd" title="Na kraj"></button>
+    <div id="tm"><b>00:00.0</b> / 00:00.0</div>
+    <button class="gh" id="bSnap" title="Sačuvaj sliku kadra"></button>
+    <button class="gh" id="bZoomOut" title="Umanji liniju">−</button>
+    <button class="gh" id="bZoomIn" title="Uvećaj liniju">+</button>
+  </div>
+  <div class="strip" id="tools"></div>
+  <div class="strip hide" id="selbar"></div>
+
+<style>
+#tlbox{position:relative;overflow:hidden;background:var(--bg);display:flex;min-height:150px}
+#tlnames{flex:none;width:30px;background:var(--p1);border-right:1px solid #000;padding-top:22px}
+#tlnames div{display:flex;align-items:center;justify-content:center;color:var(--mut);border-bottom:1px solid #000}
+#lanes{flex:1;overflow-x:auto;overflow-y:auto;position:relative;scrollbar-width:none}
+#lanes::-webkit-scrollbar{display:none}
+#tlin{position:relative;min-height:100%}
+#ruler{height:22px;position:relative;border-bottom:1px solid var(--ln);font-size:10px;color:var(--mut)}
+#ruler span{position:absolute;top:3px;transform:translateX(-50%)}
+#ruler i{position:absolute;bottom:0;width:1px;height:5px;background:var(--ln)}
+.trk{position:relative;border-bottom:1px solid #000}
+.it{position:absolute;top:3px;border-radius:7px;overflow:hidden;font-size:11px;padding:3px 6px;color:#fff;white-space:nowrap;text-overflow:ellipsis;border:2px solid transparent;background-size:auto 100%;background-repeat:repeat-x;touch-action:pan-x pan-y}
+.it span{position:relative;z-index:1;text-shadow:0 1px 2px #000;pointer-events:none}
+.it canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.8}
+.it.v{background-color:#3d4c74}
+.it.im{background-color:#4c5c3d}
+.it.col{background-color:#555}
+.it.ov{background-color:#7a5a14}
+.it.sh{background-color:#7b4a2c}
+.it.bl{background-color:#4a4a58}
+.it.tx{background-color:#5a4bb5}
+.it.au{background-color:#1d6f68}
+.it.sel{border-color:#fff;touch-action:none;z-index:3}
+.hd{position:absolute;top:0;bottom:0;width:22px;background:#fff;z-index:4;touch-action:none;display:flex;align-items:center;justify-content:center;color:#111;font-weight:700}
+.hd.l{left:0;border-radius:5px 0 0 5px}.hd.r{right:0;border-radius:0 5px 5px 0}
+.trn{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--p1);border:2px solid var(--ln);z-index:5;display:flex;align-items:center;justify-content:center;padding:0;min-height:0}
+.trn.on{border-color:var(--ac3);color:var(--ac3)}
+.trn svg.i{width:14px;height:14px}
+#phead{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:15px;background:var(--ac);pointer-events:none;z-index:9}
+#phead:before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top-color:var(--ac)}
+</style>
+  <div id="tlbox">
+    <div id="tlnames"></div>
+    <div id="lanes"><div id="tlin"><div id="ruler"></div><div id="tracks"></div></div></div>
+    <div id="phead"></div>
+  </div>
+</section>
+
+<style>
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:52%;background:var(--p1);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #000a;display:flex;flex-direction:column;z-index:20;transform:translateY(105%);transition:transform .2s}
+#sheet.open{transform:none}
+#sheet header{display:flex;align-items:center;gap:6px;padding:8px 10px 0}
+#sheet header b{flex:1;font-size:16px}
+#stabs{display:flex;gap:4px;overflow-x:auto;padding:6px 10px;scrollbar-width:none;border-bottom:1px solid var(--ln)}
+#stabs::-webkit-scrollbar{display:none}
+#stabs button{flex:none;background:none;color:var(--mut);padding:6px 10px;min-height:34px}
+#stabs button.on{background:var(--p3);color:var(--ink)}
+#sbody{overflow-y:auto;padding:10px 12px 18px}
+.ctl{margin:4px 0 10px}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.ctl label em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:6px 11px;font-size:13px}
+.chips button.on{background:var(--ac);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.grid button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;padding:6px}
+.grid button.on{outline:2px solid var(--ac)}
+.grid canvas{width:100%;aspect-ratio:16/10;border-radius:6px;background:#000}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sw button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid #0006}
+.sec{font-size:12px;color:var(--ac3);margin:14px 0 4px}
+</style>
+<div id="sheet">
+  <header><b id="stitle">Uredi</b><button class="gh" id="sClose" title="Zatvori"></button></header>
+  <div id="stabs"></div>
+  <div id="sbody"></div>
+</div>
+
+<style>
+.card{background:var(--p1);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 8px}
+.card h3{font-size:14px;margin:12px 0 6px;color:var(--mut);font-weight:500}
+.flist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.fi{display:flex;gap:10px;align-items:center;background:var(--p2);border-radius:10px;padding:8px 10px}
+.fi .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:6px;background:var(--p3);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:var(--ac2)}
+.fmts button{min-width:62px;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px}
+</style>
+<section class="page scrollpage hide" id="pgConv">
+  <div class="card">
+    <h2>Konvertor zvuka</h2>
+    <div class="mut">Pretvori video ili zvučne zapise u MP3 i druge formate. Može više datoteka odjednom.</div>
+    <div class="row wrap" style="margin-top:10px">
+      <button class="pri" id="cPick">Odaberi datoteke</button>
+      <button id="cClear">Očisti listu</button>
+    </div>
+    <div class="flist" id="cList"></div>
+  </div>
+  <div class="card">
+    <h3>Format</h3>
+    <div class="chips fmts" id="cFmt"></div>
+    <div class="mut" id="cFmtInfo" style="margin-top:6px"></div>
+    <h3>Postavke</h3>
+    <div class="two" id="cOpts"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="pri grow" id="cGo">Konvertuj</button>
+      <button id="cStop" class="hide">Zaustavi</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Konvertor videa</h2>
+    <div class="mut">Promijeni format (MP4 ili WebM), veličinu, sličice u sekundi i kvalitet videa. Video se otvara u uređivaču, a zatim odmah izvozi.</div>
+    <div class="row wrap" style="margin-top:10px"><button class="pri" id="cVid">Odaberi video</button></div>
+  </div>
+</section>
+
+<section class="page scrollpage hide" id="pgProj">
+  <div class="row" style="margin-bottom:12px">
+    <h2 style="margin:0;flex:1;font-size:18px">Moji projekti</h2>
+    <button class="pri" id="pNew">Novi projekat</button>
+  </div>
+  <div class="mut" style="margin-bottom:10px">Projekti se sami spremaju na telefon dok radiš.</div>
+  <div class="flist" id="pList"></div>
+</section>
+
+<section class="page scrollpage hide" id="pgAbout">
+  <div class="card">
+    <h2>Video Studio</h2>
+    <div>Verzija 1.0</div>
+    <div style="margin-top:8px">Razvio: <b>Elvir Fijuljanin</b></div>
+    <div class="mut">elvirfijuljanin@hotmail.com</div>
+  </div>
+  <div class="card" id="aboutFeat"></div>
+</section>
+
+</main>
+<nav id="nav"></nav>
+</div>
+
+<style>
+#dlgw{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:50}
+#dlg{background:var(--p1);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px}
+@media (min-width:600px){#dlgw{align-items:center}#dlg{border-radius:16px}}
+#dlg h2{margin:0 0 10px;font-size:18px}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:60;max-width:90%;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+<div id="dlgw" class="hide"><div id="dlg"></div></div>
+<div id="toast"></div>
+<input type="file" id="fMedia" accept="video/*,image/*" multiple class="hide">
+<input type="file" id="fOver" accept="video/*,image/*" class="hide">
+<input type="file" id="fAudio" accept="audio/*,video/*" multiple class="hide">
+<input type="file" id="fConv" accept="audio/*,video/*" multiple class="hide">
+<input type="file" id="fVid" accept="video/*" class="hide">
+<input type="file" id="fRepl" accept="video/*,image/*" class="hide">
+<script src="lame.min.js"></script>
+<script src="flac.js"></script>
+<script src="core.js"></script>
+<script src="render.js"></script>
+<script src="timeline.js"></script>
+<script src="panel.js"></script>
+<script src="convert.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

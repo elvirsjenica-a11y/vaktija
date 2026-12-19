@@ -1,0 +1,54 @@
+name: APK Video Studio
+
+on:
+  push:
+    paths:
+      - 'videostudio/**'
+      - '.github/workflows/apk-videostudio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: videostudio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: MP3 enkoder (lamejs)
+        run: |
+          curl -fsSL https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js -o app/src/main/assets/lame.min.js \
+          || curl -fsSL https://unpkg.com/lamejs@1.2.1/lame.min.js -o app/src/main/assets/lame.min.js
+          ls -l app/src/main/assets
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle assembleDebug 2>&1 | tee build.log
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: VideoStudio-apk
+          path: videostudio/app/build/outputs/apk/debug/app-debug.apk
+      - name: APK i log na granu videostudio-apk
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp build.log /tmp/out/ 2>/dev/null || echo "nema loga" > /tmp/out/build.log
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/VideoStudio.apk 2>/dev/null || true
+          echo "${{ github.sha }} ${{ job.status }}" > /tmp/out/status.txt
+          cd /tmp/out
+          git init -q
+          git checkout -q -b videostudio-apk
+          git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Video Studio APK ${{ github.sha }}"
+          git push -qf https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} videostudio-apk
