@@ -1,0 +1,39 @@
+name: APK Grupna poruka
+
+on:
+  push:
+    paths:
+      - 'grupnaporuka/**'
+      - '.github/workflows/apk-grupnaporuka.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: grupnaporuka
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Napravi kljuc za potpis (Elvir Fijuljanin)
+        run: |
+          mkdir -p keystore
+          keytool -genkeypair -keystore keystore/elvir.jks -storetype PKCS12 -alias elvir \
+            -keyalg RSA -keysize 2048 -validity 36500 -storepass grupna123 -keypass grupna123 \
+            -dname "CN=Elvir Fijuljanin, O=Elvir Fijuljanin, C=BA"
+      - run: gradle assembleRelease --no-daemon
+      - run: cp app/build/outputs/apk/release/app-release.apk GrupnaPoruka.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GrupnaPoruka-apk
+          path: grupnaporuka/GrupnaPoruka.apk

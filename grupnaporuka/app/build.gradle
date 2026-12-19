@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'ba.fijuljanin.grupnaporuka'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "ba.fijuljanin.grupnaporuka"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        // Ovo se vidi u podacima o aplikaciji / specifikaciji instalacije
+        versionName "1.0 - programer Elvir Fijuljanin"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('../keystore/elvir.jks')
+            storePassword 'grupna123'
+            keyAlias 'elvir'
+            keyPassword 'grupna123'
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.12.0'
+}
