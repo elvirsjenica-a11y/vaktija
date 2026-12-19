@@ -52,7 +52,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        web.evaluateJavascript("(function(){var p=document.getElementById('panel');"
+        web.evaluateJavascript("(function(){var e=document.getElementById('ep');"
+                + "if(e&&e.style.display=='flex'){document.getElementById('epclose').click();return true}"
+                + "var p=document.getElementById('panel');"
                 + "if(p&&p.style.display=='block'){p.style.display='none';return true}return false})()",
                 handled -> { if (!"true".equals(handled)) finish(); });
     }
