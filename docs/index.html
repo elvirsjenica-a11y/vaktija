@@ -399,6 +399,7 @@ function planAlarms(){
     var at=r.inst-a.vmin*MIN;
     if(at>now+2000)list.push({at:at,clip:a.clip||0,text:voiceText(r.k,r.name,a.vmin),voice:(f?S.voiceF:S.voiceM)||'',pitch:f?1.15:0.75});
   });
+  try{if(window.VK_PLAN)list=list.concat(window.VK_PLAN(now)||[])}catch(e){}
   try{window.AndroidAlarms.schedule(JSON.stringify(list))}catch(e){}
 }
 var toastT=null;
@@ -771,7 +772,7 @@ document.addEventListener('click',function(){wakeUpd()},{once:true});
 /* ---------- start ---------- */
 updSnd();updMenu();wakeUpd();render();
 setInterval(function(){render();checkAlerts(Date.now())},1000);
-window.__v={schedule:schedule,todayP:todayP,S:function(){return S},refresh:function(){save();sig='';render()}};
+window.__v={voiceText:voiceText,speak:speak,sched:sched,schedule:schedule,todayP:todayP,S:function(){return S},refresh:function(){save();sig='';render()}};
 })();
 </script>
 <link rel="stylesheet" href="dodatak.css">

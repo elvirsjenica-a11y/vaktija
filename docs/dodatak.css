@@ -131,3 +131,9 @@ html.r90 .clock,html.r270 .clock{font-size:12vh}
 .wp button{height:26px;min-width:0;flex:1;border:1px solid #8886;border-radius:4px;padding:0}.wp.std button{height:30px}
 .fl{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:300px;overflow:auto;margin:6px 0}.fl button{font-size:17px;padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--tx);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fl button.on,.dx .gr button.on{outline:3px solid var(--acc)}
+/* treperenje odbrojavanja */
+.cd.vkAlarm{position:relative;overflow:hidden}
+.cd.vkAlarm::before{content:"";position:absolute;inset:0;border-radius:inherit;animation:vkRgb 3s linear infinite;opacity:.9;z-index:0}
+.cd.vkAlarm>:not(#vkCdZub){position:relative;z-index:1}
+.cd.vkAlarm .big,.cd.vkAlarm .lab,.cd.vkAlarm .lab b{color:#fff!important;text-shadow:0 2px 6px #000a}
+@keyframes vkRgb{0%{background:#e00000}12%{background:#ff6a00}25%{background:#ffd400}38%{background:#e00000}50%{background:#d100d1}62%{background:#e00000}75%{background:#0090ff}88%{background:#00c853}100%{background:#e00000}}
