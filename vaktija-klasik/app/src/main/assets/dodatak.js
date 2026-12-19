@@ -997,10 +997,12 @@ const GS=['sans-serif','serif','monospace','cursive','system-ui'];
 const gfDone={};
 const gfLoad=n=>{if(gfDone[n]||GS.includes(n))return;gfDone[n]=1;const l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+n.replace(/ /g,'+')+'&display=swap';document.head.appendChild(l)};
 const ST=()=>cfg.st||(cfg.st={});
-const STK={clock:['Sat',['.clock'],'.clock'],cd:['Odbrojavanje do namaza',['.cd .big','.cd .lab','.cd .lab b'],'.cd'],ttl:['Natpis na vrhu',['.ttl','.ttl small'],'.ttl']};
+const STK={pot:['Moj potpis',['.vkPot'],'.vkPot'],clock:['Sat',['.clock'],'.clock'],cd:['Odbrojavanje do namaza',['.cd .big','.cd .lab','.cd .lab b'],'.cd'],ttl:['Natpis na vrhu',['.ttl','.ttl small'],'.ttl']};
 const RS={n:[' .nm','ime'],t:[' .tm','vrijeme'],r:['','cijeli red']};
 const rowNm=k=>{const x=NAM.find(n=>n[0]===k);return x?x[1]:k};
 function stDef(k){const m=/^r([ntr])_(.+)$/.exec(k);if(!m)return STK[k];const sel=`#tab .tr[data-k="${m[2]}"]`+RS[m[1]][0];return[rowNm(m[2])+': '+RS[m[1]][1],[sel],sel]}
+const FRN=['Bez','Tanki','Debeli','Dvostruki','Crtkani','Točkasti','Ugravirani','Izbočeni','Sjaj','Zlatni','Duga','Obli debeli'];
+const FR=(i,c)=>{i=+i;const w=['','2px solid C','5px solid C','6px double C','3px dashed C','4px dotted C','6px groove C','6px ridge C','1px solid C;box-shadow:0 0 14px 2px C','4px solid transparent;border-image:linear-gradient(135deg,#7a5200,#ffd966,#b8860b,#fff2b0,#7a5200) 1','4px solid transparent;border-image:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00) 1','8px solid C;border-radius:28px!important'][i]||'';return w.replace(/C/g,c)};
 const stSty=el('style');
 function stApply(){let css='';
   Object.entries(ST()).forEach(([k,v])=>{const K=stDef(k);if(!K)return;const T=K[1],B='#app '+K[2];
@@ -1012,7 +1014,8 @@ function stApply(){let css='';
       else if(v.bg[0]==='g')b=`linear-gradient(135deg,${GRAD[+v.bg.slice(2)][0]},${GRAD[+v.bg.slice(2)][1]})`;
       else if(v.bg[0]==='s'&&PRES[+v.bg.slice(2)])b=`url("${PRES[+v.bg.slice(2)][1]}") center/cover`;
       else if(v.bg==='img'&&v.img)b=`url("${v.img}") center/cover`;
-      if(b)css+=`${B}{background:${b}!important;border-radius:20px;padding:12px 16px}`}});
+      if(b)css+=`${B}{background:${b}!important;border-radius:20px;padding:12px 16px}`}
+    if(v.fr)css+=`${B}{${FR(v.fr,v.frc||'var(--acc)')}}`});
   css+='#app .clock,#app .cd,#app .ttl,#app .dates,#vkZub{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
   stSty.textContent=css}
 const stp=panel('xSz','Postavke');
@@ -1021,7 +1024,8 @@ function stBuild(){const K=stDef(stK),v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=
   const pal=attr=>`<div class="wp">${wordCols().map(c=>`<div class="wc">${c.map(x=>`<button data-${attr}="${x}" style="background:${x}" aria-label="${x}"></button>`).join('')}</div>`).join('')}</div><div class="wp std">${WS.map(x=>`<button data-${attr}="${x}" style="background:${x}" aria-label="${x}"></button>`).join('')}</div><label>Ostale boje <input type="color" id="${attr}Cu" value="${/^#[0-9a-f]{6}$/i.test(v[attr==='c'?'col':'bgc']||'')?v[attr==='c'?'col':'bgc']:'#ffffff'}"></label>`;
   const fl=GS.concat(GF);
   const rm=/^r[ntr]_(.+)$/.exec(stK);
-  b.innerHTML=`${rm?`<div class="ch">${Object.entries(RS).map(([c,d])=>`<button data-rs="${c}_${rm[1]}" class="${stK[1]===c?'on':''}">${d[1]}</button>`).join('')}</div>`:''}${stK==='ttl'?`<h4>Natpis</h4><input type="text" id="stT" maxlength="40" value="${esc(V.S().title||'Vaktija')}">`:''}
+  const pt=stK==='pot'&&cfg.pot||{};
+  b.innerHTML=`${stK==='pot'?`<h4>Tekst potpisa</h4><input type="text" id="ptT" maxlength="80" value="${esc(pt.t||'')}"><h4>Okvir</h4><div class="ch">${FRN.map((n,i)=>`<button data-fr="${i}" class="${(v.fr||0)===i?'on':''}">${n}</button>`).join('')}</div><label>Boja okvira</label><div class="wp std">${WS.concat(['#FFFFFF','#000000']).map(x=>`<button data-fc="${x}" style="background:${x}"></button>`).join('')}</div>`:''}${rm?`<div class="ch">${Object.entries(RS).map(([c,d])=>`<button data-rs="${c}_${rm[1]}" class="${stK[1]===c?'on':''}">${d[1]}</button>`).join('')}</div>`:''}${stK==='ttl'?`<h4>Natpis</h4><input type="text" id="stT" maxlength="40" value="${esc(V.S().title||'Vaktija')}">`:''}
   <h4>Boja</h4><div class="ch"><button id="stC0" class="${v.col?'':'on'}">Osnovna</button></div>${pal('c')}
   <h4>Font</h4><div class="ch"><button id="stF0" class="${v.ff?'':'on'}">Osnovni</button></div><div class="fl">${fl.map(n=>`<button data-f="${esc(n)}" class="${v.ff===n?'on':''}" style="font-family:'${n}',sans-serif">${esc(n)}</button>`).join('')}</div><small>Slova s interneta se učitavaju kad ima mreže.</small>
   <h4>Veličina</h4><input type="range" id="stS" min="40" max="260" step="5" value="${v.sz||100}"><small id="stSv">${v.sz||100}%</small>
@@ -1033,6 +1037,11 @@ function stBuild(){const K=stDef(stK),v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=
   stp.querySelector('.bd').scrollTop=y;
   stp.querySelector('header b').textContent=K[0];
   const done=()=>{keep();stApply();V.refresh();stBuild()};
+  if(stK==='pot'){$('ptT').oninput=e=>{(cfg.pot=cfg.pot||{}).t=e.target.value;keep();potDraw()};
+    b.querySelectorAll('[data-fr]').forEach(x=>x.onclick=()=>{v.fr=+x.dataset.fr;done()});b.querySelectorAll('[data-fc]').forEach(x=>x.onclick=()=>{v.frc=x.dataset.fc;done()});
+    b.insertAdjacentHTML('beforeend','<h4>E-mail i lozinka</h4><input type="email" id="ptE" placeholder="novi e-mail"><input type="password" id="ptN" placeholder="nova lozinka (najmanje 6 znakova)"><button class="b s" id="ptS" style="width:100%;margin-top:8px">Sačuvaj e-mail i lozinku</button><button class="b s" id="ptO" style="width:100%;margin-top:8px">Odjava</button>');
+    $('ptS').onclick=async()=>{const e=$('ptE').value.trim(),p=$('ptN').value;if(!/^\S+@\S+\.\S+$/.test(e)||p.length<6)return alert('Upišite ispravan e-mail i lozinku od najmanje 6 znakova.');await potSave(e,p);alert('Sačuvano.')};
+    $('ptO').onclick=()=>shut(stp)}
   b.querySelectorAll('[data-rs]').forEach(x=>x.onclick=()=>{stK='r'+x.dataset.rs;stBuild()});
   if(stK==='ttl')$('stT').oninput=e=>{V.S().title=e.target.value.trim();V.refresh()};
   $('stC0').onclick=()=>{delete v.col;done()};$('stF0').onclick=()=>{delete v.ff;done()};$('stB0').onclick=()=>{delete v.bg;done()};
@@ -1045,8 +1054,38 @@ function stBuild(){const K=stDef(stK),v=ST()[stK]||(ST()[stK]={}),b=body(stp),y=
   $('stS').oninput=e=>{v.sz=+e.target.value;$('stSv').textContent=v.sz+'%';keep();stApply()};
   $('stA').oninput=e=>{v.bgA=+e.target.value;keep();stApply()};
   $('stImg').onclick=()=>pick('image/*',f=>smanji(f,1000,u=>{v.img=u;v.bg='img';done()}));
-  $('stR').onclick=()=>{delete ST()[stK];if(stK==='ttl'){V.S().title='';V.refresh()}done()}}
-const stOpen=k=>{stK=k;GF.forEach(gfLoad);stBuild();show(stp)};
+  $('stR').onclick=()=>{if(stK==='pot')cfg.pot={};delete ST()[stK];if(stK==='ttl'){V.S().title='';V.refresh()}done()}}
+stp.onShut=()=>{potOK=false};
+const stOpen=k=>{if(k==='pot'&&!potOK)return;stK=k;GF.forEach(gfLoad);stBuild();show(stp)};
+
+/* ---------- moj potpis: zaštićen e-mailom i lozinkom ---------- */
+function sha256(str){const P=[];for(let c=2;P.length<64;c++)if(P.every(p=>c%p))P.push(c);
+  const K=P.map(p=>Math.floor((Math.pow(p,1/3)%1)*4294967296)),H=P.slice(0,8).map(p=>Math.floor((Math.pow(p,.5)%1)*4294967296));
+  const b=[...unescape(encodeURIComponent(str))].map(c=>c.charCodeAt(0)),l=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);
+  for(let i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);
+  const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+i*4]<<24)|(b[o+i*4+1]<<16)|(b[o+i*4+2]<<8)|b[o+i*4+3];
+    for(let i=16;i<64;i++){const a=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),c=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+a+w[i-7]+c)|0}
+    let [a,c,d,e,f,g,hh,j]=H;
+    for(let i=0;i<64;i++){const t1=(j+(rr(f,6)^rr(f,11)^rr(f,25))+((f&g)^(~f&hh))+K[i]+w[i])|0,t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&c)^(a&d)^(c&d)))|0;j=hh;hh=g;g=f;f=(e+t1)|0;e=d;d=c;c=a;a=(t1+t2)|0}
+    [a,c,d,e,f,g,hh,j].forEach((x,i)=>H[i]=(H[i]+x)|0)}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+window.__sha=sha256;
+const potHash=(e,p,salt)=>{let x=salt+'|'+e.trim().toLowerCase()+'|'+p;for(let i=0;i<3000;i++)x=sha256(x+salt);return x};
+async function potSave(e,p){const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);cfg.pa={e:e.trim().toLowerCase(),s:salt,h:potHash(e,p,salt)};keep()}
+let potOK=false;
+const pot=el('div','vkPot');pot.id='vkPot';wrap.insertBefore(pot,wrap.firstChild);
+function potDraw(){const t=cfg.pot&&cfg.pot.t;pot.textContent=t||'＋ Moj potpis';pot.classList.toggle('empty',!t)}
+const ptp=panel('xPt','Moj potpis');
+function ptBuild(){const b=body(ptp),has=!!cfg.pa;
+  b.innerHTML=`<p>${has?'Prijavite se svojim e-mailom i lozinkom da mijenjate potpis.':'Prvi put: upišite svoj e-mail i izaberite lozinku. Samo s njima ćete moći mijenjati potpis.'}</p><input type="email" id="ptE" placeholder="e-mail" autocomplete="username"><input type="password" id="ptP" placeholder="lozinka" autocomplete="current-password">${has?'':'<input type="password" id="ptP2" placeholder="ponovite lozinku">'}<button class="b" id="ptG" style="width:100%;margin-top:10px">${has?'Prijavi se':'Napravi'}</button><small>Lozinka se čuva samo na ovom uređaju. Ne može se vratiti ako je zaboravite.</small>`;
+  $('ptG').onclick=async()=>{const e=$('ptE').value.trim(),p=$('ptP').value;
+    if(has){if(e.toLowerCase()!==cfg.pa.e||potHash(e,p,cfg.pa.s)!==cfg.pa.h)return alert('Pogrešan e-mail ili lozinka.')}
+    else{if(!/^\S+@\S+\.\S+$/.test(e))return alert('Upišite ispravan e-mail.');if(p.length<6)return alert('Lozinka mora imati najmanje 6 znakova.');if(p!==$('ptP2').value)return alert('Lozinke se ne poklapaju.');await potSave(e,p)}
+    potOK=true;shut(ptp);stOpen('pot')}}
+pot.onclick=()=>{ptBuild();show(ptp)};
+potDraw();
+const tzFit=()=>document.documentElement.style.setProperty('--tz',Math.max(1,Math.min(innerHeight/1080,innerWidth/1920)).toFixed(2));tzFit();addEventListener('resize',tzFit);
 let noClick=0;
 $('tab').addEventListener('click',e=>{const t=e.target.closest('.nm,.tm'),r=e.target.closest('.tr');if(!t||!r||Date.now()-noClick<500)return;e.stopPropagation();e.preventDefault();stOpen('r'+(t.classList.contains('nm')?'n':'t')+'_'+r.dataset.k)},true);
 app.addEventListener('click',e=>{if(edit||Date.now()-noClick<500)return;

@@ -140,3 +140,15 @@ html.r90 .clock,html.r270 .clock{font-size:12vh}
 /* tema pocetnog ekrana */
 #vkThP{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;background:var(--acc)}
 .dx .gr button i[data-pm]{position:absolute;inset:0}
+/* potpis */
+.vkPot{position:sticky;top:0;z-index:40;text-align:center;padding:6px 12px;margin:0 0 8px;font-weight:700;font-size:20px;cursor:pointer;color:var(--tx);overflow:hidden;text-overflow:ellipsis}
+.vkPot.empty{font-size:13px;font-weight:400;opacity:.55;border:1px dashed var(--line);border-radius:12px}
+.app.tv .vkPot{flex:none;position:relative;font-size:3.2vh}
+/* TV: kontrole rastu s visinom ekrana, na svakoj rezoluciji */
+.app.tv #vkZub{width:5.5vh;height:5.5vh;font-size:3.4vh}
+.app.tv #vkCdZub{width:4.4vh;height:4.4vh;font-size:2.6vh;right:1vh;top:1vh}
+.app.tv #vkKrug{width:7vh;height:7vh;font-size:3.6vh}
+.app.tv .hd button,.app.tv .hd .ib{min-width:5.5vh;min-height:5.5vh;font-size:2.8vh}
+.app.tv #vkPovuci{font-size:1.8vh;padding:1vh 0}
+.app.tv .dx header,.app.tv .dx .bd>*{zoom:var(--tz,1)}
+.app.tv #vkZubM button{font-size:2.4vh;padding:1.4vh 2vh}.app.tv #vkZubM{min-width:30vh}
