@@ -479,7 +479,7 @@ function buildTable(s0,next,t){
     var isNext=next&&next.k===r.k&&next.inst===r.inst;
     b.className='tr'+(isNext?' next':'')+(r.inst<t&&!isNext?' past':'')+((!r.target)?' quiet':'');
     var a=S.actions[r.k]||{snd:false};
-    b.innerHTML='<span class="nm"></span><span class="tm"></span><span class="ic"></span>';
+    b.dataset.k=r.k;b.innerHTML='<span class="nm"></span><span class="tm"></span><span class="ic"></span>';
     if(window.VK_ROW&&window.VK_ROW.hide[r.k])return;
     b.children[0].textContent=r.name;b.children[1].textContent=fmtLocal(r.local);var ik=window.VK_ROW&&window.VK_ROW.ik[r.k];if(ik){var sm=document.createElement('small');sm.className='ikm';sm.textContent=' ikamet '+fmtLocal(r.local+ik);b.children[0].appendChild(sm)}b.children[2].textContent=a.snd?'🔔':'🔕';
     b.onclick=function(){guard(function(){openAct(r.k,r.name)})};
