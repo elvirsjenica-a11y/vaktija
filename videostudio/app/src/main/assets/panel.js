@@ -40,10 +40,24 @@ function updSelbar() {
     if (it.kind === 'media') B.push(['replace', 'Zamijeni', () => $('#fRepl').click()]);
     B.push(['trans', 'Prelaz', () => openSheet('trans')]);
   }
-  if (L === 'over' || L === 'text') B.push(['right', 'Naprijed', () => layerMove(1)], ['left', 'Nazad', () => layerMove(-1)]);
+  if (L === 'over' && it.kind === 'draw') B.push(['edit3', 'Uredi crtež', () => openDrawEditor(it)]);
+  if (L === 'over' || L === 'text') B.push(['right', 'Kretanje', () => openSheet('move')], ['right', 'Naprijed', () => layerMove(1)], ['left', 'Nazad', () => layerMove(-1)]);
   B.push(['trash', 'Obriši', delSel], ['x', 'Gotovo', () => select(null)]);
-  bar.innerHTML = B.map(([i, l], k) => `<button data-k="${k}" class="${i === 'trash' ? 'del' : ''}">${ic(i)}${l}</button>`).join('');
+  B.unshift(['blur', 'Sve opcije', () => allOptions(B)]);
+  bar.innerHTML = B.map(([i, l], k) => `<button data-k="${k}" class="${i === 'trash' ? 'del' : k === 0 ? 'allb' : ''}">${ic(i)}${l}</button>`).join('');
   bar.querySelectorAll('button').forEach(b => b.onclick = () => B[+b.dataset.k][2]());
+}
+
+function allOptions(B) {
+  const it = findSel(); if (!it) return;
+  const tabs = tabsFor(S.sel.list, it);
+  const acts = B.slice(1);
+  const d = dialog(`<h2>Sve opcije</h2><div class="sec">Radnje</div><div class="grid">${acts.map(([i, l], k) => `<button data-a="${k}">${ic(i)}${l}</button>`).join('')}</div>
+    <div class="sec">Podešavanja</div><div class="grid">${tabs.map(([k, l]) => `<button data-t="${k}">${ic('edit')}${l}</button>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="aoX">Zatvori</button></div>`);
+  d.querySelector('#aoX').onclick = closeDialog;
+  d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { closeDialog(); acts[+b.dataset.a][2](); });
+  d.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { closeDialog(); openSheet(b.dataset.t); });
 }
 
 /* ---------- akcije ---------- */
@@ -191,22 +205,67 @@ async function importMain(files) {
 const SHAPES = [['rect', 'Pravougaonik'], ['round', 'Zaobljeni'], ['circle', 'Krug'], ['arrow', 'Strelica'], ['line', 'Linija'], ['tri', 'Trokut'], ['star', 'Zvijezda'], ['heart', 'Srce'], ['callout', 'Oblačić']];
 const STICKERS = ['★', '♥', '✓', '✗', '➜', '⬅', '⬆', '⬇', '☀', '☾', '☁', '☂', '❄', '✿', '❀', '♪', '♫', '☎', '✈', '⚑', '✉', '⚠', '✚', '☺', '♛', '⚽', '☕', '✂', '⌛', '☪', '۞', '❝', '❞', '✦', '❖', '😀', '😂', '😍', '😎', '🤩', '😢', '👍', '👏', '🙏', '🎉', '🎂', '🎁', '🔥', '❤️', '💯', '⭐', '🌙', '🕌', '📿', '🌹', '⚡', '🎵', '📍', '✅', '❌'];
 
-function toolsInit() {
-  const T = [
+function clipAtT() { return S.proj.main.find(x => S.T >= x._start && S.T < x._start + x._len) || S.proj.main[S.proj.main.length - 1]; }
+function clipTab(tab) {
+  const c = clipAtT();
+  if (!c) { toast('Prvo dodaj video ili sliku'); return; }
+  S.sel = { list: 'main', id: c.id };
+  changed(true, false);
+  openSheet(tab);
+}
+function addColorClip() { const c = colorClip(); const P = S.proj; let at = P.main.findIndex(x => S.T >= x._start && S.T < x._start + x._len); at = at < 0 ? P.main.length : at + 1; P.main.splice(at, 0, c); S.sel = { list: 'main', id: c.id }; changed(); openSheet(); }
+function addBlur() { addItem('over', { id: uid(), kind: 'blur', mode: 'blur', shape: 'rect', amount: 20, start: S.T, dur: 5, x: 50, y: 50, w: 30, h: 25, rot: 0, op: 100, ain: 'none', aout: 'none', ad: .5 }); }
+function moveTool() {
+  const it = findSel();
+  if (it && (S.sel.list === 'over' || S.sel.list === 'text')) { openSheet('move'); return; }
+  const t = S.proj.text.concat(S.proj.over).find(o => S.T >= o.start && S.T < o.start + o._len);
+  if (t) { S.sel = { list: S.proj.text.indexOf(t) >= 0 ? 'text' : 'over', id: t.id }; changed(true, false); openSheet('move'); return; }
+  toast('Prvo dodaj tekst, sliku ili oblik, pa mu daj kretanje');
+}
+const TOOLS = [
+  ['Dodaj', [
     ['media', 'Mediji', () => $('#fMedia').click()],
-    ['layer', 'Sloj', () => $('#fOver').click()],
+    ['layer', 'Slika u slici', () => $('#fOver').click()],
     ['music', 'Muzika', () => $('#fAudio').click()],
-    ['mic', 'Glas', recordVoice],
+    ['mic', 'Snimi glas', recordVoice],
     ['text', 'Tekst', () => addItem('text', newText())],
-    ['shape', 'Oblici', pickShape],
     ['sticker', 'Naljepnice', pickSticker],
-    ['blur', 'Zamagli', () => addItem('over', { id: uid(), kind: 'blur', mode: 'blur', shape: 'rect', amount: 20, start: S.T, dur: 5, x: 50, y: 50, w: 30, h: 25, rot: 0, op: 100, ain: 'none', aout: 'none', ad: .5 })],
-    ['color', 'Boja', () => { const c = colorClip(); const P = S.proj; let at = P.main.findIndex(x => S.T >= x._start && S.T < x._start + x._len); at = at < 0 ? P.main.length : at + 1; P.main.splice(at, 0, c); S.sel = { list: 'main', id: c.id }; changed(); openSheet(); }],
+    ['shape', 'Oblici', pickShape],
+    ['edit3', 'Crtanje', () => openDrawEditor(null)],
+  ]],
+  ['Efekti', [
+    ['star', 'Efekti', pickPfx],
+    ['film', 'Video efekt', () => clipTab('fx')],
+    ['color', 'Filteri', () => clipTab('filt')],
+    ['trans', 'Prelazi', () => clipTab('trans')],
+    ['gear', 'Okviri', pickFrame],
+    ['blur', 'Zamagli dio', addBlur],
+    ['color', 'Pozadina', addColorClip],
+  ]],
+  ['Corel alati', [
+    ['play', 'Brzi projekat', instantProject],
+    ['layer', 'Podijeljeni ekran', splitScreen],
     ['zoom', 'Zum i pomak', zoomPan],
+    ['right', 'Kretanje', moveTool],
+    ['detach', 'Audio filteri', () => { const a = S.proj.audio[0]; if (a) { S.sel = { list: 'audio', id: a.id }; changed(true, false); openSheet('vol'); } else clipTab('vol'); }],
+  ]],
+  ['Projekat', [
     ['gear', 'Format', projectSettings],
-  ];
-  $('#tools').innerHTML = T.map(([i, l], k) => `<button data-k="${k}">${ic(i)}${l}</button>`).join('');
-  $('#tools').querySelectorAll('button').forEach(b => b.onclick = () => T[+b.dataset.k][2]());
+    ['cam', 'Slika kadra', snapshotPNG],
+    ['open', 'Izvezi video', exportDialog],
+  ]],
+];
+function allTools() {
+  const d = dialog(`<h2>Svi alati</h2>${TOOLS.map(([g, list], gi) => `<div class="sec">${g}</div><div class="grid">${list.map(([i, l], k) => `<button data-g="${gi}" data-k="${k}">${ic(i)}${l}</button>`).join('')}</div>`).join('')}
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="atX">Zatvori</button></div>`);
+  d.querySelector('#atX').onclick = closeDialog;
+  d.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { closeDialog(); TOOLS[+b.dataset.g][1][+b.dataset.k][2](); });
+}
+function toolsInit() {
+  const flat = [];
+  TOOLS.forEach(([, l]) => l.forEach(t => flat.push(t)));
+  $('#tools').innerHTML = `<button class="allb" data-k="-1">${ic('blur')}Svi alati</button>` + flat.map(([i, l], k) => `<button data-k="${k}">${ic(i)}${l}</button>`).join('');
+  $('#tools').querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (k < 0) allTools(); else flat[k][2](); });
 }
 function zoomPan() {
   const c = S.proj.main.find(x => S.T >= x._start && S.T < x._start + x._len);
@@ -365,7 +424,7 @@ function openSheet(tab) {
   else if (!tabs.find(t => t[0] === curTab)) curTab = tabs[0][0];
   sheetOpen = true;
   $('#sheet').classList.add('open');
-  $('#stitle').textContent = { main: 'Klip', over: it.kind === 'shape' ? 'Oblik' : it.kind === 'blur' ? 'Zamućenje' : 'Sloj', text: 'Tekst', audio: 'Zvuk' }[S.sel.list];
+  $('#stitle').textContent = { main: 'Klip', over: { shape: 'Oblik', blur: 'Zamućenje', fx: 'Efekt', frame: 'Okvir', draw: 'Crtež' }[it.kind] || 'Sloj', text: 'Tekst', audio: 'Zvuk' }[S.sel.list];
   $('#stabs').innerHTML = tabs.map(([k, l]) => `<button data-t="${k}" class="${k === curTab ? 'on' : ''}">${l}</button>`).join('');
   $('#stabs').querySelectorAll('button').forEach(b => b.onclick = () => { curTab = b.dataset.t; openSheet(); });
   const body = $('#sbody');
@@ -379,7 +438,13 @@ function build(body, obj, specs) {
   for (const sp of specs) {
     const w = document.createElement('div');
     w.className = 'ctl';
-    const val = sp.k ? getP(obj, sp.k) : null;
+    let val = sp.k ? getP(obj, sp.k) : null;
+    if (sp.k && val == null) {
+      if (sp.t === 'range') val = sp.def != null ? sp.def : clamp(1, sp.min, sp.max);
+      else if (sp.t === 'color') val = sp.def || '#ffd166';
+      else if (sp.t === 'chips' || sp.t === 'sel') val = sp.o[0][0];
+      else if (sp.t === 'text') val = '';
+    }
     const set = v => { setP(obj, sp.k, v); if (sp.on) sp.on(v, obj); changed(!!sp.tl, true); };
     switch (sp.t) {
       case 'sec': w.className = 'sec'; w.textContent = sp.l; break;
@@ -461,6 +526,16 @@ function previewFilter(c, key, it) {
     if (f.vig) { const g = x.createRadialGradient(64, 40, 20, 64, 40, 76); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${f.vig / 100})`); x.fillStyle = g; x.fillRect(0, 0, 128, 80); }
   }
 }
+function previewClipFx(c, key, it) {
+  const x = c.getContext('2d');
+  const m = it.mid ? S.media[it.mid] : null;
+  const go = img => {
+    if (img) x.drawImage(img, 0, 0, 128, 80);
+    else { const g = x.createLinearGradient(0, 0, 128, 80); g.addColorStop(0, '#5aa9ff'); g.addColorStop(1, '#ff5a4e'); x.fillStyle = g; x.fillRect(0, 0, 128, 80); }
+    if (key !== 'none') try { clipFx(x, { fx: key, fxA: 85, fxColor: it.fxColor }, 1.3); } catch (e) { }
+  };
+  if (m && m.thumb) { const img = new Image(); img.onload = () => go(img); img.src = m.thumb; } else go(null);
+}
 function previewTrans(c, key) {
   const x = c.getContext('2d');
   x.fillStyle = '#5aa9ff'; x.fillRect(0, 0, 128, 80);
@@ -481,6 +556,20 @@ function previewTrans(c, key) {
     case 'split': x.fillRect(32, 0, 64, 80); break;
     case 'diag': x.beginPath(); x.moveTo(0, 0); x.lineTo(110, 0); x.lineTo(0, 80); x.fill(); break;
     case 'pixel': for (let i = 0; i < 128; i += 16) for (let j = 0; j < 80; j += 16) { x.fillStyle = (i + j) % 32 ? '#ff5a4e' : '#5aa9ff'; x.fillRect(i, j, 16, 16); } break;
+    case 'clock': x.beginPath(); x.moveTo(64, 40); x.arc(64, 40, 90, -Math.PI / 2, Math.PI * 0.6); x.fill(); break;
+    case 'blinds': for (let i = 0; i < 8; i++) x.fillRect(0, i * 10, 128, 5); break;
+    case 'blindsV': for (let i = 0; i < 8; i++) x.fillRect(i * 16, 0, 8, 80); break;
+    case 'checker': case 'bars': for (let i = 0; i < 16; i++) for (let j = 0; j < 10; j++) if (rnd(i * 10 + j) < .5) x.fillRect(i * 8, key === 'bars' ? 0 : j * 8, 8, key === 'bars' ? 80 : 8); break;
+    case 'diamond': x.beginPath(); x.moveTo(64, 5); x.lineTo(110, 40); x.lineTo(64, 75); x.lineTo(18, 40); x.fill(); break;
+    case 'iris': x.beginPath(); x.ellipse(64, 40, 44, 28, 0, 0, 7); x.fill(); break;
+    case 'heartT': case 'starT': x.translate(64, 42); shapePath(x, key === 'heartT' ? 'heart' : 'star', 70, 64); x.fill(); break;
+    case 'doors': x.fillRect(0, 0, 40, 80); x.fillRect(88, 0, 40, 80); break;
+    case 'barn': x.fillRect(0, 0, 128, 25); x.fillRect(0, 55, 128, 25); break;
+    case 'flip': case 'cube': case 'page': x.fillRect(20, 10, 60, 60); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(80, 10, 30, 60); break;
+    case 'zoomRot': x.translate(64, 40); x.rotate(.8); x.fillRect(-25, -18, 50, 36); break;
+    case 'push': x.fillRect(64, 0, 64, 80); x.fillStyle = '#fff'; x.fillRect(62, 0, 4, 80); break;
+    case 'whip': x.filter = 'blur(4px)'; x.fillRect(30, 0, 98, 80); break;
+    case 'glitchT': for (let i = 0; i < 8; i++) x.fillRect(rnd(i) * 40, i * 10, 88, 6); break;
   }
   void p;
 }
@@ -533,6 +622,25 @@ function animTab() {
     { t: 'range', l: 'Trajanje animacije', k: 'ad', min: 0.2, max: 3, step: 0.1, f: sec },
   ];
 }
+function kfMirror(v, o) { if (o.kf && o.kf.length) kfSet(o, S.T - o.start, { x: o.x, y: o.y, rot: o.rot || 0, op: o.op == null ? 100 : o.op }); }
+function moveTab(it) {
+  it._ksc = it.kf && it.kf.length ? effOf(it, S.T).sc : 1;
+  const a = [
+    { t: 'sec', l: 'Stalna animacija (dok traje)' },
+    { t: 'chips', k: 'loop', o: LOOPS },
+    { t: 'range', l: 'Brzina animacije', k: 'lsp', min: 0.2, max: 4, step: 0.1, f: v => v.toFixed(1) + '×' },
+    { t: 'sec', l: 'Putanja kretanja (ključni kadrovi)' },
+    { t: 'grid', o: PATHS, pick: (o, v) => { o._len = itemLen(o); kfPreset(o, v); }, re: true },
+    { t: 'note', l: (it.kf && it.kf.length ? `Ključnih kadrova: ${it.kf.length}. ` : 'Nema ključnih kadrova. ') + 'Postavi crvenu liniju, pomjeri stavku prstom na pregledu i ona se tu zapamti. Između tačaka kretanje je glatko.' },
+    { t: 'btns', b: [['Dodaj tačku ovdje', o => { o._len = itemLen(o); kfSet(o, S.T - o.start, {}); toast('Tačka dodana na ' + fmtT(S.T - o.start)); }], ['Obriši tačku ovdje', o => { if (!o.kf) return; const t = S.T - o.start; const i = o.kf.findIndex(k => Math.abs(k.t - t) < 0.15); if (i >= 0) o.kf.splice(i, 1); else toast('Nema tačke na ovom mjestu'); }], ['Obriši sve tačke', o => { o.kf = []; }]] },
+    { t: 'chips', l: 'Kretanje između tačaka', k: 'kfEase', o: [['ease', 'Glatko'], ['linear', 'Ravnomjerno']] },
+  ];
+  if (it.kf && it.kf.length) {
+    a.push({ t: 'range', l: 'Veličina u ovoj tački', k: '_ksc', min: 0.05, max: 4, step: 0.05, f: v => Math.round(v * 100) + '%', on: (v, o) => { kfSet(o, S.T - o.start, { sc: v }); } });
+    a.push({ t: 'btns', b: it.kf.map(k => [fmtT(k.t), o => { seek(o.start + k.t + 0.001); setScrollFromT(); }]) });
+  }
+  return a;
+}
 function timeTab(it) {
   const m = it.mid ? S.media[it.mid] : null;
   const a = [{ t: 'range', l: 'Početak na liniji', k: 'start', min: 0, max: Math.max(10, Math.ceil(S.total + 10)), step: 0.05, f: sec, tl: true }];
@@ -548,11 +656,12 @@ function posTab(it, hasH) {
     { t: 'range', l: 'Vodoravno', k: 'x', min: -20, max: 120, step: 0.5, f: pct },
     { t: 'range', l: 'Uspravno', k: 'y', min: -20, max: 120, step: 0.5, f: pct },
   ];
+  a.forEach(q => q.on = kfMirror);
   if (it.w != null) a.push({ t: 'range', l: hasH ? 'Širina' : 'Veličina', k: 'w', min: 3, max: 150, step: 0.5, f: pct });
   if (hasH) a.push({ t: 'range', l: 'Visina', k: 'h', min: 2, max: 150, step: 0.5, f: pct });
   if (it.size != null) a.push({ t: 'range', l: 'Veličina slova', k: 'size', min: 1, max: 40, step: 0.25 });
-  a.push({ t: 'range', l: 'Rotacija', k: 'rot', min: -180, max: 180, f: deg });
-  a.push({ t: 'range', l: 'Prozirnost', k: 'op', min: 0, max: 100, f: pct });
+  a.push({ t: 'range', l: 'Rotacija', k: 'rot', min: -180, max: 180, f: deg, on: kfMirror });
+  a.push({ t: 'range', l: 'Prozirnost', k: 'op', min: 0, max: 100, f: pct, on: kfMirror });
   a.push({ t: 'btns', b: [['Sredina', o => { o.x = 50; o.y = 50; }], ['Gore', o => { o.y = 14; }], ['Dolje', o => { o.y = 86; }], ['Lijevo', o => { o.x = 22; }], ['Desno', o => { o.x = 78; }]] });
   if (it.kind === 'media') a.push({ t: 'btns', b: [['Preko cijelog ekrana', o => { o.x = 50; o.y = 50; o.w = 100; }], ['Ugao (slika u slici)', o => { o.w = 32; o.x = 80; o.y = 78; o.radius = 10; o.bw = 6; }], ['Zrcali', o => { o.flipH = !o.flipH; }]] });
   return a;
@@ -567,7 +676,8 @@ function tabsFor(list, it) {
       T.push(['col', 'Boja', [
         { t: 'color', l: 'Boja', k: 'color' }, { t: 'chk', l: 'Prelaz boja (gradijent)', k: 'grad' }, { t: 'color', l: 'Druga boja', k: 'color2' },
         { t: 'range', l: 'Trajanje', k: 'dur', min: 0.2, max: 60, step: 0.1, f: sec, tl: true },
-        { t: 'note', l: 'Dodaj tekst preko ove boje za naslovnu ili završnu karticu.' },
+        { t: 'chips', l: 'Uzorak (koristi drugu boju)', k: 'pat', o: PATTERNS },
+        { t: 'note', l: 'Dodaj tekst preko ove pozadine za naslovnu ili završnu karticu.' },
       ]]);
     } else if (isVid) {
       T.push(['trim', 'Izreži', [
@@ -586,12 +696,19 @@ function tabsFor(list, it) {
         { t: 'chk', l: 'Bez zvuka', k: 'mute', tl: true },
         { t: 'range', l: 'Postepeno pojačavanje', k: 'fadeIn', min: 0, max: 5, step: 0.1, f: sec },
         { t: 'range', l: 'Postepeno utišavanje', k: 'fadeOut', min: 0, max: 5, step: 0.1, f: sec },
+        { t: 'chips', l: 'Audio filter', k: 'afx', o: AFX },
         { t: 'btns', b: [['Izvuci zvuk na posebnu traku', () => setTimeout(detachAudio, 0)]] },
       ]]);
     } else {
       T.push(['dur', 'Trajanje', [{ t: 'range', l: 'Trajanje slike', k: 'dur', min: 0.2, max: 60, step: 0.1, f: sec, tl: true }, { t: 'chips', k: 'dur', o: [[1, '1 s'], [2, '2 s'], [3, '3 s'], [5, '5 s'], [8, '8 s'], [10, '10 s']], tl: true, re: true }]]);
     }
     if (it.kind !== 'color') T.push(['filt', 'Filteri', filterTab()]);
+    if (it.kind !== 'color') T.push(['fx', 'Efekti', [
+      { t: 'grid', k: 'fx', o: CLIP_FX, cur: o => o.fx || 'none', prev: previewClipFx },
+      { t: 'range', l: 'Jačina efekta', k: 'fxA', min: 0, max: 100, f: pct, def: 70 },
+      { t: 'color', l: 'Boja (za Duoton)', k: 'fxColor' },
+      { t: 'btns', b: [['Isti efekt na sve klipove', o => { S.proj.main.forEach(c => { if (c.kind === 'media') { c.fx = o.fx; c.fxA = o.fxA; c.fxColor = o.fxColor; } }); toast('Primijenjeno na sve'); }]] },
+    ]]);
     T.push(['adj', 'Boje', colorTabs(true)]);
     if (it.kind !== 'color') T.push(['frame', 'Kadar', [
       { t: 'chips', l: 'Uklapanje', k: 'fit', o: [['fit', 'Uklopi'], ['fill', 'Popuni']] },
@@ -644,6 +761,7 @@ function tabsFor(list, it) {
       ]],
       ['pos', 'Položaj', posTab(it)],
       ['anim', 'Animacija', animTab()],
+      ['move', 'Kretanje', moveTab(it)],
       ['time', 'Vrijeme', timeTab(it)],
     ];
   }
@@ -655,6 +773,7 @@ function tabsFor(list, it) {
         { t: 'range', l: 'Postepeno pojačavanje', k: 'fadeIn', min: 0, max: 10, step: 0.1, f: sec },
         { t: 'range', l: 'Postepeno utišavanje', k: 'fadeOut', min: 0, max: 10, step: 0.1, f: sec },
         { t: 'chips', l: 'Brzina', k: 'speed', o: [[0.5, '0,5×'], [0.75, '0,75×'], [1, '1×'], [1.25, '1,25×'], [1.5, '1,5×'], [2, '2×']], tl: true },
+        { t: 'chips', l: 'Audio filter (efekt zvuka)', k: 'afx', o: AFX },
         { t: 'btns', b: [['Do kraja videa', o => { const e = S.mainEnd; if (e > o.start) { const m2 = S.media[o.mid]; o.out = Math.min(m2.dur, o.in + (e - o.start) * o.speed); } }], ['Utišaj video ispod', o => { S.proj.main.forEach(c => { if (c._start < o.start + o._len && c._start + c._len > o.start) c.vol = 30; }); toast('Zvuk videa smanjen na 30%'); }]] },
       ]],
       ['time', 'Vrijeme', timeTab(it)],
@@ -672,6 +791,48 @@ function tabsFor(list, it) {
       ]],
       ['pos', 'Položaj', posTab(it, true)],
       ['anim', 'Animacija', animTab()],
+      ['move', 'Kretanje', moveTab(it)],
+      ['time', 'Vrijeme', timeTab(it)],
+    ];
+  }
+  if (it.kind === 'fx') {
+    return [
+      ['fx', 'Efekt', [
+        { t: 'chips', l: 'Vrsta', k: 'type', o: PFX },
+        { t: 'range', l: 'Količina', k: 'amount', min: 5, max: 300 },
+        { t: 'range', l: 'Veličina', k: 'size', min: 20, max: 400, f: pct },
+        { t: 'range', l: 'Brzina', k: 'speed', min: 10, max: 400, f: pct },
+        { t: 'color', l: 'Boja', k: 'color' },
+        { t: 'range', l: 'Prozirnost', k: 'op', min: 0, max: 100, f: pct },
+        { t: 'btns', b: [['Preko cijelog videa', o => { o.start = 0; o.dur = Math.max(1, S.total); }]] },
+      ]],
+      ['anim', 'Pojava', animTab()],
+      ['time', 'Vrijeme', timeTab(it)],
+    ];
+  }
+  if (it.kind === 'frame') {
+    return [
+      ['frame', 'Okvir', [
+        { t: 'chips', l: 'Stil', k: 'style', o: FRAMES },
+        { t: 'range', l: 'Debljina', k: 'th', min: 1, max: 40, step: 0.5 },
+        { t: 'color', l: 'Boja', k: 'color' },
+        { t: 'range', l: 'Prozirnost', k: 'op', min: 0, max: 100, f: pct },
+        { t: 'btns', b: [['Preko cijelog videa', o => { o.start = 0; o.dur = Math.max(1, S.total); }]] },
+      ]],
+      ['anim', 'Pojava', animTab()],
+      ['time', 'Vrijeme', timeTab(it)],
+    ];
+  }
+  if (it.kind === 'draw') {
+    return [
+      ['draw', 'Crtež', [
+        { t: 'btns', b: [['Uredi crtež', o => setTimeout(() => openDrawEditor(o), 0)]] },
+        { t: 'chk', l: 'Postepeno iscrtavanje', k: 'reveal' },
+        { t: 'range', l: 'Trajanje iscrtavanja', k: 'rv', min: 0.3, max: 15, step: 0.1, f: sec },
+        { t: 'chk', l: 'Svijetleće linije', k: 'glow' },
+        { t: 'range', l: 'Prozirnost', k: 'op', min: 0, max: 100, f: pct },
+      ]],
+      ['anim', 'Pojava', animTab()],
       ['time', 'Vrijeme', timeTab(it)],
     ];
   }
@@ -705,7 +866,8 @@ function tabsFor(list, it) {
   ['filt', 'Filteri', filterTab()],
   ['adj', 'Boje', colorTabs(false)],
   ['anim', 'Animacija', animTab()]];
-  if (isVid) T.push(['vol', 'Zvuk', [{ t: 'range', l: 'Jačina', k: 'vol', min: 0, max: 200, f: pct }, { t: 'chk', l: 'Bez zvuka', k: 'mute', tl: true }, { t: 'chips', l: 'Brzina', k: 'speed', o: SPEEDS, tl: true }]]);
+  if (isVid) T.push(['vol', 'Zvuk', [{ t: 'range', l: 'Jačina', k: 'vol', min: 0, max: 200, f: pct }, { t: 'chk', l: 'Bez zvuka', k: 'mute', tl: true }, { t: 'chips', l: 'Brzina', k: 'speed', o: SPEEDS, tl: true }, { t: 'chips', l: 'Audio filter', k: 'afx', o: AFX }]]);
+  T.splice(T.length - 1, 0, ['move', 'Kretanje', moveTab(it)]);
   T.push(['time', 'Vrijeme', timeTab(it)]);
   return T;
 }

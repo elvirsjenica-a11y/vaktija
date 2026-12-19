@@ -67,6 +67,8 @@ nav button.on{color:var(--ac)}
 #selbar{background:#22252d;border-top:1px solid #000}
 #selbar button{background:#2e323c}
 #selbar button.del{color:#ff8b82}
+.strip button.allb{background:var(--ac);color:#fff;font-weight:600}
+.strip{-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.35));mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.35))}
 @media (orientation:landscape) and (min-width:700px){
  #pgEdit{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto}
  #stage{grid-row:1/5;height:auto}
@@ -118,6 +120,9 @@ nav button.on{color:var(--ac)}
 .it.bl{background-color:#4a4a58}
 .it.tx{background-color:#5a4bb5}
 .it.au{background-color:#1d6f68}
+.it.pf{background:linear-gradient(90deg,#7a2c6b,#b5487a)}
+.it.fr{background-color:#6b5a1e}
+.it.dr{background-color:#2c6b3f}
 .it.sel{border-color:#fff;touch-action:none;z-index:3}
 .hd{position:absolute;top:0;bottom:0;width:22px;background:#fff;z-index:4;touch-action:none;display:flex;align-items:center;justify-content:center;color:#111;font-weight:700}
 .hd.l{left:0;border-radius:5px 0 0 5px}.hd.r{right:0;border-radius:0 5px 5px 0}
@@ -139,7 +144,7 @@ nav button.on{color:var(--ac)}
 #sheet.open{transform:none}
 #sheet header{display:flex;align-items:center;gap:6px;padding:8px 10px 0}
 #sheet header b{flex:1;font-size:16px}
-#stabs{display:flex;gap:4px;overflow-x:auto;padding:6px 10px;scrollbar-width:none;border-bottom:1px solid var(--ln)}
+#stabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid var(--ln)}
 #stabs::-webkit-scrollbar{display:none}
 #stabs button{flex:none;background:none;color:var(--mut);padding:6px 10px;min-height:34px}
 #stabs button.on{background:var(--p3);color:var(--ink)}
@@ -216,7 +221,7 @@ nav button.on{color:var(--ac)}
 <section class="page scrollpage hide" id="pgAbout">
   <div class="card">
     <h2>Video Studio</h2>
-    <div>Verzija 1.0</div>
+    <div>Verzija 1.1</div>
     <div style="margin-top:8px">Razvio: <b>Elvir Fijuljanin</b></div>
     <div class="mut">elvirfijuljanin@hotmail.com</div>
   </div>
@@ -243,10 +248,12 @@ nav button.on{color:var(--ac)}
 <input type="file" id="fConv" accept="audio/*,video/*" multiple class="hide">
 <input type="file" id="fVid" accept="video/*" class="hide">
 <input type="file" id="fRepl" accept="video/*,image/*" class="hide">
+<input type="file" id="fSplit" accept="video/*,image/*" multiple class="hide">
 <script src="lame.min.js"></script>
 <script src="flac.js"></script>
 <script src="core.js"></script>
 <script src="render.js"></script>
+<script src="fx.js"></script>
 <script src="timeline.js"></script>
 <script src="panel.js"></script>
 <script src="convert.js"></script>

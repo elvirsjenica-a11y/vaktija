@@ -32,13 +32,16 @@ function itemLabel(list, it) {
   if (it.kind === 'color') return 'Boja';
   if (it.kind === 'shape') return 'Oblik';
   if (it.kind === 'blur') return it.mode === 'pixel' ? 'Pikselizacija' : 'Zamućenje';
+  if (it.kind === 'fx') { const f = PFX.find(q => q[0] === it.type); return 'Efekt: ' + (f ? f[1] : ''); }
+  if (it.kind === 'frame') { const f = FRAMES.find(q => q[0] === it.style); return 'Okvir: ' + (f ? f[1] : ''); }
+  if (it.kind === 'draw') return 'Crtež';
   const m = S.media[it.mid];
   return m ? m.name : 'nedostaje';
 }
 function itemClass(list, it) {
   if (list === 'text') return 'tx';
   if (list === 'audio') return 'au';
-  if (list === 'over') return it.kind === 'shape' ? 'sh' : it.kind === 'blur' ? 'bl' : 'ov';
+  if (list === 'over') return { shape: 'sh', blur: 'bl', fx: 'pf', frame: 'fr', draw: 'dr' }[it.kind] || 'ov';
   if (it.kind === 'color') return 'col';
   const m = S.media[it.mid];
   return m && m.type === 'image' ? 'im' : 'v';
@@ -83,7 +86,8 @@ function renderTimeline() {
       if (it.kind === 'color') bg = `background:${it.grad ? `linear-gradient(90deg,${it.color},${it.color2})` : it.color};`;
       html += `<div class="it ${itemClass(list, it)}${sel ? ' sel' : ''}" data-l="${list}" data-id="${it.id}" style="left:${left}px;width:${w}px;top:${3 + (it._lane || 0) * ROWH}px;height:${ROWH - 6}px;${bg}">`;
       if (list === 'audio' && m && m.peaks) html += `<canvas data-w="${it.id}"></canvas>`;
-      html += `<span>${esc(itemLabel(list, it))}${it.speed && it.speed !== 1 ? ' · ' + it.speed + '×' : ''}${it.mute ? ' · bez zvuka' : ''}</span>`;
+      const tags = (it.mid && it.speed && it.speed !== 1 ? ' · ' + it.speed + '×' : '') + (it.mute ? ' · bez zvuka' : '') + (it.fx && it.fx !== 'none' ? ' · efekt' : '') + (it.kf && it.kf.length ? ' · kretanje' : '') + (it.afx && it.afx !== 'none' ? ' · filter zvuka' : '');
+      html += `<span>${esc(itemLabel(list, it))}${tags}</span>`;
       if (sel) html += `<div class="hd l" data-h="l">‹</div><div class="hd r" data-h="r">›</div>`;
       html += `</div>`;
       if (list === 'main' && i < items.length - 1) {
@@ -229,18 +233,20 @@ lanes.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null
     if (!S.sel || S.sel.id !== hit.id) select(hit.list, hit.id);
     const it = S.proj[hit.list].find(o => o.id === hit.id);
     if (!it) return;
-    drag = { it, x0: e.clientX, y0: e.clientY, ix: it.x, iy: it.y, r, moved: false };
+    const ef = effOf(it, S.T);
+    drag = { it, x0: e.clientX, y0: e.clientY, ix: ef.x, iy: ef.y, r, moved: false };
     cv.setPointerCapture(e.pointerId);
   });
   cv.addEventListener('pointermove', e => {
     if (!drag) return;
     const dx = (e.clientX - drag.x0) / drag.r.width * 100, dy = (e.clientY - drag.y0) / drag.r.height * 100;
     if (Math.abs(dx) + Math.abs(dy) > 0.5) drag.moved = true;
-    drag.it.x = Math.round((drag.ix + dx) * 10) / 10;
-    drag.it.y = Math.round((drag.iy + dy) * 10) / 10;
+    let nx = Math.round((drag.ix + dx) * 10) / 10, ny = Math.round((drag.iy + dy) * 10) / 10;
     // privlačenje na sredinu
-    if (Math.abs(drag.it.x - 50) < 1.5) drag.it.x = 50;
-    if (Math.abs(drag.it.y - 50) < 1.5) drag.it.y = 50;
+    if (Math.abs(nx - 50) < 1.5) nx = 50;
+    if (Math.abs(ny - 50) < 1.5) ny = 50;
+    if (drag.it.kf && drag.it.kf.length) kfSet(drag.it, S.T - drag.it.start, { x: nx, y: ny });
+    else { drag.it.x = nx; drag.it.y = ny; }
     reqDraw();
   });
   const end = () => { if (drag && drag.moved) { changed(false); refreshSheet(); } drag = null; };

@@ -102,6 +102,7 @@ function aboutInit() {
   <b style="color:var(--ink)">Zvuk:</b> muzika, snimanje glasa preko videa, jačina do 200%, postepeno pojačavanje/utišavanje, izdvajanje zvuka iz videa.<br>
   <b style="color:var(--ink)">Izvoz:</b> MP4 ili WebM, 360p do 2K, 24 do 60 sličica, slika kadra u PNG.<br>
   <b style="color:var(--ink)">Konvertor:</b> MP3, WAV, FLAC, M4A, AAC, OGG, WEBM, 3GP, AMR, uz rezanje, jačinu, normalizaciju i više datoteka odjednom.<br>
+  <b style="color:var(--ink)">Corel alati:</b> 30 video efekata (stari film, VHS, glitch, skica, kaleidoskop, sjaj, tilt-shift…), 20 efekata čestica (snijeg, kiša, konfete, vatromet, srca, iskrice, svitci…), 14 okvira (filmska traka, polaroid, arabeska, zlatni…), crtanje po videu sa animacijom iscrtavanja, putanje kretanja i ključni kadrovi, stalne animacije (puls, lebdenje, njihanje, talas slova…), tekst slovo po slovo, 18 dodatnih prelaza, uzorci pozadine, audio filteri (eho, dvorana, telefon, robot, 8D…), brzi projekat s temama i podijeljeni ekran.<br>
   <b style="color:var(--ink)">Formati projekta:</b> 16:9, 9:16 (TikTok, Reels), 1:1, 4:5, 4:3, 21:9.
   </div>
   <h3>Gdje su datoteke</h3><div class="mut">Videi: Movies/VideoStudio · Zvuk: Music/VideoStudio · Slike: Pictures/VideoStudio</div>`;
@@ -116,6 +117,8 @@ window.onBack = () => {
 };
 window.onAppPause = () => { if (!S.exporting) pause(); saveProject(); };
 
+window.addEventListener('error', e => { toast('Greška: ' + (e.message || 'nepoznata') + ' (' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ')', 6000); });
+window.addEventListener('unhandledrejection', e => { const r = e.reason; toast('Greška: ' + (r && r.message ? r.message : String(r)), 6000); });
 async function boot() {
   $('#nav').innerHTML = PAGES.map(([k, l, i]) => `<button data-p="${k}">${ic(i)}${l}</button>`).join('');
   $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) showPage(b.dataset.p); };
@@ -154,6 +157,7 @@ async function boot() {
     }
     changed();
   };
+  $('#fSplit').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; await splitFiles(fs); };
   $('#fRepl').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     const it = findSel(); if (!it) return;

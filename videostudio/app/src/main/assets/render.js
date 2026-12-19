@@ -1,7 +1,7 @@
 /* Crtanje kadra, reprodukcija, zvuk i izvoz. */
 'use strict';
 const cv = $('#cv');
-const ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d');
 const EL = {};        // id stavke -> {el, mid, gain}
 let AC = null, master = null, outGain = null, recDest = null;
 let hits = [];        // za dodir na pregledu
@@ -27,6 +27,7 @@ function hook(e) {
     const src = AC.createMediaElementSource(e.el);
     e.gain = AC.createGain();
     src.connect(e.gain); e.gain.connect(master);
+    e.afx = 'none';
   } catch (er) { }
 }
 function elFor(it) {
@@ -78,6 +79,7 @@ function syncMedia(T, playing) {
     const el = elFor(it);
     if (!el) continue;
     live.add(it.id);
+    if (AC && EL[it.id]) setAfx(EL[it.id], it.afx);
     const sp = it.speed || 1;
     const active = T >= st && T < st + len;
     if (!active) {
@@ -179,24 +181,42 @@ function srcOf(it) {
   if (!el || el.readyState < 2) return null;
   return [el, el.videoWidth || m.w, el.videoHeight || m.h];
 }
+function outerTf(o, W, H) {
+  ctx.globalAlpha = (o.alpha == null ? 1 : o.alpha);
+  if (o.dx || o.dy || o.scale || o.rot || o.sx != null || o.sy != null) {
+    ctx.translate(W / 2 + (o.dx || 0), H / 2 + (o.dy || 0));
+    if (o.rot) ctx.rotate(o.rot);
+    if (o.scale) ctx.scale(o.scale, o.scale);
+    if (o.sx != null || o.sy != null) ctx.scale(o.sx == null ? 1 : o.sx, o.sy == null ? 1 : o.sy);
+    ctx.translate(-W / 2, -H / 2);
+  }
+  if (o.clip) { ctx.beginPath(); o.clip(ctx); ctx.clip(); }
+}
 function drawMain(c, T, o) {
+  o = o || {};
+  if (!c.fx || c.fx === 'none') return drawMainBase(c, T, o);
+  const W = cv.width, H = cv.height, main = ctx;
+  sizeTo(fxC, W, H);
+  ctx = fxX; resetX(fxX);
+  try { drawMainBase(c, T, {}); clipFx(fxX, c, T - c._start); }
+  finally { ctx = main; }
+  ctx.save();
+  outerTf(o, W, H);
+  ctx.drawImage(fxC, 0, 0);
+  ctx.restore();
+}
+function drawMainBase(c, T, o) {
   const W = cv.width, H = cv.height;
   o = o || {};
   const lp = clamp((T - c._start) / c._len, 0, 1);
   ctx.save();
-  ctx.globalAlpha = (o.alpha == null ? 1 : o.alpha);
-  if (o.dx || o.dy || o.scale || o.rot) {
-    ctx.translate(W / 2 + (o.dx || 0), H / 2 + (o.dy || 0));
-    if (o.rot) ctx.rotate(o.rot);
-    if (o.scale) ctx.scale(o.scale, o.scale);
-    ctx.translate(-W / 2, -H / 2);
-  }
-  if (o.clip) { ctx.beginPath(); o.clip(ctx); ctx.clip(); }
+  outerTf(o, W, H);
   const f = c.filt;
   if (c.kind === 'color') {
     if (c.grad) { const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, c.color); g.addColorStop(1, c.color2); ctx.fillStyle = g; }
     else ctx.fillStyle = c.color;
     ctx.fillRect(0, 0, W, H);
+    if (c.pat && c.pat !== 'none') drawPattern(c, W, H, T - c._start);
     postFx(f, 0, 0, W, H);
     ctx.restore();
     return;
@@ -295,16 +315,16 @@ function drawTrans(a, b, p, T) {
       }
       break;
     }
-    default: drawMain(p < .5 ? a : b, T);
+    default: if (!transExtra(a, b, p, T, a.tr.type)) drawMain(p < .5 ? a : b, T);
   }
 }
 
 /* ---------- animacije ulaza/izlaza ---------- */
-const ANIM_IN = [['none', 'Bez'], ['fade', 'Pojava'], ['slideU', 'Odozdo'], ['slideD', 'Odozgo'], ['slideL', 'S desna'], ['slideR', 'S lijeva'], ['zoom', 'Zum'], ['pop', 'Iskok'], ['spin', 'Okret'], ['blur', 'Izoštri'], ['type', 'Kucanje (tekst)'], ['bounce', 'Odskok']];
+const ANIM_IN = [['none', 'Bez'], ['fade', 'Pojava'], ['letters', 'Slovo po slovo (tekst)'], ['words', 'Riječ po riječ (tekst)'], ['slideU', 'Odozdo'], ['slideD', 'Odozgo'], ['slideL', 'S desna'], ['slideR', 'S lijeva'], ['zoom', 'Zum'], ['pop', 'Iskok'], ['spin', 'Okret'], ['blur', 'Izoštri'], ['type', 'Kucanje (tekst)'], ['bounce', 'Odskok']];
 const ANIM_OUT = [['none', 'Bez'], ['fade', 'Nestajanje'], ['slideU', 'Gore'], ['slideD', 'Dolje'], ['slideL', 'Lijevo'], ['slideR', 'Desno'], ['zoom', 'Zum'], ['spin', 'Okret'], ['blur', 'Zamuti']];
 function animState(it, T) {
   const t = T - it.start, len = it._len, d = it.ad || 0.6;
-  const st = { a: 1, dx: 0, dy: 0, s: 1, r: 0, blur: 0, chars: 1 };
+  const st = { a: 1, dx: 0, dy: 0, s: 1, r: 0, blur: 0, chars: 1, hue: 0, glow: 0, lt: t };
   const W = cv.width, H = cv.height;
   const apply = (type, k, out) => { // k: 0 skriveno -> 1 normalno
     const e = ease(clamp(k, 0, 1));
@@ -324,6 +344,7 @@ function animState(it, T) {
   };
   if (it.ain && it.ain !== 'none') apply(it.ain, it.ain === 'type' ? t / Math.max(d, len * 0.5) : t / d, false);
   if (it.aout && it.aout !== 'none') apply(it.aout, (len - t) / d, true);
+  if (it.loop && it.loop !== 'none') loopApply(it, T, st);
   return st;
 }
 
@@ -377,15 +398,19 @@ function hexA(hex, a) {
 }
 function drawOver(o, T) {
   const W = cv.width, H = cv.height;
+  if (o.kind === 'fx') { drawParticles(o, T); return; }
+  if (o.kind === 'frame') { drawFrame(o, T); return; }
+  if (o.kind === 'draw') { drawStrokes(o, T); return; }
   const st = animState(o, T);
-  const cx = o.x / 100 * W + st.dx, cy = o.y / 100 * H + st.dy;
-  let w = o.w / 100 * W, h;
+  const ef = effOf(o, T);
+  const cx = ef.x / 100 * W + st.dx, cy = ef.y / 100 * H + st.dy;
+  let w = o.w / 100 * W * ef.sc, h;
   let src = null;
   if (o.kind === 'media') {
     src = srcOf(o);
     const m = S.media[o.mid];
-    h = w * ((m && m.h) || 9) / ((m && m.w) || 16);
-  } else h = o.h / 100 * H;
+    h = o.box ? o.h / 100 * H * ef.sc : w * ((m && m.h) || 9) / ((m && m.w) || 16);
+  } else h = o.h / 100 * H * ef.sc;
   if (o.kind === 'blur') {
     const x0 = Math.round(cx - w / 2), y0 = Math.round(cy - h / 2), ww = Math.max(2, Math.round(w)), hh = Math.max(2, Math.round(h));
     tmp2.width = ww; tmp2.height = hh;
@@ -411,12 +436,14 @@ function drawOver(o, T) {
     return;
   }
   ctx.save();
-  ctx.globalAlpha = (o.op / 100) * st.a;
+  ctx.globalAlpha = (ef.op / 100) * st.a;
   if (o.blend && o.blend !== 'normal') ctx.globalCompositeOperation = o.blend;
+  if (o.diag) { ctx.beginPath(); if (o.diag === 'tl') { ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(0, H); } else { ctx.moveTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(0, H); } ctx.closePath(); ctx.clip(); }
   ctx.translate(cx, cy);
-  ctx.rotate(o.rot * Math.PI / 180 + st.r);
+  ctx.rotate(ef.rot * Math.PI / 180 + st.r);
   ctx.scale(st.s * (o.flipH ? -1 : 1), st.s);
-  if (st.blur) ctx.filter = `blur(${st.blur}px)`;
+  if (st.blur || st.hue) ctx.filter = (st.blur ? `blur(${st.blur}px) ` : '') + (st.hue ? `hue-rotate(${st.hue}deg)` : '');
+  if (st.glow) { ctx.shadowColor = o.fill || '#fff'; ctx.shadowBlur = W / 40 * st.glow; }
   if (o.shadow) { ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = W / 60; ctx.shadowOffsetY = W / 200; }
   if (o.kind === 'shape') {
     shapePath(ctx, o.shape, w, h);
@@ -434,9 +461,12 @@ function drawOver(o, T) {
       ctx.clip();
     }
     const fs = cssFilter(o.filt, W);
-    if (fs !== 'none') ctx.filter = (st.blur ? `blur(${st.blur}px) ` : '') + fs;
+    if (fs !== 'none') ctx.filter = (st.blur ? `blur(${st.blur}px) ` : '') + (st.hue ? `hue-rotate(${st.hue}deg) ` : '') + fs;
     ctx.shadowColor = 'transparent';
-    ctx.drawImage(draw, -w / 2, -h / 2, w, h);
+    if (o.box && !(o.chroma && o.chroma.on)) {
+      const r = Math.max(w / iw, h / ih), sw = w / r, sh = h / r;
+      ctx.drawImage(draw, (iw - sw) / 2, (ih - sh) / 2, sw, sh, -w / 2, -h / 2, w, h);
+    } else ctx.drawImage(draw, -w / 2, -h / 2, w, h);
     if (o.bw > 0) {
       ctx.filter = 'none';
       ctx.lineWidth = o.bw * W / 1000; ctx.strokeStyle = o.bc;
@@ -447,31 +477,33 @@ function drawOver(o, T) {
     }
   }
   ctx.restore();
-  hits.push({ id: o.id, list: 'over', cx: o.x / 100 * W, cy: o.y / 100 * H, w, h });
+  hits.push({ id: o.id, list: 'over', cx: ef.x / 100 * W, cy: ef.y / 100 * H, w, h });
 }
 
 /* ---------- tekst ---------- */
 function drawText(t, T) {
   const W = cv.width, H = cv.height;
   const st = animState(t, T);
-  const fs = t.size / 100 * H;
+  const ef = effOf(t, T);
+  const fs = t.size / 100 * H * ef.sc;
   ctx.save();
   ctx.font = `${t.italic ? 'italic ' : ''}${t.bold ? '700 ' : '400 '}${fs}px ${t.font}`;
   if ('letterSpacing' in ctx) ctx.letterSpacing = (t.ls || 0) * fs / 100 + 'px';
+  const full = (t.text || '').split('\n');
+  const perChar = t.ain === 'letters' || t.ain === 'words' || t.loop === 'wave';
   let txt = t.text || '';
   if (st.chars < 1) txt = txt.slice(0, Math.floor(txt.length * st.chars));
   const lines = txt.split('\n');
-  const full = (t.text || '').split('\n');
   const lh = fs * (t.lh || 1.2);
   const widths = full.map(l => ctx.measureText(l).width);
   const mw = Math.max(1, ...widths), th = lh * full.length;
   const pad = fs * (t.pad == null ? 0.35 : t.pad / 100);
-  const cx = t.x / 100 * W + st.dx, cy = t.y / 100 * H + st.dy;
-  ctx.globalAlpha = (t.op / 100) * st.a;
+  const cx = ef.x / 100 * W + st.dx, cy = ef.y / 100 * H + st.dy;
+  ctx.globalAlpha = (ef.op / 100) * st.a;
   ctx.translate(cx, cy);
-  ctx.rotate(t.rot * Math.PI / 180 + st.r);
+  ctx.rotate(ef.rot * Math.PI / 180 + st.r);
   ctx.scale(st.s, st.s);
-  if (st.blur) ctx.filter = `blur(${st.blur}px)`;
+  if (st.blur || st.hue) ctx.filter = (st.blur ? `blur(${st.blur}px) ` : '') + (st.hue ? `hue-rotate(${st.hue}deg)` : '');
   if (t.bg) {
     ctx.fillStyle = hexA(t.bgColor, t.bgA / 100);
     ctx.beginPath();
@@ -479,15 +511,14 @@ function drawText(t, T) {
     if (ctx.roundRect) ctx.roundRect(bx, by, bw2, bh2, (t.bgR || 0) / 100 * Math.min(bw2, bh2) / 2); else ctx.rect(bx, by, bw2, bh2);
     ctx.fill();
   }
-  ctx.textAlign = t.align || 'center';
   ctx.textBaseline = 'middle';
-  const ax = t.align === 'left' ? -mw / 2 : t.align === 'right' ? mw / 2 : 0;
-  lines.forEach((l, i) => {
-    const y = -th / 2 + lh * (i + 0.5);
-    if (t.shadow) { ctx.shadowColor = t.shColor || '#000'; ctx.shadowBlur = fs * (t.shBlur || 20) / 100; ctx.shadowOffsetY = fs * 0.06; }
+  const glowK = st.glow ? 1 + st.glow * 2 : 1;
+  const paint = (l, x, y) => {
+    if (t.shadow) { ctx.shadowColor = t.shColor || '#000'; ctx.shadowBlur = fs * (t.shBlur || 20) / 100 * glowK; ctx.shadowOffsetY = fs * 0.06; }
+    else ctx.shadowColor = 'transparent';
     if (t.sw > 0) {
       ctx.lineWidth = fs * t.sw / 100; ctx.strokeStyle = t.stroke; ctx.lineJoin = 'round';
-      ctx.strokeText(l, ax, y);
+      ctx.strokeText(l, x, y);
       ctx.shadowColor = 'transparent';
     }
     if (t.grad) {
@@ -495,10 +526,46 @@ function drawText(t, T) {
       g.addColorStop(0, t.color); g.addColorStop(1, t.color2 || '#ffd166');
       ctx.fillStyle = g;
     } else ctx.fillStyle = t.color;
-    ctx.fillText(l, ax, y);
-  });
+    ctx.fillText(l, x, y);
+  };
+  if (!perChar) {
+    ctx.textAlign = t.align || 'center';
+    const ax = t.align === 'left' ? -mw / 2 : t.align === 'right' ? mw / 2 : 0;
+    lines.forEach((l, i) => paint(l, ax, -th / 2 + lh * (i + 0.5)));
+  } else {
+    ctx.textAlign = 'left';
+    const total = (t.text || '').replace(/\n/g, '').length || 1;
+    const words = (t.text || '').split(/\s+/).length || 1;
+    const rev = Math.max(0.5, t.ad || 0.6) * 1.6;
+    const baseA = ctx.globalAlpha;
+    let g = 0, wi = 0;
+    full.forEach((l, i) => {
+      const lw = widths[i];
+      let x0 = t.align === 'left' ? -mw / 2 : t.align === 'right' ? mw / 2 - lw : -lw / 2;
+      const y = -th / 2 + lh * (i + 0.5);
+      for (let j = 0; j < l.length; j++, g++) {
+        const ch = l[j];
+        if (ch === ' ') wi++;
+        const cx2 = x0 + ctx.measureText(l.slice(0, j)).width;
+        let a = 1, dy = 0, sc = 1;
+        if (t.ain === 'letters') { const k = clamp((st.lt - g * rev / total) / 0.35, 0, 1); a = k; dy = (1 - ease(k)) * fs * 0.6; sc = 0.6 + 0.4 * ease(k); }
+        if (t.ain === 'words') { const k = clamp((st.lt - wi * rev / words) / 0.3, 0, 1); a = k; dy = (1 - ease(k)) * fs * 0.4; }
+        if (t.loop === 'wave') dy += Math.sin(st.lt * 5 * (t.lsp || 1) + g * 0.55) * fs * 0.15;
+        if (a <= 0) continue;
+        ctx.save();
+        ctx.globalAlpha = baseA * a;
+        const cw = ctx.measureText(ch).width;
+        ctx.translate(cx2 + cw / 2, y + dy);
+        ctx.scale(sc, sc);
+        paint(ch, -cw / 2, 0);
+        ctx.restore();
+      }
+      g += 0;
+      wi++;
+    });
+  }
   ctx.restore();
-  hits.push({ id: t.id, list: 'text', cx: t.x / 100 * W, cy: t.y / 100 * H, w: mw + pad * 2, h: th + pad });
+  hits.push({ id: t.id, list: 'text', cx: ef.x / 100 * W, cy: ef.y / 100 * H, w: mw + pad * 2, h: th + pad });
 }
 
 /* ---------- cijeli kadar ---------- */
