@@ -12,19 +12,20 @@
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; background:linear-gradient(135deg,var(--bg1),var(--bg2)); color:#fff;
     font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; overflow:hidden; }
-  .screen { position:absolute; inset:0; padding:22px 34px; display:none; flex-direction:column; }
+  .screen { position:absolute; top:0; left:0; right:0; bottom:0; padding:22px 34px; display:none; flex-direction:column; }
   .screen.on { display:flex; }
   h1 { margin:0; font-size:34px; }
   .head { display:flex; align-items:center; justify-content:space-between; }
   .mail { color:var(--dim); font-size:15px; }
-  .row { display:flex; flex-wrap:nowrap; overflow:hidden; gap:10px; padding:8px 4px; }
+  .row { display:flex; flex-wrap:nowrap; overflow:hidden; padding:8px 4px; }
+  .row > * { margin-right:10px; flex-shrink:0; }
   .btn { background:var(--card); color:#fff; border:0; border-radius:12px; padding:12px 20px; font-size:20px;
     font-weight:700; white-space:nowrap; cursor:pointer; outline:none; transition:transform .12s; }
   .btn.purple { background:#6a3fb5; } .btn.green { background:#2e7d32; } .btn.redb { background:#b71c1c; }
   .btn.sel { background:#3a5bb5; }
   .btn:focus, .tile:focus, .li:focus, input:focus, select:focus { background:var(--acc) !important; color:#000 !important; transform:scale(1.07); }
   #status { color:var(--dim); font-size:17px; padding:2px 8px 6px; min-height:24px; }
-  #grid { flex:1; overflow:hidden; display:grid; grid-template-columns:repeat(6,1fr); gap:14px; padding:8px; align-content:start; }
+  #grid { flex:1; overflow:hidden; display:grid; grid-template-columns:repeat(6,1fr); grid-gap:14px; gap:14px; padding:8px; align-content:start; }
   .tile { background:var(--card); border-radius:14px; height:150px; padding:10px; display:flex; flex-direction:column;
     align-items:center; justify-content:center; text-align:center; outline:none; transition:transform .12s; cursor:pointer; }
   .tile img { max-width:90%; height:66px; object-fit:contain; }
@@ -35,7 +36,8 @@
   .hint { color:var(--dim); font-size:14px; }
   /* početna */
   .clock { font-size:26px; }
-  .tiles { flex:1; display:flex; gap:34px; padding:30px 14px 22px; }
+  .tiles { flex:1; display:flex; padding:30px 0 22px; }
+  .tiles .big { margin:0 17px; }
   .big { flex:1; border-radius:30px; display:flex; flex-direction:column; align-items:center; justify-content:center;
     outline:none; cursor:pointer; transition:transform .15s, box-shadow .15s; box-shadow:0 8px 24px rgba(0,0,0,.35); border:5px solid transparent; }
   .big .ic { font-size:84px; line-height:1.1; }
@@ -47,9 +49,9 @@
   .g3 { background:linear-gradient(135deg,#ffa726,#d84315); }
   .foot { display:flex; justify-content:space-between; color:var(--dim); font-size:15px; padding:4px 8px; }
   /* filmovi i serije */
-  .vbody { flex:1; display:flex; gap:14px; padding-top:8px; overflow:hidden; }
-  .vcats { flex:1; background:rgba(0,0,0,.27); border-radius:14px; padding:8px; overflow:hidden; display:flex; flex-direction:column; gap:3px; }
-  .vgrid { flex:3.4; overflow:hidden; display:grid; grid-template-columns:repeat(5,1fr); gap:14px; align-content:start; padding:4px; }
+  .vbody { flex:1; display:flex; padding-top:8px; overflow:hidden; }
+  .vcats { flex:1; background:rgba(0,0,0,.27); border-radius:14px; padding:8px; overflow:hidden; display:flex; flex-direction:column; margin-right:14px; }
+  .vgrid { flex:3.4; overflow:hidden; display:grid; grid-template-columns:repeat(5,1fr); grid-gap:14px; gap:14px; align-content:start; padding:4px; }
   .poster { background:var(--card); border-radius:12px; overflow:hidden; outline:none; cursor:pointer; transition:transform .12s; height:262px; display:flex; flex-direction:column; }
   .poster .im { height:190px; background:#101a3a center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:44px; color:rgba(255,255,255,.35); }
   .poster .pn { font-size:15px; padding:6px 8px 0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
@@ -58,7 +60,7 @@
   .poster:focus .pr { color:#000; }
   #search { font-size:20px; padding:10px 14px; border-radius:10px; border:0; background:#24346a; color:#fff; width:260px; outline:none; }
   /* plejer */
-  #player { position:absolute; inset:0; background:#000; display:none; }
+  #player { position:absolute; top:0; left:0; right:0; bottom:0; background:#000; display:none; }
   #player.on { display:block; }
   video { width:100%; height:100%; background:#000; object-fit:contain; }
   #info { position:absolute; top:26px; left:34px; background:rgba(11,20,48,.85); padding:14px 22px; border-radius:14px;
@@ -66,13 +68,15 @@
   #msg { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.8); padding:20px 28px;
     border-radius:14px; font-size:22px; text-align:center; white-space:pre-line; display:none; max-width:70%; }
   #pmenu { position:absolute; bottom:34px; left:50%; transform:translateX(-50%); background:rgba(11,20,48,.92);
-    border-radius:18px; padding:10px 14px; display:none; gap:10px; }
+    border-radius:18px; padding:10px 14px; display:none; }
+  #pmenu .btn, #vmenu .btn { margin:0 5px; }
   /* liste */
-  .cols { flex:1; display:flex; gap:14px; padding-top:10px; overflow:hidden; }
-  .col { background:rgba(0,0,0,.33); border-radius:14px; padding:10px; display:flex; flex-direction:column; overflow:hidden; }
+  .cols { flex:1; display:flex; padding-top:10px; overflow:hidden; }
+  .col { margin-right:14px; background:rgba(0,0,0,.33); border-radius:14px; padding:10px; display:flex; flex-direction:column; overflow:hidden; }
   .col h3 { margin:0 0 8px 8px; color:var(--acc); font-weight:600; }
-  .list { flex:1; overflow:hidden; display:flex; flex-direction:column; gap:4px; }
-  .times { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; align-content:start; }
+  .list { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+  .list .li { margin-bottom:4px; }
+  .times { display:grid; grid-template-columns:repeat(4,1fr); grid-gap:6px; gap:6px; align-content:start; }
   .li { padding:10px 14px; border-radius:10px; font-size:20px; outline:none; cursor:pointer; }
   .li.chk { background:#3a5bb5; }
   .li.off { color:#5a6890; }
@@ -80,7 +84,10 @@
   .form label { display:block; color:var(--acc); font-size:20px; margin:16px 0 4px; }
   .form input[type=text], .form input[type=password] { width:100%; font-size:21px; padding:12px 14px; border-radius:10px; border:0;
     background:#24346a; color:#fff; outline:none; }
-  .form .chk { display:flex; align-items:center; gap:10px; font-size:19px; margin-top:12px; padding:6px; border-radius:10px; }
+  .form .chk { display:flex; align-items:center; font-size:19px; margin-top:12px; padding:6px; border-radius:10px; }
+  .mode { font-size:24px; padding:16px 26px; margin-right:14px; }
+  .mode.sel { background:#2e7d32; }
+  #setStatus { color:var(--acc); font-size:21px; min-height:30px; margin-top:10px; white-space:pre-line; }
   .note { color:var(--dim); font-size:16px; line-height:1.45; }
 </style>
 </head>
@@ -95,10 +102,10 @@
     <div class="big g3" tabindex="0" id="tMovies"><div class="ic">🎬</div><div class="tt">Filmovi</div><div class="sb" id="sMovies">Filmovi iz vašeg paketa</div></div>
   </div>
   <div class="row">
+    <button class="btn green" id="bSettings">⚙ Postavke liste</button>
     <button class="btn" id="bContinue">▶ Nastavi gledati</button>
     <button class="btn purple" id="bBack">⟲ Unazad 7 dana</button>
     <button class="btn" id="bFav">★ Omiljeni</button>
-    <button class="btn" id="bSettings">⚙ Postavke</button>
     <button class="btn" id="bRefresh">↻ Osvježi</button>
     <button class="btn" id="bHelp">❔ Pomoć</button>
   </div>
@@ -151,29 +158,39 @@
 
 <!-- POSTAVKE -->
 <section id="settings" class="screen">
-  <div class="head"><h1>⚙ Lista kanala</h1><div class="mail">Elvir Fijuljanin · elvirfijuljanin@hotmail.com</div></div>
+  <div class="head"><h1>⚙ Postavke liste</h1><div class="mail">Nazad = početna</div></div>
   <div class="form">
-    <div class="note">Unesite podatke od svog IPTV paketa. Dovoljan je JEDAN način. Podaci ostaju sačuvani samo u ovom pregledniku.</div>
-    <label>1. M3U link</label>
-    <input type="text" id="fM3u" placeholder="https://… (link na .m3u listu)">
-    <label>2. Xtream prijava</label>
-    <input type="text" id="fServer" placeholder="Server, npr. http://server.com:8080">
-    <input type="text" id="fUser" placeholder="Korisničko ime" style="margin-top:8px">
-    <input type="password" id="fPass" placeholder="Lozinka" style="margin-top:8px">
-    <label>3. M3U fajl sa USB-a</label>
-    <input type="file" id="fFile" accept=".m3u,.m3u8,.txt" class="btn">
-    <div class="chk" tabindex="0" id="cAuto"><input type="checkbox" id="fAuto" tabindex="-1"> Pri otvaranju odmah pusti zadnji gledani kanal</div>
-    <div class="chk" tabindex="0" id="cAll"><input type="checkbox" id="fAll" tabindex="-1"> Pokušaj „Unazad 7 dana” na svim Xtream kanalima</div>
-    <div class="row">
-      <button class="btn green" id="bSave">✔ Sačuvaj i učitaj kanale</button>
+    <div class="note">1) Izaberite kako ste dobili listu od svog IPTV paketa. 2) Upišite podatke. 3) Pritisnite „Sačuvaj i učitaj”.</div>
+    <div class="row" style="padding-top:14px">
+      <button class="btn mode" id="modeM3u">📄 M3U link</button>
+      <button class="btn mode" id="modeXt">🔑 Xtream prijava</button>
+    </div>
+    <div id="boxM3u">
+      <label>M3U link (cijela adresa, npr. http://server.com/get.php?username=…&amp;password=…&amp;type=m3u_plus)</label>
+      <input type="text" id="fM3u" placeholder="Upišite ili zalijepite M3U link">
+    </div>
+    <div id="boxXt" style="display:none">
+      <label>Server (sa portom ako ga imate, npr. http://server.com:8080)</label>
+      <input type="text" id="fServer" placeholder="http://server.com:8080">
+      <label>Korisničko ime</label>
+      <input type="text" id="fUser" placeholder="Korisničko ime">
+      <label>Lozinka</label>
+      <input type="text" id="fPass" placeholder="Lozinka">
+    </div>
+    <div class="chk" tabindex="0" id="cAuto"><input type="checkbox" id="fAuto" tabindex="-1"> &nbsp;Pri otvaranju odmah pusti zadnji gledani kanal</div>
+    <div class="chk" tabindex="0" id="cAll"><input type="checkbox" id="fAll" tabindex="-1"> &nbsp;Pokušaj „Unazad 7 dana” na svim Xtream kanalima</div>
+    <div class="row" style="padding-top:14px">
+      <button class="btn green" id="bSave">✔ Sačuvaj i učitaj</button>
+      <button class="btn redb" id="bReset">🗑 Obriši sve podatke</button>
       <button class="btn" id="bCancel">Nazad</button>
     </div>
-    <div id="setStatus" style="color:var(--acc);font-size:20px;min-height:28px"></div>
-    <div class="note">
-      Važno za preglednik na TV-u: ova stranica je na https adresi, pa preglednik može blokirati kanale i liste koji su samo na
-      <b>http://</b> adresi ili čiji server ne dozvoljava pristup iz preglednika. Ako se lista ne učita ili kanali ne rade,
-      koristite Android aplikaciju Balkan TV na TV boxu. Ona to nema, a ima i snimanje.
+    <div id="setStatus"></div>
+    <div class="note" style="margin-top:12px">
+      Napomena: ova stranica je na sigurnoj adresi (https). Ako je vaša lista ili server samo na <b>http://</b> adresi,
+      preglednik na TV-u je može blokirati. Tada pokušajte link sa <b>https://</b> (pitajte svog IPTV prodavca) ili koristite
+      Android aplikaciju Balkan TV na TV boxu. Ona radi sa svim listama.
     </div>
+    <div class="mail" style="margin-top:10px">Elvir Fijuljanin · elvirfijuljanin@hotmail.com</div>
   </div>
 </section>
 
@@ -183,6 +200,7 @@
   <div class="form note" style="font-size:21px">
     <p><b>Kako sačuvati stranicu:</b> u pregledniku na TV-u otvorite meni (tri tačke ili zvjezdica) ➜ <i>Dodaj u oznake / favorite</i>.
       Na webOS-u se može i <i>Prikvačiti na početni ekran</i>, pa se otvara kao aplikacija.</p>
+    <p><b>Postavke liste:</b> dugme ⚙ Postavke liste na početnoj ili <b>crveno dugme</b> na daljinskom.</p>
     <p><b>Daljinski:</b> ▲▼ mijenjaju kanal, OK otvara meni, ◀▶ premotavaju arhivu po 30 s, Nazad zatvara meni ili plejer.</p>
     <p><b>Unazad 7 dana</b> radi samo za kanale za koje vaš IPTV paket ima arhivu (oznaka ⟲ na kanalu).</p>
     <p><b>Snimanje</b> nije moguće u pregledniku. Za snimanje koristite Android aplikaciju Balkan TV.</p>
@@ -203,7 +221,7 @@
     <button class="btn" id="mFit">⛶ Slika</button>
     <button class="btn" id="mList">☰ Kanali</button>
   </div>
-  <div id="vmenu" style="position:absolute;bottom:34px;left:50%;transform:translateX(-50%);background:rgba(11,20,48,.92);border-radius:18px;padding:10px 14px;display:none;gap:10px">
+  <div id="vmenu" style="position:absolute;bottom:34px;left:50%;transform:translateX(-50%);background:rgba(11,20,48,.92);border-radius:18px;padding:10px 14px;display:none">
     <button class="btn" id="vPause">⏸ Pauza</button>
     <button class="btn" id="vBack5">⏪ 5 min</button>
     <button class="btn" id="vFwd5">5 min ⏩</button>
@@ -318,8 +336,12 @@ function categorize(c) {
 }
 
 // ---------------- izvor liste ----------------
-function cfg() { return LS.get('cfg', { m3u: '', server: '', user: '', pass: '', auto: true, all: false }); }
-function hasSource() { var c = cfg(); return !!(c.m3u || (c.server && c.user) || LS.get('fileText', '')); }
+function cfg() {
+  var c = LS.get('cfg', null) || { m3u: '', server: '', user: '', pass: '', auto: true, all: false };
+  if (!c.mode) c.mode = c.server ? 'xt' : 'm3u';
+  return c;
+}
+function hasSource() { var c = cfg(); return c.mode === 'xt' ? !!(c.server && c.user) : !!c.m3u; }
 function srv(c) { var s = c.server.trim(); if (!/^https?:/.test(s)) s = 'http://' + s; return s.replace(/\/+$/, ''); }
 function xtreamUrl(c) {
   return srv(c) + '/get.php?username=' + encodeURIComponent(c.user) + '&password=' + encodeURIComponent(c.pass) + '&type=m3u_plus&output=m3u8';
@@ -351,11 +373,12 @@ function load(cb) {
       cb(true, 'Kanala uživo: ' + all.length + (m3uMovies.length ? ' · filmova: ' + m3uMovies.length : '') + (m3uSeries.length ? ' · epizoda: ' + m3uSeries.length : ''));
     } else cb(false, why);
   };
-  var url = c.server ? xtreamUrl(c) : c.m3u;
-  if (!url) { var ft = LS.get('fileText', ''); if (ft) done(true, ft); else cb(false, 'Nije unesena lista'); return; }
+  var url = c.mode === 'xt' ? (c.server && c.user ? xtreamUrl(c) : '') : c.m3u;
+  if (!url) { cb(false, 'Nije unesena lista'); return; }
+  httpWarn = location.protocol === 'https:' && /^http:/i.test(url);
   fetch(url).then(function (r) { if (!r.ok) throw new Error('Server je vratio grešku ' + r.status); return r.text(); })
     .then(function (t) {
-      if (c.server) {
+      if (c.mode === 'xt') {
         var api = srv(c) + '/player_api.php?username=' + encodeURIComponent(c.user) + '&password=' + encodeURIComponent(c.pass) + '&action=get_live_streams';
         fetch(api).then(function (r) { return r.json(); }).then(function (arr) {
           var m = {}; (arr || []).forEach(function (o) { if (+o.tv_archive === 1) m[o.stream_id] = +o.tv_archive_duration || 7; });
@@ -365,10 +388,13 @@ function load(cb) {
     })
     .catch(function (e) {
       var msg = String(e && e.message || e);
-      if (/fetch|network|Failed|Load/i.test(msg)) msg = 'Preglednik nije mogao pročitati listu (http adresa ili server ne dozvoljava pristup iz preglednika).';
+      if (/fetch|network|Failed|Load/i.test(msg)) msg = httpWarn
+        ? 'Preglednik je blokirao listu jer je na http:// adresi. Pokušajte https:// link ili Android aplikaciju.'
+        : 'Lista se nije mogla pročitati. Provjerite link / server, korisničko ime i lozinku.';
       done(false, null, msg);
     });
 }
+var httpWarn = false;
 function loadCache() {
   try { var t = localStorage.getItem('btv_cache'); if (t) { var l = parse(t); applyArchive(l); split(l); } } catch (e) {}
 }
@@ -435,7 +461,7 @@ setInterval(tickClock, 15000);
 
 // ---------------- filmovi i serije ----------------
 var VOD = { movie: null, series: null }, vodType = 'movie', vodCats = [], vodShown = [], vodPage = 0, VPER = 15, epData = null, epSeasons = [], epList = [], epShow = null;
-function xt() { var c = cfg(); return !!(c.server && c.user); }
+function xt() { var c = cfg(); return c.mode === 'xt' && !!(c.server && c.user); }
 function api(action, extra) { var c = cfg(); return srv(c) + '/player_api.php?username=' + encodeURIComponent(c.user) + '&password=' + encodeURIComponent(c.pass) + '&action=' + action + (extra || ''); }
 function getJson(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('greška ' + r.status); return r.json(); }); }
 function addTo(m, k, it) { (m[k] = m[k] || []).push(it); }
@@ -788,28 +814,44 @@ function cuPickDay(d) {
 }
 
 // ---------------- postavke ----------------
-function openSettings() {
-  var c = cfg();
-  $('fM3u').value = c.m3u; $('fServer').value = c.server; $('fUser').value = c.user; $('fPass').value = c.pass;
-  $('fAuto').checked = c.auto !== false; $('fAll').checked = !!c.all;
-  $('setStatus').textContent = LS.get('fileText', '') ? 'Sačuvan je i M3U fajl sa USB-a.' : '';
-  go('settings');
+var setModeVal = 'm3u';
+function setMode(m) {
+  setModeVal = m;
+  $('modeM3u').classList.toggle('sel', m === 'm3u');
+  $('modeXt').classList.toggle('sel', m === 'xt');
+  $('boxM3u').style.display = m === 'm3u' ? '' : 'none';
+  $('boxXt').style.display = m === 'xt' ? '' : 'none';
 }
-$('fFile').addEventListener('change', function () {
-  var f = this.files && this.files[0]; if (!f) return;
-  var r = new FileReader();
-  r.onload = function () { LS.set('fileText', String(r.result)); $('fM3u').value = ''; $('fServer').value = ''; $('setStatus').textContent = 'Fajl učitan: ' + f.name + '. Pritisnite Sačuvaj.'; };
-  r.readAsText(f);
-});
+function openSettings(err) {
+  var c = cfg();
+  $('fM3u').value = c.m3u || ''; $('fServer').value = c.server || ''; $('fUser').value = c.user || ''; $('fPass').value = c.pass || '';
+  $('fAuto').checked = c.auto !== false; $('fAll').checked = !!c.all;
+  setMode(c.mode);
+  $('setStatus').textContent = typeof err === 'string' ? err : '';
+  go('settings');
+  (c.mode === 'xt' ? $('modeXt') : $('modeM3u')).focus();
+}
 function saveSettings() {
-  var c = { m3u: $('fM3u').value.trim(), server: $('fServer').value.trim(), user: $('fUser').value.trim(), pass: $('fPass').value.trim(), auto: $('fAuto').checked, all: $('fAll').checked };
+  var c = { mode: setModeVal, m3u: $('fM3u').value.trim(), server: $('fServer').value.trim(), user: $('fUser').value.trim(),
+    pass: $('fPass').value.trim(), auto: $('fAuto').checked, all: $('fAll').checked };
+  if (c.mode === 'm3u' && !c.m3u) { $('setStatus').textContent = '✖ Upišite M3U link.'; $('fM3u').focus(); return; }
+  if (c.mode === 'xt' && (!c.server || !c.user || !c.pass)) { $('setStatus').textContent = '✖ Upišite server, korisničko ime i lozinku.'; return; }
   LS.set('cfg', c);
-  if (!hasSource()) { $('setStatus').textContent = 'Unesite M3U link, Xtream podatke ili izaberite fajl.'; return; }
+  LS.set('xArchive', {});
+  try { localStorage.removeItem('btv_cache'); } catch (e) {}
+  all = []; m3uMovies = []; m3uSeries = []; VOD.movie = null; VOD.series = null;
   $('setStatus').textContent = 'Učitavam kanale…';
   load(function (ok, m) {
-    $('setStatus').textContent = (ok ? '✔ ' : '✖ ') + m;
-    if (ok) { status(m); setTimeout(function () { showCat(category); go('start'); }, 1000); }
+    $('setStatus').textContent = (ok ? '✔ ' : '✖ ') + m + (ok ? '' : '\nPodaci su sačuvani. Možete ih ispraviti i ponovo pritisnuti „Sačuvaj i učitaj”.');
+    if (ok) { status(m); setTimeout(function () { showCat(category); go('start'); }, 1200); }
   });
+}
+function resetAll() {
+  if (!confirm('Obrisati listu, omiljene i sve sačuvane podatke Balkan TV na ovom TV-u?')) return;
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('btv_') === 0) localStorage.removeItem(k); }); } catch (e) {}
+  all = []; m3uMovies = []; m3uSeries = []; VOD.movie = null; VOD.series = null;
+  showCat('Sve');
+  openSettings('✔ Sve obrisano. Izaberite M3U ili Xtream i upišite nove podatke.');
 }
 
 // ---------------- klikovi ----------------
@@ -848,6 +890,9 @@ document.addEventListener('click', function (e) {
     case 'bHelpBack': go('start'); break;
     case 'bRefresh': status('Osvježavam…'); load(function (ok, m) { status(ok ? m : 'Greška: ' + m); showCat(category); updateStart(); }); break;
     case 'bSave': saveSettings(); break;
+    case 'bReset': resetAll(); break;
+    case 'modeM3u': setMode('m3u'); $('fM3u').focus(); break;
+    case 'modeXt': setMode('xt'); $('fServer').focus(); break;
     case 'bCancel': go('start'); break;
     case 'mFav': var f = toggleFav(pc.url); $('mFav').textContent = f ? '★ Ukloni iz omiljenih' : '☆ Dodaj u omiljene'; bumpMenu(); break;
     case 'mBack': var u = pc.url; closeMenu(); stopMedia(); $('player').classList.remove('on'); openCatchup(u); break;
@@ -925,6 +970,7 @@ document.addEventListener('keydown', function (e) {
     else return;
     e.preventDefault(); return;
   }
+  if (is(k, 'RED') && screen !== 'settings') { openSettings(); e.preventDefault(); return; }
   if (is(k, 'BACK') && !(typing && k === 8)) {
     if (screen === 'episodes') { go('vod'); e.preventDefault(); }
     else if (screen !== 'start') { go('start'); e.preventDefault(); }
@@ -992,6 +1038,7 @@ else {
   load(function (ok, m) {
     status(ok ? m : 'Lista nije osvježena: ' + m + (all.length ? ' (prikazana je zadnja sačuvana)' : ''));
     showCat(category, true); updateStart();
+    if (!ok && !all.length && screen === 'start') openSettings('✖ ' + m);
   });
 }
 })();
