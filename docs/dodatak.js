@@ -786,7 +786,7 @@ function dzApply(){
   if(cfg.ff)css+=`#app,#app button,#app .clock,#app .cd .big{font-family:${FF[cfg.ff][0]}}`;
   [['cbg','.clock'],['kbg','.cd']].forEach(([k,s])=>{const v=cfg[k];if(!v)return;const img=v==='img'?cfg[k+'Img']:PRES[+v]&&PRES[+v][1];if(!img)return;
     css+=`#app ${s}{background:url("${img}") center/cover!important;color:#fff!important;text-shadow:0 2px 6px #000,0 0 3px #000;border-radius:20px;padding:12px}#app ${s} *{color:#fff!important}`});
-  css+=`#vkKrug{display:${cfg.bezKruga?'none':'block'};background-image:${cfg.krug?`url(${cfg.krug})`:'none'};color:${cfg.krug?'transparent':'var(--acc)'}}`;
+  css+=`#vkKrug{display:${cfg.bezKruga||!cfg.krug?'none':'block'};background-image:${cfg.krug?`url(${cfg.krug})`:'none'};color:${cfg.krug?'transparent':'var(--acc)'}}`;
   if(cfg.nosec)css+='#app .clock .s{display:none}';
   Object.entries(cfg.pos||{}).forEach(([k,p])=>{css+=`#app ${EL[k][0]}{position:relative;transform:translate(${p.x}px,${p.y}px) scale(${p.s});z-index:2}`});
   dzSty.textContent=css;kr.textContent=cfg.krug?'':'＋';moon();setTimeout(pushNative,100)}
@@ -794,7 +794,7 @@ const EL={zub:['#vkZub','Zupčanik'],ttl:['.ttl','Natpis'],clock:['.clock','Sat'
 const dp=panel('xDz','Dizajni, sat i pozadine');
 function dzBuild(){const b=body(dp),y=dp.querySelector('.bd').scrollTop;
   const bg=(k,l)=>`<h4>${l}</h4><div class="gr ph"><button data-k="${k}" data-v="" class="${cfg[k]?'':'on'}"><span>Bez</span></button>${PRES.map((p,i)=>`<button data-k="${k}" data-v="${i}" class="${cfg[k]===String(i)?'on':''}" style="background:url(&quot;${p[1].replace(/"/g,'%22')}&quot;) center/cover" aria-label="${esc(p[0])}"></button>`).join('')}<button data-img="${k}"><span>📁 Moja slika</span></button></div>`;
-  b.innerHTML=`<h4>Oblik sata</h4>${chips('sat',SATOVI,cfg.sat||'')}${chk('dzSec','Prikaži sekunde',!cfg.nosec)}${chk('dzMoon','Mjesečeva mijena uz datum',cfg.moon)}${chk('dzKr','Kružić sa slikom',!cfg.bezKruga)}
+  b.innerHTML=`<h4>Oblik sata</h4>${chips('sat',SATOVI,cfg.sat||'')}${chk('dzSec','Prikaži sekunde',!cfg.nosec)}${chk('dzMoon','Mjesečeva mijena uz datum',cfg.moon)}${chk('dzKr','Kružić sa slikom',!cfg.bezKruga)}<div class="ch"><button id="dzKrP">📷 Izaberi sliku za kružić</button></div>
   ${bg('cbg','Pozadina sata')}${bg('kbg','Pozadina odbrojavanja')}
   <h4>Slova aplikacije</h4>${chips('ff',FF.map((f,i)=>[i,f[1]]),cfg.ff||0)}
   <h4>50 dizajna boja i arabeski</h4><div class="gr">${DZ.map((d,i)=>`<button data-dz="${i}" class="${cfg.dz===i?'on':''}" style="background:${d[2].paper};color:${d[2].tx}"><i data-m="ar${i}" style="background:${d[2].acc}"></i><span>${d[0]}</span></button>`).join('')}</div>
@@ -808,6 +808,7 @@ function dzBuild(){const b=body(dp),y=dp.querySelector('.bd').scrollTop;
   b.querySelectorAll('[data-dz]').forEach(x=>x.onclick=()=>{cfg.dz=+x.dataset.dz;delete cfg.cv;B.tema=0;B.akc='';primijeni();done()});
   b.querySelectorAll('[data-cv]').forEach(x=>x.onclick=()=>{cfg.cv=+x.dataset.cv;done()});
   $('dzSec').onchange=e=>{cfg.nosec=!e.target.checked;done()};$('dzMoon').onchange=e=>{cfg.moon=e.target.checked;done()};$('dzKr').onchange=e=>{cfg.bezKruga=!e.target.checked;done()};
+  $('dzKrP').onclick=()=>pick('image/*',f=>smanji(f,400,u=>{cfg.krug=u;cfg.bezKruga=false;keep();dzApply();dzBuild()}));
   $('dzSop').oninput=e=>{cfg.sop=+e.target.value;keep();dzApply()};
   $('dzOff').onclick=()=>{delete cfg.dz;delete cfg.cv;done()}}
 
@@ -984,6 +985,24 @@ function thBuild(){const t=TH(),b=body(thp),y=thp.querySelector('.bd').scrollTop
   $('thR').onclick=()=>{cfg.th={};done()}}
 const thB=item('🎨  Tema početnog ekrana (100 boja, 500 šara)',()=>{thBuild();show(thp)});mnu.insertBefore(thB,mnu.firstChild);
 thApply();
+
+/* ---------- meni ⋮: redoslijed stavki se mijenja dugim dodirom i povlačenjem ---------- */
+const mkey=b=>b.dataset.a||b.textContent.trim();
+function mApply(){const o=cfg.mo;if(!o)return;[...mnu.children].map((b,i)=>[b,i]).sort((a,c)=>{const x=o.indexOf(mkey(a[0])),y=o.indexOf(mkey(c[0]));return(x<0?999:x)-(y<0?999:y)||a[1]-c[1]}).forEach(a=>mnu.appendChild(a[0]))}
+let md=null,mt=0,mflag=0;
+mnu.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.parentNode!==mnu)return;md={b,x:e.clientX,y:e.clientY,on:false};clearTimeout(mt);
+  mt=setTimeout(()=>{if(!md)return;md.on=true;b.classList.add('mdrag');try{navigator.vibrate(30)}catch(x){}},450)});
+document.addEventListener('pointermove',e=>{if(!md)return;if(!md.on){if(Math.hypot(e.clientX-md.x,e.clientY-md.y)>10){clearTimeout(mt);md=null}return}
+  const b=md.b,t=[...mnu.children].find(c=>{if(c===b)return false;const r=c.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<r.bottom});
+  if(t){const r=t.getBoundingClientRect();mnu.insertBefore(b,e.clientY<r.top+r.height/2?t:t.nextSibling)}
+  const m=mnu.getBoundingClientRect();if(e.clientY<m.top+40)mnu.scrollTop-=14;else if(e.clientY>m.bottom-40)mnu.scrollTop+=14;
+  e.preventDefault()},true);
+const mEnd=()=>{clearTimeout(mt);if(md&&md.on){md.b.classList.remove('mdrag');cfg.mo=[...mnu.children].map(mkey);keep();mflag=Date.now()}md=null};
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,mEnd,true));
+document.addEventListener('touchmove',e=>{if(md&&md.on)e.preventDefault()},{passive:false});
+mnu.addEventListener('click',e=>{if(Date.now()-mflag<500){e.stopPropagation();e.preventDefault()}},true);
+mnu.addEventListener('contextmenu',e=>e.preventDefault());
+mApply();
 document.body.appendChild(dzSty);
 /* ================= SAT, ODBROJAVANJE, NATPIS: boje, slova, pozadine, pomjeranje ================= */
 const mixc=(h,t,a)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,T=t?255:0,f=c=>Math.round(c+(T-c)*a);return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};

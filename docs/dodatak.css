@@ -152,3 +152,6 @@ html.r90 .clock,html.r270 .clock{font-size:12vh}
 .app.tv #vkPovuci{font-size:1.8vh;padding:1vh 0}
 .app.tv .dx header,.app.tv .dx .bd>*{zoom:var(--tz,1)}
 .app.tv #vkZubM button{font-size:2.4vh;padding:1.4vh 2vh}.app.tv #vkZubM{min-width:30vh}
+/* meni: povlačenje stavki */
+#menu button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#menu button.mdrag{background:var(--acc)!important;color:#fff!important;transform:scale(1.03);box-shadow:0 6px 18px #0008;position:relative;z-index:2}
