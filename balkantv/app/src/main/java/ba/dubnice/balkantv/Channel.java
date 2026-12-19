@@ -14,6 +14,8 @@ public class Channel {
     public String catchupType;
     public String catchupSource;
     public int catchupDays;
+    /** live, movie ili series */
+    public String kind = "live";
     public final List<String> categories = new ArrayList<>();
 
     public boolean hasArchive() {

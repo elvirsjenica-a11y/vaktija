@@ -74,6 +74,7 @@ public class Playlist {
                 if (cur.group.isEmpty() && extGroup != null) cur.group = extGroup;
                 cur.url = line;
                 if (cur.name.isEmpty()) cur.name = "Kanal " + (list.size() + 1);
+                cur.kind = kindOf(cur);
                 categorize(cur);
                 list.add(cur);
                 cur = null;
@@ -81,6 +82,22 @@ public class Playlist {
             }
         }
         return list;
+    }
+
+    /** Prepoznaje da li je stavka film ili epizoda serije (VOD), a ne kanal uživo. */
+    public static String kindOf(Channel c) {
+        String u = c.url.toLowerCase(Locale.ROOT);
+        int q = u.indexOf('?');
+        String path = q >= 0 ? u.substring(0, q) : u;
+        if (path.contains("/series/")) return "series";
+        if (path.contains("/movie/") || path.contains("/movies/")) return "movie";
+        if (path.matches(".*\\.(mp4|mkv|avi|m4v|mov|wmv|flv|webm)$")) {
+            String g = norm(c.group + " " + c.name);
+            if (g.matches(".*\\b(serij|series|sezona|season|epizod)\\w*.*") || c.name.matches("(?i).*\\bS\\d{1,2}\\s?E\\d{1,3}\\b.*")) return "series";
+            return "movie";
+        }
+        if (c.name.matches("(?i).*\\bS\\d{1,2}\\s?E\\d{1,3}\\b.*")) return "series";
+        return "live";
     }
 
     private static String val(Map<String, String> a, String k) {

@@ -38,6 +38,9 @@
         <activity android:name=".PlayerActivity"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize" />
+        <activity android:name=".LiveActivity" android:screenOrientation="landscape" />
+        <activity android:name=".VodActivity" android:screenOrientation="landscape" />
+        <activity android:name=".EpisodesActivity" android:screenOrientation="landscape" />
         <activity android:name=".SettingsActivity" android:screenOrientation="landscape"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".CatchupActivity" android:screenOrientation="landscape" />

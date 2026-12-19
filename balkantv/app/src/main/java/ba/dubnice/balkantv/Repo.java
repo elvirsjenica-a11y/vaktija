@@ -25,6 +25,19 @@ public class Repo {
     public interface Done { void done(boolean ok, String msg); }
 
     public static List<Channel> all = new ArrayList<>();
+    /** Filmovi i epizode serija iz M3U liste. */
+    public static List<Channel> m3uMovies = new ArrayList<>();
+    public static List<Channel> m3uSeries = new ArrayList<>();
+
+    private static void split(List<Channel> l) {
+        List<Channel> live = new ArrayList<>(), mov = new ArrayList<>(), ser = new ArrayList<>();
+        for (Channel c : l) {
+            if ("movie".equals(c.kind)) mov.add(c);
+            else if ("series".equals(c.kind)) ser.add(c);
+            else live.add(c);
+        }
+        all = live; m3uMovies = mov; m3uSeries = ser;
+    }
     /** Lista kroz koju se prebacuje gore/dolje u plejeru. */
     public static List<Channel> current = new ArrayList<>();
 
@@ -41,7 +54,7 @@ public class Repo {
             try (InputStream in = new java.io.FileInputStream(f)) { b = Http.readAll(in); }
             List<Channel> l = Playlist.parse(new String(b, "UTF-8"));
             applyArchive(c, l);
-            all = l;
+            split(l);
         } catch (Exception ignored) { }
     }
 
@@ -78,7 +91,9 @@ public class Repo {
                 if (!s.xServer().isEmpty()) fetchXtreamArchive(c, s);
                 applyArchive(c, l);
                 final List<Channel> fl = l;
-                h.post(() -> { all = fl; cb.done(true, "Učitano kanala: " + fl.size()); });
+                h.post(() -> { split(fl); cb.done(true, "Kanala uživo: " + all.size()
+                        + (m3uMovies.isEmpty() ? "" : " · filmova: " + m3uMovies.size())
+                        + (m3uSeries.isEmpty() ? "" : " · epizoda: " + m3uSeries.size())); });
             } catch (Exception e) {
                 final String m = e.getMessage() == null ? e.toString() : e.getMessage();
                 h.post(() -> cb.done(false, m));

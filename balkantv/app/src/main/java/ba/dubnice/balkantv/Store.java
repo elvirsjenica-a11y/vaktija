@@ -18,6 +18,8 @@ public class Store {
 
     public String get(String k, String def) { return p.getString(k, def); }
     public void put(String k, String v) { p.edit().putString(k, v).apply(); }
+    public long getLong(String k, long def) { return p.getLong(k, def); }
+    public void putLong(String k, long v) { p.edit().putLong(k, v).apply(); }
     public boolean getBool(String k, boolean def) { return p.getBoolean(k, def); }
     public void putBool(String k, boolean v) { p.edit().putBoolean(k, v).apply(); }
 

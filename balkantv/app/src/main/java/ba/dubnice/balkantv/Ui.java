@@ -77,6 +77,49 @@ public class Ui {
         return t;
     }
 
+    /** Veliki prozor na početnom ekranu. */
+    public static LinearLayout bigTile(Context c, String icon, String title, int c1, int c2) {
+        LinearLayout t = new LinearLayout(c);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setGravity(Gravity.CENTER);
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable on = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{c1, c2});
+        on.setCornerRadius(dp(c, 26));
+        on.setStroke(dp(c, 5), 0xFFFFFFFF);
+        GradientDrawable off = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{c1, c2});
+        off.setCornerRadius(dp(c, 26));
+        off.setAlpha(225);
+        s.addState(new int[]{android.R.attr.state_focused}, on);
+        s.addState(new int[]{android.R.attr.state_pressed}, on);
+        s.addState(new int[]{}, off);
+        t.setBackground(s);
+        t.setFocusable(true);
+        t.setClickable(true);
+        t.setElevation(dp(c, 6));
+        t.setOnFocusChangeListener((v, has) -> {
+            v.animate().scaleX(has ? 1.07f : 1f).scaleY(has ? 1.07f : 1f).setDuration(150).start();
+            v.setElevation(dp(c, has ? 18 : 6));
+        });
+        TextView i = label(c, icon, 64, TEXT);
+        i.setGravity(Gravity.CENTER);
+        t.addView(i);
+        TextView n = label(c, title, 34, TEXT);
+        n.setTypeface(Typeface.DEFAULT_BOLD);
+        n.setGravity(Gravity.CENTER);
+        n.setShadowLayer(6, 0, 2, 0x88000000);
+        t.addView(n);
+        TextView sub = label(c, "", 16, 0xFFEFF3FF);
+        sub.setGravity(Gravity.CENTER);
+        sub.setTag("sub");
+        t.addView(sub);
+        return t;
+    }
+
+    public static void setSub(LinearLayout tile, String text) {
+        TextView t = tile.findViewWithTag("sub");
+        if (t != null) t.setText(text);
+    }
+
     public static TextView label(Context c, String text, float size, int color) {
         TextView t = new TextView(c);
         t.setText(text);

@@ -54,6 +54,13 @@ public class PlayerActivity extends Activity {
     private int index = -1;
     private long archiveStart = -1;
     private String filePath;
+    private String vodUrl, vodTitle;
+    /** Epizode za automatski nastavak sljedeće. */
+    public static java.util.List<Vod.Episode> episodes;
+    public static int episodeIndex = -1;
+    private int saveCount = 0;
+    private LinearLayout vodMenu;
+    private TextView bPause;
     private int retries = 0;
     private int zoom = 0;
 
@@ -62,6 +69,7 @@ public class PlayerActivity extends Activity {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             updateRecBadge();
+            if (vodUrl != null && ++saveCount % 10 == 0) savePos();
             h.postDelayed(this, 1000);
         }
     };
@@ -77,7 +85,11 @@ public class PlayerActivity extends Activity {
         Intent i = getIntent();
         filePath = i.getStringExtra("file");
         archiveStart = i.getLongExtra("archiveStart", -1);
-        if (filePath != null) {
+        vodUrl = i.getStringExtra("vodUrl");
+        vodTitle = i.getStringExtra("title");
+        if (vodUrl != null) {
+            playVod(true);
+        } else if (filePath != null) {
             playFile(filePath);
         } else {
             String url = i.getStringExtra("url");
@@ -165,6 +177,38 @@ public class PlayerActivity extends Activity {
         bList.setOnClickListener(v -> finish());
         menu.addView(bList);
         menu.setVisibility(View.GONE);
+
+        vodMenu = new LinearLayout(this);
+        vodMenu.setGravity(Gravity.CENTER);
+        vodMenu.setBackground(Ui.round(0xE00B1430, Ui.dp(this, 16)));
+        vodMenu.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
+        bPause = Ui.button(this, "⏸ Pauza");
+        bPause.setOnClickListener(v -> { player.setPlayWhenReady(!player.getPlayWhenReady()); showProgress(); bumpMenu(); bPause.setText(player.getPlayWhenReady() ? "⏸ Pauza" : "▶ Nastavi"); });
+        vodMenu.addView(bPause);
+        TextView bBack10 = Ui.button(this, "⏪ 5 min");
+        bBack10.setOnClickListener(v -> { seekBy(-300000); bumpMenu(); });
+        vodMenu.addView(bBack10);
+        TextView bFwd10 = Ui.button(this, "5 min ⏩");
+        bFwd10.setOnClickListener(v -> { seekBy(300000); bumpMenu(); });
+        vodMenu.addView(bFwd10);
+        TextView bStart = Ui.button(this, "⏮ Od početka");
+        bStart.setOnClickListener(v -> { player.seekTo(0); showProgress(); bumpMenu(); });
+        vodMenu.addView(bStart);
+        TextView bNext = Ui.button(this, "⏭ Sljedeća epizoda");
+        bNext.setOnClickListener(v -> { closeMenu(); nextEpisode(); });
+        bNext.setTag("next");
+        vodMenu.addView(bNext);
+        TextView bZoom2 = Ui.button(this, "⛶ Slika");
+        bZoom2.setOnClickListener(v -> { cycleZoom(); bumpMenu(); });
+        vodMenu.addView(bZoom2);
+        TextView bOut = Ui.button(this, "☰ Nazad");
+        bOut.setOnClickListener(v -> finish());
+        vodMenu.addView(bOut);
+        vodMenu.setVisibility(View.GONE);
+        FrameLayout.LayoutParams vlp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        vlp.setMargins(0, 0, 0, Ui.dp(this, 30));
+        root.addView(vodMenu, vlp);
+
         FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         mlp.setMargins(0, 0, 0, Ui.dp(this, 30));
         root.addView(menu, mlp);
@@ -184,7 +228,7 @@ public class PlayerActivity extends Activity {
                     retries++;
                     showMsg("Veza je prekinuta, pokušavam ponovo… (" + retries + "/4)");
                     h.postDelayed(() -> {
-                        if (filePath != null) playFile(filePath); else play();
+                        if (vodUrl != null) playVod(false); else if (filePath != null) playFile(filePath); else play();
                     }, 2500);
                 } else {
                     showMsg("Kanal trenutno ne radi.\nPokušajte drugi kanal (strelica gore/dolje).");
@@ -193,6 +237,10 @@ public class PlayerActivity extends Activity {
             @Override public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_READY) { retries = 0; msg.setVisibility(View.GONE); }
                 if (state == Player.STATE_ENDED && archiveStart > 0) showMsg("Kraj snimka iz arhive.");
+                if (state == Player.STATE_ENDED && vodUrl != null) {
+                    clearPos();
+                    if (hasNext()) nextEpisode(); else showMsg("Kraj. Pritisnite Nazad za povratak.");
+                }
             }
         });
     }
@@ -226,6 +274,81 @@ public class PlayerActivity extends Activity {
         showInfo();
         updateMenu();
     }
+
+    private void playVod(boolean resume) {
+        String ua = store.userAgent();
+        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+                .setUserAgent(ua).setAllowCrossProtocolRedirects(true)
+                .setConnectTimeoutMs(15000).setReadTimeoutMs(25000);
+        DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http));
+        MediaItem.Builder mi = new MediaItem.Builder().setUri(Uri.parse(vodUrl));
+        if (vodUrl.toLowerCase(Locale.ROOT).contains(".m3u8")) mi.setMimeType(MimeTypes.APPLICATION_M3U8);
+        long pos = resume ? store.getLong("pos:" + vodUrl.hashCode(), 0) : player.getCurrentPosition();
+        player.setMediaSource(msf.createMediaSource(mi.build()));
+        player.prepare();
+        if (pos > 60000) {
+            player.seekTo(pos);
+            if (resume) toast("Nastavljam od " + time(pos));
+        }
+        player.setPlayWhenReady(true);
+        bRec.setVisibility(View.GONE);
+        info.setText("▶ " + vodTitle + "\nOK = meni · ◀ ▶ 30 s · ▲ ▼ 5 min");
+        info.setVisibility(View.VISIBLE);
+        h.removeCallbacks(hideInfo);
+        h.postDelayed(hideInfo, 5000);
+    }
+
+    private boolean hasNext() {
+        return episodes != null && episodeIndex >= 0 && episodeIndex + 1 < episodes.size();
+    }
+
+    private void nextEpisode() {
+        if (!hasNext()) { toast("Ovo je zadnja epizoda."); return; }
+        savePos();
+        episodeIndex++;
+        Vod.Episode e = episodes.get(episodeIndex);
+        vodUrl = e.url;
+        String show = vodTitle != null && vodTitle.contains(" · S") ? vodTitle.substring(0, vodTitle.indexOf(" · S")) : (vodTitle == null ? "" : vodTitle);
+        vodTitle = show + " · S" + e.season + " E" + e.num;
+        retries = 0;
+        msg.setVisibility(View.GONE);
+        playVod(true);
+    }
+
+    private void savePos() {
+        if (vodUrl == null || player == null) return;
+        long p = player.getCurrentPosition(), d = player.getDuration();
+        if (d > 0 && p > d - 120000) clearPos();
+        else if (p > 60000) store.putLong("pos:" + vodUrl.hashCode(), p);
+    }
+
+    private void clearPos() { if (vodUrl != null) store.putLong("pos:" + vodUrl.hashCode(), 0); }
+
+    private void seekBy(long ms) {
+        long d = player.getDuration();
+        long t = Math.max(0, player.getCurrentPosition() + ms);
+        if (d > 0) t = Math.min(t, d - 1000);
+        player.seekTo(t);
+        showProgress();
+    }
+
+    private void showProgress() {
+        long p = player.getCurrentPosition(), d = player.getDuration();
+        String t = (vodTitle != null ? vodTitle : (filePath != null ? new File(filePath).getName() : "")) + "\n"
+                + (player.getPlayWhenReady() ? "▶ " : "⏸ ") + time(p) + (d > 0 ? " / " + time(d) : "");
+        info.setText(t);
+        info.setVisibility(View.VISIBLE);
+        h.removeCallbacks(hideInfo);
+        h.postDelayed(hideInfo, 4000);
+    }
+
+    private static String time(long ms) {
+        long s = ms / 1000;
+        return s >= 3600 ? String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60)
+                : String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60);
+    }
+
+    private boolean media() { return filePath != null || vodUrl != null; }
 
     private void playFile(String path) {
         player.setMediaItem(MediaItem.fromUri(Uri.fromFile(new File(path))));
@@ -264,7 +387,7 @@ public class PlayerActivity extends Activity {
     }
 
     private void zap(int dir) {
-        if (Repo.current.isEmpty() || filePath != null) return;
+        if (Repo.current.isEmpty() || media()) return;
         index = (index + dir + Repo.current.size()) % Repo.current.size();
         channel = Repo.current.get(index);
         archiveStart = -1;
@@ -315,9 +438,19 @@ public class PlayerActivity extends Activity {
     }
 
     private void openMenu() {
+        if (media()) {
+            bPause.setText(player.getPlayWhenReady() ? "⏸ Pauza" : "▶ Nastavi");
+            View nx = vodMenu.findViewWithTag("next");
+            if (nx != null) nx.setVisibility(hasNext() ? View.VISIBLE : View.GONE);
+            vodMenu.setVisibility(View.VISIBLE);
+            bPause.requestFocus();
+            bumpMenu();
+            showProgress();
+            return;
+        }
         updateMenu();
         menu.setVisibility(View.VISIBLE);
-        (filePath != null ? menu.getChildAt(menu.getChildCount() - 1) : bRec).requestFocus();
+        bRec.requestFocus();
         bumpMenu();
         if (channel != null) showInfo();
     }
@@ -329,34 +462,35 @@ public class PlayerActivity extends Activity {
 
     private void closeMenu() {
         menu.setVisibility(View.GONE);
+        vodMenu.setVisibility(View.GONE);
         view.requestFocus();
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        if (menu.getVisibility() == View.VISIBLE && e.getAction() == KeyEvent.ACTION_DOWN) bumpMenu();
+        if ((menu.getVisibility() == View.VISIBLE || vodMenu.getVisibility() == View.VISIBLE) && e.getAction() == KeyEvent.ACTION_DOWN) bumpMenu();
         return super.dispatchKeyEvent(e);
     }
 
     @Override
     public boolean onKeyDown(int code, KeyEvent e) {
-        boolean menuOpen = menu.getVisibility() == View.VISIBLE;
+        boolean menuOpen = menu.getVisibility() == View.VISIBLE || vodMenu.getVisibility() == View.VISIBLE;
         if (code == KeyEvent.KEYCODE_BACK && menuOpen) { closeMenu(); return true; }
         if (code == KeyEvent.KEYCODE_MEDIA_RECORD || code == KeyEvent.KEYCODE_PROG_RED) { toggleRecord(); return true; }
         if (code == KeyEvent.KEYCODE_CHANNEL_UP || code == KeyEvent.KEYCODE_PAGE_UP) { zap(1); return true; }
         if (code == KeyEvent.KEYCODE_CHANNEL_DOWN || code == KeyEvent.KEYCODE_PAGE_DOWN) { zap(-1); return true; }
         if (!menuOpen) {
             switch (code) {
-                case KeyEvent.KEYCODE_DPAD_UP: zap(1); return true;
-                case KeyEvent.KEYCODE_DPAD_DOWN: zap(-1); return true;
+                case KeyEvent.KEYCODE_DPAD_UP: if (media()) seekBy(300000); else zap(1); return true;
+                case KeyEvent.KEYCODE_DPAD_DOWN: if (media()) seekBy(-300000); else zap(-1); return true;
                 case KeyEvent.KEYCODE_DPAD_LEFT:
                 case KeyEvent.KEYCODE_MEDIA_REWIND:
-                    if (canSeek()) { player.seekTo(Math.max(0, player.getCurrentPosition() - 30000)); toast("◀ 30 s"); }
+                    if (canSeek()) seekBy(-30000);
                     else showInfo();
                     return true;
                 case KeyEvent.KEYCODE_DPAD_RIGHT:
                 case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
-                    if (canSeek()) { player.seekTo(player.getCurrentPosition() + 30000); toast("30 s ▶"); }
+                    if (canSeek()) seekBy(30000);
                     else showInfo();
                     return true;
                 case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
@@ -365,8 +499,9 @@ public class PlayerActivity extends Activity {
                 case KeyEvent.KEYCODE_DPAD_CENTER:
                 case KeyEvent.KEYCODE_ENTER:
                 case KeyEvent.KEYCODE_MENU:
-                    if (filePath != null && code != KeyEvent.KEYCODE_MENU) {
+                    if (media() && code != KeyEvent.KEYCODE_MENU && vodUrl == null) {
                         player.setPlayWhenReady(!player.getPlayWhenReady());
+                        showProgress();
                     } else {
                         openMenu();
                     }
@@ -380,7 +515,7 @@ public class PlayerActivity extends Activity {
     }
 
     private boolean canSeek() {
-        return filePath != null || archiveStart > 0;
+        return media() || archiveStart > 0;
     }
 
     @Override
@@ -395,6 +530,7 @@ public class PlayerActivity extends Activity {
             index = Repo.current.indexOf(c);
             archiveStart = a;
             filePath = null;
+            vodUrl = null;
             retries = 0;
             play();
         }
@@ -403,6 +539,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        savePos();
         if (player != null) player.setPlayWhenReady(false);
     }
 
