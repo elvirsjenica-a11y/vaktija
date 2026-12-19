@@ -32,8 +32,8 @@ jobs:
           path: vaktija33/app/build/outputs/apk/debug/app-debug.apk
       - name: Spremi APK u repozitorij
         run: |
-          mkdir -p /tmp/apkout && cp vaktija33/app/build/outputs/apk/debug/app-debug.apk /tmp/apkout/Vaktija33.apk
-          git config user.name "github-actions"
+          mkdir -p /tmp/apkout && cp app/build/outputs/apk/debug/app-debug.apk /tmp/apkout/Vaktija33.apk
+          cd ..; git config user.name "github-actions"
           git config user.email "actions@github.com"
           git checkout --orphan vaktija33-apk
           git rm -rf . >/dev/null 2>&1 || true
