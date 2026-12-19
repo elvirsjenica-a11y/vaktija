@@ -40,9 +40,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         store = new Store(this);
+        installCrashLog();
         buildUi();
-        Repo.loadCache(this);
-        updateCounts();
+        showLastCrash();
 
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
 
@@ -51,16 +51,48 @@ public class MainActivity extends Activity {
             startActivity(new Intent(this, SettingsActivity.class));
             return;
         }
-        if (b == null && store.autoplay() && Repo.byUrl(store.lastChannel()) != null) {
-            Repo.current = new ArrayList<>(Repo.all);
-            Intent i = new Intent(this, PlayerActivity.class);
-            i.putExtra("url", store.lastChannel());
-            startActivity(i);
-        }
-        refresh();
+        final boolean first = b == null;
+        status.setText("Učitavam kanale…");
+        Repo.loadCacheAsync(this, () -> {
+            updateCounts();
+            if (first && store.autoplay() && Repo.byUrl(store.lastChannel()) != null) {
+                Repo.current = new ArrayList<>(Repo.all);
+                Intent i = new Intent(this, PlayerActivity.class);
+                i.putExtra("url", store.lastChannel());
+                startActivity(i);
+            }
+            refresh();
+        });
+    }
+
+    /** Ako aplikacija padne, zapamti grešku da je pokažemo pri sljedećem otvaranju. */
+    private void installCrashLog() {
+        final Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
+        final android.content.SharedPreferences p = getSharedPreferences("crash", MODE_PRIVATE);
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try {
+                java.io.StringWriter sw = new java.io.StringWriter();
+                e.printStackTrace(new java.io.PrintWriter(sw));
+                String txt = sw.toString();
+                p.edit().putString("last", txt.length() > 1500 ? txt.substring(0, 1500) : txt).commit();
+            } catch (Throwable ignored) { }
+            if (old != null) old.uncaughtException(t, e);
+        });
+    }
+
+    private void showLastCrash() {
+        android.content.SharedPreferences p = getSharedPreferences("crash", MODE_PRIVATE);
+        String last = p.getString("last", null);
+        if (last == null) return;
+        p.edit().remove("last").apply();
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Aplikacija se prošli put zatvorila zbog greške")
+                .setMessage("Uslikajte ovu poruku i pošaljite je:\n\n" + last)
+                .setPositiveButton("U redu", null).show();
     }
 
     private void refresh() {
+        if (!store.hasSource()) return;
         status.setText("Osvježavam listu…");
         Repo.refresh(this, (ok, msg) -> {
             Vod.clear();

@@ -75,7 +75,7 @@ public class Playlist {
                 cur.url = line;
                 if (cur.name.isEmpty()) cur.name = "Kanal " + (list.size() + 1);
                 cur.kind = kindOf(cur);
-                categorize(cur);
+                if ("live".equals(cur.kind)) categorize(cur);
                 list.add(cur);
                 cur = null;
                 extGroup = null;
@@ -84,6 +84,10 @@ public class Playlist {
         return list;
     }
 
+    private static final Pattern VIDEO_EXT = Pattern.compile("\\.(mp4|mkv|avi|m4v|mov|wmv|flv|webm)$");
+    private static final Pattern SERIES_WORD = Pattern.compile("\\b(serij|series|sezona|season|epizod)");
+    private static final Pattern SXE = Pattern.compile("(?i)\\bS\\d{1,2}\\s?E\\d{1,3}\\b");
+
     /** Prepoznaje da li je stavka film ili epizoda serije (VOD), a ne kanal uživo. */
     public static String kindOf(Channel c) {
         String u = c.url.toLowerCase(Locale.ROOT);
@@ -91,12 +95,12 @@ public class Playlist {
         String path = q >= 0 ? u.substring(0, q) : u;
         if (path.contains("/series/")) return "series";
         if (path.contains("/movie/") || path.contains("/movies/")) return "movie";
-        if (path.matches(".*\\.(mp4|mkv|avi|m4v|mov|wmv|flv|webm)$")) {
+        if (VIDEO_EXT.matcher(path).find()) {
             String g = norm(c.group + " " + c.name);
-            if (g.matches(".*\\b(serij|series|sezona|season|epizod)\\w*.*") || c.name.matches("(?i).*\\bS\\d{1,2}\\s?E\\d{1,3}\\b.*")) return "series";
+            if (SERIES_WORD.matcher(g).find() || SXE.matcher(c.name).find()) return "series";
             return "movie";
         }
-        if (c.name.matches("(?i).*\\bS\\d{1,2}\\s?E\\d{1,3}\\b.*")) return "series";
+        if (SXE.matcher(c.name).find()) return "series";
         return "live";
     }
 
@@ -187,12 +191,16 @@ public class Playlist {
         return false;
     }
 
+    private static final Pattern MARKS = Pattern.compile("\\p{M}");
+    private static final Pattern NONALNUM = Pattern.compile("[^a-z0-9]+");
+    private static final Pattern JOIN = Pattern.compile("([a-z]) ([0-9])");
+
     public static String norm(String s) {
-        if (s == null) return "";
+        if (s == null || s.isEmpty()) return "";
         String t = s.toLowerCase(Locale.ROOT).replace("đ", "dj");
-        t = Normalizer.normalize(t, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        t = t.replaceAll("[^a-z0-9]+", " ").trim();
+        t = MARKS.matcher(Normalizer.normalize(t, Normalizer.Form.NFD)).replaceAll("");
+        t = NONALNUM.matcher(t).replaceAll(" ").trim();
         // spoji brojeve uz naziv (rts 1 -> rts1) da bi i to bilo prepoznato
-        return t + " " + t.replaceAll("([a-z]) ([0-9])", "$1$2");
+        return t + " " + JOIN.matcher(t).replaceAll("$1$2");
     }
 }

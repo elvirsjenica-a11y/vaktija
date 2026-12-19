@@ -45,9 +45,16 @@ public class LiveActivity extends Activity {
         store = new Store(this);
         category = store.get("cat", "Sve");
         buildUi();
-        if (Repo.all.isEmpty()) Repo.loadCache(this);
         showCategory(category);
-        status.setText(Repo.all.isEmpty() ? "Nema kanala. Dodajte listu u ⚙ Lista kanala." : "Kanala uživo: " + Repo.all.size());
+        if (Repo.all.isEmpty()) {
+            status.setText("Učitavam kanale…");
+            Repo.loadCacheAsync(this, () -> {
+                showCategory(category);
+                status.setText(Repo.all.isEmpty() ? "Nema kanala. Dodajte listu u ⚙ Lista kanala." : "Kanala uživo: " + Repo.all.size());
+            });
+        } else {
+            status.setText("Kanala uživo: " + Repo.all.size());
+        }
     }
 
     @Override

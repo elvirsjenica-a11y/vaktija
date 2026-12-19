@@ -45,6 +45,29 @@ public class Repo {
 
     public static File cacheFile(Context c) { return new File(c.getFilesDir(), "playlist.m3u"); }
 
+    public static volatile boolean loading = false;
+
+    /** Učitaj sačuvanu listu u pozadini (velike Xtream liste znaju imati desetine hiljada stavki). */
+    public static void loadCacheAsync(Context ctx, Runnable done) {
+        final Context c = ctx.getApplicationContext();
+        final Handler h = new Handler(Looper.getMainLooper());
+        loading = true;
+        new Thread(() -> {
+            List<Channel> l = new ArrayList<>();
+            try {
+                File f = cacheFile(c);
+                if (f.exists()) {
+                    byte[] b;
+                    try (InputStream in = new java.io.FileInputStream(f)) { b = Http.readAll(in); }
+                    l = Playlist.parse(new String(b, "UTF-8"));
+                    applyArchive(c, l);
+                }
+            } catch (Throwable ignored) { }
+            final List<Channel> fl = l;
+            h.post(() -> { if (!fl.isEmpty()) split(fl); loading = false; done.run(); });
+        }).start();
+    }
+
     /** Brzo učitavanje zadnje sačuvane liste. */
     public static void loadCache(Context c) {
         try {
