@@ -99,7 +99,7 @@ public class DvoPostavke extends Activity {
 
     private void redraw() {
         int w = getResources().getDisplayMetrics().widthPixels - px(24);
-        float wd = 250, hd = 110, k = Math.min(dp * 1.4f, w / wd);
+        float wd = 250 * g.v[Dvo.Cfg.ZOOM] / 100f, hd = 110 * g.v[Dvo.Cfg.ZOOM] / 100f, k = Math.min(dp * 1.4f, w / wd);
         pic.setImageBitmap(Dvo.preview(g, wd, hd, k, alert, "20:03:45", "04:59", "IKINDIJA"));
         pic.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
     }
@@ -150,13 +150,15 @@ public class DvoPostavke extends Activity {
                 box.addView(show);
                 break;
             default:
+                box.addView(label("Veličina vidžeta unutar svog prostora (30–100 %)"));
+                bar(30, 100, Dvo.Cfg.ZOOM);
                 box.addView(label("Širina sata naspram odbrojavanja (30–70 %)"));
                 bar(30, 70, Dvo.Cfg.SPL);
                 box.addView(label("Visina polja (40–100 %)"));
                 bar(40, 100, Dvo.Cfg.HP);
                 box.addView(label("Razmak sa strana (0–30)"));
                 bar(0, 30, Dvo.Cfg.MAR);
-                box.addView(label("Veličinu cijelog vidžeta mijenjate na početnom ekranu: dugo pritisnite vidžet pa povucite rubove."));
+                box.addView(label("Vidžet možete i povećati ili smanjiti na početnom ekranu: dugo ga pritisnite pa povucite rubove, do vrlo malih i velikih veličina."));
         }
         redraw();
     }

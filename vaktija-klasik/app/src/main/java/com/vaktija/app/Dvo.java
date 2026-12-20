@@ -28,15 +28,15 @@ public class Dvo extends AppWidgetProvider {
     // dx, dy, radius, colour: the same numbers as in the layout files
     static final float[][] SJ = {{0, 0, 0}, {2, 3, 6}, {5, 5, 0.01f}, {10, 10, 0.01f}, {-3, -3, 0.01f}, {0, 0, 18}, {0, 0, 18}, {0, 0, 26}};
     static final int[] SJB = {0, 0xaa000000, 0xff000000, 0xff222222, 0xffffffff, 0xffffffff, 0xffffc928, 0xff00e5ff};
-    static final int N = 24;
+    static final int N = 25;
 
     /** All the choices of one widget, kept as plain numbers. */
     static final class Cfg {
         int[] v = {0xff0f1822, 100, 0, 0,
                 0xff1b2a3a, 100, 0, 0xffffffff, 5, 1, 100,
                 0xff1565d8, 100, 0, 0xffffffff, 4, 1, 100,
-                0xffe02424, 5, 1, 54, 100, 6};
-        static final int BG = 0, BP = 1, BO = 2, BS = 3, L = 4, R = 11, AC = 18, AM = 19, SEC = 20, SPL = 21, HP = 22, MAR = 23;
+                0xffe02424, 5, 1, 54, 100, 6, 100};
+        static final int BG = 0, BP = 1, BO = 2, BS = 3, L = 4, R = 11, AC = 18, AM = 19, SEC = 20, SPL = 21, HP = 22, MAR = 23, ZOOM = 24;
         // field offsets inside L or R
         static final int COL = 0, OP = 1, SHAPE = 2, TXT = 3, FONT = 4, FX = 5, SIZE = 6;
 
@@ -181,15 +181,21 @@ public class Dvo extends AppWidgetProvider {
         float dens = c.getResources().getDisplayMetrics().density;
         for (int id : m.getAppWidgetIds(new ComponentName(c, Dvo.class))) {
             Cfg g = Cfg.of(c, id);
+            float[] v0;
             float w = 250, h = 110;
             Bundle o = m.getAppWidgetOptions(id);
             if (o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) > 0) {
                 w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
                 h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
             }
+            float full = w, fullH = h;
+            w = full * g.v[Cfg.ZOOM] / 100f;
+            h = fullH * g.v[Cfg.ZOOM] / 100f;
+            v0 = new float[] {(full - w) / 2, (fullH - h) / 2};
             long now = System.currentTimeMillis();
             boolean alert = d.next != null && d.next.at > now && d.next.at - now <= g.v[Cfg.AM] * 60000L;
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.dvo);
+            v.setViewPadding(R.id.root, px(v0[0], dens), px(v0[1], dens), px(v0[0], dens), px(v0[1], dens));
             float k = Math.min(dens, 480f / Math.max(w, h));
             v.setImageViewBitmap(R.id.bg, bitmap(g, w, h, k, alert));
             float[] r = g.rects(w, h);
