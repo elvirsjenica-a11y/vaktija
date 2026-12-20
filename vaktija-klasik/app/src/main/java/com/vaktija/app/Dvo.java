@@ -194,7 +194,7 @@ public class Dvo extends AppWidgetProvider {
             v0 = new float[] {(full - w) / 2, (fullH - h) / 2};
             long now = System.currentTimeMillis();
             boolean alert = d.next != null && d.next.at > now && d.next.at - now <= g.v[Cfg.AM] * 60000L;
-            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.dvo);
+            RemoteViews v = new RemoteViews(c.getPackageName(), DvoRes.TOP[g.v[Cfg.R + Cfg.FONT]][g.v[Cfg.R + Cfg.FX]]);
             v.setViewPadding(R.id.root, px(v0[0], dens), px(v0[1], dens), px(v0[0], dens), px(v0[1], dens));
             float k = Math.min(dens, 480f / Math.max(w, h));
             v.setImageViewBitmap(R.id.bg, bitmap(g, w, h, k, alert));
@@ -213,14 +213,11 @@ public class Dvo extends AppWidgetProvider {
             v.removeAllViews(R.id.lh);
             v.addView(R.id.lh, a);
 
-            RemoteViews b = new RemoteViews(c.getPackageName(), DvoRes.CD[g.v[Cfg.R + Cfg.FONT]][g.v[Cfg.R + Cfg.FX]]);
-            b.setTextColor(R.id.cd, g.v[Cfg.R + Cfg.TXT]);
-            b.setTextViewTextSize(R.id.cd, TypedValue.COMPLEX_UNIT_DIP, fs(g, false, rw, rh));
             long left = d.next == null ? 0 : d.next.at - now;
-            b.setChronometerCountDown(R.id.cd, true);
-            b.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
-            v.removeAllViews(R.id.rh);
-            v.addView(R.id.rh, b);
+            v.setTextColor(R.id.cd, g.v[Cfg.R + Cfg.TXT]);
+            v.setTextViewTextSize(R.id.cd, TypedValue.COMPLEX_UNIT_DIP, fs(g, false, rw, rh));
+            v.setChronometerCountDown(R.id.cd, true);
+            v.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
             v.setTextViewText(R.id.nm, d.next == null ? "Vaktija" : d.next.name.toUpperCase());
             v.setTextColor(R.id.nm, g.v[Cfg.R + Cfg.TXT]);
             v.setTextViewTextSize(R.id.nm, TypedValue.COMPLEX_UNIT_DIP, rh * 0.18f);
