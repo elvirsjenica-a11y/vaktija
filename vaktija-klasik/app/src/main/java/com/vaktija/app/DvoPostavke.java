@@ -27,8 +27,21 @@ public class DvoPostavke extends Activity {
     private ImageView pic;
     private LinearLayout box;
     private boolean alert;
-    private int tab;
-    private final String[] TABS = {"Pozadina", "Sat", "Odbrojavanje", "Upozorenje", "Raspored"};
+    private int tab, pv;
+    private float pk = 1, pw0 = 250, ph0 = 110;
+    private final android.os.Handler hand = new android.os.Handler();
+    private final Runnable tick = new Runnable() {
+        public void run() {
+            if (g.v[Dvo.Cfg.KC] == 1 && g.v[Dvo.Cfg.KON] == 1) {
+                pv = (pv + 1) % 100;
+                redraw();
+            }
+            hand.postDelayed(this, 700);
+        }
+    };
+    private float lx, ly, ld, la;
+    private int lp;
+    private final String[] TABS = {"Pozadina", "Sat", "Odbrojavanje", "Upozorenje", "Raspored", "Kaligrafija"};
 
     @Override
     protected void onCreate(Bundle state) {
@@ -37,6 +50,7 @@ public class DvoPostavke extends Activity {
         if (id != 0) setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
         dp = getResources().getDisplayMetrics().density;
         g = Dvo.Cfg.of(this, id);
+        tab = Math.max(0, Math.min(5, getIntent().getIntExtra("tab", 0)));
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setBackgroundColor(0xfff5f1ea);
@@ -94,13 +108,54 @@ public class DvoPostavke extends Activity {
         foot.addView(save, new LinearLayout.LayoutParams(0, -2, 1));
         page.addView(foot);
         setContentView(page);
+        pic.setOnTouchListener((vw, e) -> {
+            if (tab != 5 || g.v[Dvo.Cfg.KON] != 1) return false;
+            int n = e.getPointerCount();
+            float x = e.getX(), y = e.getY(), d = 0, a = 0;
+            if (n >= 2) {
+                float dx = e.getX(1) - e.getX(0), dy = e.getY(1) - e.getY(0);
+                d = (float) Math.hypot(dx, dy);
+                a = (float) Math.toDegrees(Math.atan2(dy, dx));
+                x = (e.getX(0) + e.getX(1)) / 2;
+                y = (e.getY(0) + e.getY(1)) / 2;
+            }
+            if (e.getActionMasked() == android.view.MotionEvent.ACTION_MOVE && n == lp) {
+                g.v[Dvo.Cfg.KX] = Math.max(0, Math.min(100, Math.round(g.v[Dvo.Cfg.KX] + (x - lx) / pk / pw0 * 100)));
+                g.v[Dvo.Cfg.KY] = Math.max(0, Math.min(100, Math.round(g.v[Dvo.Cfg.KY] + (y - ly) / pk / ph0 * 100)));
+                if (n >= 2 && ld > 0) {
+                    g.v[Dvo.Cfg.KS] = Math.max(10, Math.min(100, Math.round(g.v[Dvo.Cfg.KS] * d / ld)));
+                    float da = a - la;
+                    g.v[Dvo.Cfg.KR] = (((Math.round(g.v[Dvo.Cfg.KR] + da)) % 360) + 360) % 360;
+                }
+                redraw();
+            }
+            lx = x; ly = y; ld = d; la = a; lp = n;
+            if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP) build();
+            return true;
+        });
         build();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hand.postDelayed(tick, 700);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        hand.removeCallbacks(tick);
     }
 
     private void redraw() {
         int w = getResources().getDisplayMetrics().widthPixels - px(24);
         float wd = 250 * g.v[Dvo.Cfg.ZOOM] / 100f, hd = 110 * g.v[Dvo.Cfg.ZOOM] / 100f, k = Math.min(dp * 1.4f, w / wd);
-        pic.setImageBitmap(Dvo.preview(g, wd, hd, k, alert, "20:03:45", "04:59", "IKINDIJA"));
+        pk = k;
+        pw0 = wd;
+        ph0 = hd;
+        pic.setImageBitmap(Dvo.preview(this, g, wd, hd, k, alert, "20:03:45", "04:59", "IKINDIJA",
+                Dvo.kolor(g.v[Dvo.Cfg.KC] == 1 ? pv : g.v[Dvo.Cfg.KCOL])));
         pic.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
     }
 
@@ -149,6 +204,9 @@ public class DvoPostavke extends Activity {
                 });
                 box.addView(show);
                 break;
+            case 5:
+                kal();
+                break;
             default:
                 box.addView(label("Veličina vidžeta unutar svog prostora (30–100 %)"));
                 bar(30, 100, Dvo.Cfg.ZOOM);
@@ -161,6 +219,63 @@ public class DvoPostavke extends Activity {
                 box.addView(label("Vidžet možete i povećati ili smanjiti na početnom ekranu: dugo ga pritisnite pa povucite rubove, do vrlo malih i velikih veličina."));
         }
         redraw();
+    }
+
+    private void kal() {
+        Button on = btn(g.v[Dvo.Cfg.KON] == 1 ? "Kaligrafija: uključena" : "Kaligrafija: isključena");
+        on.setOnClickListener(x -> {
+            g.v[Dvo.Cfg.KON] ^= 1;
+            build();
+        });
+        box.addView(on);
+        box.addView(small("U pregledu povucite natpis prstom da ga pomjerite. Dva prsta ga uvećavaju, smanjuju i okreću."));
+        Button cyc = btn(g.v[Dvo.Cfg.KC] == 1 ? "Mijenjanje boja: uključeno (100 boja)" : "Mijenjanje boja: isključeno");
+        cyc.setOnClickListener(x -> {
+            g.v[Dvo.Cfg.KC] ^= 1;
+            build();
+        });
+        box.addView(cyc);
+        box.addView(label("Brzina prelaska iz boje u boju"));
+        choices(new String[] {"Brzo (1 s)", "Srednje (2 s)", "Sporo (4 s)", "Vrlo sporo (8 s)"}, Dvo.Cfg.KSP, 0);
+        box.addView(label("Boja natpisa (kad je mijenjanje isključeno). Redovi: otvorene, svijetle, sjajne, zatvorene, tamne"));
+        GridLayout grid = new GridLayout(this);
+        grid.setColumnCount(20);
+        int cell = (getResources().getDisplayMetrics().widthPixels - px(24)) / 20 - px(2);
+        for (int i = 0; i < 100; i++) {
+            final int n = i;
+            View v = new View(this);
+            v.setBackground(round(Dvo.kolor(i)));
+            if (g.v[Dvo.Cfg.KCOL] == i) v.setBackground(selected(Dvo.kolor(i)));
+            v.setOnClickListener(x -> {
+                g.v[Dvo.Cfg.KCOL] = n;
+                g.v[Dvo.Cfg.KC] = 0;
+                build();
+            });
+            GridLayout.LayoutParams p = new GridLayout.LayoutParams();
+            p.width = cell;
+            p.height = px(26);
+            p.setMargins(px(1), px(1), px(1), px(1));
+            grid.addView(v, p);
+        }
+        box.addView(grid);
+        box.addView(label("Lijevo – desno"));
+        bar(0, 100, Dvo.Cfg.KX);
+        box.addView(label("Gore – dolje"));
+        bar(0, 100, Dvo.Cfg.KY);
+        box.addView(label("Veličina (10–100 %)"));
+        bar(10, 100, Dvo.Cfg.KS);
+        box.addView(label("Okretanje (0–359°)"));
+        bar(0, 359, Dvo.Cfg.KR);
+        box.addView(label("Jačina boje (10–100 %)"));
+        bar(10, 100, Dvo.Cfg.KO);
+        box.addView(label("Sjaj (0–100 %)"));
+        bar(0, 100, Dvo.Cfg.KGL);
+    }
+
+    private GradientDrawable selected(int color) {
+        GradientDrawable d = round(color);
+        d.setStroke(px(3), 0xff000000);
+        return d;
     }
 
     private void field(int o) {

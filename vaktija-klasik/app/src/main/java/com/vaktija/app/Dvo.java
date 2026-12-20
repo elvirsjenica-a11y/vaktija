@@ -28,15 +28,18 @@ public class Dvo extends AppWidgetProvider {
     // dx, dy, radius, colour: the same numbers as in the layout files
     static final float[][] SJ = {{0, 0, 0}, {2, 3, 6}, {5, 5, 0.01f}, {10, 10, 0.01f}, {-3, -3, 0.01f}, {0, 0, 18}, {0, 0, 18}, {0, 0, 26}};
     static final int[] SJB = {0, 0xaa000000, 0xff000000, 0xff222222, 0xffffffff, 0xffffffff, 0xffffc928, 0xff00e5ff};
-    static final int N = 25;
+    static final int N = 35;
+    static final float ASP = 800f / 304f;
 
     /** All the choices of one widget, kept as plain numbers. */
     static final class Cfg {
         int[] v = {0xff0f1822, 100, 0, 0,
                 0xff1b2a3a, 100, 0, 0xffffffff, 5, 1, 100,
                 0xff1565d8, 100, 0, 0xffffffff, 4, 1, 100,
-                0xffe02424, 5, 1, 54, 100, 6, 100};
-        static final int BG = 0, BP = 1, BO = 2, BS = 3, L = 4, R = 11, AC = 18, AM = 19, SEC = 20, SPL = 21, HP = 22, MAR = 23, ZOOM = 24;
+                0xffe02424, 5, 1, 54, 62, 6, 100,
+                1, 50, 83, 34, 0, 100, 1, 2, 1, 60};
+        static final int BG = 0, BP = 1, BO = 2, BS = 3, L = 4, R = 11, AC = 18, AM = 19, SEC = 20, SPL = 21, HP = 22, MAR = 23, ZOOM = 24,
+                KON = 25, KX = 26, KY = 27, KS = 28, KR = 29, KO = 30, KC = 31, KCOL = 32, KSP = 33, KGL = 34;
         // field offsets inside L or R
         static final int COL = 0, OP = 1, SHAPE = 2, TXT = 3, FONT = 4, FX = 5, SIZE = 6;
 
@@ -67,7 +70,9 @@ public class Dvo extends AppWidgetProvider {
         float[] rects(float w, float h) {
             float m = v[MAR], gap = 6;
             float ph = (h - 2 * m) * v[HP] / 100f;
-            float t = (h - ph) / 2, b = t + ph;
+            float t = (h - ph) / 2;
+            if (v[KON] == 1 && v[HP] < 100) t = m;
+            float b = t + ph;
             float lw = (w - 2 * m - gap) * v[SPL] / 100f;
             return new float[] {m, t, m + lw, b, m + lw + gap, t, w - m, b};
         }
@@ -78,6 +83,55 @@ public class Dvo extends AppWidgetProvider {
             z.prozirnost = v[o + OP];
             z.oblik = v[o + SHAPE];
             return z;
+        }
+    }
+
+    /** One of 100 colours: 20 hues in five tones (open, bright, glossy, closed, dark). */
+    static int kolor(int i) {
+        i = ((i % 100) + 100) % 100;
+        float[][] tone = {{.35f, 1f}, {.65f, 1f}, {1f, 1f}, {1f, .72f}, {1f, .42f}};
+        return android.graphics.Color.HSVToColor(new float[] {(i % 20) * 18f, tone[i / 20][0], tone[i / 20][1]}) | 0xff000000;
+    }
+
+    /** Box of the calligraphy inside the widget: left, top, width, height, and the size before turning (dp). */
+    static float[] kbox(Cfg g, float w, float h) {
+        float sw = g.v[Cfg.KS] / 100f * w, sh = sw / ASP;
+        double th = Math.toRadians(g.v[Cfg.KR]);
+        float cs = (float) Math.abs(Math.cos(th)), sn = (float) Math.abs(Math.sin(th));
+        float bw = sw * cs + sh * sn, bh = sw * sn + sh * cs;
+        float f = Math.min(1f, Math.min(w / bw, h / bh));
+        sw *= f; sh *= f; bw *= f; bh *= f;
+        float cx = Math.max(bw / 2, Math.min(w - bw / 2, g.v[Cfg.KX] / 100f * w));
+        float cy = Math.max(bh / 2, Math.min(h - bh / 2, g.v[Cfg.KY] / 100f * h));
+        return new float[] {cx - bw / 2, cy - bh / 2, bw, bh, sw, sh};
+    }
+
+    /** The calligraphy (a mask or its shading) turned and sized to fit its box. */
+    static Bitmap glyph(Context c, int res, float[] b, float k, int deg) {
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+        o.inScaled = false;
+        Bitmap src = android.graphics.BitmapFactory.decodeResource(c.getResources(), res, o);
+        Bitmap out = Bitmap.createBitmap(Math.max(1, Math.round(b[2] * k)), Math.max(1, Math.round(b[3] * k)), Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(out);
+        cv.translate(out.getWidth() / 2f, out.getHeight() / 2f);
+        cv.rotate(deg);
+        Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+        cv.drawBitmap(src, null, new android.graphics.RectF(-b[4] * k / 2, -b[5] * k / 2, b[4] * k / 2, b[5] * k / 2), p);
+        src.recycle();
+        return out;
+    }
+
+    static void drawGlyph(Canvas cv, Context c, Cfg g, float w, float h, float k, int colour) {
+        if (g.v[Cfg.KON] != 1) return;
+        float[] b = kbox(g, w, h);
+        Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+        p.setAlpha(g.v[Cfg.KO] * 255 / 100);
+        p.setColorFilter(new android.graphics.PorterDuffColorFilter(colour, android.graphics.PorterDuff.Mode.SRC_ATOP));
+        cv.drawBitmap(glyph(c, R.drawable.kal_mask, b, k, g.v[Cfg.KR]), b[0] * k, b[1] * k, p);
+        if (g.v[Cfg.KGL] > 0) {
+            Paint q = new Paint(Paint.FILTER_BITMAP_FLAG);
+            q.setAlpha(g.v[Cfg.KO] * g.v[Cfg.KGL] * 255 / 10000);
+            cv.drawBitmap(glyph(c, R.drawable.kal_shade, b, k, g.v[Cfg.KR]), b[0] * k, b[1] * k, q);
         }
     }
 
@@ -115,7 +169,7 @@ public class Dvo extends AppWidgetProvider {
     }
 
     /** The picture of the whole widget with sample text, for the editor. */
-    static Bitmap preview(Cfg g, float wdp, float hdp, float k, boolean alert, String clock, String cd, String name) {
+    static Bitmap preview(Context ctx, Cfg g, float wdp, float hdp, float k, boolean alert, String clock, String cd, String name, int kcol) {
         Bitmap b = bitmap(g, wdp, hdp, k, alert);
         Canvas cv = new Canvas(b);
         float[] r = g.rects(wdp, hdp);
@@ -143,6 +197,7 @@ public class Dvo extends AppWidgetProvider {
                 cv.drawText(cd, cx, top + ns * 1.3f * k + hh * k / 2 + size * k * 0.35f, p);
             }
         }
+        drawGlyph(cv, ctx, g, wdp, hdp, k, kcol);
         return b;
     }
 
@@ -226,6 +281,39 @@ public class Dvo extends AppWidgetProvider {
                     .setData(Uri.parse("vaktija://dvo/" + id));
             v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, id, i,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            int[] kf = {R.id.kf0, R.id.kf1, R.id.kf2, R.id.kf3};
+            int sel = Math.max(0, Math.min(3, g.v[Cfg.KSP]));
+            boolean kon = g.v[Cfg.KON] == 1;
+            v.setViewVisibility(R.id.kbox, kon ? android.view.View.VISIBLE : android.view.View.GONE);
+            for (int q = 0; q < 4; q++) {
+                v.removeAllViews(kf[q]);
+                v.setViewVisibility(kf[q], q == sel ? android.view.View.VISIBLE : android.view.View.GONE);
+            }
+            if (kon) {
+                float[] kb = kbox(g, w, h);
+                v.setViewPadding(R.id.kbox, px(kb[0], dens), px(kb[1], dens), px(w - kb[0] - kb[2], dens), px(h - kb[1] - kb[3], dens));
+                float kk = Math.min(dens, 420f / Math.max(kb[2], kb[3]));
+                Bitmap mask = glyph(c, R.drawable.kal_mask, kb, kk, g.v[Cfg.KR]);
+                boolean cyc = g.v[Cfg.KC] == 1;
+                for (int q = 0; q < (cyc ? 100 : 1); q++) {
+                    RemoteViews ch = new RemoteViews(c.getPackageName(), R.layout.kim);
+                    ch.setImageViewBitmap(R.id.kim, mask);
+                    ch.setInt(R.id.kim, "setColorFilter", kolor(cyc ? q : g.v[Cfg.KCOL]));
+                    ch.setInt(R.id.kim, "setImageAlpha", g.v[Cfg.KO] * 255 / 100);
+                    v.addView(kf[sel], ch);
+                }
+                if (g.v[Cfg.KGL] > 0) {
+                    v.setViewVisibility(R.id.ksh, android.view.View.VISIBLE);
+                    v.setImageViewBitmap(R.id.ksh, glyph(c, R.drawable.kal_shade, kb, kk, g.v[Cfg.KR]));
+                    v.setInt(R.id.ksh, "setImageAlpha", g.v[Cfg.KO] * g.v[Cfg.KGL] * 255 / 10000);
+                } else {
+                    v.setViewVisibility(R.id.ksh, android.view.View.GONE);
+                }
+                Intent ke = new Intent(c, DvoPostavke.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                        .putExtra("tab", 5).setData(Uri.parse("vaktija://dvo/" + id + "/k"));
+                v.setOnClickPendingIntent(kf[sel], PendingIntent.getActivity(c, id + 100000, ke,
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            }
             v.setViewPadding(R.id.gbox, px((r[2] + r[4]) / 2 - 15, dens), 0, 0, px(h - r[3] + 2, dens));
             v.setOnClickPendingIntent(R.id.gear, Tick.open(c));
             m.updateAppWidget(id, v);
