@@ -28,6 +28,7 @@ public class DvoPostavke extends Activity {
     private LinearLayout box;
     private boolean alert;
     private boolean kal;
+    private Button kalBtn;
     private int tab, pv;
     private float pk = 1, pw0 = 250, ph0 = 110;
     private final android.os.Handler hand = new android.os.Handler();
@@ -78,7 +79,15 @@ public class DvoPostavke extends Activity {
         }
         HorizontalScrollView ts = new HorizontalScrollView(this);
         ts.addView(tabs);
-        if (!kal) page.addView(ts);
+        if (!kal) {
+            kalBtn = btn("");
+            kalBtn.setOnClickListener(x -> {
+                g.v[Dvo.Cfg.KON] ^= 1;
+                build();
+            });
+            page.addView(kalBtn, new LinearLayout.LayoutParams(-1, -2));
+            page.addView(ts);
+        }
 
         box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -164,6 +173,10 @@ public class DvoPostavke extends Activity {
     }
 
     private void build() {
+        if (kalBtn != null) {
+            kalBtn.setText(g.v[Dvo.Cfg.KON] == 1 ? "Kaligrafija na vidžetu: UKLJUČENA (dodirni da isključiš)" : "Kaligrafija na vidžetu: ISKLJUČENA (dodirni da uključiš)");
+            kalBtn.setBackground(round(g.v[Dvo.Cfg.KON] == 1 ? 0xffc9e7c4 : 0xffe9c9c4));
+        }
         box.removeAllViews();
         switch (tab) {
             case 0:
