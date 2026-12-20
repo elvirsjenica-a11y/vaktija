@@ -28,7 +28,7 @@ public class Dvo extends AppWidgetProvider {
     // dx, dy, radius, colour: the same numbers as in the layout files
     static final float[][] SJ = {{0, 0, 0}, {2, 3, 6}, {5, 5, 0.01f}, {10, 10, 0.01f}, {-3, -3, 0.01f}, {0, 0, 18}, {0, 0, 18}, {0, 0, 26}};
     static final int[] SJB = {0, 0xaa000000, 0xff000000, 0xff222222, 0xffffffff, 0xffffffff, 0xffffc928, 0xff00e5ff};
-    static final int N = 39;
+    static final int N = 43;
     static final float ASP = 800f / 304f;
 
     /** All the choices of one widget, kept as plain numbers. */
@@ -52,9 +52,12 @@ public class Dvo extends AppWidgetProvider {
                 0xff1565d8, 100, 0, 0xffffffff, 4, 1, 100,
                 0xffe02424, 5, 1, 54, 62, 6, 100,
                 1, 50, 83, 34, 0, 100, 1, 2, 1, 60,
-                0, 1, 0, 1};
+                0, 1, 0, 1,
+                0, 2632, 6, 1};
         static final int BG = 0, BP = 1, BO = 2, BS = 3, L = 4, R = 11, AC = 18, AM = 19, SEC = 20, SPL = 21, HP = 22, MAR = 23, ZOOM = 24,
-                KON = 25, KX = 26, KY = 27, KS = 28, KR = 29, KO = 30, KC = 31, KCOL = 32, KSP = 33, KGL = 34, TL = 35, TLS = 36, TR = 37, TRS = 38;
+                KON = 25, KX = 26, KY = 27, KS = 28, KR = 29, KO = 30, KC = 31, KCOL = 32, KSP = 33, KGL = 34, TL = 35, TLS = 36, TR = 37, TRS = 38,
+                KSRC = 39, KASP = 40, KFNT = 41, KBLD = 42;
+        String key = "d0";
         // field offsets inside L or R
         static final int COL = 0, OP = 1, SHAPE = 2, TXT = 3, FONT = 4, FX = 5, SIZE = 6;
 
@@ -68,6 +71,32 @@ public class Dvo extends AppWidgetProvider {
             return of(c, "d" + id, new Cfg());
         }
 
+        static Cfg ofQ(Context c, int id) {
+            Cfg g = ofKDefault();
+            g.v[KSRC] = 1;
+            g.v[KASP] = 2344;
+            g.v[KS] = 80;
+            return of(c, "q" + id, g);
+        }
+
+        void saveAs(Context c) {
+            prefs(c).edit().putString(key, pack()).apply();
+        }
+
+        static Cfg defaultsFor(String key) {
+            Cfg g = key.startsWith("q") ? ofQDefault() : key.startsWith("k") ? ofKDefault() : new Cfg();
+            g.key = key;
+            return g;
+        }
+
+        static Cfg ofQDefault() {
+            Cfg g = ofKDefault();
+            g.v[KSRC] = 1;
+            g.v[KASP] = 2344;
+            g.v[KS] = 80;
+            return g;
+        }
+
         static Cfg ofK(Context c, int id) {
             Cfg g = new Cfg();
             g.v[KX] = 50;
@@ -78,8 +107,12 @@ public class Dvo extends AppWidgetProvider {
 
         static Cfg of(Context c, String key, Cfg g) {
             String s = prefs(c).getString(key, null);
-            if (s == null) return g;
+            if (s == null) {
+                g.key = key;
+                return g;
+            }
             g = new Cfg(g);
+            g.key = key;
             String[] p = s.split(",");
             try {
                 for (int i = 0; i < N && i < p.length; i++) g.v[i] = Integer.parseInt(p[i]);
@@ -126,7 +159,7 @@ public class Dvo extends AppWidgetProvider {
 
     /** Box of the calligraphy inside the widget: left, top, width, height, and the size before turning (dp). */
     static float[] kbox(Cfg g, float w, float h) {
-        float sw = g.v[Cfg.KS] / 100f * w, sh = sw / ASP;
+        float sw = g.v[Cfg.KS] / 100f * w, sh = sw / (g.v[Cfg.KASP] / 1000f);
         double th = Math.toRadians(g.v[Cfg.KR]);
         float cs = (float) Math.abs(Math.cos(th)), sn = (float) Math.abs(Math.sin(th));
         float bw = sw * cs + sh * sn, bh = sw * sn + sh * cs;
@@ -137,11 +170,83 @@ public class Dvo extends AppWidgetProvider {
         return new float[] {cx - bw / 2, cy - bh / 2, bw, bh, sw, sh};
     }
 
-    /** The calligraphy (a mask or its shading) turned and sized to fit its box. */
-    static Bitmap glyph(Context c, int res, float[] b, float k, int deg) {
+    /** The picture of the chosen writing: white with transparency (or the shading of it); null when there is none. */
+    static Bitmap source(Context c, Cfg g, boolean shade) {
+        int src = g.v[Cfg.KSRC];
         android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
         o.inScaled = false;
-        Bitmap src = android.graphics.BitmapFactory.decodeResource(c.getResources(), res, o);
+        if (src == 2) {
+            if (shade) return null;
+            Bitmap b = android.graphics.BitmapFactory.decodeFile(new java.io.File(c.getFilesDir(), "ku" + g.key + ".png").getPath(), o);
+            if (b != null) return maskify(b);
+        } else if (src == 3) {
+            if (shade) return null;
+            String t = prefs(c).getString("kt" + g.key, "");
+            if (t.trim().length() > 0) return textBitmap(t, g.v[Cfg.KFNT], g.v[Cfg.KBLD] == 1);
+        } else if (src == 1) {
+            return shade ? null : android.graphics.BitmapFactory.decodeResource(c.getResources(), R.drawable.kal2_mask, o);
+        }
+        if (src != 0) g.v[Cfg.KASP] = 2632;
+        return android.graphics.BitmapFactory.decodeResource(c.getResources(), shade ? R.drawable.kal_shade : R.drawable.kal_mask, o);
+    }
+
+    /** A picture from the phone becomes a mask: its own transparency, else everything unlike its corner colour. */
+    static Bitmap maskify(Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight();
+        if (Math.max(w, h) > 900) {
+            float f = 900f / Math.max(w, h);
+            b = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(w * f)), Math.max(1, Math.round(h * f)), true);
+            w = b.getWidth();
+            h = b.getHeight();
+        }
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        boolean alpha = false;
+        for (int p : px) if ((p >>> 24) < 250) {
+            alpha = true;
+            break;
+        }
+        int bg = px[0];
+        for (int i = 0; i < px.length; i++) {
+            int p = px[i], a;
+            if (alpha) {
+                a = p >>> 24;
+            } else {
+                int d = Math.abs(((p >> 16) & 255) - ((bg >> 16) & 255)) + Math.abs(((p >> 8) & 255) - ((bg >> 8) & 255)) + Math.abs((p & 255) - (bg & 255));
+                a = Math.min(255, d * 2);
+            }
+            px[i] = (a << 24) | 0xffffff;
+        }
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(px, 0, w, 0, 0, w, h);
+        return out;
+    }
+
+    /** Typed text drawn in white, lines centred. */
+    static Bitmap textBitmap(String t, int font, boolean bold) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(Typeface.create(FAMILIJE[Math.max(0, Math.min(9, font))], bold ? Typeface.BOLD : Typeface.NORMAL));
+        p.setTextSize(200);
+        p.setColor(0xffffffff);
+        p.setTextAlign(Paint.Align.CENTER);
+        String[] lines = t.split("\n");
+        float lh = p.descent() - p.ascent(), mw = 10;
+        for (String l : lines) mw = Math.max(mw, p.measureText(l));
+        int w = (int) Math.ceil(mw + 40), h = (int) Math.ceil(lh * lines.length + 20);
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        for (int i = 0; i < lines.length; i++) cv.drawText(lines[i], w / 2f, 10 - p.ascent() + i * lh, p);
+        return b;
+    }
+
+    static float aspectOf(Bitmap b) {
+        return b == null ? 2.632f : (float) b.getWidth() / b.getHeight();
+    }
+
+    /** The writing turned and sized to fit its box. */
+    static Bitmap glyph(Context c, Cfg g, boolean shade, float[] b, float k, int deg) {
+        Bitmap src = source(c, g, shade);
+        if (src == null) return null;
         Bitmap out = Bitmap.createBitmap(Math.max(1, Math.round(b[2] * k)), Math.max(1, Math.round(b[3] * k)), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
         cv.translate(out.getWidth() / 2f, out.getHeight() / 2f);
@@ -158,11 +263,13 @@ public class Dvo extends AppWidgetProvider {
         Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
         p.setAlpha(g.v[Cfg.KO] * 255 / 100);
         p.setColorFilter(new android.graphics.PorterDuffColorFilter(colour, android.graphics.PorterDuff.Mode.SRC_ATOP));
-        cv.drawBitmap(glyph(c, R.drawable.kal_mask, b, k, g.v[Cfg.KR]), b[0] * k, b[1] * k, p);
-        if (g.v[Cfg.KGL] > 0) {
+        Bitmap m = glyph(c, g, false, b, k, g.v[Cfg.KR]);
+        if (m != null) cv.drawBitmap(m, b[0] * k, b[1] * k, p);
+        Bitmap sh = g.v[Cfg.KGL] > 0 ? glyph(c, g, true, b, k, g.v[Cfg.KR]) : null;
+        if (sh != null) {
             Paint q = new Paint(Paint.FILTER_BITMAP_FLAG);
             q.setAlpha(g.v[Cfg.KO] * g.v[Cfg.KGL] * 255 / 10000);
-            cv.drawBitmap(glyph(c, R.drawable.kal_shade, b, k, g.v[Cfg.KR]), b[0] * k, b[1] * k, q);
+            cv.drawBitmap(sh, b[0] * k, b[1] * k, q);
         }
     }
 
@@ -282,7 +389,7 @@ public class Dvo extends AppWidgetProvider {
                 float[] kb = kbox(g, w, h);
                 v.setViewPadding(R.id.kbox, px(kb[0], dens), px(kb[1], dens), px(w - kb[0] - kb[2], dens), px(h - kb[1] - kb[3], dens));
                 float kk = Math.min(dens, 420f / Math.max(kb[2], kb[3]));
-                Bitmap mask = glyph(c, R.drawable.kal_mask, kb, kk, g.v[Cfg.KR]);
+                Bitmap mask = glyph(c, g, false, kb, kk, g.v[Cfg.KR]);
                 boolean cyc = g.v[Cfg.KC] == 1;
                 for (int q = 0; q < (cyc ? 100 : 1); q++) {
                     RemoteViews ch = new RemoteViews(c.getPackageName(), R.layout.kim);
@@ -291,9 +398,10 @@ public class Dvo extends AppWidgetProvider {
                     ch.setInt(R.id.kim, "setImageAlpha", g.v[Cfg.KO] * 255 / 100);
                     v.addView(kf[sel], ch);
                 }
-                if (g.v[Cfg.KGL] > 0) {
+                Bitmap shadeBmp = g.v[Cfg.KGL] > 0 ? glyph(c, g, true, kb, kk, g.v[Cfg.KR]) : null;
+                if (shadeBmp != null) {
                     v.setViewVisibility(R.id.ksh, android.view.View.VISIBLE);
-                    v.setImageViewBitmap(R.id.ksh, glyph(c, R.drawable.kal_shade, kb, kk, g.v[Cfg.KR]));
+                    v.setImageViewBitmap(R.id.ksh, shadeBmp);
                     v.setInt(R.id.ksh, "setImageAlpha", g.v[Cfg.KO] * g.v[Cfg.KGL] * 255 / 10000);
                 } else {
                     v.setViewVisibility(R.id.ksh, android.view.View.GONE);

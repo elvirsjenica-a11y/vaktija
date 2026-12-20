@@ -52,7 +52,7 @@ public class DvoPostavke extends Activity {
         if (id != 0) setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
         dp = getResources().getDisplayMetrics().density;
         kal = getIntent().getBooleanExtra("kal", false);
-        g = kal ? Dvo.Cfg.ofK(this, id) : Dvo.Cfg.of(this, id);
+        g = kal ? (getIntent().getBooleanExtra("q", false) ? Dvo.Cfg.ofQ(this, id) : Dvo.Cfg.ofK(this, id)) : Dvo.Cfg.of(this, id);
         tab = kal ? 5 : Math.max(0, Math.min(5, getIntent().getIntExtra("tab", 0)));
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
@@ -99,7 +99,7 @@ public class DvoPostavke extends Activity {
         LinearLayout foot = new LinearLayout(this);
         Button reset = btn("Vrati staro");
         reset.setOnClickListener(x -> {
-            g = kal ? Dvo.Cfg.ofKDefault() : new Dvo.Cfg();
+            g = Dvo.Cfg.defaultsFor(g.key);
             build();
         });
         Button open = btn("Otvori Vaktiju");
@@ -109,8 +109,7 @@ public class DvoPostavke extends Activity {
         });
         Button save = btn("Sačuvaj");
         save.setOnClickListener(x -> {
-            if (kal) g.saveK(this, id);
-            else g.save(this, id);
+            g.saveAs(this);
             Tick.refresh(getApplicationContext());
             Toast.makeText(this, "Sačuvano", Toast.LENGTH_SHORT).show();
             finish();
@@ -245,6 +244,43 @@ public class DvoPostavke extends Activity {
             build();
         });
         box.addView(on);
+        box.addView(label("Šta piše na vidžetu"));
+        choices(new String[] {"La ilahe illallah", "Kaligrafija 2", "Moja slika iz telefona", "Moj tekst"}, Dvo.Cfg.KSRC, 0, true);
+        if (g.v[Dvo.Cfg.KSRC] == 2) {
+            Button pick = btn("Izaberi providnu sliku iz telefona");
+            pick.setOnClickListener(x -> {
+                Intent it = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                startActivityForResult(it, 77);
+            });
+            box.addView(pick);
+            box.addView(small("Najbolje je PNG sa providnom pozadinom. Ako slika nema providnost, pozadina u boji uglova se uklanja."));
+        } else if (g.v[Dvo.Cfg.KSRC] == 3) {
+            android.widget.EditText et = new android.widget.EditText(this);
+            et.setMinLines(2);
+            et.setText(Dvo.prefs(this).getString("kt" + g.key, ""));
+            et.setHint("Ukucajte tekst (može na arapskom, više redova)");
+            et.addTextChangedListener(new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+
+                public void onTextChanged(CharSequence s, int a, int b, int c) {}
+
+                public void afterTextChanged(android.text.Editable s) {
+                    Dvo.prefs(DvoPostavke.this).edit().putString("kt" + g.key, s.toString()).apply();
+                    fixAspect();
+                    redraw();
+                }
+            });
+            box.addView(et);
+            box.addView(label("Izgled slova teksta"));
+            choices(Dvo.FONTOVI, Dvo.Cfg.KFNT, 0, true);
+            Button bold = btn(g.v[Dvo.Cfg.KBLD] == 1 ? "Podebljano: da" : "Podebljano: ne");
+            bold.setOnClickListener(x -> {
+                g.v[Dvo.Cfg.KBLD] ^= 1;
+                fixAspect();
+                build();
+            });
+            box.addView(bold);
+        }
         box.addView(small("U pregledu povucite natpis prstom da ga pomjerite. Dva prsta ga uvećavaju, smanjuju i okreću."));
         Button cyc = btn(g.v[Dvo.Cfg.KC] == 1 ? "Mijenjanje boja: uključeno (100 boja)" : "Mijenjanje boja: isključeno");
         cyc.setOnClickListener(x -> {
@@ -328,6 +364,58 @@ public class DvoPostavke extends Activity {
             });
             box.addView(s);
         }
+    }
+
+    private void choices(String[] names, int idx, int unused, boolean source) {
+        LinearLayout row = new LinearLayout(this);
+        for (int i = 0; i < names.length; i++) {
+            final int n = i;
+            Button b = btn(names[i]);
+            b.setBackground(round(g.v[idx] == i ? 0xffc0714b : 0xffece4da));
+            b.setTextColor(g.v[idx] == i ? 0xffffffff : 0xff4a2418);
+            b.setOnClickListener(x -> {
+                g.v[idx] = n;
+                fixAspect();
+                build();
+            });
+            row.addView(b);
+        }
+        HorizontalScrollView s = new HorizontalScrollView(this);
+        s.addView(row);
+        box.addView(s);
+    }
+
+    /** Keeps the proportions of the box right for the chosen writing. */
+    private void fixAspect() {
+        int src = g.v[Dvo.Cfg.KSRC];
+        if (src == 0) {
+            g.v[Dvo.Cfg.KASP] = 2632;
+        } else if (src == 1) {
+            g.v[Dvo.Cfg.KASP] = 2344;
+        } else {
+            android.graphics.Bitmap b = Dvo.source(this, g, false);
+            if (b != null && g.v[Dvo.Cfg.KSRC] == src) g.v[Dvo.Cfg.KASP] = Math.round(Dvo.aspectOf(b) * 1000);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != 77 || res != RESULT_OK || data == null || data.getData() == null) return;
+        try (java.io.InputStream in = getContentResolver().openInputStream(data.getData())) {
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeStream(in);
+            if (b == null) throw new Exception("no image");
+            b = Dvo.maskify(b);
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "ku" + g.key + ".png"))) {
+                b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+            }
+            g.v[Dvo.Cfg.KSRC] = 2;
+            fixAspect();
+            Toast.makeText(this, "Slika je postavljena", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Slika se ne može učitati", Toast.LENGTH_LONG).show();
+        }
+        build();
     }
 
     private void choices(String[] names, int idx, int unused) {

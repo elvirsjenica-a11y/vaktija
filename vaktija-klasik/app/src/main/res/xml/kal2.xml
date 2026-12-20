@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180dp" android:minHeight="70dp" android:minResizeWidth="60dp" android:minResizeHeight="30dp" android:targetCellWidth="3" android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000"
+    android:previewLayout="@layout/kal" android:initialLayout="@layout/kal" android:configure="com.vaktija.app.DvoPostavke" android:widgetFeatures="reconfigurable|configuration_optional" android:widgetCategory="home_screen" />
