@@ -1,0 +1,100 @@
+name: Kviz Islama (Android + Windows)
+
+on:
+  push:
+    paths:
+      - 'kvizislama/**'
+      - 'windows/kvizislama/**'
+      - '.github/workflows/kviz-islama.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kvizislama
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fatiha (Mishary Alafasy)
+        run: |
+          F=app/src/main/assets/fatiha.mp3
+          curl -fsSL --retry 3 -o "$F" https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/1.mp3 || rm -f "$F"
+          if [ ! -s "$F" ]; then
+            for i in 1 2 3 4 5 6 7; do curl -fsSL --retry 3 "https://everyayah.com/data/Alafasy_128kbps/00100$i.mp3" >> "$F" || true; done
+          fi
+          if [ ! -s "$F" ]; then curl -fsSL --retry 3 -o "$F" https://server8.mp3quran.net/afs/001.mp3 || true; fi
+          SZ=$(stat -c%s "$F" 2>/dev/null || echo 0); echo "fatiha.mp3: $SZ bajta"
+          if [ "$SZ" -lt 50000 ]; then rm -f "$F"; echo "Nema snimka – koristice se glas telefona"; fi
+          cp -f "$F" ../windows/kvizislama/fatiha.mp3 2>/dev/null || true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk ../Kviz-Islama.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KvizIslama-apk
+          path: Kviz-Islama.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fatiha
+          path: windows/kvizislama/fatiha.mp3
+          if-no-files-found: ignore
+
+  windows:
+    needs: android
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows/kvizislama
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: fatiha
+          path: windows/kvizislama
+      - name: Prazan fatiha.mp3 ako snimak nije skinut
+        shell: bash
+        run: '[ -f fatiha.mp3 ] || : > fatiha.mp3'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install
+      - run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KvizIslama-windows
+          path: windows/kvizislama/dist/*.exe
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - run: ls -R out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kviz-islama
+          name: Kviz Islama
+          body: |
+            Kviz Islama – Elvir Fijuljanin (elvirfijuljanin@hotmail.com)
+            • Kviz-Islama.apk – Android telefon
+            • Kviz-Islama-instalacija.exe – Windows 7, 8, 10, 11 (instalacija)
+            • Kviz-Islama-prenosni.exe – Windows 7, 8, 10, 11 (bez instalacije)
+          files: |
+            out/KvizIslama-apk/Kviz-Islama.apk
+            out/KvizIslama-windows/*.exe
+          make_latest: false

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kviz Islama</title>
+<style>
+:root{--bg1:#120a4a;--bg2:#1d1580;--pill:#1b1a8c;--pill2:#2a22b0;--line:#c9d2ff;--gold:#f2c94c;--gold2:#ffe28a;--tx:#fff;--mut:#c4c8f5;
+--p1:#0fae8c;--p1d:#08705a;--p2:#c2378f;--p2d:#7d1d5b;--ok:#22b35e;--bad:#d9423a;--sel:#f0962a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{color:var(--tx);font:16px/1.35 "Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 50% 10%,#3b2fc9 0,transparent 65%),radial-gradient(700px 400px at 90% 90%,#7a2fd0 0,transparent 60%),linear-gradient(180deg,var(--bg1),#0a0630);min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
+button{font:"Segoe UI",Roboto,Arial,sans-serif;color:inherit;cursor:pointer;border:0;background:none}
+#mail{position:fixed;top:4px;right:10px;z-index:9999;font-size:12px;color:var(--gold2);opacity:.95;pointer-events:none;text-shadow:0 1px 2px #000}
+.screen{min-height:100vh;padding:26px 12px 14px;max-width:1150px;margin:0 auto}
+.screen[hidden]{display:none}
+.btn{background:linear-gradient(180deg,var(--pill2),var(--pill));border:2px solid var(--line);border-radius:999px;padding:10px 22px;font-weight:700;box-shadow:0 3px 10px #0007}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1b00;border-color:#fff3c4}
+.btn.sm{padding:6px 14px;font-size:14px}
+/* pocetni ekran */
+.logo{width:130px;height:130px;border-radius:50%;margin:6px auto 4px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#20b48a,#0b5a45 70%);border:6px solid var(--gold);box-shadow:0 0 30px #f2c94c66,inset 0 0 20px #0006;font:900 34px/1 Georgia,serif;letter-spacing:2px;color:var(--gold2);text-shadow:0 2px 3px #0008;position:relative}
+.logo:before{content:"☪";position:absolute;top:10px;font-size:22px;color:var(--gold2)}
+.ttl{text-align:center;font:800 clamp(30px,7vw,48px)/1.1 Georgia,serif;margin:4px 0;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mut);margin:0 0 16px}
+.bism{text-align:center;color:var(--gold2);font-size:22px;direction:rtl}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:0 auto}
+.who label{display:block;border-radius:18px;padding:12px;text-align:center;font-weight:700}
+.who .c1{background:linear-gradient(160deg,var(--p1),var(--p1d))}
+.who .c2{background:linear-gradient(160deg,var(--p2),var(--p2d))}
+.who input,.pcard input{width:100%;border:2px solid #fff8;background:#0003;color:#fff;border-radius:12px;padding:10px;font:700 20px/1.2 "Segoe UI",Roboto,Arial,sans-serif;text-align:center;margin-top:6px;outline:none}
+.who input:focus,.pcard input:focus{border-color:#fff}
+.gl{max-width:760px;margin:16px auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px;color:var(--mut)}
+.gl div{background:#ffffff10;border:1px solid #ffffff22;border-radius:10px;padding:6px 10px}
+.gl b{color:var(--gold2)}
+.opts-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.tog{border:1px solid #fff5;border-radius:999px;padding:6px 12px;font-size:14px;background:#0003}
+.tog.on{background:#0fae8c55;border-color:#7ff0cf}
+.made{text-align:center;color:var(--mut);font-size:13px;margin-top:8px}
+/* igra */
+#game{display:flex;flex-direction:column;gap:8px}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold2);font-weight:800}
+.ghead small{color:var(--mut);font-weight:600}
+.tw{display:flex;justify-content:center}
+.timer{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 28px/1 "Segoe UI",Roboto,Arial,sans-serif;background:conic-gradient(var(--gold) calc(var(--p)*1%),#ffffff1c 0);position:relative;box-shadow:0 0 16px #f2c94c55}
+.timer:after{content:"";position:absolute;inset:7px;border-radius:50%;background:#160e5e}
+.timer span{position:relative;z-index:1}
+.timer.low{background:conic-gradient(var(--bad) calc(var(--p)*1%),#ffffff1c 0);animation:pul .5s infinite alternate}
+.timer.off{opacity:.35}
+@keyframes pul{to{transform:scale(1.07)}}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{border-radius:16px;padding:8px 10px 6px;text-align:center;border:3px solid transparent;transition:.25s;opacity:.72}
+.pcard.p1{background:linear-gradient(160deg,var(--p1),var(--p1d))}
+.pcard.p2{background:linear-gradient(160deg,var(--p2),var(--p2d))}
+.pcard.on{opacity:1;border-color:var(--gold2);box-shadow:0 0 22px #ffe28aaa;transform:translateY(-2px)}
+.pcard input{font-size:18px;padding:6px;margin:0}
+.pcard .sc{font:900 34px/1.1 "Segoe UI",Roboto,Arial,sans-serif;margin-top:4px;text-shadow:0 2px 4px #0007}
+.pcard .tn{font-size:12px;height:16px;color:var(--gold2);font-weight:800;letter-spacing:.5px}
+#stage{flex:1;position:relative;padding-top:4px}
+body.ovon #stage{visibility:hidden}
+.rule{text-align:center;color:var(--mut);font-size:13px;margin:2px 0 6px}
+.qbar{position:relative;margin:8px 0 12px;padding:16px 18px;text-align:center;font-size:clamp(18px,3.4vw,26px);font-weight:600;background:linear-gradient(180deg,#2a20a8,#1a1384);border-top:3px solid var(--line);border-bottom:3px solid var(--line)}
+.qbar small{display:block;font-size:.7em;color:var(--gold2);margin-top:6px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.opt{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px 6px 6px;border-radius:999px;border:3px solid var(--line);background:linear-gradient(180deg,var(--pill2),var(--pill));font-size:clamp(16px,2.8vw,22px);text-align:center;box-shadow:0 3px 10px #0006}
+.opt i{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 22px/1 Georgia,serif;font-style:normal;color:#0d0a40;background:radial-gradient(circle at 35% 30%,#fff,#b9bbc9);border:2px solid #7a7d90}
+.opt span{flex:1}
+.opt.sel{background:linear-gradient(180deg,#ffb34d,var(--sel));border-color:#ffe0a8;color:#2a1200}
+.opt.ok{background:linear-gradient(180deg,#46d987,var(--ok));border-color:#c8ffd9}
+.opt.bad{background:linear-gradient(180deg,#f06a62,var(--bad));border-color:#ffc8c4}
+.opt.dis{opacity:.3;pointer-events:none}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{min-height:52px;border-radius:999px;border:3px solid var(--line);background:linear-gradient(180deg,var(--pill2),var(--pill));font-size:clamp(14px,2.6vw,21px);padding:6px 8px;box-shadow:0 3px 8px #0006}
+.tile.sel{background:linear-gradient(180deg,#ffb34d,var(--sel));color:#2a1200}
+.tile.ok{background:linear-gradient(180deg,#46d987,var(--ok))}
+.tile.miss{background:linear-gradient(180deg,#46d987,var(--ok));opacity:.55}
+.tile.bad{background:linear-gradient(180deg,#f06a62,var(--bad))}
+.center{text-align:center}
+.mt{margin-top:12px}
+/* ogrebi */
+.scr{position:relative;width:min(340px,82vw);aspect-ratio:1;margin:0 auto;border-radius:18px;overflow:hidden;border:4px solid var(--gold);box-shadow:0 0 24px #f2c94c55}
+.scr img,.scr canvas{position:absolute;inset:0;width:100%;height:100%}
+.scr canvas{touch-action:none;cursor:crosshair}
+.pts20{text-align:center;font:900 26px/1.2 "Segoe UI",Roboto,Arial,sans-serif;color:var(--gold2);margin:2px 0 8px}
+.pts20 b{display:inline-block;min-width:56px;padding:2px 10px;border-radius:12px;background:#0005;border:2px solid var(--gold)}
+/* potjera */
+.chase{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:4px 0 10px}
+.chase div{height:44px;border-radius:10px;background:#ffffff14;border:2px solid #ffffff30;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.chase .L{background:#b32626;border-color:#ff9a9a}
+.chase .P{border-color:#fff}
+.chase .H{background:#0d6b4f;font-size:20px}
+.lv{min-height:22px;text-align:center;color:#ffb3b3;font-weight:700}
+/* asocijacije */
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acol{display:flex;flex-direction:column;gap:6px}
+.fld{min-height:44px;border-radius:10px;border:2px solid var(--line);background:linear-gradient(180deg,var(--pill2),var(--pill));font-size:clamp(12px,2.3vw,17px);padding:4px;font-weight:600}
+.fld.closed{font-weight:900;color:var(--gold2)}
+.fld.open{background:#f4f1ff;color:#1a1384}
+.acol input,.afin input{width:100%;border:2px solid var(--gold);border-radius:10px;padding:8px 6px;background:#0005;color:#fff;font:700 15px "Segoe UI",Roboto,Arial,sans-serif;text-align:center;outline:none}
+.acol .solved{min-height:40px;border-radius:10px;background:var(--ok);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(13px,2.4vw,18px);text-transform:uppercase}
+.afin{max-width:520px;margin:12px auto 0;display:flex;gap:8px;align-items:center}
+.afin .solved{flex:1;text-align:center;padding:10px;border-radius:12px;background:var(--gold);color:#2a1b00;font:900 22px/1 "Segoe UI",Roboto,Arial,sans-serif;text-transform:uppercase}
+.amsg{text-align:center;min-height:22px;color:var(--gold2);font-weight:700;margin-top:6px}
+/* slozi */
+.slots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.slots span{width:46px;height:52px;border-bottom:4px solid var(--gold);display:flex;align-items:center;justify-content:center;font:900 26px/1 "Segoe UI",Roboto,Arial,sans-serif}
+.ltr{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.ltr button{width:54px;height:54px;border-radius:14px;border:3px solid var(--line);background:linear-gradient(180deg,#fff,#cfd4ff);color:#1a1384;font:900 24px/1 "Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 3px 8px #0006}
+.ltr button.used{opacity:.2;pointer-events:none}
+/* memorija */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:760px;margin:0 auto}
+.mc{aspect-ratio:1.35;border-radius:12px;border:3px solid var(--line);background:linear-gradient(135deg,#2a20a8,#120a4a);font-size:clamp(11px,2.3vw,17px);font-weight:700;padding:4px;display:flex;align-items:center;justify-content:center}
+.mc.back:before{content:"☪";font-size:28px;color:var(--gold)}
+.mc.face{background:#f4f1ff;color:#1a1384}
+.mc.m1{background:var(--p1);color:#fff;border-color:#fff}
+.mc.m2{background:var(--p2);color:#fff;border-color:#fff}
+/* finale preko cijelog ekrana */
+body.fullq .players .pcard{padding:4px 8px}
+body.fullq .pcard .sc{font-size:22px}
+body.fullq .pcard input{font-size:15px;padding:3px}
+body.fullq .qbar{font-size:clamp(24px,5vw,44px);padding:clamp(22px,6vh,60px) 18px;margin:10px 0 18px}
+body.fullq .opt{min-height:clamp(60px,10vh,90px);font-size:clamp(18px,3.4vw,30px)}
+/* overlay */
+#ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle,#2a20a8,#0a0630)}
+#ov[hidden]{display:none}
+.ovc{text-align:center;max-width:720px;width:100%;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.big{font:900 clamp(40px,12vw,96px)/1 "Segoe UI",Roboto,Arial,sans-serif;color:var(--gold2);text-shadow:0 4px 18px #000a}
+.big.neg{color:#ff8f87}
+.ovn{display:inline-block;padding:10px 26px;border-radius:18px;font:800 clamp(22px,5vw,34px)/1.2 "Segoe UI",Roboto,Arial,sans-serif;margin:14px 0}
+.ovs{font:900 clamp(36px,9vw,70px)/1 "Segoe UI",Roboto,Arial,sans-serif;margin-top:8px}
+.ovt{font:800 clamp(20px,4.5vw,32px)/1.3 "Segoe UI",Roboto,Arial,sans-serif;margin:8px 0}
+.ovm{color:var(--mut);font-size:17px;margin:8px 0}
+.adv{font:900 clamp(26px,6vw,46px)/1.2 Georgia,serif;color:var(--gold2)}
+.gname{font:800 clamp(24px,5.5vw,38px)/1.2 "Segoe UI",Roboto,Arial,sans-serif;margin:12px 0 6px}
+.fat{direction:rtl;font:500 clamp(20px,4.4vw,32px)/1.9 "Traditional Arabic","Amiri","Noto Naskh Arabic","Arial",serif;color:#fff}
+.fat span{display:block}
+.fatl{color:var(--mut);font-size:clamp(13px,2.6vw,16px);margin-top:10px;line-height:1.5}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.res div{border-radius:16px;padding:14px;font-weight:800}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media(max-width:560px){.grid4.one{grid-template-columns:1fr}.gl{grid-template-columns:1fr}.timer{width:66px;height:66px;font-size:24px}.pcard .sc{font-size:28px}.slots span{width:36px;height:44px;font-size:22px}.ltr button{width:46px;height:46px;font-size:20px}}
+</style>
+</head>
+<body>
+<div id="mail">elvirfijuljanin@hotmail.com</div>
+
+<section id="start" class="screen">
+  <div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <div class="logo">ISLAM</div>
+  <div class="ttl">Kviz Islama</div>
+  <p class="sub">10 igara · 2 učenika · pitanja od lakših ka težim</p>
+  <div class="who">
+    <label class="c2">Učesnik 2<input id="n2" maxlength="18" placeholder="Upiši ime" autocomplete="off"></label>
+    <label class="c1">Učesnik 1<input id="n1" maxlength="18" placeholder="Upiši ime" autocomplete="off"></label>
+  </div>
+  <div class="center mt"><button class="btn gold" id="go" style="font-size:22px;padding:14px 44px">Počni kviz</button></div>
+  <div class="opts-row">
+    <button class="tog" id="tSnd">🔊 Zvukovi</button>
+    <button class="tog" id="tFat">📖 Fatiha glasom</button>
+    <button class="tog" id="tSay">🗣 Elhamdulillah</button>
+  </div>
+  <div class="gl" id="glist"></div>
+  <div class="made">Aplikaciju izradio: Elvir Fijuljanin</div>
+</section>
+
+<section id="game" class="screen" hidden>
+  <div class="ghead"><span id="gT">Igra</span><small id="gN"></small></div>
+  <div class="tw"><div class="timer off" id="tm" style="--p:100"><span id="tmS">60</span></div></div>
+  <div class="players">
+    <div class="pcard p2" id="pc1"><div class="tn" id="tn1"></div><input id="gn1" maxlength="18" autocomplete="off"><div class="sc" id="sc1">0</div></div>
+    <div class="pcard p1" id="pc0"><div class="tn" id="tn0"></div><input id="gn0" maxlength="18" autocomplete="off"><div class="sc" id="sc0">0</div></div>
+  </div>
+  <div id="stage"></div>
+</section>
+
+<div id="ov" hidden></div>
+
+<script>
+var QDATA=[[1, "Ko je stvorio sve oko nas?", "Allah", "Čovjek", "Sunce", "Priroda"], [1, "Kako se zove Božija knjiga muslimana?", "Kur'an", "Pjesmarica", "Slovar", "Abecedar"], [1, "Ko je Muhammed a.s.?", "Božiji vjerovjesnik", "Mujezin", "Imam džamije", "Sultan"], [1, "Šta kažemo kad nekoga pozdravimo?", "Es-selamu alejkum", "Hvala", "Doviđenja", "Laku noć"], [1, "Čime počinjemo svaki dobar posao?", "Bismillom", "Elhamdulillom", "Havlom", "Aminom"], [1, "Kako se zove mjesto gdje klanjamo?", "Džamija", "Pekara", "Škola", "Biblioteka"], [1, "Koji bajram dolazi poslije mjeseca posta?", "Ramazanski bajram", "Kurban-bajram", "Mevlud", "Nova godina"], [1, "Šta je dio naše vjere?", "Čistoća", "Prljavština", "Svađa", "Lijenost"], [1, "Kako se ponašamo prema roditeljima?", "Volimo ih i poštujemo", "Ne slušamo ih", "Vičemo na njih", "Ignorišemo ih"], [1, "Šta kažemo kad nam neko pomogne?", "Hvala", "Ništa", "Idi", "Ne treba"], [1, "Koji dan je džuma?", "Petak", "Ponedjeljak", "Srijeda", "Subota"], [1, "Šta kažemo kad vidimo nešto lijepo?", "Mašallah", "Inna lillahi", "Estagfirullah", "Euzubillah"], [2, "Koja se sura uči u svakom rekatu namaza?", "El-Fatiha", "El-Ihlas", "El-Kevser", "En-Nas"], [2, "Šta učimo kad spomenemo Poslanika a.s.?", "Salavat", "Tekbir", "Ezan", "Hutbu"], [2, "Šta je abdest?", "Pranje određenih dijelova tijela prije namaza", "Vrsta posta", "Dio hadža", "Poklon"], [2, "Kako se zove obavezno davanje dijela imetka siromašnima?", "Zekat", "Sehur", "Hadž", "Tespih"], [2, "Čime brojimo zikr poslije namaza?", "Tespihom", "Satom", "Prstenom", "Kalendarom"], [2, "Koliko ajeta ima sura El-Ihlas?", "4", "3", "5", "7"], [2, "Koliko ajeta ima sura El-Kevser?", "3", "4", "5", "7"], [2, "Kako se zove svečanost u čast rođenja Poslanika a.s.?", "Mevlud", "Bajram", "Hadž", "Hutba"], [2, "Kako se zove zajednica vjernika jednog mjesta?", "Džemat", "Zbor", "Vojska", "Odjeljenje"], [2, "Kako se ponašamo prema komšiji?", "Pomažemo mu i poštujemo ga", "Izbjegavamo ga", "Vrijeđamo ga", "Ignorišemo ga"], [2, "Poslanik a.s. je rano ostao bez:", "Roditelja", "Prijatelja", "Domovine", "Imetka"], [2, "Šta je od navedenog Allahova blagodat bez koje ne možemo živjeti?", "Voda", "Televizor", "Telefon", "Igračka"], [3, "Koliko ima imanskih šarta?", "6", "5", "7", "4"], [3, "Koja je prva riječ prve objave?", "Iqra (Čitaj!)", "Ustani", "Klanjaj", "Posti"], [3, "Ko je bio Poslanikov prijatelj i prvi halifa?", "Ebu Bekr", "Omer", "Bilal", "Hamza"], [3, "Ko je bio Poslanikov amidžić i zet?", "Alija", "Ebu Bekr", "Osman", "Bilal"], [3, "Kako se zove sveta kuća u Mekki prema kojoj klanjamo?", "Kaba", "Aksa", "Nebevi", "Kuba"], [3, "Koliko ajeta ima sura El-Felek?", "5", "6", "3", "4"], [3, "Šta nije imanski šart?", "Post u ramazanu", "Vjerovanje u meleke", "Vjerovanje u Allaha", "Vjerovanje u Sudnji dan"], [3, "Šta Allah čuje i vidi?", "Sve", "Samo glasno", "Samo danju", "Samo dobro"], [3, "Kako se zove ono što je dozvoljeno jesti?", "Halal", "Haram", "Sihr", "Nifak"], [3, "Koja je posljednja sura u Kur'anu?", "En-Nas", "El-Felek", "El-Ihlas", "El-Fatiha"], [3, "Koji melek je donio prvu objavu?", "Džibril", "Mikail", "Israfil", "Azrail"], [3, "Šta odgovaramo na „Es-selamu alejkum“?", "Ve alejkumus-selam", "Hvala", "Mašallah", "Amin"], [4, "Koji vjerovjesnik je po Božijoj naredbi gradio lađu?", "Nuh a.s.", "Idris a.s.", "Musa a.s.", "Jusuf a.s."], [4, "Ko je bio drugi halifa?", "Omer", "Ebu Bekr", "Osman", "Alija"], [4, "Ko je bio zet Poslanika a.s. i treći halifa?", "Osman", "Omer", "Ebu Bekr", "Bilal"], [4, "Koliko ajeta ima sura En-Nasr?", "3", "4", "5", "6"], [4, "Koja sura govori o Ebu Lehebu?", "El-Leheb", "El-Fil", "El-Asr", "El-Kevser"], [4, "Koliko rekata ima farz sabah-namaza?", "2", "3", "4", "1"], [4, "Šta od navedenog kvari namaz?", "Razgovor", "Učenje Fatihe", "Sedžda", "Ruku"], [4, "Kako se zove vrijeme kada počinje post (zora)?", "Imsak", "Iftar", "Akšam", "Mevlud"], [4, "Ko su Poslanikovi unuci?", "Hasan i Husein", "Ali i Omer", "Bilal i Hamza", "Zejd i Usama"], [4, "Ko je bila Poslanikova kćerka?", "Fatima", "Aiša", "Hatidža", "Merjem"], [4, "Koji je po redu stub islama hadž?", "Peti", "Treći", "Prvi", "Drugi"], [4, "Kako se zove obrok prije zore u ramazanu?", "Sehur", "Iftar", "Akšam", "Bajram"], [5, "Ko je s Ismailom a.s. gradio Kabu?", "Ibrahim a.s.", "Nuh a.s.", "Musa a.s.", "Adem a.s."], [5, "U koju zemlju su prvi muslimani bježali od mekkanskih progona?", "Abesinija", "Egipat", "Sirija", "Perzija"], [5, "Ko je bio brat i pomagač Musaa a.s.?", "Harun a.s.", "Ismail a.s.", "Lut a.s.", "Hud a.s."], [5, "Koja su četiri velika objavljena pisma?", "Tevrat, Zebur, Indžil, Kur'an", "Tevrat, Sunnet, Hadis, Kur'an", "Zebur, Fikh, Sunnet, Kur'an", "Indžil, Kur'an, Fetva, Tefsir"], [5, "Kojem je vjerovjesniku objavljen Indžil?", "Isa a.s.", "Musa a.s.", "Davud a.s.", "Muhammed a.s."], [5, "Ko je bio prvi mujezin u islamu?", "Bilal", "Ebu Bekr", "Omer", "Hamza"], [5, "Kako se zove svjedočenje vjere?", "Šehadet", "Zekat", "Sehur", "Selam"], [5, "Koliko rekata ima farz ikindije?", "4", "2", "3", "5"], [5, "Koliko ajeta ima sura El-Kafirun?", "6", "5", "4", "3"], [5, "Šta je ikamet?", "Drugi poziv neposredno prije početka namaza", "Početak posta", "Vrsta zekata", "Dova poslije namaza"], [5, "Koji se bajram povezuje s Ibrahimovim a.s. iskušenjem?", "Kurban-bajram", "Ramazanski bajram", "Mevlud", "Lejletul-kadr"], [5, "Ko je bio Ismailova majka?", "Hadžera", "Sara", "Hatidža", "Merjem"], [6, "Koji vjerovjesnik je bačen u bunar od braće?", "Jusuf a.s.", "Junus a.s.", "Jakub a.s.", "Ejub a.s."], [6, "Koji je vjerovjesnik boravio u utrobi ribe?", "Junus a.s.", "Jusuf a.s.", "Nuh a.s.", "Zekerija a.s."], [6, "Kojem su vjerovjesniku bili podložni vjetar i džini?", "Sulejman a.s.", "Davud a.s.", "Musa a.s.", "Isa a.s."], [6, "Kako se zvala majka Isaa a.s.?", "Merjem", "Hatidža", "Fatima", "Aiša"], [6, "Kako se zvala Medina prije Hidžre?", "Jesrib", "Taif", "Kudus", "Bekka"], [6, "Koja je prva džamija sagrađena u Medini poslije Hidžre?", "Kuba", "Aksa", "Haram", "Selimija"], [6, "Koji vjerovjesnik je poznat po strpljenju u bolesti?", "Ejub a.s.", "Hud a.s.", "Salih a.s.", "Lut a.s."], [6, "Kojem vjerovjesniku je poslan narod Ad?", "Hud a.s.", "Salih a.s.", "Lut a.s.", "Šuajb a.s."], [6, "Kojem vjerovjesniku je poslan narod Semud?", "Salih a.s.", "Hud a.s.", "Nuh a.s.", "Ibrahim a.s."], [6, "Koliko je namaza propisano u noći Miradža?", "Pet", "Tri", "Četiri", "Sedam"], [6, "Kako se zove bunar kod Kabe u Mekki?", "Zemzem", "Kevser", "Sidra", "Hidžr"], [6, "Ko je bio Jakubov otac?", "Ishak a.s.", "Ismail a.s.", "Davud a.s.", "Nuh a.s."], [7, "Koji je po redu mjesec ramazan u hidžretskoj godini?", "Deveti", "Osmi", "Deseti", "Sedmi"], [7, "Koji je prvi mjesec hidžretskog kalendara?", "Muharrem", "Safer", "Redžeb", "Ramazan"], [7, "Koja je bila prva velika bitka muslimana?", "Bedr", "Uhud", "Hendek", "Mu'ta"], [7, "U kojoj je bici poginuo Poslanikov amidža Hamza?", "Uhud", "Bedr", "Hendek", "Hunejn"], [7, "Kako se zovu Poslanikove riječi i postupci?", "Hadis", "Fetva", "Tefsir", "Kijas"], [7, "Ko je poslao standardne prijepise Kur'ana u gradove?", "Osman", "Omer", "Ebu Bekr", "Alija"], [7, "Kada se obavlja stajanje na Arefatu?", "Na dan uoči Kurban-bajrama", "Prvi dan ramazana", "Na dan Ašure", "Petkom"], [7, "Kako se zove obavezna milostinja na kraju ramazana?", "Sadakatul-fitr", "Zekat", "Kurban", "Hums"], [7, "Koliko rekata farza ima džuma-namaz?", "2", "4", "3", "6"], [7, "Kako se zove zamjena za abdest kada nema vode?", "Tejemmum", "Gusul", "Namaz", "Dova"], [7, "Šta je gusul?", "Pranje cijelog tijela", "Pranje ruku", "Dova", "Post"], [7, "Koji halifa je nosio nadimak Faruk?", "Omer", "Ebu Bekr", "Osman", "Alija"], [8, "Koje godine po Hidžri je oslobođena Mekka?", "8.", "2.", "6.", "10."], [8, "Kako se zove sporazum Poslanika a.s. s Kurejšijama iz 6. godine po Hidžri?", "Hudejbijski mir", "Akabski ugovor", "Medinski ugovor", "Tabučki ugovor"], [8, "Koje godine po Hidžri je preselio Poslanik a.s.?", "11.", "8.", "10.", "13."], [8, "Gdje je Poslanik a.s. održao oproštajnu hutbu?", "Na Arefatu", "U Medini", "Kod Kabe", "U Taifu"], [8, "Kako se zove Poslanikova džamija u Medini?", "Mesdžidun-Nebevi", "Kuba", "Aksa", "Mesdžidul-Haram"], [8, "Kako se zove ono što je u islamu zabranjeno?", "Haram", "Sunnet", "Mubah", "Mustehab"], [8, "Ko je bio četvrti halifa?", "Alija", "Osman", "Omer", "Ebu Bekr"], [8, "Šta znači riječ islam?", "Predanost Allahu", "Rat", "Zakon", "Znanje"], [8, "Koliko džuzeva ima Kur'an?", "30", "40", "60", "114"], [8, "Za koga je bila udata Poslanikova kći Fatima?", "Aliju", "Osmana", "Omera", "Ebu Bekra"], [8, "Šta je sunnet?", "Poslanikov a.s. primjer: riječi i postupci", "Obavezni post", "Vrsta zekata", "Zbirka dova"], [8, "Koji je naziv za dobrovoljna djela, što nisu obavezna?", "Nafila", "Farz", "Vadžib", "Haram"], [9, "Šta je farz?", "Obavezno djelo", "Pohvalno djelo", "Dozvoljeno djelo", "Zabranjeno djelo"], [9, "Koji je najveći grijeh u islamu?", "Širk", "Laž", "Krađa", "Kašnjenje"], [9, "Kako se zove vjerovanje u jednog Boga?", "Tevhid", "Širk", "Nifak", "Kufr"], [9, "Šta je nifak?", "Licemjerstvo u vjeri", "Post", "Zekat", "Dova"], [9, "Koliko puta je hadž obavezan?", "Jednom u životu, za one koji mogu", "Svake godine", "Svakog mjeseca", "Samo u ramazanu"], [9, "Prema hadisu, djela se cijene prema:", "Namjerama", "Rezultatu", "Broju", "Vremenu"], [9, "Bez kojeg mjesta nema hadža?", "Arefat", "Mina", "Muzdelifa", "Safa"], [9, "Kako se zovu meleki koji bilježe naša djela?", "Kiramen-katibin", "Munker i Nekir", "Harut i Marut", "Džibril i Mikail"], [9, "Koji melek će puhnuti u Sur?", "Israfil", "Džibril", "Mikail", "Azrail"], [9, "Koji je melek zadužen za kišu i hranu?", "Mikail", "Džibril", "Israfil", "Azrail"], [9, "Šta je sadaka?", "Dobrovoljna milostinja", "Obavezan post", "Farz", "Vrsta namaza"], [9, "Koliko rekata ima sabah-sunnet?", "2", "4", "3", "1"], [10, "Kako se zove vjerovanje u Božiju odredbu (sudbinu)?", "Kader", "Ahiret", "Nubuvvet", "Tevhid"], [10, "Kako se zove život poslije smrti?", "Ahiret", "Dunjaluk", "Hidžra", "Mevlud"], [10, "Kako se zove stanje između smrti i proživljenja?", "Berzah", "Mahšer", "Sirat", "Mizan"], [10, "Kako se zove most preko kojeg će svi prelaziti?", "Sirat", "Mizan", "Havd", "Kevser"], [10, "Šta je mizan?", "Vaga djela", "Most", "Rijeka", "Knjiga"], [10, "Ko je osnivač hanefijskog mezheba?", "Ebu Hanife", "Malik", "Šafija", "Ahmed ibn Hanbel"], [10, "Ko je osnivač malikijskog mezheba?", "Malik ibn Enes", "Ebu Hanife", "Šafija", "Ahmed ibn Hanbel"], [10, "Koji su osnovni izvori islamskog prava?", "Kur'an, Sunnet, Idžma, Kijas", "Kur'an, Tevrat, Zebur, Indžil", "Samo Kur'an", "Sunnet, običaj, zakon, mišljenje"], [10, "Šta je nisab?", "Najmanja količina imetka za zekat", "Dio hadža", "Dova", "Vrsta posta"], [10, "Koji se namaz klanja bez ruku'a i sedžde?", "Dženaza", "Teravija", "Bajram", "Džuma"], [10, "Koliko rekata ima teravija u hanefijskom mezhebu?", "20", "8", "12", "10"], [10, "Šta je fidja?", "Otkup posta davanjem hrane siromahu", "Vrsta namaza", "Dio hadža", "Dova"], [11, "Koja je dinastija vladala poslije Pravednih halifa?", "Emevije", "Abasije", "Osmanlije", "Fatimije"], [11, "Koji je grad bio prijestonica Emevija?", "Damask", "Bagdad", "Kairo", "Istanbul"], [11, "Koji je grad osnovan kao prijestonica Abasija?", "Bagdad", "Damask", "Kordoba", "Kairo"], [11, "Koje godine je osvojen Carigrad?", "1453.", "1389.", "1526.", "1683."], [11, "Ko je osvojio Carigrad?", "Mehmed Fatih", "Sulejman", "Selim I", "Murat I"], [11, "Koje godine je Bosna došla pod osmansku vlast?", "1463.", "1389.", "1878.", "1521."], [11, "Šta je ihsan?", "Ibadet kao da Allaha vidiš", "Post", "Zekat", "Džihad"], [11, "Kako je Poslanik a.s. nazivan prije objave?", "El-Emin (pouzdani)", "El-Faruk", "Es-Siddik", "Zun-Nurejn"], [11, "Ko je nazvan Es-Siddik?", "Ebu Bekr", "Omer", "Osman", "Alija"], [11, "Ko je nazvan Zun-Nurejn (posjednik dva svjetla)?", "Osman", "Omer", "Alija", "Ebu Bekr"], [11, "Ko je nazvan Sejfullah (Allahov mač)?", "Halid ibn Velid", "Hamza", "Alija", "Bilal"], [11, "Šta je tefsir?", "Tumačenje Kur'ana", "Prijevod hadisa", "Pravna odluka", "Dova"], [12, "Ko je bio prvi reisu-l-ulema u BiH (1882)?", "Mustafa Hilmi ef. Hadžiomerović", "Džemaludin Čaušević", "Mehmed Handžić", "Husein ef. Đozo"], [12, "Ko je bio reisu-l-ulema 1914–1930. i reformator?", "Džemaludin Čaušević", "Fehim Spaho", "Mustafa Hilmi Hadžiomerović", "Sulejman Kemura"], [12, "Koja je sarajevska džamija završena 1531. godine?", "Gazi Husrev-begova", "Careva", "Ferhadija", "Alipašina"], [12, "U kojem gradu se nalazila Ferhadija džamija?", "Banja Luka", "Mostar", "Travnik", "Tuzla"], [12, "Šta je vakuf?", "Dobrotvorna zadužbina", "Porez", "Vrsta hadža", "Fetva"], [12, "Šta je idžtihad?", "Samostalno izvođenje propisa iz izvora", "Slijepo slijeđenje", "Vrsta posta", "Pohod"], [12, "Kako se zove slijepo slijeđenje mišljenja?", "Taklid", "Idžtihad", "Kijas", "Idžma"], [12, "Šta je fetva?", "Stručno vjersko mišljenje", "Vrsta namaza", "Odjeća", "Hutba"], [12, "Kako se zove islamski učenjak?", "Alim", "Hadži", "Mujezin", "Hafiz"], [12, "Ko je hafiz?", "Onaj ko zna Kur'an napamet", "Mujezin", "Imam", "Hadžija"], [12, "Gdje je sjedište Rijaseta Islamske zajednice u BiH?", "Sarajevo", "Mostar", "Tuzla", "Zenica"], [12, "Šta je hutba?", "Propovijed na džumi i bajramu", "Dova", "Ezan", "Ikamet"], [13, "Ko je autor djela „Ihja ulumid-din“?", "El-Gazali", "Ibn Sina", "Ibn Rušd", "Ibn Haldun"], [13, "Ko je autor „Mukaddime“?", "Ibn Haldun", "El-Gazali", "Ibn Batuta", "Ibn Hazm"], [13, "Koja se zbirka hadisa smatra pouzdanom uz Buharijinu?", "Sahih Muslim", "Sunen Ebu Davud", "Džami' et-Tirmizi", "Sunen Ibn Madže"], [13, "Koliko zbirki čini Kutub-i sitte?", "6", "4", "5", "9"], [13, "Šta je nash (naskh)?", "Ukidanje jednog propisa drugim", "Tumačenje", "Prijevod", "Brojanje ajeta"], [13, "Ko je autor djela „Er-Risale“ iz usulu-l-fikha?", "Imam Šafija", "Ebu Hanife", "Malik", "Ahmed ibn Hanbel"], [13, "Šta je esbabun-nuzul?", "Povodi objave ajeta", "Nazivi sura", "Tedžvid", "Kiraet"], [13, "Šta je tedžvid?", "Pravila pravilnog učenja Kur'ana", "Tumačenje Kur'ana", "Pravna škola", "Zbirka hadisa"], [13, "Ko je autor zbirke „Muvetta'“?", "Malik ibn Enes", "Buhari", "Muslim", "Ebu Hanife"], [13, "Ko je osnivač ešarijskog pravca u akaidu?", "Ebul-Hasan el-Ešari", "Ebu Mensur el-Maturidi", "Ibn Tejmijje", "El-Gazali"], [13, "Ko je osnivač maturidijskog pravca u akaidu?", "Ebu Mensur el-Maturidi", "El-Ešari", "Ebu Hanife", "Buhari"], [13, "Koje godine je osnovana Gazi Husrev-begova medresa?", "1537.", "1531.", "1463.", "1878."], [13, "Šta je idžma?", "Konsenzus islamskih učenjaka", "Razilaženje učenjaka", "Dova", "Zekat"], [2, "Koliko ima stubova islama?", "Pet", "Tri", "Šest", "Sedam"], [2, "Kako se zove sveta knjiga muslimana?", "Kur'an", "Tevrat", "Indžil", "Zebur"], [2, "U kojem mjesecu muslimani poste?", "Ramazan", "Redžeb", "Šaban", "Muharrem"], [2, "Prema čemu se muslimani okreću u namazu?", "Kabi u Mekki", "Mesdžidul-Aksa u Jerusalemu", "Brdu Arefat", "Turbetu u Medini"], [2, "Koliko je dnevnih namaza farz?", "Pet", "Tri", "Četiri", "Sedam"], [2, "Kako se zove poziv na namaz?", "Ezan", "Hutba", "Dova", "Tespih"], [2, "Koji je dan u sedmici džuma?", "Petak", "Subota", "Nedjelja", "Četvrtak"], [2, "Kako se zove hodočašće u Mekku?", "Hadž", "Zekat", "Sevap", "Sehur"], [2, "Kako se zove obrok kojim se prekida dnevni post?", "Iftar", "Sehur", "Kurban", "Sadaka"], [2, "Ko je posljednji vjerovjesnik u islamu?", "Muhammed a.s.", "Isa a.s.", "Musa a.s.", "Ibrahim a.s."], [2, "Kojim riječima počinje većina sura u Kur'anu?", "Bismilla (U ime Allaha...)", "Elhamdulillah", "Allahu ekber", "Subhanallah"], [6, "Koliko sura ima Kur'an?", "114", "99", "100", "120"], [6, "Koja je prva sura u Kur'anu?", "El-Fatiha", "El-Bekare", "El-Ihlas", "En-Nas"], [6, "Koja je najduža sura u Kur'anu?", "El-Bekare", "Ali Imran", "En-Nisa", "El-Maide"], [6, "U kojem gradu je rođen Muhammed a.s.?", "Mekka", "Medina", "Taif", "Jeruzalem"], [6, "Kako se zove preseljenje Muhammeda a.s. iz Mekke u Medinu?", "Hidžra", "Isra", "Miradž", "Fetih"], [6, "Koji melek je Muhammedu a.s. donosio objavu?", "Džibril", "Mikail", "Israfil", "Azrail"], [6, "Ko je bio prvi halifa?", "Ebu Bekr", "Omer", "Osman", "Alija"], [6, "S koliko godina je Muhammed a.s. primio prvu objavu?", "40", "25", "33", "63"], [6, "Kojem vjerovjesniku je objavljen Tevrat?", "Musa a.s.", "Isa a.s.", "Davud a.s.", "Ibrahim a.s."], [6, "Kako se zove prvi namaz u danu?", "Sabah", "Podne", "Ikindija", "Jacija"], [6, "Koliko rekata ima farz akšam-namaza?", "3", "2", "4", "5"], [6, "Koliki je obični iznos zekata na novac i zlato iznad nisaba?", "2,5%", "5%", "10%", "1%"], [6, "Kako se zove noć u kojoj je počela objava Kur'ana?", "Lejletul-kadr", "Lejletul-bera'at", "Lejletul-mi'radž", "Lejletul-regaib"], [6, "U kojem gradu se nalazi Gazi Husrev-begova džamija?", "Sarajevo", "Mostar", "Travnik", "Tuzla"], [11, "Koja sura se naziva „srcem Kur'ana“?", "Ja-Sin", "El-Fatiha", "El-Ihlas", "Er-Rahman"], [11, "Koja sura Kur'ana ne počinje Bismillom?", "Et-Tevba", "El-Enfal", "El-Ma'ide", "Jusuf"], [11, "Koje godine n.e. se desila Hidžra?", "622.", "570.", "632.", "610."], [11, "Koja sura nosi ime po insektu koji pravi med?", "En-Nahl", "En-Neml", "El-Ankebut", "El-Bekare"], [11, "Koliko je vjerovjesnika imenom spomenuto u Kur'anu?", "25", "12", "40", "124"], [11, "Koji vjerovjesnik se naziva Halilullah (Allahov prijatelj)?", "Ibrahim a.s.", "Musa a.s.", "Isa a.s.", "Nuh a.s."], [11, "Ko je bio treći halifa?", "Osman ibn Affan", "Omer ibn el-Hattab", "Alija ibn Ebi Talib", "Ebu Bekr"], [11, "Kako se zvala prva supruga Muhammeda a.s.?", "Hatidža", "Aiša", "Fatima", "Zejneba"], [11, "Koji je najduži ajet u Kur'anu?", "Ajetud-dejn (o dugovima)", "Ajetul-kursi", "Ajetun-nur", "Ajetul-hidžab"], [11, "U kojoj suri se spominju stanovnici pećine (Ashabul-Kehf)?", "El-Kehf", "Merjem", "Jusuf", "El-Fil"], [11, "Do koje džamije je Muhammed a.s. putovao u noći Isre?", "Mesdžidul-Aksa", "Mesdžidun-Nebevi", "Kuba", "Mesdžidul-Haram"], [11, "Koja bitka je vođena u 2. godini po Hidžri?", "Bedr", "Uhud", "Hendek", "Hunejn"], [11, "Kojem vjerovjesniku je objavljen Zebur?", "Davud a.s.", "Musa a.s.", "Isa a.s.", "Jusuf a.s."], [11, "Ko je sastavio zbirku hadisa „Sahih“ koja se smatra najpouzdanijom?", "Imam Buhari", "Imam Ebu Hanife", "Imam Šafija", "Imam Gazali"], [4, "Kako se zove vjerovanje u Allahovu jednoću?", "Tevhid", "Širk", "Kufr", "Nifak"]];
+(function(){
+"use strict";
+function $(s){return document.querySelector(s)}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function norm(s){return String(s).toLowerCase().replace(/[čć]/g,'c').replace(/š/g,'s').replace(/ž/g,'z').replace(/đ/g,'dj').replace(/dž/g,'dz').replace(/[^a-z0-9]/g,'')}
+var L='ABCD';
+
+/* ---------- postavke ---------- */
+var ST={snd:true,fat:true,say:true};
+try{var _s=JSON.parse(localStorage.getItem('ki_set')||'{}');for(var k in _s)if(k in ST)ST[k]=!!_s[k]}catch(e){}
+function saveST(){try{localStorage.setItem('ki_set',JSON.stringify(ST))}catch(e){}}
+function togUI(){$('#tSnd').classList.toggle('on',ST.snd);$('#tFat').classList.toggle('on',ST.fat);$('#tSay').classList.toggle('on',ST.say)}
+$('#tSnd').onclick=function(){ST.snd=!ST.snd;saveST();togUI()};
+$('#tFat').onclick=function(){ST.fat=!ST.fat;saveST();togUI()};
+$('#tSay').onclick=function(){ST.say=!ST.say;saveST();togUI()};
+
+/* ---------- zvuk ---------- */
+var AC=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,t0,d,v,type){var c=ac();if(!c||!ST.snd)return;var t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function sfxOk(){[784,988,1175,1568].forEach(function(f,i){tone(f,i*.09,.45,.16)})}
+function sfxBad(){tone(220,0,.35,.2,'sawtooth');tone(160,.18,.5,.2,'sawtooth')}
+function sfxTick(){tone(1200,0,.06,.08,'square')}
+function sfxTurn(){tone(523,0,.2,.12);tone(659,.12,.25,.12)}
+function say(){
+  if(!ST.say)return;
+  try{if(window.AndroidTTS&&window.AndroidTTS.speak){window.AndroidTTS.speak();return}}catch(e){}
+  try{if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance('Elhamdulillah'),v=speechSynthesis.getVoices().filter(function(x){return /^(bs|hr|sr)/i.test(x.lang)})[0];if(v){u.voice=v;u.lang=v.lang}u.rate=.9;speechSynthesis.speak(u)}}catch(e){}
+}
+
+/* ---------- Fatiha ---------- */
+var FAT_AR=['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ','الرَّحْمَٰنِ الرَّحِيمِ','مَالِكِ يَوْمِ الدِّينِ','إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ','اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ','صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'];
+var FAT_LAT='Bismillahir-Rahmanir-Rahim. Elhamdu lillahi Rabbil-alemin. Er-Rahmanir-Rahim. Maliki jevmid-din. Ijjake na\'budu ve ijjake neste\'in. Ihdinas-siratal-mustekim. Siratallezine en\'amte alejhim, gajril-magdubi alejhim ve led-dallin. Amin.';
+var FA=null;
+function stopVoice(){try{if(FA){FA.pause();FA=null}}catch(e){}try{window.AndroidTTS&&window.AndroidTTS.stop&&window.AndroidTTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function playFatiha(done){
+  var fin=false,safety=null,tts=false;
+  function end(){if(fin)return;fin=true;clearTimeout(safety);window.fatihaDone=null;stopVoice();done()}
+  var c=el('div','ovc');
+  c.appendChild(el('div','adv','Elhamdulillah!'));
+  c.appendChild(el('div','ovm','Učimo suru El-Fatiha'));
+  var f=el('div','fat');FAT_AR.forEach(function(a){f.appendChild(el('span',null,a))});c.appendChild(f);
+  c.appendChild(el('div','fatl',FAT_LAT));
+  var b=el('button','btn gold mt','Nastavi ▶');b.onclick=end;c.appendChild(b);
+  showOv(c);
+  if(!ST.fat){safety=setTimeout(end,9000);return}
+  function useTTS(){
+    if(tts||fin)return;tts=true;FA=null;
+    window.fatihaDone=end;safety=setTimeout(end,75000);
+    try{if(window.AndroidTTS&&window.AndroidTTS.speakFatiha){window.AndroidTTS.speakFatiha();return}}catch(e){}
+    try{if(window.speechSynthesis){speechSynthesis.cancel();var vs=speechSynthesis.getVoices(),ar=vs.filter(function(x){return /^ar/i.test(x.lang)})[0],u;
+      if(ar){u=new SpeechSynthesisUtterance(FAT_AR.join('. '));u.voice=ar;u.lang=ar.lang}else{u=new SpeechSynthesisUtterance(FAT_LAT);var v=vs.filter(function(x){return /^(bs|hr|sr)/i.test(x.lang)})[0];if(v){u.voice=v;u.lang=v.lang}}
+      u.rate=.8;u.onend=function(){setTimeout(end,1200)};speechSynthesis.speak(u);return}}catch(e){}
+    clearTimeout(safety);safety=setTimeout(end,12000);
+  }
+  try{
+    FA=new Audio('fatiha.mp3');FA.onended=function(){setTimeout(end,1200)};FA.onerror=useTTS;
+    var p=FA.play();if(p&&p.catch)p.catch(useTTS);
+    safety=setTimeout(end,120000);
+  }catch(e){useTTS()}
+}
+
+/* ---------- pitanja ---------- */
+var USED={};
+function pickQ(a,b,n){
+  var pool=QDATA.filter(function(q){return q[0]>=a&&q[0]<=b&&!USED[q[1]]});
+  if(pool.length<n){QDATA.forEach(function(q){if(q[0]>=a&&q[0]<=b)delete USED[q[1]]});pool=QDATA.filter(function(q){return q[0]>=a&&q[0]<=b})}
+  var r=shuffle(pool).slice(0,n);r.forEach(function(q){USED[q[1]]=1});
+  return r.sort(function(x,y){return x[0]-y[0]});
+}
+function mkOpts(q,n){var w=shuffle(q.slice(3)).slice(0,n-1),o=shuffle([q[2]].concat(w));return{q:q[1],o:o,c:o.indexOf(q[2])}}
+
+/* ---------- slike za "Ogrebi i pogodi" ---------- */
+function sv(inner){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'>"+inner+"</svg>")}
+function starPts(cx,cy,R,r){var p=[];for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,rr=k%2?r:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return p.join(' ')}
+function stars(n,bg){var s='';for(var i=0;i<n;i++)s+="<circle cx='"+((i*53)%290+5)+"' cy='"+((i*37)%110+8)+"' r='1.8' fill='#fff'/>";return s}
+var PICS=[
+{n:'Džamija',s:function(){return "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#12466e'/><stop offset='1' stop-color='#f0b45c'/></linearGradient></defs><rect width='300' height='300' fill='url(#g)'/><rect y='250' width='300' height='50' fill='#1d5c3f'/><rect x='70' y='170' width='160' height='80' fill='#f3ead2'/><path d='M85 170 A65 65 0 0 1 215 170 Z' fill='#2d8f78'/><rect x='148' y='92' width='4' height='20' fill='#e5b94e'/><circle cx='150' cy='88' r='9' fill='#e5b94e'/><circle cx='153' cy='86' r='7' fill='#12466e'/><rect x='38' y='110' width='20' height='140' fill='#f3ead2'/><polygon points='34,110 62,110 48,62' fill='#2d8f78'/><rect x='242' y='110' width='20' height='140' fill='#f3ead2'/><polygon points='238,110 266,110 252,62' fill='#2d8f78'/><rect x='34' y='150' width='28' height='6' fill='#e5b94e'/><rect x='238' y='150' width='28' height='6' fill='#e5b94e'/><path d='M132 250 V218 A18 18 0 0 1 168 218 V250 Z' fill='#2d8f78'/><rect x='88' y='195' width='16' height='30' rx='8' fill='#2d8f78'/><rect x='196' y='195' width='16' height='30' rx='8' fill='#2d8f78'/>"}},
+{n:'Kaba',s:function(){return "<rect width='300' height='300' fill='#0b1a33'/>"+stars(22)+"<ellipse cx='150' cy='262' rx='140' ry='30' fill='#e8e0cc'/><polygon points='70,120 190,120 190,250 70,250' fill='#111'/><polygon points='190,120 238,100 238,232 190,250' fill='#1f1f1f'/><polygon points='70,120 118,100 238,100 190,120' fill='#333'/><rect x='70' y='142' width='120' height='20' fill='#d4a537'/><polygon points='190,142 238,122 238,142 190,162' fill='#b8892a'/><rect x='138' y='190' width='28' height='60' fill='#d4a537'/><rect x='144' y='196' width='16' height='48' fill='#8a6418'/>"}},
+{n:'Polumjesec i zvijezda',s:function(){return "<rect width='300' height='300' fill='#0f6b4f'/><circle cx='140' cy='150' r='95' fill='#f0c24b'/><circle cx='176' cy='136' r='80' fill='#0f6b4f'/><polygon points='"+starPts(210,150,38,16)+"' fill='#f0c24b'/>"}},
+{n:"Kur'an na rahli",s:function(){return "<rect width='300' height='300' fill='#14304a'/><path d='M96 262 L204 170' stroke='#7a4a22' stroke-width='12' stroke-linecap='round'/><path d='M204 262 L96 170' stroke='#7a4a22' stroke-width='12' stroke-linecap='round'/><polygon points='40,198 150,222 260,198 260,212 150,236 40,212' fill='#0f6b4f'/><polygon points='46,108 150,128 150,216 46,196' fill='#fffaf0' stroke='#c9b98a' stroke-width='3'/><polygon points='254,108 150,128 150,216 254,196' fill='#fff6e0' stroke='#c9b98a' stroke-width='3'/><g stroke='#8a7a4a' stroke-width='3'><line x1='62' y1='132' x2='134' y2='146'/><line x1='62' y1='148' x2='134' y2='162'/><line x1='62' y1='164' x2='134' y2='178'/><line x1='238' y1='132' x2='166' y2='146'/><line x1='238' y1='148' x2='166' y2='162'/><line x1='238' y1='164' x2='166' y2='178'/></g><circle cx='150' cy='70' r='26' fill='#f0c24b'/><circle cx='160' cy='64' r='22' fill='#14304a'/>"}},
+{n:'Tespih',s:function(){var s='',i,a;for(i=0;i<33;i++){a=-Math.PI/2+i*2*Math.PI/33;s+="<circle cx='"+(150+88*Math.cos(a)).toFixed(1)+"' cy='"+(120+88*Math.sin(a)).toFixed(1)+"' r='13' fill='#e8c25a' stroke='#7a5a14' stroke-width='3'/>"}for(i=0;i<4;i++)s+="<circle cx='150' cy='"+(228+i*15)+"' r='9' fill='#e8c25a' stroke='#7a5a14' stroke-width='3'/>";return "<rect width='300' height='300' fill='#16453a'/>"+s+"<polygon points='140,284 160,284 168,300 132,300' fill='#c0392b'/>"}},
+{n:'Ramazanski fenjer',s:function(){return "<rect width='300' height='300' fill='#10203a'/>"+stars(18)+"<path d='M130 70 Q150 20 170 70' fill='none' stroke='#e5b94e' stroke-width='6'/><polygon points='118,100 182,100 170,74 130,74' fill='#b9772a'/><path d='M120 100 L180 100 L196 232 L104 232 Z' fill='#f6c34a' stroke='#b9772a' stroke-width='6'/><polygon points='"+starPts(150,162,34,14)+"' fill='#fff3b0'/><rect x='94' y='232' width='112' height='22' rx='5' fill='#b9772a'/><rect x='134' y='254' width='32' height='18' fill='#8a5a1c'/>"}},
+{n:'Ibrik za abdest',s:function(){return "<rect width='300' height='300' fill='#1b5e72'/><rect y='250' width='300' height='50' fill='#123f4d'/><path d='M110 120 Q80 190 105 245 L195 245 Q220 190 190 120 Z' fill='#d79b3c' stroke='#8a5a1c' stroke-width='5'/><path d='M125 120 L135 80 L165 80 L175 120 Z' fill='#c3862c' stroke='#8a5a1c' stroke-width='5'/><ellipse cx='150' cy='78' rx='22' ry='8' fill='#e9b65a' stroke='#8a5a1c' stroke-width='4'/><circle cx='150' cy='62' r='8' fill='#e9b65a'/><path d='M195 170 Q245 150 255 100' fill='none' stroke='#c3862c' stroke-width='12' stroke-linecap='round'/><path d='M108 140 Q60 160 100 215' fill='none' stroke='#8a5a1c' stroke-width='9'/><g fill='#8fd6ff'><circle cx='258' cy='120' r='5'/><circle cx='262' cy='140' r='4'/><circle cx='259' cy='160' r='5'/></g><path d='M118 190 H182' stroke='#8a5a1c' stroke-width='4'/>"}},
+{n:'Sedžada',s:function(){var f='';for(var i=0;i<14;i++)f+="<line x1='"+(64+i*13)+"' y1='272' x2='"+(64+i*13)+"' y2='290' stroke='#f3ead2' stroke-width='3'/>";return "<rect width='300' height='300' fill='#3a2a1a'/><rect x='60' y='20' width='180' height='252' rx='6' fill='#a3202a' stroke='#e5b94e' stroke-width='8'/><path d='M90 250 V120 Q90 70 150 50 Q210 70 210 120 V250 Z' fill='#6e1018' stroke='#e5b94e' stroke-width='5'/><polygon points='"+starPts(150,110,22,9)+"' fill='#e5b94e'/><rect x='110' y='170' width='80' height='60' fill='none' stroke='#e5b94e' stroke-width='4'/><circle cx='150' cy='200' r='14' fill='#e5b94e'/>"+f}},
+{n:'Mihrab',s:function(){return "<rect width='300' height='300' fill='#e9e0c8'/><g fill='#2f8f7a'>"+[30,90,150,210,270].map(function(x){return "<polygon points='"+starPts(x,24,14,6)+"'/>"}).join('')+"</g><path d='M70 290 V140 Q70 60 150 30 Q230 60 230 140 V290 Z' fill='#c8a45a' stroke='#7a5a14' stroke-width='6'/><path d='M95 290 V150 Q95 90 150 66 Q205 90 205 150 V290 Z' fill='#1f4f6e'/><path d='M120 290 V170 Q120 130 150 115 Q180 130 180 170 V290 Z' fill='#163a52'/><path d='M150 150 a14 14 0 1 0 8 26 a11 11 0 1 1 -8 -26' fill='#f0c24b'/>"}},
+{n:'Hurme i voda (iftar)',s:function(){var d='';[[110,170],[150,160],[190,170],[130,195],[170,195]].forEach(function(p){d+="<ellipse cx='"+p[0]+"' cy='"+p[1]+"' rx='22' ry='13' fill='#6b3412' stroke='#3e1c08' stroke-width='3'/><path d='M"+(p[0]-12)+" "+(p[1]-4)+" Q"+p[0]+" "+(p[1]-9)+" "+(p[0]+12)+" "+(p[1]-4)+"' stroke='#a5602c' stroke-width='3' fill='none'/>"});return "<rect width='300' height='300' fill='#2b1a3d'/><ellipse cx='150' cy='200' rx='120' ry='45' fill='#d8c39a' stroke='#8a6a3a' stroke-width='5'/>"+d+"<path d='M230 60 L270 60 L262 190 L238 190 Z' fill='#bfe6ff' fill-opacity='.85' stroke='#e9f7ff' stroke-width='4'/><rect x='240' y='110' width='20' height='76' fill='#6cc4ff'/><circle cx='60' cy='60' r='26' fill='#f0c24b'/><circle cx='70' cy='54' r='22' fill='#2b1a3d'/>"}},
+{n:'Munara',s:function(){return "<defs><linearGradient id='m' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ff9e5e'/><stop offset='1' stop-color='#ffd98a'/></linearGradient></defs><rect width='300' height='300' fill='url(#m)'/><rect y='270' width='300' height='30' fill='#3d6b3a'/><rect x='130' y='90' width='40' height='180' fill='#f6f0e0' stroke='#b8a888' stroke-width='3'/><rect x='118' y='150' width='64' height='12' fill='#d9cba8'/><rect x='122' y='138' width='56' height='12' fill='#f6f0e0' stroke='#b8a888' stroke-width='2'/><rect x='136' y='70' width='28' height='22' fill='#f6f0e0'/><polygon points='132,72 168,72 150,20' fill='#2d8f78'/><rect x='148' y='6' width='4' height='16' fill='#c9a227'/><path d='M150 -2 a8 8 0 1 0 5 14 a6 6 0 1 1 -5 -14' fill='#c9a227'/><rect x='144' y='200' width='12' height='22' rx='6' fill='#2d8f78'/>"}},
+{n:'Šadrvan',s:function(){return "<rect width='300' height='300' fill='#9fd3e8'/><rect y='230' width='300' height='70' fill='#c9b48a'/><polygon points='60,150 150,70 240,150' fill='#2d8f78'/><rect x='146' y='48' width='8' height='24' fill='#c9a227'/><rect x='70' y='150' width='10' height='70' fill='#f6f0e0'/><rect x='220' y='150' width='10' height='70' fill='#f6f0e0'/><rect x='145' y='150' width='10' height='70' fill='#f6f0e0'/><path d='M50 215 H250 L235 260 H65 Z' fill='#efe6cf' stroke='#a89870' stroke-width='4'/><rect x='120' y='180' width='60' height='36' fill='#efe6cf' stroke='#a89870' stroke-width='3'/><g stroke='#3fa9f5' stroke-width='4' fill='none'><path d='M120 195 Q100 200 95 215'/><path d='M180 195 Q200 200 205 215'/><path d='M150 182 Q150 170 150 168'/></g><circle cx='150' cy='176' r='6' fill='#c9a227'/>"}},
+{n:'Natpis „Allah”',s:function(){return "<rect width='300' height='300' fill='#0c3d2f'/><circle cx='150' cy='150' r='125' fill='none' stroke='#e5b94e' stroke-width='6'/><circle cx='150' cy='150' r='112' fill='none' stroke='#e5b94e' stroke-width='2'/><text x='150' y='192' text-anchor='middle' font-size='120' font-family='Traditional Arabic,Amiri,Noto Naskh Arabic,Arial,serif' fill='#f6d889'>الله</text>"}}
+];
+
+/* ---------- podaci za igre ---------- */
+var PUZ=[
+{f:['hadz','hadj'],ft:'Hadž',c:[{a:['kaba'],t:'Kaba',k:['Crni kamen','Tavaf','Pravac namaza','Ibrahim a.s. i Ismail a.s.']},{a:['arefat','arafat'],t:'Arefat',k:['Brdo milosti','Deveti zul-hidždže','Vukuf','Stajanje do zalaska sunca']},{a:['ihram'],t:'Ihram',k:['Bijelo','Bez šava','Nijet','Hodočasnik']},{a:['zemzem'],t:'Zemzem',k:['Bunar','Hadžera','Safa i Merva','Voda']}]},
+{f:['kuran','kuraan','kur an'],ft:"Kur'an",c:[{a:['sura'],t:'Sura',k:['114','Ajet','Fatiha','Mekanska i medinska']},{a:['objava','vahj','vahy'],t:'Objava',k:['Hira','Džibril','Ikre (Čitaj!)','Lejletul-kadr']},{a:['hafiz'],t:'Hafiz',k:['Napamet','Tedžvid','Hatma','Cijeli Kur\'an']},{a:['mushaf','musaf','mushav'],t:'Mushaf',k:['Korice','Stranice','Dodiruje se s abdestom','Knjiga']}]},
+{f:['namaz','salat'],ft:'Namaz',c:[{a:['ezan'],t:'Ezan',k:['Bilal','Munara','Mujezin','Poziv']},{a:['abdest'],t:'Abdest',k:['Voda','Čistoća','Lice i ruke','Pranje']},{a:['sedzda'],t:'Sedžda',k:['Čelo','Tlo','Prostiranje','Najbliže Gospodaru']},{a:['kibla'],t:'Kibla',k:['Pravac','Mekka','Mihrab','Kompas']}]},
+{f:['bajram'],ft:'Bajram',c:[{a:['kurban'],t:'Kurban',k:['Ovan','Žrtva','Ibrahim i Ismail','Podjela siromasima']},{a:['fitr','sadekatulfitr','fitra'],t:'Fitr',k:['Prvi dan ševala','Sadekatul-fitr','Poslije 29 ili 30 dana','Radost nakon posta']},{a:['bajramluk'],t:'Bajramluk',k:['Džeparac','Djeca','Starije osobe daju','Uz čestitku']},{a:['baklava'],t:'Baklava',k:['Orasi','Tanke kore','Šerbet','Slastica']}]},
+{f:['ramazan','ramadan'],ft:'Ramazan',c:[{a:['post','savm','ramazanskipost'],t:'Post',k:['Savm','Uzdržavanje','Od zore do akšama','Glad i žeđ']},{a:['iftar'],t:'Iftar',k:['Akšam','Hurma','Top','Prekid posta']},{a:['teravih','teravija'],t:'Teravih',k:['Dvadeset rekata','Poslije jacije','Džematski','Noćni namaz']},{a:['kadr','lejletulkadr','kadrnoc','kadirnoc','lejletulkadar'],t:'Lejletul-kadr',k:['Noć','Bolja od hiljadu mjeseci','Objava Kur\'ana','Posljednjih deset noći']}]},
+{f:['dzamija','mesdzid','dzamije'],ft:'Džamija',c:[{a:['munara','minaret'],t:'Munara',k:['Šerefe','Visoka','Mujezin','Alem']},{a:['mihrab'],t:'Mihrab',k:['Niša','Kibla','Imam stoji','Ukrašen']},{a:['minber','mimber'],t:'Minber',k:['Stepenice','Hutba','Petak','Hatib']},{a:['sadrvan'],t:'Šadrvan',k:['Česma','Dvorište','Abdest','Voda teče']}]},
+{f:['poslanik','muhammed','muhamed','pejgamber','muhammedas','vjerovjesnik'],ft:'Poslanik',c:[{a:['mekka','meka','mekke'],t:'Mekka',k:['Rođenje','Kurejš','Kaba','Grad']},{a:['hidzra'],t:'Hidžra',k:['622.','Preseljenje','Pećina Sevr','Ebu Bekr']},{a:['medina','medine'],t:'Medina',k:['Jesrib','Ensarije','Zelena kupola','Mesdžidun-Nebevi']},{a:['hatidza'],t:'Hatidža',k:['Prva supruga','Trgovkinja','Prva vjernica','Fatimina majka']}]},
+{f:['islam'],ft:'Islam',c:[{a:['iman'],t:'Iman',k:['Vjerovanje','Šest šartova','Srce','Vjera']},{a:['ihsan'],t:'Ihsan',k:['Lijepo činjenje','Kao da Ga vidiš','Džibrilov hadis','Savršenstvo']},{a:['sehadet','kelimetussehadet'],t:'Šehadet',k:['Svjedočenje','La ilahe illallah','Prvi stub','Riječi']},{a:['selam'],t:'Selam',k:['Mir','Pozdrav','Es-selamu alejkum','Odzdrav']}]},
+{f:['meleki','melek','meleci'],ft:'Meleki',c:[{a:['dzibril','dzebrail','dzibrail'],t:'Džibril',k:['Objava','Ruhul-emin','Pećina Hira','Poslanici']},{a:['mikail','mikael'],t:'Mikail',k:['Kiša','Opskrba','Rizk','Bilje']},{a:['israfil'],t:'Israfil',k:['Rog (Sur)','Puhanje','Sudnji dan','Proživljenje']},{a:['azrail','melekulmevt'],t:'Azrail',k:['Duša','Smrt','Melekul-mevt','Kraj života']}]}
+];
+var KO=[
+{n:'Nuh a.s.',k:['Pozivao sam svoj narod u vjeru 950 godina.','Allah mi je naredio da napravim lađu.','Spašen sam s vjernicima od velikog potopa.']},
+{n:'Ibrahim a.s.',k:['Nazivaju me Halilullah – Allahov prijatelj.','Bačen sam u vatru, a ona mi je postala hladna i spasonosna.','Sa sinom Ismailom podigao sam temelje Kabe.']},
+{n:'Musa a.s.',k:['Odrastao sam u dvoru faraona.','Allah je sa mnom direktno govorio.','Udarcem mog štapa more se razdvojilo.']},
+{n:'Isa a.s.',k:['Moja majka je Merjema.','Rođen sam bez oca, Allahovom voljom.','Objavljen mi je Indžil.']},
+{n:'Jusuf a.s.',k:['Braća su me bacila u bunar.','Znao sam tumačiti snove.','Postao sam upravitelj riznica Egipta.']},
+{n:'Junus a.s.',k:['Progutala me velika riba.','U tminama sam učio: La ilahe illa ente, subhaneke...','Allah me spasio, a moj narod je povjerovao.']},
+{n:'Sulejman a.s.',k:['Razumio sam govor mrava i ptica.','Vjetar mi je bio potčinjen.','Moj otac je bio Davud a.s.']},
+{n:'Adem a.s.',k:['Ja sam prvi čovjek.','Meleki su mi učinili sedždu po Allahovoj naredbi.','Moja supruga je Hava.']},
+{n:'Davud a.s.',k:['Kao mladić pobijedio sam Džaluta.','Allah mi je omekšao gvožđe.','Objavljen mi je Zebur.']},
+{n:'Bilal r.a.',k:['Bio sam rob kojeg je otkupio i oslobodio Ebu Bekr.','Dok su me mučili, ponavljao sam: Ehadun, Ehad!','Bio sam prvi mujezin u islamu.']},
+{n:'Ebu Bekr r.a.',k:['Bio sam s Poslanikom u pećini Sevr za vrijeme Hidžre.','Prozvan sam Es-Siddik.','Bio sam prvi halifa.']},
+{n:'Hatidža r.a.',k:['Bila sam ugledna trgovkinja u Mekki.','Prva sam povjerovala u Poslanikovu poslanicu.','Bila sam prva supruga Muhammeda a.s.']}
+];
+var WORDS=[['NAMAZ','Molitva koja se obavlja pet puta dnevno'],['ABDEST','Pranje prije namaza'],['RAMAZAN','Mjesec posta'],['ZEKAT','Obavezno davanje dijela imetka siromašnima'],['SEHUR','Obrok prije zore u ramazanu'],['IFTAR','Obrok pri prekidu posta'],['EZAN','Poziv na namaz'],['KIBLA','Pravac prema Kabi'],['MUNARA','Visoki toranj džamije'],['MIHRAB','Niša u džamiji gdje stoji imam'],['MINBER','Stepenice s kojih se drži hutba'],['TESPIH','Zrnca za zikr'],['BAJRAM','Muslimanski praznik'],['KURBAN','Žrtva na Kurban-bajram'],['SADAKA','Dobrovoljna milostinja'],['HUTBA','Propovijed petkom'],['MEKKA','Grad u kojem je Kaba'],['MEDINA','Grad u koji je Poslanik a.s. učinio Hidžru'],['SEDŽDA','Spuštanje čela na tlo u namazu'],['HIDŽRA','Preseljenje iz Mekke u Medinu'],['DŽEMAT','Zajednica vjernika'],['DŽAMIJA','Mjesto gdje muslimani klanjaju'],['HAFIZ',"Onaj ko zna Kur'an napamet"],['MELEK','Allahovo biće stvoreno od svjetla'],['SUNNET','Riječi i postupci Poslanika a.s.'],['TERAVIH','Noćni namaz u ramazanu']];
+var MEMP=[["Šehadet","Svjedočenje vjere"],["Namaz","Molitva"],["Zekat","Obavezna milostinja"],["Savm","Post"],["Hadž","Hodočašće"],["Ezan","Poziv na namaz"],["Kibla","Pravac prema Kabi"],["Imam","Predvodnik namaza"],["Mujezin","Uči ezan"],["Sedžda","Čelo na tlu"],["Sehur","Obrok prije zore"],["Iftar","Obrok pri prekidu posta"],["Hafiz","Zna Kur'an napamet"],["Vakuf","Zadužbina"],["Hutba","Propovijed"],["Sadaka","Dobrovoljna milostinja"]];
+var MULTI=[
+{q:'Koje tvrdnje o prvoj objavi Muhammedu ﷺ su tačne?',ok:['Na planini Nur','Pećina Hira','Sura El-Alek'],no:['Na Arefatu','Melek Israfil','U Medini','Tokom hadža','Sura El-A\'la','U džamiji']},
+{q:'Koji su od ovih pet stubova islama?',ok:['Šehadet','Namaz','Zekat','Post','Hadž'],no:['Mevlud','Hutba','Tespih','Ezan']},
+{q:'Koji su od ovih vjerovjesnici spomenuti u Kur\'anu?',ok:['Nuh a.s.','Ibrahim a.s.','Jusuf a.s.','Junus a.s.'],no:['Ebu Bekr','Bilal','Omer','Hamza','Hatidža']},
+{q:'Koji su od ovih pet dnevnih farz-namaza?',ok:['Sabah','Podne','Ikindija','Akšam','Jacija'],no:['Teravih','Duha','Bajram-namaz','Džennaza']},
+{q:'Šta od ovoga kvari post?',ok:['Namjerno jesti','Namjerno piti'],no:['Jesti iz zaborava','Uzeti abdest','Spavati','Okupati se','Mirisati cvijeće','Učiti Kur\'an','Gutati pljuvačku']},
+{q:'Koja su od ovih imena meleka?',ok:['Džibril','Mikail','Israfil','Azrail'],no:['Iblis','Harun','Lukman','Karun','Firaun']},
+{q:'Koje se od ovih sura nalaze u 30. džuzu?',ok:['En-Nas','El-Felek','El-Ihlas','El-Kevser','El-Asr'],no:['El-Mulk','Ja-Sin','El-Kehf','El-Bekare']},
+{q:'Ko su bile četiri pravedne halife?',ok:['Ebu Bekr','Omer','Osman','Alija'],no:['Bilal','Hamza','Halid ibn Velid','Selman Farisi','Enes ibn Malik']},
+{q:'Koje su od ovih Allahove objavljene knjige?',ok:["Kur'an",'Tevrat','Indžil','Zebur'],no:['Mesnevija','Sahih Buharija','Mevlud','Ilmihal','Divan']},
+{q:'Koji su od ovih mjeseci hidžretskog kalendara?',ok:['Muharrem','Ramazan','Ševval','Redžeb','Šaban'],no:['Mart','Juli','Oktobar','Januar']}
+];
+
+/* ---------- stanje i jezgro ---------- */
+var P=[{n:'',s:0},{n:'',s:0}];
+var S={g:0,turn:0,lock:false};
+var GM=null; // trenutna igra
+var stage=$('#stage');
+function nm(i){return P[i].n||('Učesnik '+(i+1))}
+function syncNames(){
+  for(var i=0;i<2;i++){var a=$('#gn'+i);if(document.activeElement!==a)a.value=nm(i);$('#sc'+i).textContent=P[i].s}
+}
+[0,1].forEach(function(i){
+  $('#gn'+i).addEventListener('input',function(){P[i].n=this.value.trim();try{localStorage.setItem('ki_n'+i,P[i].n)}catch(e){}});
+});
+function setTurn(t){S.turn=t;for(var i=0;i<2;i++){$('#pc'+i).classList.toggle('on',i===t);$('#tn'+i).textContent=i===t?'▼ NA POTEZU ▼':''}}
+
+/* tajmer */
+var TM={id:null,left:0,tot:0,cb:null};
+function startTimer(sec,cb){
+  stopTimer();TM.left=TM.tot=sec;TM.cb=cb;$('#tm').classList.remove('off');drawT();
+  TM.id=setInterval(function(){TM.left--;drawT();if(TM.left<=5&&TM.left>0)sfxTick();if(TM.left<=0){var c=TM.cb;stopTimer();c&&c()}},1000);
+}
+function stopTimer(){clearInterval(TM.id);TM.id=null;$('#tm').classList.add('off');$('#tm').classList.remove('low')}
+function drawT(){var t=$('#tm');$('#tmS').textContent=Math.max(0,TM.left);t.style.setProperty('--p',Math.max(0,TM.left)/TM.tot*100);t.classList.toggle('low',TM.left<=10)}
+
+/* overlay */
+var ovTimer=null;
+function showOv(node,ms,cb){
+  clearTimeout(ovTimer);var o=$('#ov');o.innerHTML='';o.appendChild(node);o.hidden=false;document.body.classList.add('ovon');
+  if(ms)ovTimer=setTimeout(function(){hideOv();cb&&cb()},ms);
+}
+function hideOv(){clearTimeout(ovTimer);$('#ov').hidden=true;$('#ov').innerHTML='';document.body.classList.remove('ovon')}
+function pcol(i){return i===0?'linear-gradient(160deg,var(--p1),var(--p1d))':'linear-gradient(160deg,var(--p2),var(--p2d))'}
+function countUp(node,a,b){var t0=Date.now(),d=1100;(function f(){var k=Math.min(1,(Date.now()-t0)/d);node.textContent=Math.round(a+(b-a)*k);if(k<1)requestAnimationFrame(f)})()}
+
+/* tacno: dodaj bodove, igrac nastavlja */
+function ok(pts,msg,cb){
+  stopTimer();S.lock=true;sfxOk();say();
+  var i=S.turn,a=P[i].s;P[i].s+=pts;syncNames();
+  var c=el('div','ovc');
+  c.appendChild(el('div','ovt',msg||'Tačno! Mašallah!'));
+  c.appendChild(el('div','big','+'+pts));
+  var n=el('div','ovn',nm(i));n.style.background=pcol(i);c.appendChild(n);
+  var s=el('div','ovs',String(a));c.appendChild(s);c.appendChild(el('div','ovm','bodova'));
+  showOv(c,2800,function(){S.lock=false;cb()});setTimeout(function(){countUp(s,a,P[i].s)},350);
+}
+/* netacno: oduzmi bodove, potez prelazi na drugog */
+function bad(pen,msg,cb){
+  stopTimer();S.lock=true;sfxBad();
+  var i=S.turn,a=P[i].s;P[i].s=Math.max(0,P[i].s-pen);syncNames();
+  var c=el('div','ovc');
+  c.appendChild(el('div','ovt',msg||'Netačno!'));
+  if(a!==P[i].s){c.appendChild(el('div','big neg','−'+(a-P[i].s)));var s=el('div','ovs',String(a));
+    var n=el('div','ovn',nm(i));n.style.background=pcol(i);c.appendChild(n);c.appendChild(s);setTimeout(function(){countUp(s,a,P[i].s)},350)}
+  showOv(c,2800,function(){turnTo(1-i,cb)});
+}
+function turnTo(t,cb){
+  setTurn(t);sfxTurn();
+  var c=el('div','ovc');c.appendChild(el('div','ovm','Na potezu je'));var n=el('div','ovn',nm(t));n.style.background=pcol(t);n.style.fontSize='clamp(30px,8vw,56px)';c.appendChild(n);
+  showOv(c,1700,function(){S.lock=false;cb()});
+}
+function info(msg,ms,cb){var c=el('div','ovc');c.appendChild(el('div','ovt',msg));showOv(c,ms||2200,cb)}
+
+/* ---------- 10 igara ---------- */
+function optButtons(o,one,onPick){
+  var g=el('div','grid4'+(one?' one':''));
+  o.forEach(function(t,k){var b=el('button','opt');var i=el('i',null,L[k]);var s=el('span',null,t);b.appendChild(i);b.appendChild(s);b.onclick=function(){if(!S.lock)onPick(k,b,g)};g.appendChild(b)});
+  return g;
+}
+function head(rule){stage.innerHTML='';if(rule)stage.appendChild(el('div','rule',rule))}
+
+/* 1. Islamski milioner */
+var G_MIL={n:'Islamski milioner',ic:'💰',d:'Pitanja s 4 ponuđena odgovora, od lakših ka težim. Tačan odgovor +10, netačan −5 i potez prelazi na drugog učenika.',
+ init:function(){this.qs=pickQ(1,7,10).map(function(q){return mkOpts(q,4)});this.i=0},
+ task:function(){var me=this;if(me.i>=me.qs.length)return endGame();var q=me.qs[me.i];head('Pitanje '+(me.i+1)+' / '+me.qs.length+' · tačan odgovor 10 bodova');
+  stage.appendChild(el('div','qbar',q.q));
+  stage.appendChild(optButtons(q.o,true,function(k,b,g){answer4(q,k,b,g,10,5,function(){me.i++;me.task()})}));
+  startTimer(60,function(){timeout4(q,function(){me.i++;me.task()})});
+ }};
+function answer4(q,k,b,g,pts,pen,next){
+  S.lock=true;stopTimer();b.classList.add('sel');
+  setTimeout(function(){b.classList.remove('sel');var bs=g.querySelectorAll('.opt');
+    if(k===q.c){b.classList.add('ok');setTimeout(function(){ok(pts,'Tačno!',next)},900)}
+    else{b.classList.add('bad');bs[q.c].classList.add('ok');setTimeout(function(){bad(pen,'Netačno! Tačan odgovor: '+q.o[q.c],next)},1400)}
+  },900);
+}
+function timeout4(q,next){var bs=stage.querySelectorAll('.opt');if(bs[q.c])bs[q.c].classList.add('ok');setTimeout(function(){bad(5,'Isteklo je vrijeme! Tačno je: '+q.o[q.c],next)},1000)}
+
+/* 2. Ogrebi i pogodi (bojanka) */
+var G_SCR={n:'Ogrebi i pogodi',ic:'🎨',d:'Prstom ili mišem briši zlatno polje. Ispod je islamska slika. Počinje od 20 bodova – što više brišeš, bodova je manje. Pogodi šta je na slici i osvoji te bodove!',
+ init:function(){this.list=shuffle(PICS).slice(0,5);this.i=0;this.cur=null},
+ task:function(){
+  var me=this;if(me.i>=me.list.length)return endGame();
+  var p=me.list[me.i];
+  if(!me.cur||me.cur.p!==p){
+    var others=shuffle(PICS.filter(function(x){return x!==p})).slice(0,3).map(function(x){return x.n});
+    var o=shuffle([p.n].concat(others));me.cur={p:p,o:o,c:o.indexOf(p.n),pts:20,dis:[],miss:0,dom:null};
+    me.build();
+  }else{stage.innerHTML='';stage.appendChild(me.cur.dom)}
+  startTimer(60,function(){me.cur.miss++;me.after('Isteklo je vrijeme!')});
+ },
+ build:function(){
+  var me=this,c=me.cur,d=el('div');
+  d.appendChild(el('div','rule','Slika '+(me.i+1)+' / '+me.list.length+' · briši zlatno polje i pogodi sliku'));
+  var pt=el('div','pts20');pt.innerHTML='Bodovi za ovu sliku: <b>20</b>';d.appendChild(pt);
+  var box=el('div','scr'),img=el('img');img.src=sv(c.p.s());img.alt='';box.appendChild(img);
+  var cv=el('canvas');cv.width=300;cv.height=300;box.appendChild(cv);d.appendChild(box);
+  var x=cv.getContext('2d');var gr=x.createLinearGradient(0,0,300,300);gr.addColorStop(0,'#f6d889');gr.addColorStop(.5,'#d4a537');gr.addColorStop(1,'#f2c94c');x.fillStyle=gr;x.fillRect(0,0,300,300);
+  x.fillStyle='#b8892a';for(var i=0;i<25;i++){x.beginPath();var sx=30+(i%5)*60,sy=30+Math.floor(i/5)*60;for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,r=k%2?5:12;x.lineTo(sx+r*Math.cos(a),sy+r*Math.sin(a))}x.fill()}
+  x.fillStyle='#5a3d00';x.font='bold 26px Arial';x.textAlign='center';x.fillText('Ogrebi me! ☪',150,158);
+  var down=false,lx=0,ly=0,lastCalc=0;
+  function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]}
+  function calc(){var dt=x.getImageData(0,0,300,300).data,n=0,t=0;for(var i=3;i<dt.length;i+=16){t++;if(dt[i]<128)n++}
+    var f=n/t;c.pts=Math.max(1,Math.round(20*(1-f)));pt.querySelector('b').textContent=c.pts}
+  function line(a,b){x.globalCompositeOperation='destination-out';x.lineWidth=34;x.lineCap='round';x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b;
+    var now=Date.now();if(now-lastCalc>150){lastCalc=now;calc()}}
+  cv.addEventListener('pointerdown',function(e){if(S.lock)return;down=true;var p=pos(e);lx=p[0];ly=p[1];line(p[0]+.1,p[1]);try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  cv.addEventListener('pointermove',function(e){if(!down||S.lock)return;var p=pos(e);line(p[0],p[1]);e.preventDefault()});
+  function up(){if(down){down=false;calc()}}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  var g=optButtons(c.o,false,function(k,b){
+    S.lock=true;stopTimer();calc();
+    if(k===c.c){b.classList.add('ok');x.clearRect(0,0,300,300);setTimeout(function(){ok(c.pts,'Tačno! To je: '+c.p.n,function(){me.i++;me.task()})},1100)}
+    else{b.classList.add('bad');b.classList.add('dis');c.dis.push(k);c.miss++;setTimeout(function(){me.after('Netačno!')},700)}
+  });
+  g.classList.add('mt');d.appendChild(g);c.dom=d;stage.innerHTML='';stage.appendChild(d);
+ },
+ after:function(msg){var me=this,c=me.cur;
+  if(c.miss>=2){c.dom.querySelector('canvas').getContext('2d').clearRect(0,0,300,300);c.dom.querySelectorAll('.opt')[c.c].classList.add('ok');
+    setTimeout(function(){bad(5,msg+' Na slici je: '+c.p.n,function(){me.i++;me.task()})},900)}
+  else bad(5,msg+' Pokušava drugi učenik.',function(){me.task()});
+ }};
+
+/* 3. Potjera */
+var G_CH={n:'Potjera',ic:'🏃',d:'Pitanja s 3 ponuđena odgovora. Lovac odgovara zajedno s tobom i juri te. Tačan odgovor +10 i korak bliže cilju. Stigneš do cilja 🕌 = +20 bonus! Ako te lovac stigne ili pogriješiš (−5), igra drugi učenik.',
+ init:function(){this.qs=pickQ(3,9,12).map(function(q){return mkOpts(q,3)});this.i=0;this.pp=2;this.lp=0},
+ board:function(){var b=el('div','chase');for(var k=0;k<8;k++){var c=el('div');if(k===7){c.className='H';c.textContent='🕌'}if(k===this.lp){c.className='L';c.textContent='LOVAC'}if(k===this.pp&&k<7){c.classList.add('P');c.style.background=pcol(S.turn);c.textContent=nm(S.turn).slice(0,6)}b.appendChild(c)}return b},
+ task:function(){var me=this;if(me.i>=me.qs.length)return endGame();var q=me.qs[me.i];head('Pitanje '+(me.i+1)+' / '+me.qs.length+' · bježi od lovca do cilja 🕌');
+  stage.appendChild(me.board());stage.appendChild(el('div','qbar',q.q));var lv=el('div','lv');
+  var g=optButtons(q.o,true,function(k,b,gg){
+    S.lock=true;stopTimer();b.classList.add('sel');
+    var lk=Math.random()<.65?q.c:pick([0,1,2].filter(function(x){return x!==q.c}));
+    setTimeout(function(){b.classList.remove('sel');var bs=gg.querySelectorAll('.opt');bs[q.c].classList.add('ok');if(k!==q.c)b.classList.add('bad');
+      lv.textContent='Lovac je odgovorio: '+L[lk]+(lk===q.c?' ✔':' ✘');
+      if(lk===q.c)me.lp++;
+      var right=k===q.c;if(right)me.pp++;
+      setTimeout(function(){me.i++;
+        if(!right){me.pp=2;me.lp=0;return bad(5,'Netačno! Tačno je: '+q.o[q.c],function(){me.task()})}
+        if(me.pp>=7){me.pp=2;me.lp=0;return ok(30,'Pobjegao si lovcu do cilja! (+10 i +20 bonus)',function(){me.task()})}
+        if(me.lp>=me.pp){ok(10,'Tačno! Ali lovac te je stigao!',function(){me.pp=2;me.lp=0;S.lock=true;turnTo(1-S.turn,function(){me.task()})});return}
+        ok(10,'Tačno! Bježiš dalje.',function(){me.task()});
+      },1700);
+    },900);
+  });
+  stage.appendChild(g);stage.appendChild(lv);
+  startTimer(60,function(){me.i++;me.pp=2;me.lp=0;timeout4(q,function(){me.task()})});
+ }};
+
+/* 4. Asocijacije */
+var G_AS={n:'Asocijacije',ic:'🧩',d:'Na potezu otvoriš jedno polje, pa možeš pogađati kolonu ili konačno rješenje. Kolona = 20 bodova, konačno rješenje = 50 bodova. Pogrešan pokušaj −5 i potez prelazi. Dugme „Dalje” predaje potez.',
+ init:function(){this.list=shuffle(PUZ).slice(0,2);this.i=0;this.load()},
+ load:function(){var p=this.list[this.i];if(!p)return;this.p=p;this.open=[0,1,2,3].map(function(){return[false,false,false,false]});this.sol=[false,false,false,false];this.fin=false;this.opened=false},
+ allOpen:function(){return this.open.every(function(c,i){return this.sol[i]||c.every(Boolean)},this)},
+ task:function(){
+  var me=this;if(me.i>=me.list.length)return endGame();
+  me.opened=me.allOpen();me.render();
+  startTimer(90,function(){bad(5,'Isteklo je vrijeme!',function(){me.task()})});
+ },
+ render:function(){
+  var me=this;head('Asocijacija '+(me.i+1)+' / '+me.list.length+' · '+(me.opened?'pogađaj kolonu ili konačno rješenje':'otvori jedno polje'));
+  var g=el('div','agrid');
+  me.p.c.forEach(function(col,ci){
+    var d=el('div','acol');
+    col.k.forEach(function(t,fi){var o=me.open[ci][fi]||me.sol[ci];var f=el('button','fld '+(o?'open':'closed'),o?t:L[ci]+(fi+1));
+      if(!o)f.onclick=function(){if(S.lock||me.opened)return;me.open[ci][fi]=true;me.opened=true;me.render()};d.appendChild(f)});
+    if(me.sol[ci])d.appendChild(el('div','solved',col.t));
+    else{var inp=el('input');inp.placeholder='Kolona '+L[ci];inp.autocomplete='off';inp.disabled=!me.opened;
+      inp.onkeydown=function(e){if(e.key==='Enter'||e.keyCode===13)me.guess(ci,inp)};inp.onchange=function(){me.guess(ci,inp)};d.appendChild(inp)}
+    g.appendChild(d);
+  });
+  stage.appendChild(g);
+  var f=el('div','afin');
+  if(me.fin)f.appendChild(el('div','solved',me.p.ft));
+  else{var inp=el('input');inp.placeholder='KONAČNO RJEŠENJE';inp.autocomplete='off';inp.disabled=!me.opened;inp.onkeydown=function(e){if(e.key==='Enter'||e.keyCode===13)me.guess(-1,inp)};inp.onchange=function(){me.guess(-1,inp)};f.appendChild(inp);
+    var b=el('button','btn sm','Dalje ⇄');b.onclick=function(){if(S.lock)return;if(!me.opened)return me.msg('Prvo otvori jedno polje.');stopTimer();S.lock=true;turnTo(1-S.turn,function(){me.task()})};f.appendChild(b)}
+  stage.appendChild(f);
+  var m=el('div','amsg');m.id='amsg';stage.appendChild(m);
+  if(me.allOpen()&&!me.fin){var r=el('button','btn sm','Otkrij rješenje');r.style.display='block';r.style.margin='8px auto';r.onclick=function(){if(S.lock)return;stopTimer();me.reveal(true)};stage.appendChild(r)}
+ },
+ msg:function(t){var m=$('#amsg');if(m)m.textContent=t},
+ guess:function(ci,inp){
+  var me=this;if(S.lock||!me.opened||inp._g)return;var v=norm(inp.value);if(!v)return;inp._g=1;inp.blur();
+  if(ci<0){
+    if(me.p.f.some(function(a){return norm(a)===v})){me.fin=true;me.sol=[true,true,true,true];me.render();ok(50,'Konačno rješenje: '+me.p.ft+'!',function(){me.done()})}
+    else{inp.classList.add('shake');bad(5,'Netačno konačno rješenje!',function(){me.task()})}
+  }else{
+    var col=me.p.c[ci];
+    if(col.a.some(function(a){return norm(a)===v})){me.sol[ci]=true;me.render();ok(20,'Kolona '+L[ci]+': '+col.t+'!',function(){me.opened=me.allOpen();me.render();startTimer(90,function(){bad(5,'Isteklo je vrijeme!',function(){me.task()})})})}
+    else{inp.classList.add('shake');bad(5,'Netačno rješenje kolone '+L[ci]+'!',function(){me.task()})}
+  }
+ },
+ reveal:function(){var me=this;me.fin=true;me.sol=[true,true,true,true];me.render();info('Konačno rješenje je: '+me.p.ft,2600,function(){me.done()})},
+ done:function(){var me=this;stopTimer();me.i++;
+  if(me.i>=me.list.length)return endGame();
+  playFatiha(function(){hideOv();me.load();S.lock=false;me.task()});
+ }};
+
+/* 5. Tacno ili netacno */
+var G_TN={n:'Tačno ili netačno',ic:'✅',d:'Pojavi se pitanje i jedan odgovor. Reci da li je odgovor TAČAN ili NETAČAN. +10 za tačno, −5 za pogrešno.',
+ init:function(){this.qs=pickQ(2,9,12).map(function(q){var t=Math.random()<.5;return{q:q[1],a:t?q[2]:pick(q.slice(3)),t:t,c:q[2]}});this.i=0},
+ task:function(){var me=this;if(me.i>=me.qs.length)return endGame();var q=me.qs[me.i];head('Tvrdnja '+(me.i+1)+' / '+me.qs.length);
+  var b=el('div','qbar',q.q);var s=el('small',null,'Odgovor: '+q.a);b.appendChild(s);stage.appendChild(b);
+  var g=el('div','grid4');
+  [['TAČNO',true],['NETAČNO',false]].forEach(function(x){var bt=el('button','opt');bt.style.justifyContent='center';bt.style.fontWeight='900';bt.style.background=x[1]?'linear-gradient(180deg,#2bbf6e,#13804a)':'linear-gradient(180deg,#e0574f,#9e2620)';bt.textContent=x[0];
+    bt.onclick=function(){if(S.lock)return;S.lock=true;stopTimer();bt.classList.add('sel');setTimeout(function(){me.i++;
+      if(x[1]===q.t)ok(10,'Tačno! '+(q.t?'Odgovor je tačan.':'Tačan odgovor je: '+q.c),function(){me.task()});
+      else bad(5,'Pogrešno! Tačan odgovor je: '+q.c,function(){me.task()})},800)};g.appendChild(bt)});
+  stage.appendChild(g);
+  startTimer(60,function(){me.i++;bad(5,'Isteklo je vrijeme! Tačan odgovor je: '+q.c,function(){me.task()})});
+ }};
+
+/* 6. Ko sam ja */
+var G_KO={n:'Ko sam ja?',ic:'🕵',d:'Pročitaj tragove i pogodi o kome se radi. Možeš otvoriti još tragova. Tačno +10, netačno −5 i pogađa drugi učenik.',
+ init:function(){this.list=shuffle(KO).slice(0,6);this.i=0;this.cur=null},
+ task:function(){var me=this;if(me.i>=me.list.length)return endGame();var p=me.list[me.i];
+  if(!me.cur||me.cur.p!==p){var o=shuffle([p.n].concat(shuffle(KO.filter(function(x){return x!==p}).map(function(x){return x.n})).slice(0,3)));me.cur={p:p,o:o,c:o.indexOf(p.n),k:1,dis:[],miss:0}}
+  me.render();startTimer(60,function(){me.cur.miss++;me.after('Isteklo je vrijeme!')});
+ },
+ render:function(){var me=this,c=me.cur;head('Osoba '+(me.i+1)+' / '+me.list.length+' · Ko sam ja?');
+  var b=el('div','qbar');for(var j=0;j<c.k;j++){var r=el('div',null,'„'+c.p.k[j]+'“');r.style.margin='6px 0';b.appendChild(r)}stage.appendChild(b);
+  if(c.k<c.p.k.length){var t=el('button','btn sm','➕ Još jedan trag');t.style.display='block';t.style.margin='0 auto 10px';t.onclick=function(){if(S.lock)return;c.k++;var l=TM.left;me.render();TM.left=l;drawT()};stage.appendChild(t)}
+  var g=optButtons(c.o,true,function(k,bt){S.lock=true;stopTimer();
+    if(k===c.c){bt.classList.add('ok');setTimeout(function(){ok(10,'Tačno! To je '+c.p.n,function(){me.i++;me.task()})},800)}
+    else{bt.classList.add('bad');c.dis.push(k);c.miss++;setTimeout(function(){me.after('Netačno!')},800)}});
+  c.dis.forEach(function(k){g.children[k].classList.add('dis')});stage.appendChild(g);
+ },
+ after:function(msg){var me=this,c=me.cur;
+  if(c.miss>=2){c.k=c.p.k.length;bad(5,msg+' Tačan odgovor: '+c.p.n,function(){me.i++;me.task()})}
+  else{if(c.k<c.p.k.length)c.k++;bad(5,msg+' Pogađa drugi učenik (dobija još jedan trag).',function(){me.task()})}
+ }};
+
+/* 7. Slozi rijec */
+function splitW(w){return w.match(/DŽ|LJ|NJ|./g)}
+var G_SL={n:'Složi riječ',ic:'🔤',d:'Slova su izmiješana. Dodiruj slova redom i složi islamski pojam prema opisu. Tačno +10, netačno −5.',
+ init:function(){this.list=shuffle(WORDS).slice(0,8);this.i=0;this.miss=0},
+ task:function(){var me=this;if(me.i>=me.list.length)return endGame();var w=me.list[me.i],parts=splitW(w[0]),tiles=shuffle(parts.map(function(t,k){return{t:t,k:k}}));
+  var tries=0;while(tiles.map(function(x){return x.t}).join('')===w[0]&&tries++<10)tiles=shuffle(tiles);
+  head('Riječ '+(me.i+1)+' / '+me.list.length+' · '+parts.length+' slova');
+  var b=el('div','qbar',w[1]);stage.appendChild(b);
+  var slots=el('div','slots'),sel=[];parts.forEach(function(){slots.appendChild(el('span'))});stage.appendChild(slots);
+  var lt=el('div','ltr');
+  function draw(){[].forEach.call(slots.children,function(s,j){s.textContent=sel[j]?sel[j].t:''});[].forEach.call(lt.children,function(bt,j){bt.classList.toggle('used',sel.indexOf(tiles[j])>-1)})}
+  tiles.forEach(function(t){var bt=el('button',null,t.t);bt.onclick=function(){if(S.lock)return;sel.push(t);draw();if(sel.length===parts.length)check()};lt.appendChild(bt)});
+  stage.appendChild(lt);
+  var cl=el('button','btn sm','⌫ Obriši');cl.style.display='block';cl.style.margin='14px auto 0';cl.onclick=function(){if(S.lock)return;sel.pop();draw()};stage.appendChild(cl);
+  function check(){S.lock=true;stopTimer();var got=sel.map(function(x){return x.t}).join('');
+    setTimeout(function(){if(got===w[0]){me.i++;me.miss=0;ok(10,'Tačno: '+w[0]+'!',function(){me.task()})}
+      else{me.miss++;slots.classList.add('shake');if(me.miss>=2){me.i++;me.miss=0;bad(5,'Netačno! Riječ je bila: '+w[0],function(){me.task()})}else bad(5,'Netačno! Drugi učenik slaže istu riječ.',function(){me.task()})}},500)}
+  startTimer(60,function(){me.miss++;if(me.miss>=2){me.i++;me.miss=0;bad(5,'Isteklo je vrijeme! Riječ je: '+w[0],function(){me.task()})}else bad(5,'Isteklo je vrijeme!',function(){me.task()})});
+ }};
+
+/* 8. Memorija */
+var G_ME={n:'Memorija pojmova',ic:'🃏',d:'Otvori dvije kartice: pojam i njegovo značenje. Ako je par – +10 i igraš dalje. Ako nije par, potez prelazi na drugog učenika (bez oduzimanja).',
+ init:function(){var cs=[];shuffle(MEMP).slice(0,8).forEach(function(p,i){cs.push({id:i,t:p[0]});cs.push({id:i,t:p[1]})});this.cs=shuffle(cs);this.open=[];this.done=0},
+ task:function(){var me=this;if(me.done>=8)return endGame();me.render();startTimer(60,function(){me.cs.forEach(function(c){if(!c.m)c.f=false});me.open=[];S.lock=true;info('Isteklo je vrijeme!',1500,function(){turnTo(1-S.turn,function(){me.task()})})})},
+ render:function(){var me=this;head('Pronađeno parova: '+me.done+' / 8');var g=el('div','mgrid');
+  me.cs.forEach(function(c,i){var b=el('button','mc '+(c.m?('face m'+(c.m)):c.f?'face':'back'),c.m||c.f?c.t:'');b.onclick=function(){me.tap(i)};g.appendChild(b)});stage.appendChild(g)},
+ tap:function(i){var me=this,c=me.cs[i];if(S.lock||c.m||c.f||me.open.length>=2)return;c.f=true;me.open.push(c);var l=TM.left;me.render();TM.left=l;drawT();
+  if(me.open.length===2){var a=me.open[0],b=me.open[1];S.lock=true;stopTimer();
+    setTimeout(function(){me.open=[];
+      if(a.id===b.id){a.m=b.m=S.turn+1;me.done++;ok(10,'Par: '+a.t+' – '+b.t,function(){me.task()})}
+      else{a.f=b.f=false;me.render();turnTo(1-S.turn,function(){me.task()})}
+    },1300)}
+ }};
+
+/* 9. Odaberi sve tacne */
+var G_MU={n:'Odaberi sve tačne',ic:'☑',d:'Od 9 polja označi SVA tačna, pa pritisni „Potvrdi”. Sve tačno označeno = +10. Ako pogriješiš, −5 i igra drugi učenik.',
+ init:function(){this.list=shuffle(MULTI).slice(0,5);this.i=0},
+ task:function(){var me=this;if(me.i>=me.list.length)return endGame();var m=me.list[me.i];head('Pitanje '+(me.i+1)+' / '+me.list.length+' · tačnih odgovora ima '+m.ok.length);
+  var items=shuffle(m.ok.map(function(t){return{t:t,c:true}}).concat(shuffle(m.no).slice(0,9-m.ok.length).map(function(t){return{t:t,c:false}})));
+  stage.appendChild(el('div','qbar',m.q));var g=el('div','grid9');
+  items.forEach(function(it){var b=el('button','tile',it.t);b.onclick=function(){if(S.lock)return;it.s=!it.s;b.classList.toggle('sel',it.s)};it.b=b;g.appendChild(b)});stage.appendChild(g);
+  var cf=el('button','btn gold','Potvrdi ✔');cf.style.display='block';cf.style.margin='14px auto 0';stage.appendChild(cf);
+  function check(timeout){S.lock=true;stopTimer();var good=items.every(function(it){return !!it.s===it.c});
+    items.forEach(function(it){it.b.classList.remove('sel');if(it.c)it.b.classList.add(it.s?'ok':'miss');else if(it.s)it.b.classList.add('bad')});
+    setTimeout(function(){me.i++;if(good&&!timeout)ok(10,'Sve tačno označeno!',function(){me.task()});else bad(5,timeout?'Isteklo je vrijeme!':'Nije sve tačno. Tačni su: '+m.ok.join(', '),function(){me.task()})},2000)}
+  cf.onclick=function(){if(!S.lock&&items.some(function(it){return it.s}))check(false)};
+  startTimer(75,function(){check(true)});
+ }};
+
+/* 10. Veliko finale */
+var G_FI={n:'Veliko finale',ic:'🏆',d:'Najteža pitanja preko cijelog ekrana! Imaš 90 sekundi. Tačno +10, netačno −5.',full:true,
+ init:function(){this.qs=pickQ(9,13,8).map(function(q){return mkOpts(q,4)});this.i=0},
+ task:function(){var me=this;if(me.i>=me.qs.length)return endGame();var q=me.qs[me.i];head('Finale · pitanje '+(me.i+1)+' / '+me.qs.length);
+  stage.appendChild(el('div','qbar',q.q));
+  stage.appendChild(optButtons(q.o,true,function(k,b,g){answer4(q,k,b,g,10,5,function(){me.i++;me.task()})}));
+  startTimer(90,function(){timeout4(q,function(){me.i++;me.task()})});
+ }};
+
+var GAMES=[G_MIL,G_SCR,G_CH,G_AS,G_TN,G_KO,G_SL,G_ME,G_MU,G_FI];
+
+/* ---------- tok kviza ---------- */
+function show(id){['start','game'].forEach(function(s){$('#'+s).hidden=s!==id});window.scrollTo(0,0)}
+function startQuiz(){
+  ac();P[0].n=$('#n1').value.trim();P[1].n=$('#n2').value.trim();P[0].s=P[1].s=0;
+  try{localStorage.setItem('ki_n0',P[0].n);localStorage.setItem('ki_n1',P[1].n)}catch(e){}
+  show('game');syncNames();intro(0,true);
+}
+function intro(i,first){
+  S.g=i;GM=GAMES[i];document.body.classList.toggle('fullq',!!GM.full);
+  $('#gT').textContent=GM.ic+' '+GM.n;$('#gN').textContent='Igra '+(i+1)+' / 10';
+  setTurn(i%2);stage.innerHTML='';stopTimer();S.lock=true;
+  var c=el('div','ovc');
+  c.appendChild(el('div','adv',first?'Bismillah! Počinjemo kviz!':'Idemo da osvojimo dalje u druge avanture!'));
+  c.appendChild(el('div','gname',GM.ic+' Igra '+(i+1)+': '+GM.n));
+  c.appendChild(el('div','ovm',GM.d));
+  var n=el('div','ovn','Počinje: '+nm(S.turn));n.style.background=pcol(S.turn);c.appendChild(n);
+  var cd=el('div','ovm','');c.appendChild(cd);
+  var b=el('button','btn gold','Kreni ▶');c.appendChild(b);
+  var left=first?8:10,tm=null;
+  function go(){clearInterval(tm);hideOv();S.lock=false;GM.init();GM.task()}
+  b.onclick=go;showOv(c);
+  cd.textContent='Igra počinje za '+left+' s';
+  tm=setInterval(function(){left--;cd.textContent='Igra počinje za '+left+' s';if(left<=0)go()},1000);
+}
+function endGame(){
+  stopTimer();S.lock=true;stage.innerHTML='';
+  info('Završena igra: '+GM.n,2000,function(){
+    playFatiha(function(){hideOv();if(S.g<9)intro(S.g+1,false);else finalScreen()});
+  });
+}
+function finalScreen(){
+  document.body.classList.remove('fullq');stopTimer();
+  var c=el('div','ovc');var w=P[0].s===P[1].s?-1:(P[0].s>P[1].s?0:1);
+  c.appendChild(el('div','adv','Kraj kviza! Elhamdulillah!'));
+  c.appendChild(el('div','ovt',w<0?'Neriješeno – oba učenika su pobjednici!':'Pobjednik je: '+nm(w)+' 🏆'));
+  var r=el('div','res');[1,0].forEach(function(i){var d=el('div');d.style.background=pcol(i);d.innerHTML='';d.appendChild(el('div',null,nm(i)));var s=el('div','ovs',String(P[i].s));d.appendChild(s);r.appendChild(d)});c.appendChild(r);
+  c.appendChild(el('div','ovm','Allah vas nagradio za trud! Mašallah!'));
+  var b1=el('button','btn gold','Igraj ponovo');b1.onclick=function(){hideOv();P[0].s=P[1].s=0;syncNames();intro(0,true)};
+  var b2=el('button','btn','Novi učesnici');b2.style.marginLeft='10px';b2.onclick=function(){hideOv();show('start')};
+  c.appendChild(b1);c.appendChild(b2);showOv(c);sfxOk();
+}
+/* Android dugme Nazad */
+window.kvizBack=function(){
+  if(!$('#game').hidden){
+    var c=el('div','ovc');c.appendChild(el('div','ovt','Prekinuti kviz i vratiti se na početak?'));
+    var y=el('button','btn gold','Da');y.onclick=function(){stopTimer();stopVoice();hideOv();show('start')};
+    var n=el('button','btn','Ne, nastavi');n.style.marginLeft='10px';var wasT=TM.id!=null,l=TM.left,cb=TM.cb,prev=$('#ov').hidden?null:Array.prototype.slice.call($('#ov').childNodes);
+    if(prev)return true; // tokom prikaza poruke samo ignorisi
+    stopTimer();
+    n.onclick=function(){hideOv();if(wasT){startTimer(TM.tot||60,cb);TM.left=l;drawT()}};
+    c.appendChild(y);c.appendChild(n);showOv(c);return true;
+  }
+  return false;
+};
+
+/* pocetni ekran */
+var gl=$('#glist');GAMES.forEach(function(g,i){var d=el('div');d.innerHTML='<b>'+(i+1)+'. '+g.ic+' '+g.n+'</b>';gl.appendChild(d)});
+try{$('#n1').value=localStorage.getItem('ki_n0')||'';$('#n2').value=localStorage.getItem('ki_n1')||''}catch(e){}
+$('#go').onclick=startQuiz;
+togUI();show('start');
+window.__k={GAMES:GAMES,P:P,S:S,ok:ok,bad:bad,endGame:endGame,intro:intro,PICS:PICS,sv:sv,finalScreen:finalScreen};
+})();
+</script>
+</body>
+</html>
