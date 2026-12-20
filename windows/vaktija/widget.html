@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Vaktija vidžet</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;user-select:none;font-family:'Segoe UI',Arial,sans-serif}
+#root{position:absolute;inset:0}
+.drag{-webkit-app-region:drag}.nodrag{-webkit-app-region:no-drag}
+#bg,.pl,.pr{position:absolute;box-sizing:border-box}
+.pl,.pr{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:background-color .6s}
+.tx{white-space:nowrap;line-height:1;text-align:center}
+#nm{line-height:1;white-space:nowrap}
+#kal{position:absolute;pointer-events:auto}
+#km{position:absolute;inset:0;-webkit-mask-image:url(kal_mask.png);-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat;transition:background-color 1s linear}
+#ks{position:absolute;inset:0;background:url(kal_shade.png) 0 0/100% 100% no-repeat;pointer-events:none}
+#tb{position:absolute;right:4px;top:4px;display:flex;gap:3px;opacity:0;transition:opacity .2s;z-index:9}
+body:hover #tb{opacity:.9}
+#tb button{width:24px;height:24px;border:0;border-radius:12px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;cursor:pointer;padding:0}
+#tb button:hover{background:rgba(0,0,0,.85)}
+</style></head><body>
+<div id="root" class="drag">
+  <div id="bg"></div>
+  <div class="pl" id="pl"><div class="tx" id="clk"></div></div>
+  <div class="pr" id="pr"><div id="nm" class="tx"></div><div class="tx" id="cd"></div></div>
+  <div id="kal"><div id="km"></div><div id="ks"></div></div>
+  <div id="tb" class="nodrag"><button id="bTop" title="Uvijek na vrhu">📌</button><button id="bSet" title="Postavke">⚙</button><button id="bApp" title="Otvori Vaktiju">🕌</button><button id="bX" title="Zatvori vidžet">×</button></div>
+</div>
+<script src="common.js"></script><script src="widget.js"></script>
+</body></html>

@@ -1,0 +1,51 @@
+name: Vaktija za Windows
+
+on:
+  push:
+    branches: ['claude/vaktija-vidzeti']
+    paths:
+      - 'windows/vaktija/**'
+      - '.github/workflows/vaktija-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Put the web app inside
+        working-directory: windows/vaktija
+        run: |
+          mkdir -p app
+          cp -r ../../vaktija-klasik/app/src/main/assets/. app/
+          if [ -d ../../docs/q ]; then cp -rn ../../docs/q ../../docs/bg app/ 2>/dev/null || true; fi
+          rm -rf app/nova app/sw.js app/manifest.webmanifest
+          ls app | head -30
+      - name: Build installer and portable exe (32-bit, runs on Windows 7 to 11)
+        working-directory: windows/vaktija
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install
+          npm run dist
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vaktija-Windows
+          path: windows/vaktija/dist/*.exe
+      - name: Publish as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete vaktija-windows --yes --cleanup-tag || true
+          gh release create vaktija-windows windows/vaktija/dist/Vaktija-Instalacija.exe windows/vaktija/dist/Vaktija-Prenosna.exe \
+            --title "Vaktija za Windows" --notes "Instalacija: Vaktija-Instalacija.exe (Windows 7, 8, 10, 11; 32 i 64 bita). Prenosna verzija: Vaktija-Prenosna.exe (bez instalacije)." --target "$GITHUB_SHA"

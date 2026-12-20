@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Postavke vidžeta</title>
+<style>
+body{margin:0;font:14px 'Segoe UI',Arial,sans-serif;background:#f3efe8;color:#2a1a12}
+#pv{position:sticky;top:0;z-index:5;background:#2b3440;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+#tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px;background:#e7dfd2;position:sticky;top:44px;z-index:4}
+#tabs button{border:0;padding:7px 12px;border-radius:8px;background:#fff;cursor:pointer;font:inherit}
+#tabs button.on{background:#c0714b;color:#fff}
+#f{padding:6px 14px 40px}
+h4{margin:16px 0 6px;color:#7a3b25}
+.r{display:flex;align-items:center;gap:10px;margin:6px 0}
+.r label{flex:0 0 170px}
+.r input[type=range]{flex:1}
+.r .v{width:46px;text-align:right;color:#777}
+select,input[type=text]{padding:4px;font:inherit}
+.pal{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:4px 0 8px}
+.pal i{display:block;height:22px;border-radius:4px;border:1px solid rgba(0,0,0,.35);cursor:pointer}
+.k100{grid-template-columns:repeat(20,1fr)}.k100 i{height:20px}
+.k100 i.sel,.pal i.sel{outline:3px solid #000}
+.btns{display:flex;gap:8px;margin-top:20px}
+.btns button{padding:8px 14px;border:0;border-radius:8px;background:#c0714b;color:#fff;cursor:pointer;font:inherit}
+.note{color:#6b5a4f;font-size:12px;margin:6px 0}
+</style></head><body>
+<div id="pv">Promjene se odmah vide na vidžetu na radnoj površini.</div>
+<div id="tabs"></div><div id="f"></div>
+<script src="common.js"></script><script src="settings.js"></script>
+</body></html>
