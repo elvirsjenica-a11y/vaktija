@@ -17,7 +17,7 @@ function layout() {
   wd = W / u; hd = H / u;
   var bg = $('bg'), b = cfg.bg;
   place(bg, [0, 0, wd, hd]);
-  bg.style.background = rgba(b.col, b.op); bg.style.borderRadius = b.r * u + 'px';
+  bg.style.background = b.cyc ? '' : rgba(b.col, b.op); bg.style.transition = 'background-color 1s linear'; bg.style.borderRadius = b.r * u + 'px';
   var panels = T !== 'kal';
   $('pl').style.display = $('pr').style.display = panels ? 'flex' : 'none';
   if (panels) {
@@ -26,7 +26,7 @@ function layout() {
     [['pl', cfg.L], ['pr', cfg.R]].forEach(function (p) {
       var e = $(p[0]), c = p[1];
       e.style.borderRadius = c.r * u + 'px';
-      if (p[0] === 'pl') e.style.background = rgba(c.col, c.op);
+      if (p[0] === 'pl' && !c.pcyc) e.style.background = rgba(c.col, c.op);
     });
     var ph = r.L[3], clockChars = cfg.sec ? 8 : 5;
     fit($('clk'), cfg.L, Math.min(ph * .6, r.L[2] * .94 / (clockChars * .6)) * cfg.L.size / 100);
@@ -73,16 +73,18 @@ function tick() {
       $('nm').textContent = nx.n.toUpperCase();
     } else $('nm').textContent = 'VAKTIJA';
     $('cd').textContent = cdTxt;
-    $('pr').style.background = rgba(alert ? cfg.alertCol : cfg.R.col, cfg.R.op);
+    $('pr').style.background = alert ? rgba(cfg.alertCol, cfg.R.op) : cfg.R.pcyc ? rgbOp(kolor(Math.floor(t / (cfg.R.pspd * 1000)) + 80), cfg.R.op) : rgba(cfg.R.col, cfg.R.op);
+    if (cfg.L.pcyc) $('pl').style.background = rgbOp(kolor(Math.floor(t / (cfg.L.pspd * 1000)) + 40), cfg.L.op);
+    if (cfg.bg.cyc) $('bg').style.background = rgbOp(kolor(Math.floor(t / (cfg.bg.spd * 1000))), cfg.bg.op);
     ['L', 'R'].forEach(function (k) {
-      var c = cfg[k], col = c.cyc ? kolor(Math.floor(t / (c.spd * 1000)) * 2 % 100) : c.txt;
+      var c = cfg[k], col = c.cyc ? kolor(Math.floor(t / (c.spd * 1000)) % 200) : c.txt;
       var el = k === 'L' ? $('clk') : $('cd');
       el.style.transition = 'color 1s linear'; el.style.color = col;
       if (k === 'R') $('nm').style.color = col;
     });
   }
   var k = cfg.kal;
-  $('km').style.backgroundColor = k.cyc ? kolor(Math.floor(t / (k.spd * 1000)) % 100) : kolor(k.col);
+  $('km').style.backgroundColor = k.cyc ? kolor(Math.floor(t / (k.spd * 1000)) % 200) : kolor(k.col);
 }
 
 function save() { vk.setCfg(T, cfg); }

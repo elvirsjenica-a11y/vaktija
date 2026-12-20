@@ -4,12 +4,13 @@ function hsv(h, s, v) {
   var f = function (n) { var k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
   return 'rgb(' + Math.round(f(5) * 255) + ',' + Math.round(f(3) * 255) + ',' + Math.round(f(1) * 255) + ')';
 }
-/* 100 colours: 20 hues x 5 tones (open, bright, glossy, closed, dark) */
+/* 200 colours: 20 hues x 10 tones (from open and light to closed and dark) */
 function kolor(i) {
-  i = ((i % 100) + 100) % 100;
-  var t = [[.35, 1], [.65, 1], [1, 1], [1, .72], [1, .42]][Math.floor(i / 20)];
+  i = ((i % 200) + 200) % 200;
+  var t = [[.25, 1], [.45, 1], [.65, 1], [.85, 1], [1, 1], [1, .85], [1, .7], [1, .55], [1, .4], [1, .28]][Math.floor(i / 20)];
   return hsv((i % 20) * 18, t[0], t[1]);
 }
+function rgbOp(c, op) { return c.replace('rgb(', 'rgba(').replace(')', ',' + (op / 100) + ')'); }
 var FONTS = ['Arial', 'Arial Black', 'Arial Narrow', 'Calibri', 'Cambria', 'Candara', 'Century Gothic', 'Comic Sans MS',
   'Consolas', 'Constantia', 'Corbel', 'Courier New', 'Franklin Gothic Medium', 'Georgia', 'Impact', 'Lucida Console',
   'Lucida Sans Unicode', 'Palatino Linotype', 'Segoe Print', 'Segoe Script', 'Segoe UI', 'Tahoma', 'Times New Roman',
@@ -18,17 +19,17 @@ var FONTS = ['Arial', 'Arial Black', 'Arial Narrow', 'Calibri', 'Cambria', 'Cand
 var FX = ['Bez efekta', 'Meka sjena', 'Reljef', 'Bijeli sjaj', 'Zlatni sjaj', 'Neon plavi', 'Obris'];
 function field(c) {
   return { col: '#1b2a3a', op: 100, r: 14, txt: '#ffffff', font: 'Arial Black', weight: 900, italic: false, fx: 1,
-    depth: 0, angle: 45, dcol: '#000000', size: 100, cyc: false, spd: 2 };
+    depth: 0, angle: 45, dcol: '#000000', size: 100, cyc: false, spd: 2, pcyc: false, pspd: 2 };
 }
 function defSat() {
   var l = field(), r = field();
   r.col = '#1565d8'; r.font = 'Segoe UI'; r.weight = 700;
-  return { bg: { col: '#0f1822', op: 100, r: 18 }, L: l, R: r, sec: true, split: 54, hp: 62, margin: 6,
+  return { bg: { col: '#0f1822', op: 100, r: 18, cyc: false, spd: 2 }, L: l, R: r, sec: true, split: 54, hp: 62, margin: 6,
     alertCol: '#e02424', alertMin: 5,
     kal: { on: true, x: 50, y: 83, s: 34, rot: 0, op: 100, cyc: true, col: 22, spd: 2, gloss: 60 } };
 }
 function defKal() {
-  return { bg: { col: '#000000', op: 0, r: 0 }, L: field(), R: field(), sec: true, split: 54, hp: 62, margin: 6,
+  return { bg: { col: '#000000', op: 0, r: 0, cyc: false, spd: 2 }, L: field(), R: field(), sec: true, split: 54, hp: 62, margin: 6,
     alertCol: '#e02424', alertMin: 5, panels: false,
     kal: { on: true, x: 50, y: 50, s: 92, rot: 0, op: 100, cyc: true, col: 22, spd: 2, gloss: 60 } };
 }

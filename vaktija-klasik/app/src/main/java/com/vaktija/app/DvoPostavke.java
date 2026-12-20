@@ -34,8 +34,9 @@ public class DvoPostavke extends Activity {
     private final android.os.Handler hand = new android.os.Handler();
     private final Runnable tick = new Runnable() {
         public void run() {
-            if ((g.v[Dvo.Cfg.KC] == 1 && g.v[Dvo.Cfg.KON] == 1) || g.v[Dvo.Cfg.TL] == 1 || g.v[Dvo.Cfg.TR] == 1) {
-                pv = (pv + 1) % 100;
+            if ((g.v[Dvo.Cfg.KC] == 1 && g.v[Dvo.Cfg.KON] == 1) || g.v[Dvo.Cfg.TL] == 1 || g.v[Dvo.Cfg.TR] == 1
+                    || g.v[Dvo.Cfg.BCYC] == 1 || g.v[Dvo.Cfg.LCYC] == 1 || g.v[Dvo.Cfg.RCYC] == 1) {
+                pv = (pv + 1) % 200;
                 redraw();
             }
             hand.postDelayed(this, 700);
@@ -187,6 +188,7 @@ public class DvoPostavke extends Activity {
                 picker(Dvo.Cfg.BG);
                 box.addView(label("Jačina pozadine (0 = providno)"));
                 bar(0, 100, Dvo.Cfg.BP);
+                cycUi(Dvo.Cfg.BCYC, Dvo.Cfg.BSPD, "Mijenjanje boje pozadine vidžeta (200 boja)");
                 break;
             case 1:
             case 2:
@@ -282,7 +284,7 @@ public class DvoPostavke extends Activity {
             box.addView(bold);
         }
         box.addView(small("U pregledu povucite natpis prstom da ga pomjerite. Dva prsta ga uvećavaju, smanjuju i okreću."));
-        Button cyc = btn(g.v[Dvo.Cfg.KC] == 1 ? "Mijenjanje boja: uključeno (100 boja)" : "Mijenjanje boja: isključeno");
+        Button cyc = btn(g.v[Dvo.Cfg.KC] == 1 ? "Mijenjanje boja: uključeno (200 boja)" : "Mijenjanje boja: isključeno");
         cyc.setOnClickListener(x -> {
             g.v[Dvo.Cfg.KC] ^= 1;
             build();
@@ -290,11 +292,11 @@ public class DvoPostavke extends Activity {
         box.addView(cyc);
         box.addView(label("Brzina prelaska iz boje u boju"));
         choices(new String[] {"Brzo (1 s)", "Srednje (2 s)", "Sporo (4 s)", "Vrlo sporo (8 s)"}, Dvo.Cfg.KSP, 0);
-        box.addView(label("Boja natpisa (kad je mijenjanje isključeno). Redovi: otvorene, svijetle, sjajne, zatvorene, tamne"));
+        box.addView(label("Boja natpisa (kad je mijenjanje isključeno). Redovi: od otvorenih do tamnih"));
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(20);
         int cell = (getResources().getDisplayMetrics().widthPixels - px(24)) / 20 - px(2);
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < 200; i++) {
             final int n = i;
             View v = new View(this);
             v.setBackground(round(Dvo.kolor(i)));
@@ -306,7 +308,7 @@ public class DvoPostavke extends Activity {
             });
             GridLayout.LayoutParams p = new GridLayout.LayoutParams();
             p.width = cell;
-            p.height = px(26);
+            p.height = px(20);
             p.setMargins(px(1), px(1), px(1), px(1));
             grid.addView(v, p);
         }
@@ -331,9 +333,23 @@ public class DvoPostavke extends Activity {
         return d;
     }
 
+    private void cycUi(int on, int spd, String title) {
+        Button b = btn(g.v[on] == 1 ? title + ": uključeno" : title + ": isključeno");
+        b.setOnClickListener(x -> {
+            g.v[on] ^= 1;
+            build();
+        });
+        box.addView(b);
+        if (g.v[on] == 1) {
+            box.addView(small("Dok je uključeno, boja polja stalno prelazi iz boje u boju. Isključeno: stoji boja koju izaberete ispod."));
+            choices(new String[] {"Brzo (1 s)", "Srednje (2 s)", "Sporo (4 s)", "Vrlo sporo (8 s)"}, spd, 0);
+        }
+    }
+
     private void field(int o) {
         boolean clock = o == Dvo.Cfg.L;
         box.addView(label(clock ? "Polje sata" : "Polje odbrojavanja"));
+        cycUi(clock ? Dvo.Cfg.LCYC : Dvo.Cfg.RCYC, clock ? Dvo.Cfg.LSPD : Dvo.Cfg.RSPD, "Mijenjanje boje polja (200 boja)");
         box.addView(label("Boja polja"));
         picker(o + Dvo.Cfg.COL);
         box.addView(label("Jačina polja (0 = providno)"));
@@ -348,7 +364,7 @@ public class DvoPostavke extends Activity {
         choices(Dvo.EFEKTI, o + Dvo.Cfg.FX, 0);
         box.addView(label("Veličina slova (40–200 %)"));
         bar(40, 200, o + Dvo.Cfg.SIZE);
-        Button cy = btn(g.v[clock ? Dvo.Cfg.TL : Dvo.Cfg.TR] == 1 ? "Mijenjanje boja slova: uključeno (svjetluca)" : "Mijenjanje boja slova: isključeno (stoji boja koju izaberem)");
+        Button cy = btn(g.v[clock ? Dvo.Cfg.TL : Dvo.Cfg.TR] == 1 ? "Mijenjanje boja slova: uključeno (svjetluca, 60 od 200 boja)" : "Mijenjanje boja slova: isključeno (stoji boja koju izaberem)");
         cy.setOnClickListener(x -> {
             g.v[clock ? Dvo.Cfg.TL : Dvo.Cfg.TR] ^= 1;
             build();

@@ -54,7 +54,7 @@ function col(label, o, k) {
 }
 function k100(label, o, k) {
   var pal = el('div', 'pal k100');
-  for (var n = 0; n < 100; n++) (function (n) {
+  for (var n = 0; n < 200; n++) (function (n) {
     var i = el('i'); i.style.background = kolor(n); if (o[k] === n) i.className = 'sel';
     i.onclick = function () { o[k] = n; o.cyc = false; save(); build(); };
     pal.appendChild(i);
@@ -63,12 +63,13 @@ function k100(label, o, k) {
 }
 function fieldUI(c, name, clock) {
   head(name);
-  col('Boja polja', c, 'col'); num('Jačina polja', c, 'op', 0, 100); num('Zaobljenost', c, 'r', 0, 60);
+  chk('Mijenjanje boje polja (200 boja)', c, 'pcyc', true);
+  if (c.pcyc) num('Brzina polja (sekundi po boji)', c, 'pspd', 1, 10); else col('Boja polja', c, 'col'); num('Jačina polja', c, 'op', 0, 100); num('Zaobljenost', c, 'r', 0, 60);
   head(name + ': slova');
   fontSel('Font (iz Windowsa)', c, 'font');
   sel('Debljina', c, 'weight', ['100', '300', '400', '500', '700', '900']);
   chk('Kosa slova', c, 'italic'); num('Veličina slova (%)', c, 'size', 40, 200);
-  chk('Mijenjanje boja slova (100 boja, svjetluca)', c, 'cyc', true);
+  chk('Mijenjanje boja slova (200 boja, svjetluca)', c, 'cyc', true);
   if (c.cyc) num('Brzina (sekundi po boji)', c, 'spd', 1, 10); else col('Boja slova', c, 'txt');
   sel('Efekat', c, 'fx', FX, true);
   num('3D dubina', c, 'depth', 0, 24); num('3D ugao (°)', c, 'angle', 0, 359); col('Boja 3D dubine', c, 'dcol');
@@ -81,7 +82,7 @@ function build() {
     var b = el('button', k === tab ? 'on' : '', TABS[k]); b.onclick = function () { tab = k; build(); }; tb.appendChild(b);
   });
   var y = window.scrollY; F.innerHTML = '';
-  if (tab === 'bg') { head('Pozadina vidžeta'); col('Boja', cfg.bg, 'col'); num('Jačina (0 = providno)', cfg.bg, 'op', 0, 100); num('Zaobljenost', cfg.bg, 'r', 0, 80); }
+  if (tab === 'bg') { head('Pozadina vidžeta'); chk('Mijenjanje boje pozadine (200 boja)', cfg.bg, 'cyc', true); if (cfg.bg.cyc) num('Brzina (sekundi po boji)', cfg.bg, 'spd', 1, 10); else col('Boja', cfg.bg, 'col'); num('Jačina (0 = providno)', cfg.bg, 'op', 0, 100); num('Zaobljenost', cfg.bg, 'r', 0, 80); }
   if (tab === 'L') { chk('Prikaži sekunde', cfg, 'sec'); fieldUI(cfg.L, 'Polje sata', true); }
   if (tab === 'R') fieldUI(cfg.R, 'Polje odbrojavanja', false);
   if (tab === 'al') { head('Upozorenje prije namaza'); num('Minuta prije namaza', cfg, 'alertMin', 1, 30); col('Boja polja u upozorenju (umjesto crvene)', cfg, 'alertCol'); F.appendChild(el('div', 'note', 'Poslije nastupa namaza polje se vraća na svoju boju.')); }
@@ -89,7 +90,7 @@ function build() {
     F.appendChild(el('div', 'note', 'Veličinu vidžeta mijenjate povlačenjem ruba prozora, a mjesto povlačenjem vidžeta mišem.')); }
   if (tab === 'kal') {
     var k = cfg.kal; head('Kaligrafija La ilahe illallah');
-    chk('Prikaži kaligrafiju', k, 'on'); chk('Mijenjanje boja (100 boja)', k, 'cyc', true);
+    chk('Prikaži kaligrafiju', k, 'on'); chk('Mijenjanje boja (200 boja)', k, 'cyc', true);
     if (k.cyc) num('Brzina (sekundi po boji)', k, 'spd', 1, 10); else k100('Boja natpisa. Redovi: otvorene, svijetle, sjajne, zatvorene, tamne', k, 'col');
     num('Lijevo – desno (%)', k, 'x', 0, 100); num('Gore – dolje (%)', k, 'y', 0, 100); num('Veličina (%)', k, 's', 10, 100);
     num('Okretanje (°)', k, 'rot', 0, 359); num('Jačina boje (%)', k, 'op', 10, 100); num('Sjaj (%)', k, 'gloss', 0, 100);

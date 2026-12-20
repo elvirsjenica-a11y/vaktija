@@ -28,7 +28,7 @@ public class Dvo extends AppWidgetProvider {
     // dx, dy, radius, colour: the same numbers as in the layout files
     static final float[][] SJ = {{0, 0, 0}, {2, 3, 6}, {5, 5, 0.01f}, {10, 10, 0.01f}, {-3, -3, 0.01f}, {0, 0, 18}, {0, 0, 18}, {0, 0, 26}};
     static final int[] SJB = {0, 0xaa000000, 0xff000000, 0xff222222, 0xffffffff, 0xffffffff, 0xffffc928, 0xff00e5ff};
-    static final int N = 43;
+    static final int N = 49;
     static final float ASP = 800f / 304f;
 
     /** All the choices of one widget, kept as plain numbers. */
@@ -53,10 +53,12 @@ public class Dvo extends AppWidgetProvider {
                 0xffe02424, 5, 1, 54, 62, 6, 100,
                 1, 50, 83, 34, 0, 100, 1, 2, 1, 60,
                 0, 1, 0, 1,
-                0, 2632, 6, 1};
+                0, 2632, 6, 1,
+                0, 1, 0, 1, 0, 1};
         static final int BG = 0, BP = 1, BO = 2, BS = 3, L = 4, R = 11, AC = 18, AM = 19, SEC = 20, SPL = 21, HP = 22, MAR = 23, ZOOM = 24,
                 KON = 25, KX = 26, KY = 27, KS = 28, KR = 29, KO = 30, KC = 31, KCOL = 32, KSP = 33, KGL = 34, TL = 35, TLS = 36, TR = 37, TRS = 38,
-                KSRC = 39, KASP = 40, KFNT = 41, KBLD = 42;
+                KSRC = 39, KASP = 40, KFNT = 41, KBLD = 42,
+                BCYC = 43, BSPD = 44, LCYC = 45, LSPD = 46, RCYC = 47, RSPD = 48;
         String key = "d0";
         // field offsets inside L or R
         static final int COL = 0, OP = 1, SHAPE = 2, TXT = 3, FONT = 4, FX = 5, SIZE = 6;
@@ -150,11 +152,16 @@ public class Dvo extends AppWidgetProvider {
         }
     }
 
-    /** One of 100 colours: 20 hues in five tones (open, bright, glossy, closed, dark). */
+    /** One of 200 colours: 20 hues in ten tones, from open and light to closed and dark. */
     static int kolor(int i) {
-        i = ((i % 100) + 100) % 100;
-        float[][] tone = {{.35f, 1f}, {.65f, 1f}, {1f, 1f}, {1f, .72f}, {1f, .42f}};
+        i = ((i % 200) + 200) % 200;
+        float[][] tone = {{.25f, 1f}, {.45f, 1f}, {.65f, 1f}, {.85f, 1f}, {1f, 1f}, {1f, .85f}, {1f, .7f}, {1f, .55f}, {1f, .4f}, {1f, .28f}};
         return android.graphics.Color.HSVToColor(new float[] {(i % 20) * 18f, tone[i / 20][0], tone[i / 20][1]}) | 0xff000000;
+    }
+
+    /** Colour sequence of the letters: 60 of the 200 colours (20 hues in three tones). */
+    static int tkolor(int q) {
+        return kolor((2 + 3 * ((q / 20) % 3)) * 20 + q % 20);
     }
 
     /** Box of the calligraphy inside the widget: left, top, width, height, and the size before turning (dp). */
@@ -288,16 +295,40 @@ public class Dvo extends AppWidgetProvider {
     }
 
     static Bitmap bitmap(Cfg g, float wdp, float hdp, float k, boolean alert) {
+        return bitmap(g, wdp, hdp, k, alert, false);
+    }
+
+    /** White shape of the widget background (0) or of a box (1 left, 2 right), for the colour-changing layers. */
+    static Bitmap shape(Cfg g, int which, float wdp, float hdp, float k) {
+        int w = Math.max(1, (int) (wdp * k)), h = Math.max(1, (int) (hdp * k));
+        Izgled z = new Izgled();
+        z.boja = 0xffffffff;
+        z.prozirnost = 100;
+        if (which == 0) {
+            z.oblik = g.v[Cfg.BO];
+            return z.draw(w, h, k);
+        }
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        float[] r = g.rects(wdp, hdp);
+        int i = which - 1;
+        z.oblik = g.v[(i == 0 ? Cfg.L : Cfg.R) + Cfg.SHAPE];
+        int pw = Math.max(1, (int) ((r[4 * i + 2] - r[4 * i]) * k)), ph = Math.max(1, (int) ((r[4 * i + 3] - r[4 * i + 1]) * k));
+        new Canvas(b).drawBitmap(z.draw(pw, ph, k), r[4 * i] * k, r[4 * i + 1] * k, null);
+        return b;
+    }
+
+    static Bitmap bitmap(Cfg g, float wdp, float hdp, float k, boolean alert, boolean live) {
         int w = Math.max(1, (int) (wdp * k)), h = Math.max(1, (int) (hdp * k));
         Izgled bg = new Izgled();
         bg.boja = g.v[Cfg.BG];
         bg.prozirnost = g.v[Cfg.BP];
         bg.oblik = g.v[Cfg.BO];
         bg.stil = g.v[Cfg.BS];
-        Bitmap b = bg.draw(w, h, k);
+        Bitmap b = (live && g.v[Cfg.BCYC] == 1) ? Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) : bg.draw(w, h, k);
         Canvas cv = new Canvas(b);
         float[] r = g.rects(wdp, hdp);
         for (int i = 0; i < 2; i++) {
+            if (live && g.v[i == 0 ? Cfg.LCYC : Cfg.RCYC] == 1 && !(i == 1 && alert)) continue;
             Izgled z = g.box(i == 0 ? Cfg.L : Cfg.R);
             if (i == 1 && alert) z.boja = g.v[Cfg.AC];
             int pw = Math.max(1, (int) ((r[4 * i + 2] - r[4 * i]) * k)), ph = Math.max(1, (int) ((r[4 * i + 3] - r[4 * i + 1]) * k));
@@ -308,7 +339,11 @@ public class Dvo extends AppWidgetProvider {
 
     /** The picture of the whole widget with sample text, for the editor. */
     static Bitmap preview(Context ctx, Cfg g, float wdp, float hdp, float k, boolean alert, String clock, String cd, String name, int kcol, int kcol2) {
-        Bitmap b = bitmap(g, wdp, hdp, k, alert);
+        Cfg pc = new Cfg(g);
+        if (g.v[Cfg.BCYC] == 1) pc.v[Cfg.BG] = kolor(kcol2);
+        if (g.v[Cfg.LCYC] == 1) pc.v[Cfg.L + Cfg.COL] = kolor(kcol2 + 40);
+        if (g.v[Cfg.RCYC] == 1) pc.v[Cfg.R + Cfg.COL] = kolor(kcol2 + 80);
+        Bitmap b = bitmap(pc, wdp, hdp, k, alert);
         Canvas cv = new Canvas(b);
         float[] r = g.rects(wdp, hdp);
         for (int i = 0; i < 2; i++) {
@@ -316,7 +351,7 @@ public class Dvo extends AppWidgetProvider {
             float bw = r[4 * i + 2] - r[4 * i], bh = r[4 * i + 3] - r[4 * i + 1];
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setTypeface(Typeface.create(FAMILIJE[g.v[o + Cfg.FONT]], Typeface.NORMAL));
-            p.setColor(g.v[i == 0 ? Cfg.TL : Cfg.TR] == 1 ? kolor(kcol2 * 2) : g.v[o + Cfg.TXT]);
+            p.setColor(g.v[i == 0 ? Cfg.TL : Cfg.TR] == 1 ? tkolor(kcol2) : g.v[o + Cfg.TXT]);
             p.setTextAlign(Paint.Align.CENTER);
             float size = fs(g, i == 0, bw, bh);
             p.setTextSize(size * k);
@@ -391,7 +426,7 @@ public class Dvo extends AppWidgetProvider {
                 float kk = Math.min(dens, 420f / Math.max(kb[2], kb[3]));
                 Bitmap mask = glyph(c, g, false, kb, kk, g.v[Cfg.KR]);
                 boolean cyc = g.v[Cfg.KC] == 1;
-                for (int q = 0; q < (cyc ? 100 : 1); q++) {
+                for (int q = 0; q < (cyc ? 200 : 1); q++) {
                     RemoteViews ch = new RemoteViews(c.getPackageName(), R.layout.kim);
                     ch.setImageViewBitmap(R.id.kim, mask);
                     ch.setInt(R.id.kim, "setColorFilter", kolor(cyc ? q : g.v[Cfg.KCOL]));
@@ -408,6 +443,24 @@ public class Dvo extends AppWidgetProvider {
                 }
                     v.setOnClickPendingIntent(kf[sel], click);
             }
+    }
+
+    /** A colour-changing layer: the same white shape tinted 200 ways, shown one after another. */
+    static void layer(Context c, RemoteViews v, Cfg g, float w, float h, float k, int which, int[] ids, boolean on, int spd, int op, int unused) {
+        int sel = Math.max(0, Math.min(3, spd));
+        for (int q = 0; q < 4; q++) {
+            v.removeAllViews(ids[q]);
+            v.setViewVisibility(ids[q], on && q == sel ? android.view.View.VISIBLE : android.view.View.GONE);
+        }
+        if (!on) return;
+        Bitmap shape = shape(g, which, w, h, k);
+        for (int q = 0; q < 200; q++) {
+            RemoteViews ch = new RemoteViews(c.getPackageName(), R.layout.kim);
+            ch.setImageViewBitmap(R.id.kim, shape);
+            ch.setInt(R.id.kim, "setColorFilter", kolor(q));
+            ch.setInt(R.id.kim, "setImageAlpha", op * 255 / 100);
+            v.addView(ids[sel], ch);
+        }
     }
 
     static RemoteViews clockView(Context c, Data d, Cfg g, float lw, float lh, int color) {
@@ -443,7 +496,10 @@ public class Dvo extends AppWidgetProvider {
             RemoteViews v = new RemoteViews(c.getPackageName(), DvoRes.TOP[g.v[Cfg.R + Cfg.FONT]][g.v[Cfg.R + Cfg.FX]]);
             v.setViewPadding(R.id.root, px(v0[0], dens), px(v0[1], dens), px(v0[0], dens), px(v0[1], dens));
             float k = Math.min(dens, 480f / Math.max(w, h));
-            v.setImageViewBitmap(R.id.bg, bitmap(g, w, h, k, alert));
+            v.setImageViewBitmap(R.id.bg, bitmap(g, w, h, k, alert, true));
+            layer(c, v, g, w, h, k, 0, new int[] {R.id.bf0, R.id.bf1, R.id.bf2, R.id.bf3}, g.v[Cfg.BCYC] == 1, g.v[Cfg.BSPD], g.v[Cfg.BP], g.v[Cfg.BG]);
+            layer(c, v, g, w, h, k, 1, new int[] {R.id.pf0, R.id.pf1, R.id.pf2, R.id.pf3}, g.v[Cfg.LCYC] == 1, g.v[Cfg.LSPD], g.v[Cfg.L + Cfg.OP], g.v[Cfg.L + Cfg.COL]);
+            layer(c, v, g, w, h, k, 2, new int[] {R.id.qf0, R.id.qf1, R.id.qf2, R.id.qf3}, g.v[Cfg.RCYC] == 1 && !alert, g.v[Cfg.RSPD], g.v[Cfg.R + Cfg.OP], g.v[Cfg.R + Cfg.COL]);
             float[] r = g.rects(w, h);
             v.setViewPadding(R.id.lbox, px(r[0], dens), px(r[1], dens), px(w - r[2], dens), px(h - r[3], dens));
             v.setViewPadding(R.id.rbox, px(r[4], dens), px(r[5], dens), px(w - r[6], dens), px(h - r[7], dens));
@@ -461,7 +517,7 @@ public class Dvo extends AppWidgetProvider {
                 v.setViewVisibility(rf[q], tr && q == sr ? android.view.View.VISIBLE : android.view.View.GONE);
             }
             if (tl) {
-                for (int q = 0; q < 50; q++) v.addView(lf[sl], clockView(c, d, g, lw, lh, kolor(q * 2)));
+                for (int q = 0; q < 60; q++) v.addView(lf[sl], clockView(c, d, g, lw, lh, tkolor(q)));
             } else {
                 v.addView(R.id.lp, clockView(c, d, g, lw, lh, g.v[Cfg.L + Cfg.TXT]));
             }
@@ -473,9 +529,9 @@ public class Dvo extends AppWidgetProvider {
             v.setChronometerCountDown(R.id.cd, true);
             v.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
             if (tr) {
-                for (int q = 0; q < 50; q++) {
+                for (int q = 0; q < 60; q++) {
                     RemoteViews b = new RemoteViews(c.getPackageName(), DvoRes.CD[g.v[Cfg.R + Cfg.FONT]][g.v[Cfg.R + Cfg.FX]]);
-                    b.setTextColor(R.id.cd, kolor(q * 2));
+                    b.setTextColor(R.id.cd, tkolor(q));
                     b.setTextViewTextSize(R.id.cd, TypedValue.COMPLEX_UNIT_DIP, fs(g, false, rw, rh));
                     b.setChronometerCountDown(R.id.cd, true);
                     b.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
