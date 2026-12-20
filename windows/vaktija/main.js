@@ -2,6 +2,8 @@ const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen } = require
 const path = require('path');
 const fs = require('fs');
 
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('disable-gpu');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
@@ -30,6 +32,7 @@ function createMain() {
       if(window.vkWidget){setInterval(push,15000);setTimeout(push,1200);setTimeout(push,5000)}})();`).catch(() => {});
   });
   mainWin.on('close', e => { if (!quitting) { e.preventDefault(); mainWin.hide(); } });
+  mainWin.webContents.on('render-process-gone', () => { try { mainWin.reload(); } catch (e) {} });
   if (!hidden) mainWin.once('ready-to-show', () => mainWin.show());
 }
 
