@@ -138,7 +138,7 @@ final class Izgled {
         return b;
     }
 
-    private Path path(float w, float h, float dp) {
+    Path path(float w, float h, float dp) {
         Path p = new Path();
         RectF all = new RectF(0, 0, w, h);
         float m = Math.min(w, h);

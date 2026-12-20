@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cd" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:fontFamily="sans-serif" android:textColor="#FFFFFF" android:textSize="30sp" android:shadowColor="#ffffffff" android:shadowDx="0" android:shadowDy="0" android:shadowRadius="18" />

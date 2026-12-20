@@ -91,6 +91,8 @@ public class Tick extends BroadcastReceiver {
         mid.set(java.util.Calendar.SECOND, 5);
         long at = mid.getTimeInMillis();
         if (d.next != null && d.next.at + 1000 > now) at = Math.min(at, d.next.at + 1000);
+        long warn = Dvo.alertAt(c, d);
+        if (warn > now + 1000) at = Math.min(at, warn);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         PendingIntent p = PendingIntent.getBroadcast(c, 0, new Intent(c, Tick.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

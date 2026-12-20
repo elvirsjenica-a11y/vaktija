@@ -1,0 +1,330 @@
+package com.vaktija.app;
+
+import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.GridLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.util.function.IntConsumer;
+
+/** Editor of the 4x2 clock + countdown widget: every part can be changed. */
+public class DvoPostavke extends Activity {
+    private int id;
+    private float dp;
+    private Dvo.Cfg g;
+    private ImageView pic;
+    private LinearLayout box;
+    private boolean alert;
+    private int tab;
+    private final String[] TABS = {"Pozadina", "Sat", "Odbrojavanje", "Upozorenje", "Raspored"};
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        id = getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0);
+        if (id != 0) setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
+        dp = getResources().getDisplayMetrics().density;
+        g = Dvo.Cfg.of(this, id);
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setBackgroundColor(0xfff5f1ea);
+        page.setFitsSystemWindows(true);
+
+        FrameLayout top = new FrameLayout(this);
+        top.setBackgroundColor(0xff777f8c);
+        pic = new ImageView(this);
+        top.addView(pic, new FrameLayout.LayoutParams(-1, -1));
+        page.addView(top, new LinearLayout.LayoutParams(-1, px(170)));
+
+        LinearLayout tabs = new LinearLayout(this);
+        for (int i = 0; i < TABS.length; i++) {
+            final int n = i;
+            Button b = new Button(this);
+            b.setAllCaps(false);
+            b.setText(TABS[i]);
+            b.setOnClickListener(x -> {
+                tab = n;
+                build();
+            });
+            tabs.addView(b);
+        }
+        HorizontalScrollView ts = new HorizontalScrollView(this);
+        ts.addView(tabs);
+        page.addView(ts);
+
+        box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(px(12), px(4), px(12), px(16));
+        ScrollView sc = new ScrollView(this);
+        sc.addView(box);
+        page.addView(sc, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        LinearLayout foot = new LinearLayout(this);
+        Button reset = btn("Vrati staro");
+        reset.setOnClickListener(x -> {
+            g = new Dvo.Cfg();
+            build();
+        });
+        Button open = btn("Otvori Vaktiju");
+        open.setOnClickListener(x -> {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+        });
+        Button save = btn("Sačuvaj");
+        save.setOnClickListener(x -> {
+            g.save(this, id);
+            Tick.refresh(getApplicationContext());
+            Toast.makeText(this, "Sačuvano", Toast.LENGTH_SHORT).show();
+            finish();
+        });
+        foot.addView(reset, new LinearLayout.LayoutParams(0, -2, 1));
+        foot.addView(open, new LinearLayout.LayoutParams(0, -2, 1));
+        foot.addView(save, new LinearLayout.LayoutParams(0, -2, 1));
+        page.addView(foot);
+        setContentView(page);
+        build();
+    }
+
+    private void redraw() {
+        int w = getResources().getDisplayMetrics().widthPixels - px(24);
+        float wd = 250, hd = 110, k = Math.min(dp * 1.4f, w / wd);
+        pic.setImageBitmap(Dvo.preview(g, wd, hd, k, alert, "20:03:45", "04:59", "IKINDIJA"));
+        pic.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+    }
+
+    private void build() {
+        box.removeAllViews();
+        switch (tab) {
+            case 0:
+                box.addView(label("Oblik vidžeta"));
+                choices(Izgled.OBLICI, Dvo.Cfg.BO, 0);
+                box.addView(label("Izgled"));
+                choices(Izgled.STILOVI, Dvo.Cfg.BS, 0);
+                box.addView(label("Boja pozadine"));
+                picker(Dvo.Cfg.BG);
+                box.addView(label("Jačina pozadine (0 = providno)"));
+                bar(0, 100, Dvo.Cfg.BP);
+                break;
+            case 1:
+            case 2:
+                field(tab == 1 ? Dvo.Cfg.L : Dvo.Cfg.R);
+                break;
+            case 3:
+                box.addView(label("Koliko minuta prije namaza polje mijenja boju"));
+                int[] mins = {1, 2, 3, 5, 10, 15, 20, 30};
+                String[] mn = new String[mins.length];
+                for (int i = 0; i < mins.length; i++) mn[i] = mins[i] + " min";
+                LinearLayout row = new LinearLayout(this);
+                for (int i = 0; i < mins.length; i++) {
+                    final int m = mins[i];
+                    Button b = btn(mn[i]);
+                    b.setBackground(round(g.v[Dvo.Cfg.AM] == m ? 0xffc0714b : 0xffece4da));
+                    b.setOnClickListener(x -> {
+                        g.v[Dvo.Cfg.AM] = m;
+                        build();
+                    });
+                    row.addView(b);
+                }
+                HorizontalScrollView hs = new HorizontalScrollView(this);
+                hs.addView(row);
+                box.addView(hs);
+                box.addView(label("Boja upozorenja (umjesto crvene)"));
+                picker(Dvo.Cfg.AC);
+                Button show = btn(alert ? "Pregled: upozorenje (dodirni za običan)" : "Pregled upozorenja");
+                show.setOnClickListener(x -> {
+                    alert = !alert;
+                    build();
+                });
+                box.addView(show);
+                break;
+            default:
+                box.addView(label("Širina sata naspram odbrojavanja (30–70 %)"));
+                bar(30, 70, Dvo.Cfg.SPL);
+                box.addView(label("Visina polja (40–100 %)"));
+                bar(40, 100, Dvo.Cfg.HP);
+                box.addView(label("Razmak sa strana (0–30)"));
+                bar(0, 30, Dvo.Cfg.MAR);
+                box.addView(label("Veličinu cijelog vidžeta mijenjate na početnom ekranu: dugo pritisnite vidžet pa povucite rubove."));
+        }
+        redraw();
+    }
+
+    private void field(int o) {
+        boolean clock = o == Dvo.Cfg.L;
+        box.addView(label(clock ? "Polje sata" : "Polje odbrojavanja"));
+        box.addView(label("Boja polja"));
+        picker(o + Dvo.Cfg.COL);
+        box.addView(label("Jačina polja (0 = providno)"));
+        bar(0, 100, o + Dvo.Cfg.OP);
+        box.addView(label("Oblik polja"));
+        choices(Izgled.OBLICI, o + Dvo.Cfg.SHAPE, 0);
+        box.addView(label("Boja slova"));
+        picker(o + Dvo.Cfg.TXT);
+        box.addView(label("Izgled slova"));
+        choices(Dvo.FONTOVI, o + Dvo.Cfg.FONT, 0);
+        box.addView(label("3D efekat slova"));
+        choices(Dvo.EFEKTI, o + Dvo.Cfg.FX, 0);
+        box.addView(label("Veličina slova (40–200 %)"));
+        bar(40, 200, o + Dvo.Cfg.SIZE);
+        if (clock) {
+            Button s = btn(g.v[Dvo.Cfg.SEC] == 1 ? "Sekunde: uključene" : "Sekunde: isključene");
+            s.setOnClickListener(x -> {
+                g.v[Dvo.Cfg.SEC] ^= 1;
+                build();
+            });
+            box.addView(s);
+        }
+    }
+
+    private void choices(String[] names, int idx, int unused) {
+        LinearLayout row = new LinearLayout(this);
+        for (int i = 0; i < names.length; i++) {
+            final int n = i;
+            Button b = btn(names[i]);
+            b.setBackground(round(g.v[idx] == i ? 0xffc0714b : 0xffece4da));
+            b.setTextColor(g.v[idx] == i ? 0xffffffff : 0xff4a2418);
+            b.setOnClickListener(x -> {
+                g.v[idx] = n;
+                build();
+            });
+            row.addView(b);
+        }
+        HorizontalScrollView s = new HorizontalScrollView(this);
+        s.addView(row);
+        box.addView(s);
+    }
+
+    private void bar(int min, int max, int idx) {
+        SeekBar s = new SeekBar(this);
+        s.setMax(max - min);
+        s.setProgress(Math.max(0, g.v[idx] - min));
+        s.setPadding(px(16), px(10), px(16), px(10));
+        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar b, int value, boolean user) {
+                if (!user) return;
+                g.v[idx] = value + min;
+                redraw();
+            }
+
+            public void onStartTrackingTouch(SeekBar b) {}
+
+            public void onStopTrackingTouch(SeekBar b) {}
+        });
+        box.addView(s);
+    }
+
+    /** Word-like palette (theme shades and standard colours) and a free colour made of three bars. */
+    private void picker(int idx) {
+        final SeekBar[] hsv = new SeekBar[3];
+        int[] theme = {0xffffffff, 0xff000000, 0xffe7e6e6, 0xff44546a, 0xff4472c4, 0xffed7d31, 0xffa5a5a5, 0xffffc000, 0xff5b9bd5, 0xff70ad47};
+        int[] std = {0xffc00000, 0xffff0000, 0xffffc000, 0xffffff00, 0xff92d050, 0xff00b050, 0xff00b0f0, 0xff0070c0, 0xff002060, 0xff7030a0};
+        float[] mix = {0, .8f, .6f, .4f, -.25f, -.5f};
+        GridLayout grid = new GridLayout(this);
+        grid.setColumnCount(10);
+        int cell = (getResources().getDisplayMetrics().widthPixels - px(24)) / 10 - px(4);
+        for (int r = 0; r < 7; r++) {
+            for (int c = 0; c < 10; c++) {
+                int col;
+                if (r == 6) {
+                    col = std[c];
+                } else {
+                    float m = mix[r];
+                    int base = theme[c];
+                    int to = m >= 0 ? 255 : 0;
+                    float a = Math.abs(m);
+                    col = Color.rgb(Math.round(Color.red(base) * (1 - a) + to * a), Math.round(Color.green(base) * (1 - a) + to * a),
+                            Math.round(Color.blue(base) * (1 - a) + to * a));
+                    if (r == 0) col = base;
+                }
+                final int color = col | 0xff000000;
+                View v = new View(this);
+                v.setBackground(round(color));
+                v.setOnClickListener(x -> {
+                    g.v[idx] = color;
+                    syncBars(hsv, color);
+                    redraw();
+                });
+                GridLayout.LayoutParams p = new GridLayout.LayoutParams();
+                p.width = cell;
+                p.height = px(30);
+                p.setMargins(px(2), px(2), px(2), px(2));
+                grid.addView(v, p);
+            }
+        }
+        box.addView(grid);
+        box.addView(small("Svoja boja: nijansa, jačina, svjetlina"));
+        for (int i = 0; i < 3; i++) {
+            SeekBar s = new SeekBar(this);
+            s.setMax(i == 0 ? 359 : 100);
+            s.setPadding(px(16), px(6), px(16), px(6));
+            hsv[i] = s;
+            s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                public void onProgressChanged(SeekBar b, int value, boolean user) {
+                    if (!user) return;
+                    g.v[idx] = Color.HSVToColor(new float[] {hsv[0].getProgress(), hsv[1].getProgress() / 100f, hsv[2].getProgress() / 100f});
+                    redraw();
+                }
+
+                public void onStartTrackingTouch(SeekBar b) {}
+
+                public void onStopTrackingTouch(SeekBar b) {}
+            });
+            box.addView(s);
+        }
+        syncBars(hsv, g.v[idx]);
+    }
+
+    private void syncBars(SeekBar[] b, int color) {
+        float[] h = new float[3];
+        Color.colorToHSV(color, h);
+        b[0].setProgress((int) h[0]);
+        b[1].setProgress(Math.round(h[1] * 100));
+        b[2].setProgress(Math.round(h[2] * 100));
+    }
+
+    private int px(int v) {
+        return (int) (v * dp);
+    }
+
+    private GradientDrawable round(int color) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(8 * dp);
+        d.setStroke(px(1), 0x55000000);
+        return d;
+    }
+
+    private Button btn(String t) {
+        Button b = new Button(this);
+        b.setAllCaps(false);
+        b.setText(t);
+        return b;
+    }
+
+    private TextView label(String t) {
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextSize(16);
+        v.setTextColor(0xff4a2418);
+        v.setPadding(px(4), px(12), 0, px(4));
+        return v;
+    }
+
+    private TextView small(String t) {
+        TextView v = label(t);
+        v.setTextSize(13);
+        return v;
+    }
+}
