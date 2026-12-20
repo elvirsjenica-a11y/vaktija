@@ -141,6 +141,21 @@ body.fullq .opt{min-height:clamp(60px,10vh,90px);font-size:clamp(18px,3.4vw,30px
 .res div{border-radius:16px;padding:14px;font-weight:800}
 .shake{animation:sh .4s}
 @keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.forwho{display:block;text-align:center;font:800 clamp(17px,3.6vw,24px)/1.2 "Segoe UI",Roboto,Arial,sans-serif;padding:8px 12px;border-radius:14px;margin:2px auto 6px;max-width:640px;box-shadow:0 2px 10px #0006}
+.chase{grid-template-columns:1.7fr repeat(8,1fr)!important;margin:3px 0!important}
+.chase div{height:34px!important}
+.chase .clab{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px;border-color:#fff8}
+.buzz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.buzz .forwho{grid-column:1/3;width:100%}
+.bz{min-height:64px;border-radius:18px;border:3px solid #fff;font:900 clamp(16px,3.4vw,24px)/1.2 "Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 4px 14px #0008;animation:pul .6s infinite alternate}
+.grid4.wait .opt{opacity:.4;pointer-events:none}
+.mus{font-size:13px;color:var(--mut);text-align:center}
+.gmus{border:1px solid #fff5;border-radius:999px;padding:2px 10px;font-size:13px;margin-left:6px}
+.btp{max-width:560px;text-align:left;background:#ffffff12;border:1px solid #ffffff33;border-radius:18px;padding:16px}
+.btp ol{margin:6px 0 10px 18px;padding:0;color:var(--mut);font-size:14px}
+.btp .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btst{min-height:22px;color:var(--gold2);font-weight:700;margin:6px 0}
+.btl button{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 14px;border-radius:12px;background:#0004;border:1px solid #fff5}
 @media(max-width:560px){.grid4.one{grid-template-columns:1fr}.gl{grid-template-columns:1fr}.timer{width:66px;height:66px;font-size:24px}.pcard .sc{font-size:28px}.slots span{width:36px;height:44px;font-size:22px}.ltr button{width:46px;height:46px;font-size:20px}}
 </style>
 </head>
@@ -161,13 +176,18 @@ body.fullq .opt{min-height:clamp(60px,10vh,90px);font-size:clamp(18px,3.4vw,30px
     <button class="tog" id="tSnd">🔊 Zvukovi</button>
     <button class="tog" id="tFat">📖 Fatiha glasom</button>
     <button class="tog" id="tSay">🗣 Elhamdulillah</button>
+    <button class="tog" id="tMus">🎵 Muzika u pozadini</button>
+    <button class="tog" id="pickMus">📂 Izaberi MP3</button>
   </div>
+  <div class="mus" id="musNm"></div>
+  <div class="center mt" id="btBox" hidden><button class="btn" id="btOpen">📶 Dva telefona preko Bluetootha</button></div>
+  <input type="file" id="musFile" accept="audio/*,.mp3" hidden>
   <div class="gl" id="glist"></div>
   <div class="made">Aplikaciju izradio: Elvir Fijuljanin</div>
 </section>
 
 <section id="game" class="screen" hidden>
-  <div class="ghead"><span id="gT">Igra</span><small id="gN"></small></div>
+  <div class="ghead"><span id="gT">Igra</span><small><span id="gN"></span><button class="gmus" id="gMus">🎵</button></small></div>
   <div class="tw"><div class="timer off" id="tm" style="--p:100"><span id="tmS">60</span></div></div>
   <div class="players">
     <div class="pcard p2" id="pc1"><div class="tn" id="tn1"></div><input id="gn1" maxlength="18" autocomplete="off"><div class="sc" id="sc1">0</div></div>
@@ -190,10 +210,10 @@ function norm(s){return String(s).toLowerCase().replace(/[čć]/g,'c').replace(/
 var L='ABCD';
 
 /* ---------- postavke ---------- */
-var ST={snd:true,fat:true,say:true};
+var ST={snd:true,fat:true,say:true,mus:true};
 try{var _s=JSON.parse(localStorage.getItem('ki_set')||'{}');for(var k in _s)if(k in ST)ST[k]=!!_s[k]}catch(e){}
 function saveST(){try{localStorage.setItem('ki_set',JSON.stringify(ST))}catch(e){}}
-function togUI(){$('#tSnd').classList.toggle('on',ST.snd);$('#tFat').classList.toggle('on',ST.fat);$('#tSay').classList.toggle('on',ST.say)}
+function togUI(){$('#tMus').classList.toggle('on',ST.mus);$('#gMus').style.opacity=ST.mus?1:.4;$('#tSnd').classList.toggle('on',ST.snd);$('#tFat').classList.toggle('on',ST.fat);$('#tSay').classList.toggle('on',ST.say)}
 $('#tSnd').onclick=function(){ST.snd=!ST.snd;saveST();togUI()};
 $('#tFat').onclick=function(){ST.fat=!ST.fat;saveST();togUI()};
 $('#tSay').onclick=function(){ST.say=!ST.say;saveST();togUI()};
@@ -219,14 +239,14 @@ var FA=null;
 function stopVoice(){try{if(FA){FA.pause();FA=null}}catch(e){}try{window.AndroidTTS&&window.AndroidTTS.stop&&window.AndroidTTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function playFatiha(done){
   var fin=false,safety=null,tts=false;
-  function end(){if(fin)return;fin=true;clearTimeout(safety);window.fatihaDone=null;stopVoice();done()}
+  function end(){if(fin)return;fin=true;clearTimeout(safety);window.fatihaDone=null;stopVoice();musPlay();done()}
   var c=el('div','ovc');
   c.appendChild(el('div','adv','Elhamdulillah!'));
   c.appendChild(el('div','ovm','Učimo suru El-Fatiha'));
   var f=el('div','fat');FAT_AR.forEach(function(a){f.appendChild(el('span',null,a))});c.appendChild(f);
   c.appendChild(el('div','fatl',FAT_LAT));
   var b=el('button','btn gold mt','Nastavi ▶');b.onclick=end;c.appendChild(b);
-  showOv(c);
+  showOv(c);musPause();
   if(!ST.fat){safety=setTimeout(end,9000);return}
   function useTTS(){
     if(tts||fin)return;tts=true;FA=null;
@@ -360,18 +380,18 @@ function ok(pts,msg,cb){
   showOv(c,2800,function(){S.lock=false;cb()});setTimeout(function(){countUp(s,a,P[i].s)},350);
 }
 /* netacno: oduzmi bodove, potez prelazi na drugog */
-function bad(pen,msg,cb){
+function bad(pen,msg,cb,noTurn){
   stopTimer();S.lock=true;sfxBad();
   var i=S.turn,a=P[i].s;P[i].s=Math.max(0,P[i].s-pen);syncNames();
   var c=el('div','ovc');
   c.appendChild(el('div','ovt',msg||'Netačno!'));
   if(a!==P[i].s){c.appendChild(el('div','big neg','−'+(a-P[i].s)));var s=el('div','ovs',String(a));
     var n=el('div','ovn',nm(i));n.style.background=pcol(i);c.appendChild(n);c.appendChild(s);setTimeout(function(){countUp(s,a,P[i].s)},350)}
-  showOv(c,2800,function(){turnTo(1-i,cb)});
+  showOv(c,2800,function(){if(noTurn){S.lock=false;cb()}else turnTo(1-i,cb)});
 }
 function turnTo(t,cb){
   setTurn(t);sfxTurn();
-  var c=el('div','ovc');c.appendChild(el('div','ovm','Na potezu je'));var n=el('div','ovn',nm(t));n.style.background=pcol(t);n.style.fontSize='clamp(30px,8vw,56px)';c.appendChild(n);
+  var c=el('div','ovc');c.appendChild(el('div','ovm','Pitanje za učesnika'));var n=el('div','ovn',nm(t));n.style.background=pcol(t);n.style.fontSize='clamp(30px,8vw,56px)';c.appendChild(n);
   showOv(c,1700,function(){S.lock=false;cb()});
 }
 function info(msg,ms,cb){var c=el('div','ovc');c.appendChild(el('div','ovt',msg));showOv(c,ms||2200,cb)}
@@ -382,7 +402,7 @@ function optButtons(o,one,onPick){
   o.forEach(function(t,k){var b=el('button','opt');var i=el('i',null,L[k]);var s=el('span',null,t);b.appendChild(i);b.appendChild(s);b.onclick=function(){if(!S.lock)onPick(k,b,g)};g.appendChild(b)});
   return g;
 }
-function head(rule){stage.innerHTML='';if(rule)stage.appendChild(el('div','rule',rule))}
+function head(rule,lab){stage.innerHTML='';if(rule)stage.appendChild(el('div','rule',rule));if(lab!==false){var w=el('div','forwho',(lab||'Pitanje za učesnika:')+' '+nm(S.turn));w.style.background=pcol(S.turn);stage.appendChild(w)}}
 
 /* 1. Islamski milioner */
 var G_MIL={n:'Islamski milioner',ic:'💰',d:'Pitanja s 4 ponuđena odgovora, od lakših ka težim. Tačan odgovor +10, netačan −5 i potez prelazi na drugog učenika.',
@@ -399,7 +419,7 @@ function answer4(q,k,b,g,pts,pen,next){
     else{b.classList.add('bad');bs[q.c].classList.add('ok');setTimeout(function(){bad(pen,'Netačno! Tačan odgovor: '+q.o[q.c],next)},1400)}
   },900);
 }
-function timeout4(q,next){var bs=stage.querySelectorAll('.opt');if(bs[q.c])bs[q.c].classList.add('ok');setTimeout(function(){bad(5,'Isteklo je vrijeme! Tačno je: '+q.o[q.c],next)},1000)}
+function timeout4(q,next,noTurn){var bs=stage.querySelectorAll('.opt');if(bs[q.c])bs[q.c].classList.add('ok');setTimeout(function(){bad(5,'Isteklo je vrijeme! Tačno je: '+q.o[q.c],next,noTurn)},1000)}
 
 /* 2. Ogrebi i pogodi (bojanka) */
 var G_SCR={n:'Ogrebi i pogodi',ic:'🎨',d:'Prstom ili mišem briši zlatno polje. Ispod je islamska slika. Počinje od 20 bodova – što više brišeš, bodova je manje. Pogodi šta je na slici i osvoji te bodove!',
@@ -427,8 +447,9 @@ var G_SCR={n:'Ogrebi i pogodi',ic:'🎨',d:'Prstom ili mišem briši zlatno polj
   function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]}
   function calc(){var dt=x.getImageData(0,0,300,300).data,n=0,t=0;for(var i=3;i<dt.length;i+=16){t++;if(dt[i]<128)n++}
     var f=n/t;c.pts=Math.max(1,Math.round(20*(1-f)));pt.querySelector('b').textContent=c.pts}
-  function line(a,b){x.globalCompositeOperation='destination-out';x.lineWidth=34;x.lineCap='round';x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b;
+  function line(a,b){x.globalCompositeOperation='destination-out';x.lineWidth=34;x.lineCap='round';x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b;CVD.dirty=true;
     var now=Date.now();if(now-lastCalc>150){lastCalc=now;calc()}}
+  me.remote=function(ps){if(S.lock)return;ps.forEach(function(p){if(p[2]){lx=p[0];ly=p[1];line(p[0]+.1,p[1])}else line(p[0],p[1])});calc()};
   cv.addEventListener('pointerdown',function(e){if(S.lock)return;down=true;var p=pos(e);lx=p[0];ly=p[1];line(p[0]+.1,p[1]);try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
   cv.addEventListener('pointermove',function(e){if(!down||S.lock)return;var p=pos(e);line(p[0],p[1]);e.preventDefault()});
   function up(){if(down){down=false;calc()}}
@@ -447,29 +468,43 @@ var G_SCR={n:'Ogrebi i pogodi',ic:'🎨',d:'Prstom ili mišem briši zlatno polj
  }};
 
 /* 3. Potjera */
-var G_CH={n:'Potjera',ic:'🏃',d:'Pitanja s 3 ponuđena odgovora. Lovac odgovara zajedno s tobom i juri te. Tačan odgovor +10 i korak bliže cilju. Stigneš do cilja 🕌 = +20 bonus! Ako te lovac stigne ili pogriješiš (−5), igra drugi učenik.',
- init:function(){this.qs=pickQ(3,9,12).map(function(q){return mkOpts(q,3)});this.i=0;this.pp=2;this.lp=0},
- board:function(){var b=el('div','chase');for(var k=0;k<8;k++){var c=el('div');if(k===7){c.className='H';c.textContent='🕌'}if(k===this.lp){c.className='L';c.textContent='LOVAC'}if(k===this.pp&&k<7){c.classList.add('P');c.style.background=pcol(S.turn);c.textContent=nm(S.turn).slice(0,6)}b.appendChild(c)}return b},
- task:function(){var me=this;if(me.i>=me.qs.length)return endGame();var q=me.qs[me.i];head('Pitanje '+(me.i+1)+' / '+me.qs.length+' · bježi od lovca do cilja 🕌');
-  stage.appendChild(me.board());stage.appendChild(el('div','qbar',q.q));var lv=el('div','lv');
-  var g=optButtons(q.o,true,function(k,b,gg){
-    S.lock=true;stopTimer();b.classList.add('sel');
-    var lk=Math.random()<.65?q.c:pick([0,1,2].filter(function(x){return x!==q.c}));
-    setTimeout(function(){b.classList.remove('sel');var bs=gg.querySelectorAll('.opt');bs[q.c].classList.add('ok');if(k!==q.c)b.classList.add('bad');
-      lv.textContent='Lovac je odgovorio: '+L[lk]+(lk===q.c?' ✔':' ✘');
-      if(lk===q.c)me.lp++;
-      var right=k===q.c;if(right)me.pp++;
-      setTimeout(function(){me.i++;
-        if(!right){me.pp=2;me.lp=0;return bad(5,'Netačno! Tačno je: '+q.o[q.c],function(){me.task()})}
-        if(me.pp>=7){me.pp=2;me.lp=0;return ok(30,'Pobjegao si lovcu do cilja! (+10 i +20 bonus)',function(){me.task()})}
-        if(me.lp>=me.pp){ok(10,'Tačno! Ali lovac te je stigao!',function(){me.pp=2;me.lp=0;S.lock=true;turnTo(1-S.turn,function(){me.task()})});return}
-        ok(10,'Tačno! Bježiš dalje.',function(){me.task()});
-      },1700);
-    },900);
-  });
-  stage.appendChild(g);stage.appendChild(lv);
-  startTimer(60,function(){me.i++;me.pp=2;me.lp=0;timeout4(q,function(){me.task()})});
+var G_CH={n:'Potjera',ic:'🏃',d:'Pitanje se pojavi za oba učesnika. Ko se prvi javi, pritisne svoje dugme 🔔 (na računaru tipka 1 ili 2) i odgovara. Lovac odgovara zajedno s njim i juri ga. Tačno +10 i korak ka cilju 🕌, do cilja = +20 bonus. Netačno −5.',
+ init:function(){this.qs=pickQ(3,9,12).map(function(q){return mkOpts(q,3)});this.i=0;this.tr=[{p:2,l:0},{p:2,l:0}];this.ph='buzz'},
+ track:function(w){var t=this.tr[w],row=el('div','chase'),lab=el('div','clab',nm(w));lab.style.background=pcol(w);row.appendChild(lab);
+  for(var k=0;k<8;k++){var c=el('div');if(k===7){c.className='H';c.textContent='🕌'}if(k===t.l){c.className='L';c.textContent='LOVAC'}if(k===t.p&&k<7){c.classList.add('P');c.style.background=pcol(w);c.textContent='●'}row.appendChild(c)}return row},
+ tracks:function(){var r=stage.querySelectorAll('.chase');if(r.length===2){r[0].replaceWith(this.track(1));r[1].replaceWith(this.track(0))}},
+ reset:function(w){this.tr[w]={p:2,l:0}},
+ task:function(){var me=this;if(me.i>=me.qs.length)return endGame();var q=me.qs[me.i];me.ph='buzz';
+  head('Pitanje '+(me.i+1)+' / '+me.qs.length+' · ko se prvi javi, taj odgovara',false);
+  stage.appendChild(me.track(1));stage.appendChild(me.track(0));
+  stage.appendChild(el('div','qbar',q.q));
+  var bz=el('div','buzz');
+  [1,0].forEach(function(w){var b=el('button','bz','🔔 '+nm(w)+' ('+(w+1)+')');b.dataset.who=String(w);b.style.background=pcol(w);b.onclick=function(){me.buzz(w)};bz.appendChild(b)});
+  stage.appendChild(bz);
+  var g=optButtons(q.o,true,function(k,b,gg){if(me.ph==='ans')me.answer(q,k,b)});g.classList.add('wait');g.id='chOpts';stage.appendChild(g);
+  stage.appendChild(el('div','lv'));
+  startTimer(60,function(){me.i++;me.ph='x';S.lock=true;info('Niko se nije javio. Tačan odgovor: '+q.o[q.c],2600,function(){S.lock=false;me.task()})});
+ },
+ buzz:function(w){var me=this;if(me.ph!=='buzz'||S.lock)return;me.ph='ans';setTurn(w);sfxTurn();
+  var bz=stage.querySelector('.buzz');bz.innerHTML='';var a=el('div','forwho','🔔 Javio se i odgovara: '+nm(w));a.style.background=pcol(w);bz.appendChild(a);
+  $('#chOpts').classList.remove('wait');var q=me.qs[me.i];
+  startTimer(60,function(){me.i++;me.ph='x';me.reset(w);timeout4(q,function(){me.task()},true)});
+ },
+ answer:function(q,k,b){var me=this,w=S.turn,t=me.tr[w];me.ph='x';S.lock=true;stopTimer();b.classList.add('sel');
+  var lk=Math.random()<.65?q.c:pick([0,1,2].filter(function(x){return x!==q.c}));
+  setTimeout(function(){b.classList.remove('sel');var bs=stage.querySelectorAll('#chOpts .opt');bs[q.c].classList.add('ok');if(k!==q.c)b.classList.add('bad');
+    stage.querySelector('.lv').textContent='Lovac je odgovorio: '+L[lk]+(lk===q.c?' ✔':' ✘');
+    var right=k===q.c;if(lk===q.c)t.l++;if(right)t.p++;me.tracks();
+    setTimeout(function(){me.i++;
+      if(!right){me.reset(w);return bad(5,'Netačno! Tačno je: '+q.o[q.c],function(){me.task()},true)}
+      if(t.p>=7){me.reset(w);return ok(30,'Pobjegao si lovcu do cilja! (+10 i +20 bonus)',function(){me.task()})}
+      if(t.l>=t.p){me.reset(w);return ok(10,'Tačno! Ali lovac te je stigao – krećeš ispočetka.',function(){me.task()})}
+      ok(10,'Tačno! Bježiš dalje od lovca.',function(){me.task()});
+    },1700);
+  },900);
  }};
+document.addEventListener('keydown',function(e){if(GM!==G_CH||G_CH.ph!=='buzz'||$('#game').hidden||GUEST)return;if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='1')G_CH.buzz(0);else if(e.key==='2'&&!BT.on)G_CH.buzz(1)});
 
 /* 4. Asocijacije */
 var G_AS={n:'Asocijacije',ic:'🧩',d:'Na potezu otvoriš jedno polje, pa možeš pogađati kolonu ili konačno rješenje. Kolona = 20 bodova, konačno rješenje = 50 bodova. Pogrešan pokušaj −5 i potez prelazi. Dugme „Dalje” predaje potez.',
@@ -490,13 +525,13 @@ var G_AS={n:'Asocijacije',ic:'🧩',d:'Na potezu otvoriš jedno polje, pa može�
       if(!o)f.onclick=function(){if(S.lock||me.opened)return;me.open[ci][fi]=true;me.opened=true;me.render()};d.appendChild(f)});
     if(me.sol[ci])d.appendChild(el('div','solved',col.t));
     else{var inp=el('input');inp.placeholder='Kolona '+L[ci];inp.autocomplete='off';inp.disabled=!me.opened;
-      inp.onkeydown=function(e){if(e.key==='Enter'||e.keyCode===13)me.guess(ci,inp)};inp.onchange=function(){me.guess(ci,inp)};d.appendChild(inp)}
+      inp.onkeydown=function(e){if(e.key==='Enter')me.guess(ci,inp)};inp.onchange=function(){me.guess(ci,inp)};d.appendChild(inp)}
     g.appendChild(d);
   });
   stage.appendChild(g);
   var f=el('div','afin');
   if(me.fin)f.appendChild(el('div','solved',me.p.ft));
-  else{var inp=el('input');inp.placeholder='KONAČNO RJEŠENJE';inp.autocomplete='off';inp.disabled=!me.opened;inp.onkeydown=function(e){if(e.key==='Enter'||e.keyCode===13)me.guess(-1,inp)};inp.onchange=function(){me.guess(-1,inp)};f.appendChild(inp);
+  else{var inp=el('input');inp.placeholder='KONAČNO RJEŠENJE';inp.autocomplete='off';inp.disabled=!me.opened;inp.onkeydown=function(e){if(e.key==='Enter')me.guess(-1,inp)};inp.onchange=function(){me.guess(-1,inp)};f.appendChild(inp);
     var b=el('button','btn sm','Dalje ⇄');b.onclick=function(){if(S.lock)return;if(!me.opened)return me.msg('Prvo otvori jedno polje.');stopTimer();S.lock=true;turnTo(1-S.turn,function(){me.task()})};f.appendChild(b)}
   stage.appendChild(f);
   var m=el('div','amsg');m.id='amsg';stage.appendChild(m);
@@ -504,7 +539,7 @@ var G_AS={n:'Asocijacije',ic:'🧩',d:'Na potezu otvoriš jedno polje, pa može�
  },
  msg:function(t){var m=$('#amsg');if(m)m.textContent=t},
  guess:function(ci,inp){
-  var me=this;if(S.lock||!me.opened||inp._g)return;var v=norm(inp.value);if(!v)return;inp._g=1;inp.blur();
+  var me=this;if(S.lock||!me.opened)return;var v=norm(inp.value);if(!v)return;inp.blur();
   if(ci<0){
     if(me.p.f.some(function(a){return norm(a)===v})){me.fin=true;me.sol=[true,true,true,true];me.render();ok(50,'Konačno rješenje: '+me.p.ft+'!',function(){me.done()})}
     else{inp.classList.add('shake');bad(5,'Netačno konačno rješenje!',function(){me.task()})}
@@ -578,7 +613,7 @@ var G_SL={n:'Složi riječ',ic:'🔤',d:'Slova su izmiješana. Dodiruj slova red
 var G_ME={n:'Memorija pojmova',ic:'🃏',d:'Otvori dvije kartice: pojam i njegovo značenje. Ako je par – +10 i igraš dalje. Ako nije par, potez prelazi na drugog učenika (bez oduzimanja).',
  init:function(){var cs=[];shuffle(MEMP).slice(0,8).forEach(function(p,i){cs.push({id:i,t:p[0]});cs.push({id:i,t:p[1]})});this.cs=shuffle(cs);this.open=[];this.done=0},
  task:function(){var me=this;if(me.done>=8)return endGame();me.render();startTimer(60,function(){me.cs.forEach(function(c){if(!c.m)c.f=false});me.open=[];S.lock=true;info('Isteklo je vrijeme!',1500,function(){turnTo(1-S.turn,function(){me.task()})})})},
- render:function(){var me=this;head('Pronađeno parova: '+me.done+' / 8');var g=el('div','mgrid');
+ render:function(){var me=this;head('Pronađeno parova: '+me.done+' / 8','Na potezu:');var g=el('div','mgrid');
   me.cs.forEach(function(c,i){var b=el('button','mc '+(c.m?('face m'+(c.m)):c.f?'face':'back'),c.m||c.f?c.t:'');b.onclick=function(){me.tap(i)};g.appendChild(b)});stage.appendChild(g)},
  tap:function(i){var me=this,c=me.cs[i];if(S.lock||c.m||c.f||me.open.length>=2)return;c.f=true;me.open.push(c);var l=TM.left;me.render();TM.left=l;drawT();
   if(me.open.length===2){var a=me.open[0],b=me.open[1];S.lock=true;stopTimer();
@@ -657,6 +692,7 @@ function finalScreen(){
 }
 /* Android dugme Nazad */
 window.kvizBack=function(){
+  if(GUEST){try{AndroidBT.close()}catch(e){}leaveGuest('Odspojio si se od domaćina.');return true}
   if(!$('#game').hidden){
     var c=el('div','ovc');c.appendChild(el('div','ovt','Prekinuti kviz i vratiti se na početak?'));
     var y=el('button','btn gold','Da');y.onclick=function(){stopTimer();stopVoice();hideOv();show('start')};
@@ -673,6 +709,143 @@ window.kvizBack=function(){
 var gl=$('#glist');GAMES.forEach(function(g,i){var d=el('div');d.innerHTML='<b>'+(i+1)+'. '+g.ic+' '+g.n+'</b>';gl.appendChild(d)});
 try{$('#n1').value=localStorage.getItem('ki_n0')||'';$('#n2').value=localStorage.getItem('ki_n1')||''}catch(e){}
 $('#go').onclick=startQuiz;
+/* ---------- muzika u pozadini (MP3 koji izabere korisnik) ---------- */
+var MUS=null,musWeb='';
+function musUrl(){
+  try{if(window.AndroidMusic)return AndroidMusic.url()||''}catch(e){}
+  try{var p=localStorage.getItem('ki_mus');if(p)return 'file:///'+encodeURI(p.replace(/\\/g,'/').replace(/^\/+/,''))}catch(e){}
+  return musWeb;
+}
+function musPlay(){
+  if(!ST.mus)return;var u=musUrl();if(!u)return;
+  if(!MUS||MUS._u!==u){if(MUS)MUS.pause();MUS=new Audio(u);MUS._u=u;MUS.loop=true;MUS.volume=.3}
+  try{var p=MUS.play();if(p&&p.catch)p.catch(function(){})}catch(e){}
+}
+function musPause(){try{if(MUS)MUS.pause()}catch(e){}}
+function musName(){var n='';try{n=localStorage.getItem('ki_musn')||''}catch(e){}$('#musNm').textContent=n?'🎵 Muzika: '+n:'Muzika nije izabrana – pritisni „Izaberi MP3” i izaberi pjesmu sa telefona ili računara.'}
+window.musicReady=function(name){try{if(name)localStorage.setItem('ki_musn',name)}catch(e){}if(MUS){MUS.pause();MUS=null}ST.mus=true;saveST();togUI();musName();musPlay()};
+$('#pickMus').onclick=function(){ac();if(window.AndroidMusic){AndroidMusic.pick();return}$('#musFile').click()};
+$('#musFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;
+  try{if(f.path){localStorage.setItem('ki_mus',f.path)}else{musWeb=URL.createObjectURL(f)}}catch(e){musWeb=URL.createObjectURL(f)}
+  window.musicReady(f.name)};
+function togMus(){ST.mus=!ST.mus;saveST();togUI();if(ST.mus)musPlay();else musPause()}
+$('#tMus').onclick=togMus;$('#gMus').onclick=togMus;
+window.kvizPause=function(){musPause();try{if(FA)FA.pause()}catch(e){}};
+window.kvizResume=function(){if(!FA)musPlay();else{try{FA.play()}catch(e){}}};
+document.addEventListener('click',function(){if(ST.mus&&MUS&&MUS.paused&&!FA&&$('#ov').querySelector('.fat')==null)musPlay()},true);
+musName();
+
+/* ---------- Bluetooth: dva telefona ---------- */
+var BT={on:false,role:null,peer:''},GUEST=false,CVD={dirty:false,t:0};
+function btSend(o){if(!BT.on)return;try{AndroidBT.send(JSON.stringify(o))}catch(e){}}
+if(window.AndroidBT&&AndroidBT.available())$('#btBox').hidden=false;
+function btPanel(){
+  var c=el('div','ovc btp');
+  c.appendChild(el('div','ovt','📶 Dva telefona preko Bluetootha'));
+  var ol=el('ol');['Na oba telefona uključi Bluetooth i upari ih u Bluetooth postavkama (to se radi samo jednom).','Na prvom telefonu pritisni „Ja sam domaćin” – na njemu teče kviz, to je Učesnik 1.','Na drugom telefonu upiši ime Učesnika 2 na početnom ekranu, pritisni „Pridruži se” i izaberi prvi telefon.','Kad se povežu, domaćin pritisne „Počni kviz”. Učesnik 2 odgovara na svom telefonu.'].forEach(function(t){ol.appendChild(el('li',null,t))});c.appendChild(ol);
+  var st=el('div','btst');st.id='btSt';st.textContent=BT.on?('Povezano s: '+BT.peer):'';c.appendChild(st);
+  var r=el('div','row');
+  var h=el('button','btn gold sm','Ja sam domaćin (Učesnik 1)');h.onclick=function(){if(!btReady())return;BT.role='host';st.textContent='Pokrećem…';AndroidBT.host()};
+  var j=el('button','btn sm','Pridruži se (Učesnik 2)');j.onclick=function(){if(!btReady())return;BT.role='guest';var list=JSON.parse(AndroidBT.paired()||'[]');var l=$('#btL');l.innerHTML='';
+    if(!list.length){st.textContent='Nema uparenih telefona. Otvori Bluetooth postavke i upari telefone.';return}
+    st.textContent='Izaberi telefon domaćina:';list.forEach(function(d){var b=el('button',null,'📱 '+d.n);b.onclick=function(){st.textContent='Povezujem se na '+d.n+'…';AndroidBT.join(d.a)};l.appendChild(b)})};
+  var s=el('button','btn sm','⚙ Bluetooth postavke');s.onclick=function(){AndroidBT.settings()};
+  r.appendChild(h);r.appendChild(j);r.appendChild(s);c.appendChild(r);
+  var l=el('div','btl');l.id='btL';c.appendChild(l);
+  var r2=el('div','row');
+  if(BT.on){var d=el('button','btn sm','Prekini vezu');d.onclick=function(){AndroidBT.close();BT.on=false;st.textContent='Veza prekinuta.'};r2.appendChild(d)}
+  var x=el('button','btn sm','Zatvori');x.onclick=hideOv;r2.appendChild(x);c.appendChild(r2);
+  showOv(c);
+}
+function btReady(){
+  if(!AndroidBT.permitted()){AndroidBT.ask();$('#btSt').textContent='Dozvoli aplikaciji Bluetooth, pa pritisni dugme ponovo.';return false}
+  if(!AndroidBT.enabled()){AndroidBT.enable();$('#btSt').textContent='Uključi Bluetooth, pa pritisni dugme ponovo.';return false}
+  return true;
+}
+$('#btOpen').onclick=btPanel;
+window.btEvent=function(t,d){
+  var st=$('#btSt');
+  if(t==='wait'){if(st)st.textContent='Čekam da se drugi telefon pridruži… (na drugom telefonu pritisni „Pridruži se”)'}
+  else if(t==='perm'){if(st)st.textContent=d==='1'?'Dozvola data. Pritisni dugme ponovo.':'Bez dozvole Bluetooth ne radi.'}
+  else if(t==='err'){if(st)st.textContent='Greška: '+d+' – provjeri da je domaćin pokrenut i da su telefoni upareni.'}
+  else if(t==='conn'){BT.on=true;BT.peer=d;
+    if(BT.role==='guest'){GUEST=true;btSend({c:'name',v:$('#n2').value.trim()});hideOv();show('game');
+      stage.innerHTML='';stage.appendChild(el('div','qbar','Povezano s telefonom „'+d+'”. Čekaj da domaćin pokrene kviz. Ti si Učesnik 2.'))}
+    else{if(st)st.textContent='Povezano s: '+d+' (Učesnik 2). Pritisni „Počni kviz”.';setTimeout(function(){if($('#btSt'))hideOv()},1800);doSnap(true)}}
+  else if(t==='lost'){var was=BT.on;BT.on=false;if(GUEST)leaveGuest('Veza s domaćinom je prekinuta.');else if(was&&!$('#ov').hidden&&$('#btSt'))$('#btSt').textContent='Veza prekinuta.'}
+  else if(t==='msg'){var o;try{o=JSON.parse(d)}catch(e){return}if(GUEST)guestMsg(o);else hostMsg(o)}
+};
+function leaveGuest(msg){GUEST=false;BT.on=false;hideOv();show('start');var c=el('div','ovc');c.appendChild(el('div','ovt',msg));showOv(c,2500)}
+
+/* domacin: salje izgled ekrana drugom telefonu */
+var lastSt=null,lastOv=null,snapT=null;
+function snap(){if(!BT.on||GUEST)return;clearTimeout(snapT);snapT=setTimeout(doSnap,80)}
+function doSnap(force){
+  if(!BT.on||GUEST)return;if(force===true){lastSt=lastOv=null}
+  var o={c:'s',v:$('#game').hidden?0:1,gT:$('#gT').textContent,gN:$('#gN').textContent,n:[nm(0),nm(1)],sc:[P[0].s,P[1].s],tn:S.turn,t:[TM.left,TM.tot||60,TM.id!=null?1:0],f:document.body.classList.contains('fullq')?1:0};
+  var sh=stage.innerHTML;if(sh!==lastSt){o.st=sh;lastSt=sh}
+  var ov=$('#ov'),oh=(ov.hidden||ov.querySelector('.btp'))?'':ov.innerHTML;if(oh!==lastOv){o.ov=oh;lastOv=oh}
+  var cv=stage.querySelector('.scr canvas');
+  if(cv&&(o.st||CVD.dirty)&&(o.st||Date.now()-CVD.t>300)){try{o.cv=cv.toDataURL('image/png')}catch(e){}CVD.dirty=false;CVD.t=Date.now()}
+  btSend(o);
+}
+try{new MutationObserver(snap).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true})}catch(e){}
+setInterval(function(){if(BT.on&&!GUEST&&CVD.dirty)doSnap()},350);
+function guestMay(b){if(b.dataset&&b.dataset.who)return b.dataset.who==='1';return S.turn===1}
+function hostMsg(o){
+  if(o.c==='name'){if(o.v){P[1].n=o.v;$('#n2').value=o.v;syncNames()}doSnap(true)}
+  else if(o.c==='k'){var box=o.w==='o'?$('#ov'):stage,b=box.querySelectorAll('button')[o.i];if(!b)return;if(o.w==='s'&&!guestMay(b))return;b.click()}
+  else if(o.c==='in'){if(S.turn!==1||S.lock)return;var inp=stage.querySelectorAll('input')[o.i];if(!inp||inp.disabled)return;inp.value=o.v;inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true}))}
+  else if(o.c==='sc'){if(S.turn===1&&GM===G_SCR&&G_SCR.remote)G_SCR.remote(o.p)}
+}
+/* na domacinu: kad je na redu Učesnik 2, on odgovara na svom telefonu */
+['click','pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,function(e){
+  if(!BT.on||GUEST||!e.isTrusted||$('#game').hidden)return;var t=e.target;if(!t||!t.closest||!stage.contains(t))return;
+  var b=t.closest('button,canvas,input');if(!b)return;
+  var allow=b.dataset&&b.dataset.who?b.dataset.who==='0':S.turn===0;
+  if(!allow){e.preventDefault();e.stopPropagation();if(ev==='click'&&!(b.dataset&&b.dataset.who))flashMsg('Sada odgovara '+nm(1)+' na svom telefonu.')}
+},true)});
+function flashMsg(t){var m=$('#flash');if(!m){m=el('div');m.id='flash';m.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-weight:700';document.body.appendChild(m)}m.textContent=t;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(function(){m.hidden=true},1800)}
+
+/* gost (Učesnik 2): prikazuje ekran domacina i salje svoje odgovore */
+var gPrevOv='';
+function guestMsg(o){
+  if(o.c!=='s')return;
+  if(!o.v){show('game');stage.innerHTML='';stage.appendChild(el('div','qbar','Povezano. Čekaj da domaćin pokrene kviz. Ti si Učesnik 2.'));hideOv();return}
+  show('game');$('#gT').textContent=o.gT;$('#gN').textContent=o.gN;
+  for(var i=0;i<2;i++){$('#gn'+i).value=o.n[i];$('#gn'+i).readOnly=true;$('#sc'+i).textContent=o.sc[i];$('#pc'+i).classList.toggle('on',i===o.tn);$('#tn'+i).textContent=i===o.tn?'▼ NA POTEZU ▼':''}
+  S.turn=o.tn;TM.left=o.t[0];TM.tot=o.t[1];drawT();$('#tm').classList.toggle('off',!o.t[2]);if(!o.t[2])$('#tm').classList.remove('low');
+  document.body.classList.toggle('fullq',!!o.f);
+  if('st' in o){stage.innerHTML=o.st;stage.querySelectorAll('input').forEach(function(x){x.value=''})}
+  if(o.cv){var cv=stage.querySelector('.scr canvas');if(cv){var im=new Image();im.onload=function(){var x=cv.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,300,300);x.drawImage(im,0,0)};im.src=o.cv}}
+  if('ov' in o){var ov=$('#ov');if(o.ov){ov.innerHTML=o.ov;ov.hidden=false;document.body.classList.add('ovon');
+      if(o.ov!==gPrevOv){if(ov.querySelector('.big.neg'))sfxBad();else if(ov.querySelector('.big'))sfxOk()}}
+    else{ov.hidden=true;ov.innerHTML='';document.body.classList.remove('ovon')}gPrevOv=o.ov}
+}
+document.addEventListener('click',function(e){
+  if(!GUEST)return;var b=e.target.closest&&e.target.closest('button');if(!b)return;
+  var ov=$('#ov'),w=stage.contains(b)?'s':ov.contains(b)?'o':null;if(!w)return;
+  e.preventDefault();e.stopPropagation();
+  if(w==='s'&&!guestMay(b)){flashMsg('Sada je na redu '+$('#gn0').value+'.');return}
+  if(w==='s'&&b.classList.contains('opt'))b.classList.add('sel');
+  btSend({c:'k',w:w,i:Array.prototype.indexOf.call((w==='s'?stage:ov).querySelectorAll('button'),b)});
+},true);
+document.addEventListener('keydown',function(e){
+  if(!GUEST||!(e.key==='Enter'||e.keyCode===13))return;var t=e.target;if(!t||t.tagName!=='INPUT'||!stage.contains(t))return;
+  e.preventDefault();if(S.turn!==1){flashMsg('Sada nisi na redu.');return}
+  btSend({c:'in',i:Array.prototype.indexOf.call(stage.querySelectorAll('input'),t),v:t.value});t.blur();
+},true);
+(function(){var down=false,buf=[],lx=0,ly=0,tm=null;
+  function cvOf(e){return GUEST&&e.target&&e.target.matches&&e.target.matches('.scr canvas')?e.target:null}
+  function pos(cv,e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]}
+  function flush(){if(buf.length){btSend({c:'sc',p:buf});buf=[]}}
+  function draw(cv,a,b,nw){var x=cv.getContext('2d');x.globalCompositeOperation='destination-out';x.lineWidth=34;x.lineCap='round';x.beginPath();x.moveTo(nw?a-.1:lx,nw?b:ly);x.lineTo(a,b);x.stroke();lx=a;ly=b}
+  document.addEventListener('pointerdown',function(e){var cv=cvOf(e);if(!cv||S.turn!==1)return;down=true;var p=pos(cv,e);draw(cv,p[0],p[1],true);buf.push([+p[0].toFixed(1),+p[1].toFixed(1),1]);clearInterval(tm);tm=setInterval(flush,90);e.preventDefault()},true);
+  document.addEventListener('pointermove',function(e){if(!down)return;var cv=cvOf(e);if(!cv)return;var p=pos(cv,e);draw(cv,p[0],p[1]);buf.push([+p[0].toFixed(1),+p[1].toFixed(1),0]);e.preventDefault()},true);
+  function up(){if(!down)return;down=false;flush();clearInterval(tm)}
+  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+})();
+
 togUI();show('start');
 window.__k={GAMES:GAMES,P:P,S:S,ok:ok,bad:bad,endGame:endGame,intro:intro,PICS:PICS,sv:sv,finalScreen:finalScreen};
 })();
