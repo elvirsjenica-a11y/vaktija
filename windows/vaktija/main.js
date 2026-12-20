@@ -6,7 +6,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 const FILE = () => path.join(app.getPath('userData'), 'postavke.json');
-let P = { bounds: {}, open: { sat: true, kal: true }, cfg: {}, top: false, autostart: true, first: true };
+let P = { bounds: {}, show: { sat: true, kal: true }, cfg: {}, top: false, autostart: true, first: true };
 try { P = Object.assign(P, JSON.parse(fs.readFileSync(FILE(), 'utf8'))); } catch (e) {}
 let saveT;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.writeFileSync(FILE(), JSON.stringify(P)); } catch (e) {} }, 400); }
@@ -19,7 +19,7 @@ const preload = path.join(__dirname, 'preload.js');
 function createMain() {
   mainWin = new BrowserWindow({
     width: 1100, height: 720, minWidth: 360, minHeight: 500, show: false,
-    title: 'Vaktija', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true,
+    title: 'Vaktija', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: false,
     webPreferences: { preload: path.join(__dirname, 'preload-main.js'), contextIsolation: true, backgroundThrottling: false }
   });
   mainWin.loadFile(path.join(__dirname, 'app', 'index.html'));
@@ -55,8 +55,14 @@ function openWidget(t) {
   w.once('ready-to-show', () => w.show());
   const keep = () => { P.bounds[t] = w.getBounds(); save(); };
   w.on('moved', keep); w.on('resized', keep);
-  w.on('closed', () => { W[t] = null; if (!quitting) { P.open[t] = false; save(); refreshTray(); } });
-  P.open[t] = true; save(); refreshTray();
+  w.on('closed', () => { W[t] = null; if (!quitting) refreshTray(); });
+  refreshTray();
+}
+
+function toggleWidget(t, on) {
+  P.show[t] = !!on; save();
+  if (on) openWidget(t); else closeWidget(t);
+  refreshTray();
 }
 
 function closeWidget(t) { if (W[t]) W[t].close(); }
@@ -85,13 +91,32 @@ function setAuto(v) {
   refreshTray();
 }
 
+function buildMenu() {
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { label: 'Vidžeti', submenu: [
+      { label: 'Prikaži vidžet sata i odbrojavanja', click: () => toggleWidget('sat', true) },
+      { label: 'Prikaži vidžet kaligrafije', click: () => toggleWidget('kal', true) },
+      { type: 'separator' },
+      { label: 'Postavke vidžeta sata…', click: () => openSettings('sat') },
+      { label: 'Postavke kaligrafije…', click: () => openSettings('kal') },
+      { type: 'separator' },
+      { label: 'Skrij vidžet sata', click: () => toggleWidget('sat', false) },
+      { label: 'Skrij vidžet kaligrafije', click: () => toggleWidget('kal', false) }
+    ] },
+    { label: 'Program', submenu: [
+      { label: 'Sakrij u traku pored sata', click: () => mainWin && mainWin.hide() },
+      { label: 'Izlaz', click: () => { quitting = true; app.quit(); } }
+    ] }
+  ]));
+}
+
 function refreshTray() {
   if (!tray) return;
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Otvori Vaktiju', click: showMain },
     { type: 'separator' },
-    { label: 'Vidžet: sat i odbrojavanje', type: 'checkbox', checked: !!W.sat, click: i => i.checked ? openWidget('sat') : closeWidget('sat') },
-    { label: 'Vidžet: kaligrafija', type: 'checkbox', checked: !!W.kal, click: i => i.checked ? openWidget('kal') : closeWidget('kal') },
+    { label: 'Vidžet: sat i odbrojavanje', type: 'checkbox', checked: !!P.show.sat, click: i => toggleWidget('sat', i.checked) },
+    { label: 'Vidžet: kaligrafija', type: 'checkbox', checked: !!P.show.kal, click: i => toggleWidget('kal', i.checked) },
     { label: 'Postavke vidžeta sata…', click: () => openSettings('sat') },
     { label: 'Postavke kaligrafije…', click: () => openSettings('kal') },
     { label: 'Vidžeti uvijek na vrhu', type: 'checkbox', checked: !!P.top, click: i => setTop(i.checked) },
@@ -118,15 +143,15 @@ ipcMain.on('top:set', (e, v) => setTop(v));
 
 app.on('second-instance', showMain);
 app.whenReady().then(() => {
-  Menu.setApplicationMenu(null);
   createMain();
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 }));
   tray.setToolTip('Vaktija');
   tray.on('click', showMain);
   if (P.first) { P.first = false; save(); setAuto(true); }
   refreshTray();
-  if (P.open.sat) openWidget('sat');
-  if (P.open.kal) openWidget('kal');
+  buildMenu();
+  if (P.show.sat) openWidget('sat');
+  if (P.show.kal) openWidget('kal');
 });
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', e => { if (!quitting) e.preventDefault(); });
