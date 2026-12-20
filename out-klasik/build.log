@@ -18,7 +18,7 @@ AUDIO 200 audio/mpeg https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/0
 AUDIO 200 audio/mpeg https://everyayah.com/data/Saood_ash-Shuraym_128kbps/067030.mp3
 AUDIO 200 audio/mpeg https://everyayah.com/data/MaherAlMuaiqly128kbps/067030.mp3
 AUDIO 200 audio/mpeg https://everyayah.com/data/Ghamadi_40kbps/067030.mp3
-BG ok 22
+BG ok 21
 SAMPLE 1 بِسْمِ [h:1[ٱ]للَّهِ [h:2[ٱ][l[ل]رَّحْمَ[n[ـٰ]نِ [h:3[ٱ][l[ل]رَّح[p[ِي]مِ | U ime Allaha, Milostivog, Sami
 SAMPLE 2 ا[m[لٓ][m[مٓ] | Elif Lām Mīm.
 SAMPLE 9 بَر[o[َا]ٓءَ[a:5448[ةٌ م]ِّنَ [h:321[ٱ]للَّهِ وَرَسُولِه[o[ِۦٓ] إِلَى [h:1372[ٱ]لَّذِينَ ع | Obznana od Allaha i Njegova Po
@@ -39,7 +39,7 @@ AUDIO 200 audio/mpeg https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/0
 AUDIO 200 audio/mpeg https://everyayah.com/data/Saood_ash-Shuraym_128kbps/067030.mp3
 AUDIO 200 audio/mpeg https://everyayah.com/data/MaherAlMuaiqly128kbps/067030.mp3
 AUDIO 200 audio/mpeg https://everyayah.com/data/Ghamadi_40kbps/067030.mp3
-BG ok 22
+BG ok 21
 Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preReleaseBuild UP-TO-DATE
@@ -55,27 +55,30 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:mapReleaseSourceSetPaths
 > Task :app:generateReleaseResources
 > Task :app:packageReleaseResources
+> Task :app:mergeReleaseResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
 > Task :app:parseReleaseLocalResources
-> Task :app:mergeReleaseResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
-> Task :app:processReleaseManifestForPackage
-> Task :app:mergeExtDexRelease
 > Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
+> Task :app:mergeExtDexRelease
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:processReleaseJavaRes NO-SOURCE
-> Task :app:processReleaseResources
 > Task :app:collectReleaseDependencies
+> Task :app:processReleaseManifestForPackage
 > Task :app:compressReleaseAssets
 > Task :app:mergeReleaseJavaResource
+> Task :app:sdkReleaseDependencyData
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:processReleaseResources
 
 > Task :app:compileReleaseJavaWithJavac
 Note: Some input files use or override a deprecated API.
@@ -83,16 +86,13 @@ Note: Recompile with -Xlint:deprecation for details.
 
 > Task :app:dexBuilderRelease
 > Task :app:mergeReleaseGlobalSynthetics
-> Task :app:sdkReleaseDependencyData
-> Task :app:writeReleaseAppMetadata
-> Task :app:writeReleaseSigningConfigVersions
 > Task :app:optimizeReleaseResources
 > Task :app:mergeDexRelease
 > Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797761273440.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797770278377.json
 
-BUILD SUCCESSFUL in 14s
+BUILD SUCCESSFUL in 20s
 37 actionable tasks: 37 executed
