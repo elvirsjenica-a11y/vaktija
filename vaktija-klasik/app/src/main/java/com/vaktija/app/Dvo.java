@@ -229,6 +229,8 @@ public class Dvo extends AppWidgetProvider {
                     .setData(Uri.parse("vaktija://dvo/" + id));
             v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, id, i,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            v.setViewPadding(R.id.gbox, px((r[2] + r[4]) / 2 - 15, dens), 0, 0, px(h - r[3] + 2, dens));
+            v.setOnClickPendingIntent(R.id.gear, Tick.open(c));
             m.updateAppWidget(id, v);
         }
     }
