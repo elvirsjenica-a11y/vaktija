@@ -540,6 +540,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/dvo" />
         </receiver>
+        <receiver android:name=".Kal" android:exported="false" android:label="Kaligrafija La ilahe illallah (posebni vidžet)">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kal" />
+        </receiver>
         <activity android:name=".DvoPostavke" android:exported="true" android:label="Uredi vidžet" android:theme="@android:style/Theme.Material.Light.NoActionBar">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>

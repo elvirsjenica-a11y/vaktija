@@ -28,18 +28,33 @@ public class Dvo extends AppWidgetProvider {
     // dx, dy, radius, colour: the same numbers as in the layout files
     static final float[][] SJ = {{0, 0, 0}, {2, 3, 6}, {5, 5, 0.01f}, {10, 10, 0.01f}, {-3, -3, 0.01f}, {0, 0, 18}, {0, 0, 18}, {0, 0, 26}};
     static final int[] SJB = {0, 0xaa000000, 0xff000000, 0xff222222, 0xffffffff, 0xffffffff, 0xffffc928, 0xff00e5ff};
-    static final int N = 35;
+    static final int N = 39;
     static final float ASP = 800f / 304f;
 
     /** All the choices of one widget, kept as plain numbers. */
     static final class Cfg {
+        static Cfg ofKDefault() {
+            Cfg g = new Cfg();
+            g.v[KX] = 50;
+            g.v[KY] = 50;
+            g.v[KS] = 92;
+            return g;
+        }
+
+        Cfg() {}
+
+        Cfg(Cfg o) {
+            v = o.v.clone();
+        }
+
         int[] v = {0xff0f1822, 100, 0, 0,
                 0xff1b2a3a, 100, 0, 0xffffffff, 5, 1, 100,
                 0xff1565d8, 100, 0, 0xffffffff, 4, 1, 100,
                 0xffe02424, 5, 1, 54, 62, 6, 100,
-                1, 50, 83, 34, 0, 100, 1, 2, 1, 60};
+                1, 50, 83, 34, 0, 100, 1, 2, 1, 60,
+                0, 1, 0, 1};
         static final int BG = 0, BP = 1, BO = 2, BS = 3, L = 4, R = 11, AC = 18, AM = 19, SEC = 20, SPL = 21, HP = 22, MAR = 23, ZOOM = 24,
-                KON = 25, KX = 26, KY = 27, KS = 28, KR = 29, KO = 30, KC = 31, KCOL = 32, KSP = 33, KGL = 34;
+                KON = 25, KX = 26, KY = 27, KS = 28, KR = 29, KO = 30, KC = 31, KCOL = 32, KSP = 33, KGL = 34, TL = 35, TLS = 36, TR = 37, TRS = 38;
         // field offsets inside L or R
         static final int COL = 0, OP = 1, SHAPE = 2, TXT = 3, FONT = 4, FX = 5, SIZE = 6;
 
@@ -50,9 +65,21 @@ public class Dvo extends AppWidgetProvider {
         }
 
         static Cfg of(Context c, int id) {
+            return of(c, "d" + id, new Cfg());
+        }
+
+        static Cfg ofK(Context c, int id) {
             Cfg g = new Cfg();
-            String s = prefs(c).getString("d" + id, null);
+            g.v[KX] = 50;
+            g.v[KY] = 50;
+            g.v[KS] = 92;
+            return of(c, "k" + id, g);
+        }
+
+        static Cfg of(Context c, String key, Cfg g) {
+            String s = prefs(c).getString(key, null);
             if (s == null) return g;
+            g = new Cfg(g);
             String[] p = s.split(",");
             try {
                 for (int i = 0; i < N && i < p.length; i++) g.v[i] = Integer.parseInt(p[i]);
@@ -64,6 +91,10 @@ public class Dvo extends AppWidgetProvider {
 
         void save(Context c, int id) {
             prefs(c).edit().putString("d" + id, pack()).apply();
+        }
+
+        void saveK(Context c, int id) {
+            prefs(c).edit().putString("k" + id, pack()).apply();
         }
 
         /** Left and right box as l,t,r,b in dp. */
@@ -169,7 +200,7 @@ public class Dvo extends AppWidgetProvider {
     }
 
     /** The picture of the whole widget with sample text, for the editor. */
-    static Bitmap preview(Context ctx, Cfg g, float wdp, float hdp, float k, boolean alert, String clock, String cd, String name, int kcol) {
+    static Bitmap preview(Context ctx, Cfg g, float wdp, float hdp, float k, boolean alert, String clock, String cd, String name, int kcol, int kcol2) {
         Bitmap b = bitmap(g, wdp, hdp, k, alert);
         Canvas cv = new Canvas(b);
         float[] r = g.rects(wdp, hdp);
@@ -178,7 +209,7 @@ public class Dvo extends AppWidgetProvider {
             float bw = r[4 * i + 2] - r[4 * i], bh = r[4 * i + 3] - r[4 * i + 1];
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setTypeface(Typeface.create(FAMILIJE[g.v[o + Cfg.FONT]], Typeface.NORMAL));
-            p.setColor(g.v[o + Cfg.TXT]);
+            p.setColor(g.v[i == 0 ? Cfg.TL : Cfg.TR] == 1 ? kolor(kcol2 * 2) : g.v[o + Cfg.TXT]);
             p.setTextAlign(Paint.Align.CENTER);
             float size = fs(g, i == 0, bw, bh);
             p.setTextSize(size * k);
@@ -198,6 +229,14 @@ public class Dvo extends AppWidgetProvider {
             }
         }
         drawGlyph(cv, ctx, g, wdp, hdp, k, kcol);
+        return b;
+    }
+
+    static Bitmap previewK(Context ctx, Cfg g, float w, float h, float k, int colour) {
+        Bitmap b = Bitmap.createBitmap(Math.max(1, (int) (w * k)), Math.max(1, (int) (h * k)), Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        cv.drawColor(0xff2b3440);
+        drawGlyph(cv, ctx, g, w, h, k, colour);
         return b;
     }
 
@@ -230,57 +269,7 @@ public class Dvo extends AppWidgetProvider {
         return best;
     }
 
-    static void updateAll(Context c, Data d) {
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
-        if (m == null) return;
-        float dens = c.getResources().getDisplayMetrics().density;
-        for (int id : m.getAppWidgetIds(new ComponentName(c, Dvo.class))) {
-            Cfg g = Cfg.of(c, id);
-            float[] v0;
-            float w = 250, h = 110;
-            Bundle o = m.getAppWidgetOptions(id);
-            if (o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) > 0) {
-                w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
-                h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-            }
-            float full = w, fullH = h;
-            w = full * g.v[Cfg.ZOOM] / 100f;
-            h = fullH * g.v[Cfg.ZOOM] / 100f;
-            v0 = new float[] {(full - w) / 2, (fullH - h) / 2};
-            long now = System.currentTimeMillis();
-            boolean alert = d.next != null && d.next.at > now && d.next.at - now <= g.v[Cfg.AM] * 60000L;
-            RemoteViews v = new RemoteViews(c.getPackageName(), DvoRes.TOP[g.v[Cfg.R + Cfg.FONT]][g.v[Cfg.R + Cfg.FX]]);
-            v.setViewPadding(R.id.root, px(v0[0], dens), px(v0[1], dens), px(v0[0], dens), px(v0[1], dens));
-            float k = Math.min(dens, 480f / Math.max(w, h));
-            v.setImageViewBitmap(R.id.bg, bitmap(g, w, h, k, alert));
-            float[] r = g.rects(w, h);
-            v.setViewPadding(R.id.lbox, px(r[0], dens), px(r[1], dens), px(w - r[2], dens), px(h - r[3], dens));
-            v.setViewPadding(R.id.rbox, px(r[4], dens), px(r[5], dens), px(w - r[6], dens), px(h - r[7], dens));
-            float lw = r[2] - r[0], lh = r[3] - r[1], rw = r[6] - r[4], rh = r[7] - r[5];
-
-            RemoteViews a = new RemoteViews(c.getPackageName(), DvoRes.CLK[g.v[Cfg.L + Cfg.FONT]][g.v[Cfg.L + Cfg.FX]]);
-            a.setTextColor(R.id.clk, g.v[Cfg.L + Cfg.TXT]);
-            a.setTextViewTextSize(R.id.clk, TypedValue.COMPLEX_UNIT_DIP, fs(g, true, lw, lh));
-            String f = g.v[Cfg.SEC] == 1 ? "HH:mm:ss" : "HH:mm";
-            a.setCharSequence(R.id.clk, "setFormat24Hour", f);
-            a.setCharSequence(R.id.clk, "setFormat12Hour", f);
-            if (!d.tz.equals("device")) a.setString(R.id.clk, "setTimeZone", d.tz);
-            v.removeAllViews(R.id.lh);
-            v.addView(R.id.lh, a);
-
-            long left = d.next == null ? 0 : d.next.at - now;
-            v.setTextColor(R.id.cd, g.v[Cfg.R + Cfg.TXT]);
-            v.setTextViewTextSize(R.id.cd, TypedValue.COMPLEX_UNIT_DIP, fs(g, false, rw, rh));
-            v.setChronometerCountDown(R.id.cd, true);
-            v.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
-            v.setTextViewText(R.id.nm, d.next == null ? "Vaktija" : d.next.name.toUpperCase());
-            v.setTextColor(R.id.nm, g.v[Cfg.R + Cfg.TXT]);
-            v.setTextViewTextSize(R.id.nm, TypedValue.COMPLEX_UNIT_DIP, rh * 0.18f);
-
-            Intent i = new Intent(c, DvoPostavke.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                    .setData(Uri.parse("vaktija://dvo/" + id));
-            v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, id, i,
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+    static void glyphViews(Context c, RemoteViews v, Cfg g, float w, float h, float dens, PendingIntent click) {
             int[] kf = {R.id.kf0, R.id.kf1, R.id.kf2, R.id.kf3};
             int sel = Math.max(0, Math.min(3, g.v[Cfg.KSP]));
             boolean kon = g.v[Cfg.KON] == 1;
@@ -309,11 +298,94 @@ public class Dvo extends AppWidgetProvider {
                 } else {
                     v.setViewVisibility(R.id.ksh, android.view.View.GONE);
                 }
-                Intent ke = new Intent(c, DvoPostavke.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                        .putExtra("tab", 5).setData(Uri.parse("vaktija://dvo/" + id + "/k"));
-                v.setOnClickPendingIntent(kf[sel], PendingIntent.getActivity(c, id + 100000, ke,
-                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+                    v.setOnClickPendingIntent(kf[sel], click);
             }
+    }
+
+    static RemoteViews clockView(Context c, Data d, Cfg g, float lw, float lh, int color) {
+        RemoteViews a = new RemoteViews(c.getPackageName(), DvoRes.CLK[g.v[Cfg.L + Cfg.FONT]][g.v[Cfg.L + Cfg.FX]]);
+        a.setTextColor(R.id.clk, color);
+        a.setTextViewTextSize(R.id.clk, TypedValue.COMPLEX_UNIT_DIP, fs(g, true, lw, lh));
+        String f = g.v[Cfg.SEC] == 1 ? "HH:mm:ss" : "HH:mm";
+        a.setCharSequence(R.id.clk, "setFormat24Hour", f);
+        a.setCharSequence(R.id.clk, "setFormat12Hour", f);
+        if (!d.tz.equals("device")) a.setString(R.id.clk, "setTimeZone", d.tz);
+        return a;
+    }
+
+    static void updateAll(Context c, Data d) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        if (m == null) return;
+        float dens = c.getResources().getDisplayMetrics().density;
+        for (int id : m.getAppWidgetIds(new ComponentName(c, Dvo.class))) {
+            Cfg g = Cfg.of(c, id);
+            float[] v0;
+            float w = 250, h = 110;
+            Bundle o = m.getAppWidgetOptions(id);
+            if (o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) > 0) {
+                w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+                h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+            }
+            float full = w, fullH = h;
+            w = full * g.v[Cfg.ZOOM] / 100f;
+            h = fullH * g.v[Cfg.ZOOM] / 100f;
+            v0 = new float[] {(full - w) / 2, (fullH - h) / 2};
+            long now = System.currentTimeMillis();
+            boolean alert = d.next != null && d.next.at > now && d.next.at - now <= g.v[Cfg.AM] * 60000L;
+            RemoteViews v = new RemoteViews(c.getPackageName(), DvoRes.TOP[g.v[Cfg.R + Cfg.FONT]][g.v[Cfg.R + Cfg.FX]]);
+            v.setViewPadding(R.id.root, px(v0[0], dens), px(v0[1], dens), px(v0[0], dens), px(v0[1], dens));
+            float k = Math.min(dens, 480f / Math.max(w, h));
+            v.setImageViewBitmap(R.id.bg, bitmap(g, w, h, k, alert));
+            float[] r = g.rects(w, h);
+            v.setViewPadding(R.id.lbox, px(r[0], dens), px(r[1], dens), px(w - r[2], dens), px(h - r[3], dens));
+            v.setViewPadding(R.id.rbox, px(r[4], dens), px(r[5], dens), px(w - r[6], dens), px(h - r[7], dens));
+            float lw = r[2] - r[0], lh = r[3] - r[1], rw = r[6] - r[4], rh = r[7] - r[5];
+
+            int[] lf = {R.id.lf0, R.id.lf1, R.id.lf2, R.id.lf3}, rf = {R.id.rf0, R.id.rf1, R.id.rf2, R.id.rf3};
+            boolean tl = g.v[Cfg.TL] == 1, tr = g.v[Cfg.TR] == 1;
+            int sl = Math.max(0, Math.min(3, g.v[Cfg.TLS])), sr = Math.max(0, Math.min(3, g.v[Cfg.TRS]));
+            v.removeAllViews(R.id.lp);
+            v.setViewVisibility(R.id.lp, tl ? android.view.View.GONE : android.view.View.VISIBLE);
+            for (int q = 0; q < 4; q++) {
+                v.removeAllViews(lf[q]);
+                v.setViewVisibility(lf[q], tl && q == sl ? android.view.View.VISIBLE : android.view.View.GONE);
+                v.removeAllViews(rf[q]);
+                v.setViewVisibility(rf[q], tr && q == sr ? android.view.View.VISIBLE : android.view.View.GONE);
+            }
+            if (tl) {
+                for (int q = 0; q < 50; q++) v.addView(lf[sl], clockView(c, d, g, lw, lh, kolor(q * 2)));
+            } else {
+                v.addView(R.id.lp, clockView(c, d, g, lw, lh, g.v[Cfg.L + Cfg.TXT]));
+            }
+
+            long left = d.next == null ? 0 : d.next.at - now;
+            v.setViewVisibility(R.id.cd, tr ? android.view.View.GONE : android.view.View.VISIBLE);
+            v.setTextColor(R.id.cd, g.v[Cfg.R + Cfg.TXT]);
+            v.setTextViewTextSize(R.id.cd, TypedValue.COMPLEX_UNIT_DIP, fs(g, false, rw, rh));
+            v.setChronometerCountDown(R.id.cd, true);
+            v.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
+            if (tr) {
+                for (int q = 0; q < 50; q++) {
+                    RemoteViews b = new RemoteViews(c.getPackageName(), DvoRes.CD[g.v[Cfg.R + Cfg.FONT]][g.v[Cfg.R + Cfg.FX]]);
+                    b.setTextColor(R.id.cd, kolor(q * 2));
+                    b.setTextViewTextSize(R.id.cd, TypedValue.COMPLEX_UNIT_DIP, fs(g, false, rw, rh));
+                    b.setChronometerCountDown(R.id.cd, true);
+                    b.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
+                    v.addView(rf[sr], b);
+                }
+            }
+            v.setTextViewText(R.id.nm, d.next == null ? "Vaktija" : d.next.name.toUpperCase());
+            v.setTextColor(R.id.nm, g.v[Cfg.R + Cfg.TXT]);
+            v.setTextViewTextSize(R.id.nm, TypedValue.COMPLEX_UNIT_DIP, rh * 0.18f);
+
+            Intent i = new Intent(c, DvoPostavke.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                    .setData(Uri.parse("vaktija://dvo/" + id));
+            v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, id, i,
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            Intent ke = new Intent(c, DvoPostavke.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                    .putExtra("tab", 5).setData(Uri.parse("vaktija://dvo/" + id + "/k"));
+            glyphViews(c, v, g, w, h, dens, PendingIntent.getActivity(c, id + 100000, ke,
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
             v.setViewPadding(R.id.gbox, px((r[2] + r[4]) / 2 - 15, dens), 0, 0, px(h - r[3] + 2, dens));
             v.setOnClickPendingIntent(R.id.gear, Tick.open(c));
             m.updateAppWidget(id, v);

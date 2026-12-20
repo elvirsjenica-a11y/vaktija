@@ -27,12 +27,13 @@ public class DvoPostavke extends Activity {
     private ImageView pic;
     private LinearLayout box;
     private boolean alert;
+    private boolean kal;
     private int tab, pv;
     private float pk = 1, pw0 = 250, ph0 = 110;
     private final android.os.Handler hand = new android.os.Handler();
     private final Runnable tick = new Runnable() {
         public void run() {
-            if (g.v[Dvo.Cfg.KC] == 1 && g.v[Dvo.Cfg.KON] == 1) {
+            if ((g.v[Dvo.Cfg.KC] == 1 && g.v[Dvo.Cfg.KON] == 1) || g.v[Dvo.Cfg.TL] == 1 || g.v[Dvo.Cfg.TR] == 1) {
                 pv = (pv + 1) % 100;
                 redraw();
             }
@@ -49,8 +50,9 @@ public class DvoPostavke extends Activity {
         id = getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0);
         if (id != 0) setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
         dp = getResources().getDisplayMetrics().density;
-        g = Dvo.Cfg.of(this, id);
-        tab = Math.max(0, Math.min(5, getIntent().getIntExtra("tab", 0)));
+        kal = getIntent().getBooleanExtra("kal", false);
+        g = kal ? Dvo.Cfg.ofK(this, id) : Dvo.Cfg.of(this, id);
+        tab = kal ? 5 : Math.max(0, Math.min(5, getIntent().getIntExtra("tab", 0)));
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setBackgroundColor(0xfff5f1ea);
@@ -76,7 +78,7 @@ public class DvoPostavke extends Activity {
         }
         HorizontalScrollView ts = new HorizontalScrollView(this);
         ts.addView(tabs);
-        page.addView(ts);
+        if (!kal) page.addView(ts);
 
         box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -88,7 +90,7 @@ public class DvoPostavke extends Activity {
         LinearLayout foot = new LinearLayout(this);
         Button reset = btn("Vrati staro");
         reset.setOnClickListener(x -> {
-            g = new Dvo.Cfg();
+            g = kal ? Dvo.Cfg.ofKDefault() : new Dvo.Cfg();
             build();
         });
         Button open = btn("Otvori Vaktiju");
@@ -98,7 +100,8 @@ public class DvoPostavke extends Activity {
         });
         Button save = btn("Sačuvaj");
         save.setOnClickListener(x -> {
-            g.save(this, id);
+            if (kal) g.saveK(this, id);
+            else g.save(this, id);
             Tick.refresh(getApplicationContext());
             Toast.makeText(this, "Sačuvano", Toast.LENGTH_SHORT).show();
             finish();
@@ -150,12 +153,13 @@ public class DvoPostavke extends Activity {
 
     private void redraw() {
         int w = getResources().getDisplayMetrics().widthPixels - px(24);
-        float wd = 250 * g.v[Dvo.Cfg.ZOOM] / 100f, hd = 110 * g.v[Dvo.Cfg.ZOOM] / 100f, k = Math.min(dp * 1.4f, w / wd);
+        float wd = kal ? 180 : 250 * g.v[Dvo.Cfg.ZOOM] / 100f, hd = kal ? 70 : 110 * g.v[Dvo.Cfg.ZOOM] / 100f, k = Math.min(dp * 1.4f, w / wd);
         pk = k;
         pw0 = wd;
         ph0 = hd;
-        pic.setImageBitmap(Dvo.preview(this, g, wd, hd, k, alert, "20:03:45", "04:59", "IKINDIJA",
-                Dvo.kolor(g.v[Dvo.Cfg.KC] == 1 ? pv : g.v[Dvo.Cfg.KCOL])));
+        int gc = Dvo.kolor(g.v[Dvo.Cfg.KC] == 1 ? pv : g.v[Dvo.Cfg.KCOL]);
+        pic.setImageBitmap(kal ? Dvo.previewK(this, g, wd, hd, k, gc)
+                : Dvo.preview(this, g, wd, hd, k, alert, "20:03:45", "04:59", "IKINDIJA", gc, pv));
         pic.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
     }
 
@@ -295,6 +299,14 @@ public class DvoPostavke extends Activity {
         choices(Dvo.EFEKTI, o + Dvo.Cfg.FX, 0);
         box.addView(label("Veličina slova (40–200 %)"));
         bar(40, 200, o + Dvo.Cfg.SIZE);
+        Button cy = btn(g.v[clock ? Dvo.Cfg.TL : Dvo.Cfg.TR] == 1 ? "Mijenjanje boja slova: uključeno (svjetluca)" : "Mijenjanje boja slova: isključeno (stoji boja koju izaberem)");
+        cy.setOnClickListener(x -> {
+            g.v[clock ? Dvo.Cfg.TL : Dvo.Cfg.TR] ^= 1;
+            build();
+        });
+        box.addView(cy);
+        box.addView(label("Brzina mijenjanja boje slova"));
+        choices(new String[] {"Brzo (1 s)", "Srednje (2 s)", "Sporo (4 s)", "Vrlo sporo (8 s)"}, clock ? Dvo.Cfg.TLS : Dvo.Cfg.TRS, 0);
         if (clock) {
             Button s = btn(g.v[Dvo.Cfg.SEC] == 1 ? "Sekunde: uključene" : "Sekunde: isključene");
             s.setOnClickListener(x -> {
