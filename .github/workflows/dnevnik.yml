@@ -1,0 +1,42 @@
+name: Dnevnik (Android)
+
+on:
+  push:
+    paths:
+      - 'dnevnik/**'
+      - '.github/workflows/dnevnik.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dnevnik
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk ../Dnevnik.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dnevnik-apk
+          path: Dnevnik.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dnevnik
+          name: Dnevnik
+          body: |
+            Dnevnik – Elvir Fijuljanin (elvirfijuljanin@hotmail.com)
+            • Dnevnik.apk – Android telefon
+          files: Dnevnik.apk
+          make_latest: false
