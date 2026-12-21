@@ -1,4 +1,4 @@
-/* Pređi žicu – velika igra u 8 dijelova (Elvir Fijuljanin)
+/* Pređi žicu – velika igra u 11 dijelova (Elvir Fijuljanin)
    1 Žica · 2 Asfalt · 3 Zemlja cigli · 4 Farma · 5 Hram u džungli (3D) · 6 Pruga (3D) · 7 Krovovi · 8 Lavirint s kuglicom */
 var ZC = null;
 var DIJELOVI = [
@@ -9,7 +9,10 @@ var DIJELOVI = [
   { naziv: 'HRAM U DŽUNGLI', tip: '3d', duz: 1300, v0: 13, v1: 21, tema: 'hram', zvukF: 800 },
   { naziv: 'PRUGA', tip: '3d', duz: 1500, v0: 15, v1: 25, tema: 'pruga', zvukF: 600 },
   { naziv: 'KROVOVI', tip: 'side', duz: 14000, v0: 380, v1: 620, tlo: 320, zvukF: 900, rupe: true, dupli: true },
-  { naziv: 'LAVIRINT S KUGLICOM', tip: 'maze', zvukF: 220 }
+  { naziv: 'LAVIRINT S KUGLICOM', tip: 'maze', zvukF: 220 },
+  { naziv: 'KUGLICE U NIZU', tip: 'zuma', zvukF: 260 },
+  { naziv: 'SNJEŽNA TRKA', tip: 'snijeg', duz: 900, zvukF: 1800 },
+  { naziv: 'PEĆINAR', tip: 'pecina', zvukF: 300 }
 ];
 
 /* ================= ZVUK ================= */
@@ -132,6 +135,8 @@ function zicaVelicina() {
   ZC.VW = ZC.W / ZC.s;
   ZC.oy = (ZC.H - 400 * ZC.s) * 0.55;
   if (ZC.lav) zicaLavirintMjere(ZC);
+  if (ZC.zu) zumaPutanja(ZC);
+  if (ZC.pc) pecinaMjere(ZC);
 }
 function zicaStop() {
   if (!ZC) return;
@@ -153,7 +158,11 @@ function zicaUDio(Z, i, prvi) {
   Z.prep = []; Z.rupe = []; Z.plat = []; Z.kov = []; Z.sljedeca = 900; Z.nepov = 1.5; Z.odbrojavanje = 3.2; Z.prelaz = prvi ? 0 : 1.0;
   Z.dist = 0; Z.lane = 0; Z.laneX = 0; Z.slide = 0; Z.obj = []; Z.okretDir = 0; Z.okretAnim = 0; Z.lav = null;
   if (Z.D.tip === '3d') Z.sljedeca = 35;
+  Z.zu = null; Z.sn = null; Z.pc = null;
   if (Z.D.tip === 'maze') zicaLavirintNovi(Z, 1);
+  if (Z.D.tip === 'zuma') zumaInit(Z);
+  if (Z.D.tip === 'snijeg') snijegInit(Z);
+  if (Z.D.tip === 'pecina') pecinaInit(Z);
   if (!prvi) { Z.zivoti = Math.min(5, Z.zivoti + 1); Z.bodovi += 300; zvuk('kraj'); }
   Z.natpis = 'DIO ' + (i + 1) + ' – ' + Z.D.naziv; Z.natpisT = 3.2;
   if (Z.gotovo && Z.gotovo.cuvaj) Z.gotovo.cuvaj(i);
@@ -167,11 +176,14 @@ function zicaDolje(x, y) {
   Z.dod = { x: x, y: y, sw: false };
   if (Z.D.tip === 'side') zicaSkoci();
   if (Z.D.tip === 'maze') Z.joy = { x0: x, y0: y, x: x, y: y };
+  if (Z.D.tip === 'zuma') zumaKlik(Z, x, y);
+  if (Z.D.tip === 'pecina') pecinaDolje(Z, x, y);
 }
 function zicaPomak(x, y) {
   var Z = ZC; if (!Z || !Z.dod) return;
   if (Z.D.tip === 'maze' && Z.joy) { Z.joy.x = x; Z.joy.y = y; return; }
-  if (Z.D.tip !== '3d' || Z.dod.sw) return;
+  if (Z.D.tip === 'pecina') { pecinaPomak(Z, x, y); return; }
+  if ((Z.D.tip !== '3d' && Z.D.tip !== 'snijeg') || Z.dod.sw) return;
   var dx = x - Z.dod.x, dy = y - Z.dod.y;
   if (Math.abs(dx) > 28 || Math.abs(dy) > 28) {
     Z.dod.sw = true;
@@ -182,6 +194,7 @@ function zicaPomak(x, y) {
 function zicaGore(x, y) {
   var Z = ZC; if (!Z) return;
   if (Z.D.tip === '3d' && Z.dod && !Z.dod.sw) zicaSkoci();
+  if (Z.D.tip === 'pecina') pecinaGore(Z);
   Z.dod = null; Z.joy = null;
 }
 function zicaTipka(e, dolje) {
@@ -191,7 +204,8 @@ function zicaTipka(e, dolje) {
   Z.tipke[k] = dolje;
   if (!dolje) return;
   if (k === 80 || k === 27) { zicaPauziraj(); return; }
-  if (Z.D.tip === 'maze') return;
+  if (Z.D.tip === 'maze' || Z.D.tip === 'pecina') return;
+  if (Z.D.tip === 'zuma') { if (k === 32 && Z.zu) zumaKlik(Z, Z.zu.cx, Z.zu.cy); return; }
   if (k === 32 || k === 38 || k === 87) zicaSkoci();
   else if (k === 37 || k === 65) zicaStrana(-1);
   else if (k === 39 || k === 68) zicaStrana(1);
@@ -211,6 +225,7 @@ function zicaSagni() {
   Z.slide = 0.75; if (Z.y > 0) Z.vy = -14; zicaSum(Z.zvuk, 1500, 300, 0.3, 0.3);
 }
 function zicaStrana(d) {
+  var Z0 = ZC; if (Z0 && Z0.D.tip === 'snijeg' && Z0.odbrojavanje <= 0 && !Z0.pauza) { snijegStrana(Z0, d); return; }
   var Z = ZC; if (!Z || Z.D.tip !== '3d' || Z.odbrojavanje > 0 || Z.pauza) return;
   var okr = zicaSljedeciOkret(Z);
   if (okr && okr.z - Z.dist < 13) { Z.okretDir = d; zicaSum(Z.zvuk, 600, 1800, 0.2, 0.3); return; }
@@ -239,10 +254,13 @@ function zicaKorak(Z, dt) {
     if (Z.krajT <= 0 && !Z.zavrseno) { Z.zavrseno = true; var g = Z.gotovo, b = Z.bodovi, pob = Z.pobjeda, dio = Z.dio; later(function () { zicaStop(); g(b, pob, dio); }, 30); }
     return;
   }
-  if (Z.odbrojavanje > 0) { Z.odbrojavanje -= dt; zicaKlizanje(Z.zvuk, 0, Z.D, 0); if (Z.D.tip !== 'maze') return; }
+  if (Z.odbrojavanje > 0) { Z.odbrojavanje -= dt; zicaKlizanje(Z.zvuk, 0, Z.D, 0); if (Z.D.tip === 'side' || Z.D.tip === '3d' || Z.D.tip === 'snijeg') return; }
   if (Z.nepov > 0) Z.nepov -= dt;
   if (Z.D.tip === 'side') zicaKorakSide(Z, dt);
   else if (Z.D.tip === '3d') zicaKorak3D(Z, dt);
+  else if (Z.D.tip === 'zuma') zumaKorak(Z, dt);
+  else if (Z.D.tip === 'snijeg') snijegKorak(Z, dt);
+  else if (Z.D.tip === 'pecina') pecinaKorak(Z, dt);
   else zicaKorakLavirint(Z, dt);
 }
 function zicaUdaren(Z, poruka) {
@@ -530,7 +548,7 @@ function zicaKorakLavirint(Z, dt) {
     if (Math.abs(L.x - gx) < cel * 0.3 && Math.abs(L.y - gy) < cel * 0.3) {
       Z.bodovi += 400;
       if (L.nivo === 1) { zvuk('kraj'); zicaLavirintNovi(Z, 2); Z.natpis = 'Lavirint 2 – teži!'; Z.natpisT = 2.5; Z.odbrojavanje = 1.5; }
-      else zicaPobjeda(Z);
+      else { Z.bodovi += 200; zicaSljedeciDio(Z); }
     }
   }
 }
@@ -545,6 +563,9 @@ function zicaCrtaj(Z) {
   var c = Z.ctx, r = Z.r;
   c.setTransform(r, 0, 0, r, 0, 0);
   if (Z.D.tip === 'maze') zicaCrtajLavirint(Z, c);
+  else if (Z.D.tip === 'zuma') zumaCrtaj(Z, c);
+  else if (Z.D.tip === 'snijeg') snijegCrtaj(Z, c);
+  else if (Z.D.tip === 'pecina') pecinaCrtaj(Z, c);
   else if (Z.D.tip === '3d') zicaCrtaj3D(Z, c);
   else zicaCrtajSide(Z, c);
   c.setTransform(r, 0, 0, r, 0, 0);
@@ -1101,7 +1122,7 @@ function zicaHud(Z, c) {
   var bw = Math.min(W * 0.5, 360), bx = W - bw - 14, by = 14;
   c.fillStyle = 'rgba(0,0,0,.5)'; zicaZaobljeno(c, bx - 8, by - 6, bw + 16, 44, 12); c.fill();
   var pr = 0;
-  if (D.tip === 'side') pr = Z.x / D.duz; else if (D.tip === '3d') pr = Z.dist / D.duz; else pr = Z.lav ? (Z.lav.nivo - 1) / 2 + 0.25 : 0;
+  if (D.tip === 'side') pr = Z.x / D.duz; else if (D.tip === '3d') pr = Z.dist / D.duz; else if (D.tip === 'snijeg') pr = Z.sn ? Z.sn.dist / D.duz : 0; else if (D.tip === 'zuma') pr = Z.zu ? Z.zu.oznaka / Z.zu.ukupno : 0; else if (D.tip === 'pecina') pr = Z.pc ? 1 - Z.pc.zem / Z.pc.ukupno : 0; else pr = Z.lav ? (Z.lav.nivo - 1) / 2 + 0.25 : 0;
   pr = Math.max(0, Math.min(1, pr));
   var n = DIJELOVI.length, sw = bw / n;
   for (var i = 0; i < n; i++) { c.fillStyle = i < Z.dio ? '#2b8f73' : (i === Z.dio ? '#555' : '#333'); c.fillRect(bx + i * sw + 1, by + 22, sw - 2, 8); }
@@ -1115,10 +1136,10 @@ function zicaHud(Z, c) {
   c.fillStyle = '#fff'; c.font = 'bold 14px sans-serif'; c.fillText('' + Z.novcici, 24 + sr * 24 + 96, ly + 23);
   if (typeof btIgra === 'function' && btIgra()) { c.fillStyle = '#fff'; c.font = 'bold 14px sans-serif'; c.fillText((BT.prot || 'Protivnik') + ': ' + BT.protS, 14, ly + 56); }
   var tekst = '', vel = 32;
-  if (Z.odbrojavanje > 0 && D.tip !== 'maze') {
+  if (Z.odbrojavanje > 0 && (D.tip === 'side' || D.tip === '3d' || D.tip === 'snijeg')) {
     var nn = Math.ceil(Z.odbrojavanje - 0.2); tekst = nn > 0 ? String(nn) : 'KRENI!'; vel = 70;
     c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(0, H * 0.6, W, 64);
-    var u = D.tip === '3d' ? 'Prevuci prstom: ← → traka, ↑ skok, ↓ sagni se' : (D.dupli ? 'Dodirni za skok, dodirni opet u zraku za DUPLI SKOK!' : 'Dodirni ekran (ili SPACE) da skočiš!');
+    var u = D.tip === 'snijeg' ? 'Prevuci prstom ← → – skupljaj snijeg, grudvom premosti vodu!' : D.tip === '3d' ? 'Prevuci prstom: ← → traka, ↑ skok, ↓ sagni se' : (D.dupli ? 'Dodirni za skok, dodirni opet u zraku za DUPLI SKOK!' : 'Dodirni ekran (ili SPACE) da skočiš!');
     var vu = 17; c.font = 'bold ' + vu + 'px sans-serif'; while (c.measureText(u).width > W - 20 && vu > 11) { vu--; c.font = 'bold ' + vu + 'px sans-serif'; }
     c.fillStyle = '#fff'; c.fillText(u, (W - c.measureText(u).width) / 2, H * 0.6 + 26);
     c.fillStyle = '#ffd65a'; c.font = 'bold 16px sans-serif'; var dn = 'DIO ' + (Z.dio + 1) + ' – ' + D.naziv; c.fillText(dn, (W - c.measureText(dn).width) / 2, H * 0.6 + 52);
@@ -1127,7 +1148,7 @@ function zicaHud(Z, c) {
   if (tekst) {
     c.font = 'bold ' + vel + 'px sans-serif';
     while (c.measureText(tekst).width > W - 30 && vel > 16) { vel -= 2; c.font = 'bold ' + vel + 'px sans-serif'; }
-    var tw = c.measureText(tekst).width, ty = D.tip === 'maze' ? H * 0.5 : H * 0.4;
+    var tw = c.measureText(tekst).width, ty = (D.tip === 'maze' || D.tip === 'pecina' || D.tip === 'zuma') ? H * 0.5 : H * 0.4;
     c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.7)'; c.strokeText(tekst, (W - tw) / 2, ty);
     c.fillStyle = '#ffd65a'; c.fillText(tekst, (W - tw) / 2, ty);
   }
@@ -1151,18 +1172,17 @@ function zicaPocniSolo(odDijela, sj) {
 }
 function zicaSolo(par, sj) {
   if (par !== undefined && par !== null) { zicaPocniSolo(par, sj); return; }
-  var dosao = lsG('zica_dio', 0);
-  if (!dosao) { zicaPocniSolo(0); return; }
   ocisti(); EKRAN = 'izbor';
-  var h = vrh() + '<div class="zaglavlje"><h1>Pređi žicu</h1><p>Igra ima ' + DIJELOVI.length + ' dijelova. Kreni ispočetka ili nastavi tamo gdje si stao.</p></div><div class="krem">' +
-    '<button class="dz" data-a="zicaOd" data-v="0">Od početka – Dio 1: ŽICA</button>';
-  for (var i = 1; i <= dosao && i < DIJELOVI.length; i++) h += '<button class="do" data-a="zicaOd" data-v="' + i + '">Dio ' + (i + 1) + ': ' + DIJELOVI[i].naziv + '</button>';
+  var boje = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
+  var opis = ['Kliži po žici, preskači ptice i sanduke.', 'Na rolerima kroz grad, preskači auta.', 'Rupe, cigle, novčići i bube – kao Super Mario.', 'Najduži dio – dupli skok, guske i bare.', 'Trči kroz hram, skreći lijevo-desno, saginji se.', 'Tri trake, vozovi i rampe.', 'Noć, krovovi, dupli skok i zvjezdice.', 'Nagni telefon i dovedi kuglicu do zvijezde.', 'Gađaj kuglicama – 3 iste boje nestaju.', 'Guraj grudvu, premosti vodu, pobijedi u trci.', 'Otkopaj svu zemlju, pazi na kamene lopte!'];
+  var h = vrh() + '<div class="zaglavlje"><h1>Pređi žicu</h1><p>' + DIJELOVI.length + ' dijelova – uđi u koji god hoćeš. Kad pređeš jedan dio, igra sama ide na sljedeći.</p></div><div class="kartice">';
+  for (var i = 0; i < DIJELOVI.length; i++) h += '<div class="karta" data-a="zicaOd" data-v="' + i + '"><div class="ikonica ' + boje[i % 8] + '" style="font-size:30px;font-weight:900">' + (i + 1) + '</div><h3>' + DIJELOVI[i].naziv + '</h3><div class="opis">' + opis[i] + '</div><div class="igraj">Igraj →</div></div>';
   app.innerHTML = h + '</div>';
   window.scrollTo(0, 0);
 }
 function zicaDuel() { zapocni('zica'); ZD = { s: [0, 0], cur: 0 }; zicaNajava(); }
 function zicaNajava() {
-  app.innerHTML = vrh() + rezDva({ cur: ZD.cur, s: ZD.s }) + '<div class="krem"><div class="pehar">' + ico('bolt', 2) + '</div><h2>Pređi žicu</h2><div class="pod" style="font-size:28px">Na redu je: <b style="color:#b5541f">' + esc(IGR.imena[ZD.cur]) + '</b></div><div class="mala" style="margin-top:8px">8 dijelova: žica, asfalt, zemlja cigli, farma, hram u džungli, pruga, krovovi i lavirint s kuglicom. Ko skupi više bodova – pobjeđuje.</div><button class="dz" data-a="zicaStart">Počni</button></div>';
+  app.innerHTML = vrh() + rezDva({ cur: ZD.cur, s: ZD.s }) + '<div class="krem"><div class="pehar">' + ico('bolt', 2) + '</div><h2>Pređi žicu</h2><div class="pod" style="font-size:28px">Na redu je: <b style="color:#b5541f">' + esc(IGR.imena[ZD.cur]) + '</b></div><div class="mala" style="margin-top:8px">11 dijelova: žica, asfalt, zemlja cigli, farma, hram, pruga, krovovi, lavirint, kuglice u nizu, snježna trka i pećinar. Ko skupi više bodova – pobjeđuje.</div><button class="dz" data-a="zicaStart">Počni</button></div>';
 }
 function zicaDuelStart() {
   zicaPocni(IGR.imena[ZD.cur], 0, function (b) {

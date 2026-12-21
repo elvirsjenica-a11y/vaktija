@@ -9,7 +9,7 @@
   "build": {
     "appId": "ba.dubnice.ilmihal",
     "productName": "Rabbi zidni ilma",
-    "files": ["main.js", "index.html", "data.js", "slike.js", "igra.js", "zica.js", "ilahija.mp3", "ikona.png", "icon.png"],
+    "files": ["main.js", "index.html", "data.js", "slike.js", "igra.js", "zica.js", "zica2.js", "ilahija.mp3", "ikona.png", "icon.png"],
     "icon": "icon.png",
     "win": { "target": [{ "target": "portable", "arch": ["ia32"] }, { "target": "nsis", "arch": ["ia32"] }] },
     "portable": { "artifactName": "Rabbi-zidni-ilma-prenosni.exe" },
