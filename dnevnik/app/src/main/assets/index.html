@@ -49,6 +49,10 @@
   .tools { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
   .tools button { flex: 1; min-width: 140px; background: #fff; border: 1px solid #cfdcd3; border-radius: 12px; padding: 12px; font-size: 14px; color: #1e7a3c; }
   .tools button.red { color: #c0392b; }
+  .pupils { font-size: 19px; padding: 18px; margin: 4px 0 6px; }
+  .pupils span { opacity: .85; font-weight: normal; }
+  .lesson .nr { width: 26px; color: #7c8f83; font-size: 14px; flex: none; }
+  .lesson .date { width: 150px; margin-bottom: 6px; display: block; }
   #toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: #263a2d; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 9; }
   #toast.show { opacity: 1; }
 </style>
@@ -62,8 +66,10 @@
 <button class="fab" id="fab" style="display:none">+</button>
 <div id="toast"></div>
 
+<script src="roster.js"></script>
 <script>
 var GRADES = [["g1","Zadovoljava"],["g2","Dobar"],["g3","Ističe se"]];
+var ACTS = [["g1","Slabo aktivan"],["g2","Aktivan"],["g3","Veoma aktivan"]];
 var KEY = "dnevnik-v1";
 
 function freshData() { return { classes: [], next: 1 }; }
@@ -106,6 +112,7 @@ function loadData() {
   if (!txt) { try { txt = localStorage.getItem(KEY) || ""; } catch (e) {} }
   try { if (txt) data = JSON.parse(txt); } catch (e) { data = null; }
   if (!data || !data.classes) data = freshData();
+  if (!data.classes.length && window.ROSTER) { mergeRoster(window.ROSTER); saveNow(); }
 }
 var saveTimer = null;
 function saveNow() {
@@ -138,77 +145,75 @@ function lastGrade(s) {
   for (var i = s.days.length - 1; i >= 0; i--) if (s.days[i].grade) return s.days[i].grade;
   return "";
 }
-function gradeName(g) { for (var i = 0; i < GRADES.length; i++) if (GRADES[i][0] === g) return GRADES[i][1]; return ""; }
+function nameOf(list, g) { for (var i = 0; i < list.length; i++) if (list[i][0] === g) return list[i][1]; return ""; }
+function backBtn() { return '<button class="back" onclick="goBack()">‹</button>'; }
 
 function render() {
   window.scrollTo(0, 0);
-  if (view.page === "home") renderHome();
-  else if (view.page === "class") renderClass();
-  else renderStudent();
+  fab.style.display = "none";
+  var p = view.page;
+  if (p === "home") renderHome();
+  else if (p === "class") renderClass();
+  else if (p === "students") renderStudents();
+  else if (p === "student") renderStudent();
+  else if (p === "roster") renderRoster();
+  else if (p === "menu") renderMenu();
 }
 
-/* ---------- Početna: razredi ---------- */
+/* ---------- Početna: samo razredi ---------- */
 function renderHome() {
-  bar.innerHTML = '<h1>Dnevnik<span class="sub">Vjeronauka – razredi</span></h1>';
-  fab.style.display = "none";
+  bar.innerHTML = '<h1>Dnevnik<span class="sub">Vjeronauka – razredi</span></h1><button class="back" onclick="go({page:\'menu\'})">⋮</button>';
   var h = "";
-  if (!data.classes.length) {
-    h += '<div class="card entry"><div class="lbl" style="font-size:15px">Zalijepi spisak učenika: prvo razred (npr. 5/1), pa imena jedno ispod drugog, pa sljedeći razred.</div>' +
-      '<textarea id="roster" style="min-height:260px" placeholder="5/1\nIme Prezime\nIme Prezime\n\n5/2\nIme Prezime"></textarea>' +
-      '<button class="plus wide" onclick="loadRoster()">Učitaj spisak</button></div>';
-  }
+  if (!data.classes.length) { renderRoster(true); return; }
   data.classes.forEach(function (c, i) {
-    h += '<div class="card cls" onclick="openClass(' + i + ')"><div class="big">' + esc(c.name) + '</div>' +
-      '<div class="info">' + c.students.length + ' učenika<br>' + c.lessons.length + ' nastavnih jedinica</div><div class="arrow">›</div></div>';
+    h += '<div class="card cls" onclick="go({page:\'class\',c:' + i + '})"><div class="big">' + esc(c.name) + '</div>' +
+      '<div class="info">Razred ' + esc(c.name) + '</div><div class="arrow">›</div></div>';
   });
-  if (data.classes.length) h += '<button class="plus wide" onclick="rosterPage()">+ Dodaj razred ili spisak</button>';
-  h += '<div class="tools">' +
-    '<button onclick="exportData()">💾 Sačuvaj kopiju</button>' +
-    '<button onclick="importAsk()">📂 Učitaj kopiju</button></div>';
   main.innerHTML = h;
 }
-function loadRoster() {
-  var t = document.getElementById("roster").value;
-  var r = mergeRoster(t);
-  if (!r.classes) { alert("Nisam našao nijedan razred. Prvi red treba biti npr. 5/1."); return; }
-  saveNow(); view = { page: "home" }; render(); toast("Učitano: " + r.added + " učenika");
+function go(v) { view = v; render(); }
+
+/* ---------- Meni: kopija i dodavanje razreda ---------- */
+function renderMenu() {
+  bar.innerHTML = backBtn() + '<h1>Podešavanja</h1>';
+  main.innerHTML = '<div class="card">' +
+    '<div class="stu" onclick="go({page:\'roster\'})"><span class="name">➕ Dodaj razred ili učenike</span><span class="arrow">›</span></div>' +
+    '<div class="stu" onclick="exportData()"><span class="name">💾 Sačuvaj kopiju dnevnika</span><span class="arrow">›</span></div>' +
+    '<div class="stu" onclick="importAsk()"><span class="name">📂 Učitaj kopiju dnevnika</span><span class="arrow">›</span></div></div>' +
+    '<div class="empty">Kopiju sačuvaj povremeno – ako se aplikacija obriše, podaci se vraćaju iz kopije.</div>';
 }
-function rosterPage() {
-  view = { page: "roster" };
-  bar.innerHTML = '<button class="back" onclick="goBack()">‹</button><h1>Dodaj spisak<span class="sub">Novi razred ili novi učenici</span></h1>';
-  fab.style.display = "none";
+function renderRoster(first) {
+  if (!first) bar.innerHTML = backBtn() + '<h1>Dodaj spisak<span class="sub">Novi razred ili novi učenici</span></h1>';
   main.innerHTML = '<div class="card entry"><div class="lbl" style="font-size:15px">Upiši razred (npr. 7/3), pa imena jedno ispod drugog. Ako razred već postoji, novi učenici se dodaju na kraj.</div>' +
     '<textarea id="roster" style="min-height:260px" placeholder="7/3\nIme Prezime\nIme Prezime"></textarea>' +
     '<button class="plus wide" onclick="loadRoster()">Učitaj spisak</button></div>';
 }
-function openClass(i) { view = { page: "class", c: i }; render(); }
+function loadRoster() {
+  var r = mergeRoster(document.getElementById("roster").value);
+  if (!r.classes) { alert("Nisam našao nijedan razred. Prvi red treba biti npr. 5/1."); return; }
+  saveNow(); go({ page: "home" }); toast("Učitano: " + r.added + " učenika");
+}
 
-/* ---------- Razred: nastavne jedinice + učenici ---------- */
+/* ---------- Razred: upis časa + dugme Učenici ---------- */
 function renderClass() {
   var c = cls();
-  bar.innerHTML = '<button class="back" onclick="goBack()">‹</button><h1>Razred ' + esc(c.name) + '<span class="sub">' + c.students.length + ' učenika</span></h1>';
-  fab.style.display = "none";
-  var h = '<h2>Nastavne jedinice <button class="plus" onclick="addLesson()">+ Dodaj čas</button></h2><div class="card" id="lessons">';
+  bar.innerHTML = backBtn() + '<h1>Razred ' + esc(c.name) + '<span class="sub">Upis časa</span></h1>';
+  var h = '<button class="plus wide pupils" onclick="go({page:\'students\',c:' + view.c + '})">👥 Učenici <span>(' + c.students.length + ')</span></button>' +
+    '<h2>Upis časa <button class="plus" onclick="addLesson()">+ Dodaj čas</button></h2><div class="card" id="lessons">';
   if (!c.lessons.length) h += '<div class="empty">Dodirni „+ Dodaj čas” da upišeš datum i nastavnu jedinicu.</div>';
   c.lessons.forEach(function (l, i) {
-    h += '<div class="lesson"><input class="date" value="' + esc(l.date) + '" placeholder="Datum" oninput="setLesson(' + i + ',\'date\',this.value)">' +
-      '<input value="' + esc(l.unit) + '" placeholder="Nastavna jedinica" oninput="setLesson(' + i + ',\'unit\',this.value)">' +
+    h += '<div class="lesson"><div class="nr">' + (i + 1) + '.</div><div style="flex:1">' +
+      '<input class="date" value="' + esc(l.date) + '" placeholder="Datum" oninput="setLesson(' + i + ',\'date\',this.value)">' +
+      '<input class="unit" value="' + esc(l.unit) + '" placeholder="Nastavna jedinica" oninput="setLesson(' + i + ',\'unit\',this.value)"></div>' +
       '<button class="del" onclick="delLesson(' + i + ')">✕</button></div>';
   });
-  h += '</div><h2>Učenici</h2><div class="card">';
-  c.students.forEach(function (s, i) {
-    var g = lastGrade(s);
-    h += '<div class="stu" onclick="openStudent(' + i + ')"><span class="nr">' + (i + 1) + '.</span><span class="name">' + esc(s.name) +
-      (s.days.length ? '<br><span class="cnt">' + s.days.length + (s.days.length % 10 === 1 && s.days.length % 100 !== 11 ? ' upis' : ' upisa') + '</span>' : '') + '</span>' +
-      (g ? '<span class="badge ' + g + '">' + gradeName(g) + '</span>' : '') + '<span class="arrow">›</span></div>';
-  });
-  h += '</div><button class="plus wide" onclick="addStudent()">+ Dodaj učenika</button>';
+  h += '</div>';
   main.innerHTML = h;
 }
 function setLesson(i, k, v) { cls().lessons[i][k] = v; save(); }
 function addLesson() {
   cls().lessons.push({ date: today(), unit: "" }); saveNow(); renderClass();
-  var ins = document.querySelectorAll("#lessons .lesson input:not(.date)");
+  var ins = document.querySelectorAll("#lessons .unit");
   if (ins.length) { var el = ins[ins.length - 1]; el.scrollIntoView({ block: "center" }); el.focus(); }
 }
 function delLesson(i) {
@@ -216,46 +221,64 @@ function delLesson(i) {
   if (!confirm("Obrisati čas " + (l.date || "") + (l.unit ? " – " + l.unit : "") + "?")) return;
   cls().lessons.splice(i, 1); saveNow(); var y = window.scrollY; renderClass(); window.scrollTo(0, y);
 }
+
+/* ---------- Učenici razreda ---------- */
+function renderStudents() {
+  var c = cls();
+  bar.innerHTML = backBtn() + '<h1>Učenici ' + esc(c.name) + '<span class="sub">' + c.students.length + ' učenika</span></h1>';
+  var h = '<div class="card">';
+  c.students.forEach(function (s, i) {
+    var g = lastGrade(s);
+    h += '<div class="stu" onclick="go({page:\'student\',c:' + view.c + ',s:' + i + '})"><span class="nr">' + (i + 1) + '.</span><span class="name">' + esc(s.name) + '</span>' +
+      (g ? '<span class="badge ' + g + '">' + nameOf(GRADES, g) + '</span>' : '') + '<span class="arrow">›</span></div>';
+  });
+  h += '</div><button class="plus wide" onclick="addStudent()">+ Dodaj učenika</button>';
+  main.innerHTML = h;
+}
 function addStudent() {
   var n = prompt("Ime i prezime novog učenika:");
   if (!n || !n.trim()) return;
-  cls().students.push({ id: "s" + (data.next++), name: n.trim(), days: [] }); saveNow(); renderClass();
+  cls().students.push({ id: "s" + (data.next++), name: n.trim(), days: [] }); saveNow(); renderStudents();
   window.scrollTo(0, document.body.scrollHeight);
 }
-function openStudent(i) { view = { page: "student", c: view.c, s: i }; render(); }
 
-/* ---------- Učenik: datum, ocjena, bilješke ---------- */
+/* ---------- Učenik: datum, ocjena, aktivnost, bilješke ---------- */
+function choice(list, i, key, cur) {
+  var h = '<div class="grades">';
+  list.forEach(function (g) {
+    h += '<button class="' + g[0] + (cur === g[0] ? ' on' : '') + '" onclick="setPick(' + i + ',\'' + key + '\',\'' + g[0] + '\',this)">' + g[1] + '</button>';
+  });
+  return h + '</div>';
+}
 function renderStudent() {
   var c = cls(), s = stu();
-  bar.innerHTML = '<button class="back" onclick="goBack()">‹</button><h1>' + esc(s.name) + '<span class="sub">Razred ' + esc(c.name) + '</span></h1>';
+  bar.innerHTML = backBtn() + '<h1>' + esc(s.name) + '<span class="sub">Razred ' + esc(c.name) + '</span></h1>';
   fab.style.display = "block";
   var h = "";
-  if (!s.days.length) h += '<div class="card empty">Nema upisa. Dodirni + da dodaš novi dan (datum, ocjenu i bilješke).</div>';
+  if (!s.days.length) h += '<div class="card empty">Nema upisa. Dodirni + da dodaš novi dan.</div>';
   s.days.forEach(function (d, i) {
-    h += '<div class="card entry"><div class="row"><span class="lbl" style="margin:0">Datum održavanja:</span>' +
+    h += '<div class="card entry"><div class="row"><span class="lbl" style="margin:0">Datum:</span>' +
       '<input class="date" value="' + esc(d.date) + '" placeholder="dd.mm.gggg." oninput="setDay(' + i + ',\'date\',this.value)">' +
       '<button class="del" onclick="delDay(' + i + ')">✕</button></div>' +
-      '<div class="lbl">Ocjena:</div><div class="grades">';
-    GRADES.forEach(function (g) {
-      h += '<button class="' + g[0] + (d.grade === g[0] ? ' on' : '') + '" onclick="setGrade(' + i + ',\'' + g[0] + '\',this)">' + g[1] + '</button>';
-    });
-    h += '</div><div class="lbl">Bilješke:</div><textarea placeholder="Npr. da li je učenik pravio probleme, kako je radio na času…" oninput="setDay(' + i + ',\'note\',this.value)">' + esc(d.note) + '</textarea></div>';
+      '<div class="lbl">Ocjena:</div>' + choice(GRADES, i, "grade", d.grade) +
+      '<div class="lbl">Aktivnost učenika:</div>' + choice(ACTS, i, "act", d.act) +
+      '<div class="lbl">Bilješke:</div><textarea placeholder="Npr. da li je učenik pravio probleme, kako je radio na času…" oninput="setDay(' + i + ',\'note\',this.value)">' + esc(d.note) + '</textarea></div>';
   });
   h += '<button class="plus wide" onclick="addDay()">+ Novi dan</button>' +
     '<div class="tools"><button onclick="renameStudent()">✎ Promijeni ime</button><button class="red" onclick="removeStudent()">🗑 Obriši učenika</button></div>';
   main.innerHTML = h;
 }
 function setDay(i, k, v) { stu().days[i][k] = v; save(); }
-function setGrade(i, g, btn) {
+function setPick(i, key, g, btn) {
   var d = stu().days[i];
-  d.grade = d.grade === g ? "" : g;
+  d[key] = d[key] === g ? "" : g;
   saveNow();
   var bs = btn.parentNode.children;
   for (var k = 0; k < bs.length; k++) bs[k].classList.remove("on");
-  if (d.grade) btn.classList.add("on");
+  if (d[key]) btn.classList.add("on");
 }
 function addDay() {
-  stu().days.push({ date: today(), grade: "", note: "" }); saveNow(); renderStudent();
+  stu().days.push({ date: today(), grade: "", act: "", note: "" }); saveNow(); renderStudent();
   var cards = document.querySelectorAll(".entry");
   if (cards.length) cards[cards.length - 1].scrollIntoView({ block: "center" });
 }
@@ -270,14 +293,17 @@ function renameStudent() {
 }
 function removeStudent() {
   if (!confirm("Obrisati učenika " + stu().name + " i sve njegove upise?")) return;
-  cls().students.splice(view.s, 1); saveNow(); view = { page: "class", c: view.c }; render();
+  cls().students.splice(view.s, 1); saveNow(); go({ page: "students", c: view.c });
 }
 fab.onclick = addDay;
 
 /* ---------- Nazad ---------- */
 function goBack() {
-  if (view.page === "student") { view = { page: "class", c: view.c }; render(); return true; }
-  if (view.page === "class" || view.page === "roster") { view = { page: "home" }; render(); return true; }
+  var p = view.page;
+  if (p === "student") { go({ page: "students", c: view.c }); return true; }
+  if (p === "students") { go({ page: "class", c: view.c }); return true; }
+  if (p === "class" || p === "menu") { go({ page: "home" }); return true; }
+  if (p === "roster") { go({ page: data.classes.length ? "menu" : "home" }); return true; }
   return false;
 }
 window.goBack = goBack;
@@ -296,7 +322,7 @@ window.importData = function (txt) {
   try {
     var d = JSON.parse(txt);
     if (!d || !d.classes) throw 0;
-    data = d; saveNow(); view = { page: "home" }; render(); toast("Kopija je učitana");
+    data = d; saveNow(); go({ page: "home" }); toast("Kopija je učitana");
   } catch (e) { alert("To nije kopija dnevnika."); }
 };
 
