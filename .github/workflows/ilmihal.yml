@@ -1,0 +1,78 @@
+name: Rabbi zidni ilma (Android + Windows)
+
+on:
+  push:
+    paths:
+      - 'ilmihal/**'
+      - 'windows/ilmihal/**'
+      - '.github/workflows/ilmihal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ilmihal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk ../Rabbi-zidni-ilma.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RabbiZidniIlma-apk
+          path: Rabbi-zidni-ilma.apk
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows/ilmihal
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kopiraj igru u Windows program
+        shell: bash
+        run: cp ../../ilmihal/app/src/main/assets/* .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install
+      - run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RabbiZidniIlma-windows
+          path: windows/ilmihal/dist/*.exe
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - run: ls -R out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: rabbi-zidni-ilma
+          name: Rabbi zidni ilma – Gospodaru moj, povećaj mi znanje
+          body: |
+            Islamski kviz znanja iz Ilmihala i Sire – Elvir Fijuljanin (elvirfijuljanin@hotmail.com)
+            • Rabbi-zidni-ilma.apk – Android telefon (Android 4.4 i noviji)
+            • Rabbi-zidni-ilma-instalacija.exe – Windows 7, 8, 10, 11 (instalacija)
+            • Rabbi-zidni-ilma-prenosni.exe – Windows 7, 8, 10, 11 (bez instalacije)
+          files: |
+            out/RabbiZidniIlma-apk/Rabbi-zidni-ilma.apk
+            out/RabbiZidniIlma-windows/*.exe
+          make_latest: false

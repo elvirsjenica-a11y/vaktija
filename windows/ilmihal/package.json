@@ -1,0 +1,18 @@
+{
+  "name": "rabbi-zidni-ilma",
+  "version": "1.0.0",
+  "description": "Rabbi zidni ilma - Gospodaru moj, povecaj mi znanje",
+  "author": "Elvir Fijuljanin",
+  "main": "main.js",
+  "scripts": { "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "22.3.27", "electron-builder": "24.13.3" },
+  "build": {
+    "appId": "ba.dubnice.ilmihal",
+    "productName": "Rabbi zidni ilma",
+    "files": ["main.js", "index.html", "data.js", "slike.js", "igra.js", "ilahija.mp3", "ikona.png", "icon.png"],
+    "icon": "icon.png",
+    "win": { "target": [{ "target": "portable", "arch": ["ia32"] }, { "target": "nsis", "arch": ["ia32"] }] },
+    "portable": { "artifactName": "Rabbi-zidni-ilma-prenosni.exe" },
+    "nsis": { "artifactName": "Rabbi-zidni-ilma-instalacija.exe", "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "Gospodaru moj, povećaj mi znanje" }
+  }
+}

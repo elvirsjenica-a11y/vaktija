@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rabbi zidni ilma</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#fff;font-size:20px;
+ background:#061a30;background-image:-webkit-linear-gradient(top,#0d2d50 0%,#071d36 55%,#04142a 100%);background-image:linear-gradient(180deg,#0d2d50 0%,#071d36 55%,#04142a 100%);background-attachment:fixed}
+#ukras{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.22}
+#app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:10px 14px 40px}
+button{font-family:inherit;cursor:pointer}
+.ar{font-family:"Traditional Arabic","Arabic Typesetting","Amiri","Noto Naskh Arabic","Times New Roman",serif;direction:rtl}
+.email{text-align:right;font-size:13px;color:#9fb6cf;padding:2px 2px 6px}
+.traka{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
+.red{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.red>*{margin:5px 8px 5px 0}
+.ico{width:1.1em;height:1.1em;vertical-align:-0.18em;display:inline-block}
+.zaglavlje{text-align:center;padding:8px 0 4px}
+.zaglavlje .ar{font-size:64px;color:#ffe08a;line-height:1.25;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.zaglavlje h1{margin:0;font-size:30px;font-weight:800;color:#fff}
+.zaglavlje h2{margin:2px 0 6px;font-size:24px;font-weight:800;color:#e3b93a}
+.zaglavlje p{margin:4px auto 10px;max-width:640px;font-size:17px;color:#d5e1ee;font-weight:bold}
+.znak{display:block;margin:0 auto 2px;width:70px;height:70px}
+.pill{display:inline-block;background:#163a5e;color:#fff;border:0;border-radius:40px;padding:10px 18px;font-size:19px;font-weight:800}
+.pill.zlato{color:#ffd65a}
+.pill.mali{font-size:16px;padding:8px 14px}
+.kartice{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -7px}
+.karta{background:#fdf6e7;color:#173d36;border-radius:28px;padding:20px 22px 18px;margin:7px;width:-webkit-calc(50% - 14px);width:calc(50% - 14px);box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;-webkit-transition:-webkit-transform .15s;transition:transform .15s}
+.karta:active{-webkit-transform:scale(.98);transform:scale(.98)}
+@media (max-width:640px){.karta{width:100%}}
+.ikonica{width:66px;height:66px;border-radius:18px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;color:#fff}
+.ikonica svg{width:36px;height:36px}
+.karta h3{margin:14px 0 2px;font-size:32px;font-weight:900;color:#173d36}
+.karta .pod{font-size:17px;font-weight:900;letter-spacing:.5px;color:#c9a227;text-transform:uppercase}
+.karta .opis{font-size:19px;line-height:1.45;color:#4c6460;margin:8px 0 10px}
+.karta .igraj{font-size:21px;font-weight:900;color:#0f5e4e}
+.c1{background:#c9a227}.c2{background:#138a6e}.c3{background:#1a4f80}.c4{background:#b5541f}.c5{background:#6b3fa0}.c6{background:#1f7a3f}.c7{background:#a3223d}.c8{background:#0f6e8a}
+.pomoc{background:transparent;border:3px solid #fdf6e7;color:#ffd65a;border-radius:40px;padding:10px 18px;font-size:20px;font-weight:900}
+.pomoc.bijela{color:#fff;border-color:#9fb6cf}
+.pomoc[disabled]{opacity:.4}
+.pk{border:3px solid #2a5a8c;border-radius:34px;padding:20px 18px 18px;margin-top:12px;position:relative;overflow:hidden;-webkit-transition:background .5s;transition:background .5s}
+.pk>*{position:relative;z-index:1}
+.pk .uzorak{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;opacity:.18}
+.th0{background:#0b2a4d}.th1{background:#0d4a3c;border-color:#2b8f73}.th2{background:#3a1f5c;border-color:#7a52b0}.th3{background:#0b4a5c;border-color:#2b8fa8}.th4{background:#5c1a24;border-color:#a84452}.th5{background:#2b2f6b;border-color:#5a63c0}.th6{background:#4a3410;border-color:#b08a2b}
+.oznaka{display:inline-block;background:rgba(255,255,255,.1);border-radius:20px;padding:7px 16px;font-size:16px;font-weight:900;color:#ffd65a;text-transform:uppercase;letter-spacing:.5px}
+.pitanje{font-size:32px;font-weight:900;text-align:center;line-height:1.3;margin:20px 4px 22px}
+.ko{text-align:center;font-size:22px;font-weight:900;color:#ffe08a;margin-top:6px}
+.odg{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;width:100%;text-align:left;background:#123b62;border:3px solid #24578a;color:#fff;border-radius:44px;padding:10px 18px 10px 10px;margin:0 0 14px;font-size:26px;font-weight:800;min-height:72px}
+.odg .slovo{-webkit-flex-shrink:0;flex-shrink:0;width:50px;height:50px;border-radius:50%;background:#c9a227;color:#173d36;font-weight:900;font-size:24px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;margin-right:16px}
+.odg.odabran{background:#d9871e;border-color:#f0a43a}
+.odg.tacno{background:#1f8a4c;border-color:#1f8a4c}
+.odg.netacno{background:#c0392b;border-color:#c0392b}
+.odg.tacno .slovo,.odg.netacno .slovo{background:#fff}
+.odg.tacno .slovo{color:#1f8a4c}.odg.netacno .slovo{color:#c0392b}
+.odg.ugaseno{opacity:.45}
+.odg.skriveno{visibility:hidden}
+.poruka{text-align:center;font-size:34px;font-weight:900;min-height:44px;margin-top:4px}
+.poruka.da{color:#7ee2a0}.poruka.ne{color:#ff8a9a}
+.objasnjenje{background:#fbefc8;color:#6b5210;border-radius:22px;padding:14px 18px;font-size:21px;font-weight:800;margin:10px 0;display:-webkit-box;display:-webkit-flex;display:flex}
+.objasnjenje .ico{width:30px;height:30px;margin-right:12px;-webkit-flex-shrink:0;flex-shrink:0;color:#c9a227}
+.krem{background:#fdf6e7;color:#173d36;border-radius:30px;padding:24px 22px;margin-top:12px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.pehar{width:96px;height:96px;border-radius:50%;background:#f6e6c0;margin:0 auto;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;color:#c9a227}
+.pehar svg{width:56px;height:56px}
+.krem h2{font-size:40px;font-weight:900;margin:10px 0 6px}
+.krem .pod{font-size:22px;font-weight:800;color:#5c7470}
+.veliki{font-size:80px;font-weight:900;color:#0f5e4e;line-height:1.1;margin-top:10px}
+.lbl{font-size:24px;font-weight:900;letter-spacing:5px;color:#c9a227}
+.krem .pit{text-align:left;font-size:24px;font-weight:900;margin:18px 4px 8px}
+.dz{display:block;width:100%;border:0;border-radius:30px;padding:18px;font-size:26px;font-weight:900;margin-top:14px;background:#c9a227;color:#173d36}
+.do{display:block;width:100%;border:3px solid #0f5e4e;border-radius:30px;padding:16px;font-size:26px;font-weight:900;margin-top:14px;background:#fff;color:#0f5e4e}
+.dz.zeleno{background:#1f8a4c;color:#fff}
+.nazad{background:#163a5e;border:0;color:#fff;border-radius:40px;padding:10px 16px;font-size:19px;font-weight:800}
+/* slika prije pitanja */
+#slikaBox{position:fixed;left:0;top:0;width:100%;height:100%;z-index:40;background:rgba(3,12,26,.78);display:none;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+#slikaBox.vid{display:-webkit-box;display:-webkit-flex;display:flex}
+#slikaBox .okvir{width:92%;max-width:760px;height:50vh;border-radius:30px;overflow:hidden;border:5px solid #c9a227;box-shadow:0 10px 40px rgba(0,0,0,.6);background:#0b2a4d;position:relative;-webkit-animation:ulaz .5s;animation:ulaz .5s}
+#slikaSvg{width:100%;height:100%}#slikaBox svg{width:100%;height:100%;display:block}
+#slikaBox .natpis{position:absolute;left:0;right:0;bottom:0;padding:10px;text-align:center;font-weight:900;font-size:22px;color:#fff;background:rgba(0,0,0,.45)}
+#slikaBox .crta{position:absolute;left:0;top:0;height:7px;background:#ffd65a;width:100%}
+@-webkit-keyframes ulaz{from{-webkit-transform:scale(.7);opacity:0}to{-webkit-transform:scale(1);opacity:1}}
+@keyframes ulaz{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+/* modal */
+#modal{position:fixed;left:0;top:0;width:100%;height:100%;z-index:50;background:rgba(3,12,26,.8);display:none;overflow-y:auto;padding:20px 12px}
+#modal.vid{display:block}
+#modal .krem{max-width:620px;margin:20px auto}
+.ulaz{width:100%;font-size:26px;padding:14px 16px;border-radius:20px;border:3px solid #c9a227;font-weight:800;margin-top:10px;font-family:inherit;color:#173d36}
+.lj{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;padding:7px 16px;border-radius:16px;font-size:21px;font-weight:900;color:#173d36}
+.lj.sig{color:#b5541f}.lj.sad{background:#c9a227;color:#fff}.lj.proslo{color:#9aa}
+.stub{display:inline-block;width:20%;margin:0 2%;vertical-align:bottom;text-align:center}
+.stub .b{background:#1a4f80;border-radius:10px 10px 0 0;margin:0 auto;width:70%}
+.stub .n{font-weight:900;font-size:22px}
+/* tajmer */
+.tajmer{height:14px;border-radius:10px;background:#163a5e;overflow:hidden;margin:10px 0 4px}
+.tajmer div{height:100%;background:#ffd65a;width:100%;-webkit-transition:width 1s linear;transition:width 1s linear}
+.sek{font-size:26px;font-weight:900;color:#ffd65a}
+/* rezultati igrača */
+.igr{color:#fff;-webkit-box-flex:1;-webkit-flex:1;flex:1;background:#163a5e;border-radius:22px;padding:8px 12px;margin:4px;text-align:center;border:3px solid transparent}
+.igr.na{border-color:#ffd65a;background:#1f4b78}
+.igr .im{font-size:18px;font-weight:900;color:#ffe08a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.igr .bo{font-size:30px;font-weight:900}
+.p1 .im{color:#ff9f6b}.p2 .im{color:#7ee2ff}
+/* slova i brojke */
+.plocice{text-align:center;margin:12px 0}
+.plocica{display:inline-block;min-width:58px;height:62px;line-height:62px;margin:5px;border-radius:14px;background:#fdf6e7;color:#173d36;font-size:30px;font-weight:900;border:0;padding:0 8px;box-shadow:0 4px 0 #c9a227}
+.plocica.iskor{opacity:.25}
+.plocica.op{background:#c9a227;color:#173d36;box-shadow:0 4px 0 #8a6a12}
+.plocica.veliki{min-width:80px;background:#ffe08a}
+.izraz{min-height:66px;background:#0b2a4d;border:3px solid #2a5a8c;border-radius:20px;font-size:32px;font-weight:900;text-align:center;padding:10px;letter-spacing:2px;word-wrap:break-word}
+.cilj{font-size:72px;font-weight:900;color:#ffd65a;text-align:center;letter-spacing:6px}
+/* asocijacije – osmougao */
+.osm{-webkit-clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%)}
+.ploca{position:relative;margin:10px auto;max-width:640px}
+.ploca .okvir8{position:absolute;left:0;top:0;width:100%;height:100%;background:#c9a227;z-index:0}
+.ploca .unutra8{position:absolute;left:6px;top:6px;right:6px;bottom:6px;background:#0b2a4d;z-index:0}
+.ploca .sadrzaj{position:relative;z-index:1;padding:8% 6%}
+.as-red{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+.as-kol{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;width:31%}
+.polje{border:0;margin:3px;padding:4px;font-weight:900;color:#fff;background:#1a4f80;border-radius:12px;font-size:15px;min-height:52px;line-height:1.1;word-wrap:break-word;-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.polje.otv{background:#fdf6e7;color:#173d36}
+.polje.rj{background:#138a6e}
+.polje.rj.otv{background:#1f8a4c;color:#fff}
+.polje.fin{background:#c9a227;color:#173d36;font-size:20px;min-height:90px}
+.polje.fin.otv{background:#ffe08a}
+.as-sredina{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;margin:6px 0}
+.as-centar{width:34%;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
+.as-centar .polje{min-height:44px}
+@media (max-width:480px){.polje{font-size:12px;min-height:46px}.polje.fin{font-size:15px;min-height:70px}.pitanje{font-size:27px}.odg{font-size:22px}.karta h3{font-size:28px}}
+.dova{background:#0f5e4e;color:#fff;border-radius:24px;padding:16px;margin-top:16px;text-align:center}
+.dova .tr{font-size:22px;font-weight:900;color:#ffe08a;font-style:italic}
+.dova .pr{font-size:21px;font-weight:800;margin-top:8px}
+.dova .iz{font-size:15px;color:#bfe3d6;margin-top:6px}
+.btlista button{display:block;width:100%;margin-top:8px}
+.skr{display:none!important}
+input[type=range]{width:100%;height:40px}
+.mala{font-size:16px;color:#5c7470;font-weight:bold}
+</style>
+</head>
+<body>
+<svg id="ukras" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="z8" width="220" height="220" patternUnits="userSpaceOnUse">
+<g fill="none" stroke="#c9a227" stroke-width="3"><rect x="40" y="40" width="70" height="70"/><rect x="40" y="40" width="70" height="70" transform="rotate(45 75 75)"/><circle cx="75" cy="75" r="22"/>
+<rect x="150" y="150" width="50" height="50"/><rect x="150" y="150" width="50" height="50" transform="rotate(45 175 175)"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#z8)"/></svg>
+<div id="app"></div>
+<div id="slikaBox"><div class="okvir"><div class="crta" id="slikaCrta"></div><div id="slikaSvg"></div><div class="natpis" id="slikaNatpis"></div></div></div>
+<div id="modal"></div>
+<audio id="muzika" loop preload="auto"></audio>
+<script src="data.js"></script>
+<script src="slike.js"></script>
+<script src="igra.js"></script>
+</body>
+</html>
