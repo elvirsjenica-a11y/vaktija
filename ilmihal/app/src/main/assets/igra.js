@@ -25,7 +25,7 @@ function novoSjeme() { return ((new Date().getTime() * 7919) + Math.floor(Math.r
 var GEN = 0, INT = [];
 function later(fn, ms) { var g = GEN; return setTimeout(function () { if (g === GEN) fn(); }, ms); }
 function every(fn, ms) { var g = GEN; var id = setInterval(function () { if (g !== GEN) { clearInterval(id); return; } fn(); }, ms); INT.push(id); return id; }
-function ocisti() { GEN++; for (var i = 0; i < INT.length; i++) clearInterval(INT[i]); INT = []; sakrijSliku(); zatvoriModal(); }
+function ocisti() { if (typeof zicaStop === 'function') zicaStop(); GEN++; for (var i = 0; i < INT.length; i++) clearInterval(INT[i]); INT = []; sakrijSliku(); zatvoriModal(); }
 function Tajmer(sek, tick, kraj) {
   var o = { ost: sek, uk: sek, pauza: false, stop: false };
   every(function () {
@@ -116,7 +116,7 @@ function naPrviDodir() { if (prviDodir) return; prviDodir = true; pustiMuziku();
 document.addEventListener('touchstart', naPrviDodir, true);
 document.addEventListener('mousedown', naPrviDodir, true);
 window.musicReady = function (ime) { MUZ.ime = ime || 'Moja melodija'; lsS('m_ime', MUZ.ime); MUZ.on = true; lsS('m_on', true); postaviMuziku(); if (MODAL === 'muzika') modalMuzika(); };
-window.kvizPause = function () { try { aud.pause(); } catch (e) { } };
+window.kvizPause = function () { try { aud.pause(); } catch (e) { } if (window.ZC && !ZC.pauza && typeof zicaPauziraj === 'function') zicaPauziraj(); };
 window.kvizResume = function () { pustiMuziku(); };
 
 /* ---------- modal ---------- */
@@ -269,6 +269,7 @@ var KARTE = [
   { id: 'slova', c: 'c2', ic: 't', h: 'Slova', pod: 'Brojke i slova', op: 'Od 12 ponuđenih slova sastavi najdužu islamsku riječ, npr. RAMAZAN.' },
   { id: 'brojke', c: 'c3', ic: 'calc', h: 'Brojke', pod: 'Brojke i slova', op: 'Računaj sa ponuđenim brojevima i pogodi traženi broj, npr. 2, 3, 5, 10 → 50.' },
   { id: 'ikre', c: 'c5', ic: 'book', h: 'Ikre', pod: 'Uči uz objašnjenje', op: 'Pitanja iz Ilmihala, a poslije svakog odgovora objašnjenje tačnog odgovora.' },
+  { id: 'zica', c: 'c3', ic: 'bolt', h: 'Pređi žicu', pod: 'Igrica skakanja', op: 'Kliži po žici i preskači prepreke, pa na asfaltu preskači auta. Dodirni ekran za skok!' },
   { id: 'tacno', c: 'c8', ic: 'check', h: 'Tačno ili netačno', pod: 'Brza igra', op: 'Je li ponuđeni odgovor tačan? 60 sekundi – što više tačnih procjena!' }
 ];
 function nazivModa() {
@@ -896,6 +897,7 @@ var IGRE = {
     },
     solo: function (par, sj) { ucenje('ikre', 'Ikre', izKategorije(par === 'sve' ? null : par), 10, sj, par); }
   },
+  zica: { ulaz: function () { if (dvojica()) zicaDuel(); else zicaSolo(); }, solo: function (par, sj) { zicaSolo(par, sj); } },
   tacno: {
     ulaz: function () {
       if (dvojica()) { zapocni('tacno'); var q = uzmi(PITANJA, 20).map(izjava); duel({ naziv: 'Tačno ili netačno', pitanja: q, slike: false }); }
@@ -968,6 +970,7 @@ var AKCIJE = {
   },
   slDalje: function () { slDalje(); },
   slStart: function () { slRunda(); },
+  zicaStart: function () { zicaDuelStart(); },
   broj: function (v) { var i = parseInt(v, 10); if (BR.lock || brKoristen(i)) return; BR.ex.push({ t: 'n', v: BR.br[i], i: i }); zvuk('klik'); brCrtaj(); },
   op: function (v) { if (BR.lock) return; BR.ex.push(v === '(' || v === ')' ? { t: 'z', v: v } : { t: 'o', v: v }); brCrtaj(); },
   brBrisi: function () { if (!BR.lock) { BR.ex.pop(); brCrtaj(); } },
@@ -1021,6 +1024,7 @@ $('modal').addEventListener('click', function (e) { if (e.target === $('modal'))
 /* Android dugme Nazad */
 window.kvizBack = function () {
   if (MODAL) { zatvoriModal(); return true; }
+  if (window.ZC) { zicaStop(); pocetna(); return true; }
   if (EKRAN !== 'pocetna') { pocetna(); return true; }
   return false;
 };
