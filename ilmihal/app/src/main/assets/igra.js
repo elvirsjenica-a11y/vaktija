@@ -269,7 +269,7 @@ var KARTE = [
   { id: 'slova', c: 'c2', ic: 't', h: 'Slova', pod: 'Brojke i slova', op: 'Od 12 ponuđenih slova sastavi najdužu islamsku riječ, npr. RAMAZAN.' },
   { id: 'brojke', c: 'c3', ic: 'calc', h: 'Brojke', pod: 'Brojke i slova', op: 'Računaj sa ponuđenim brojevima i pogodi traženi broj, npr. 2, 3, 5, 10 → 50.' },
   { id: 'ikre', c: 'c5', ic: 'book', h: 'Ikre', pod: 'Uči uz objašnjenje', op: 'Pitanja iz Ilmihala, a poslije svakog odgovora objašnjenje tačnog odgovora.' },
-  { id: 'zica', c: 'c3', ic: 'bolt', h: 'Pređi žicu', pod: 'Igrica skakanja', op: 'Kliži po žici i preskači prepreke, pa na asfaltu preskači auta. Dodirni ekran za skok!' },
+  { id: 'zica', c: 'c3', ic: 'bolt', h: 'Pređi žicu', pod: 'Velika igra u 8 dijelova', op: 'Žica, asfalt, zemlja cigli, farma, hram u džungli, pruga, krovovi i lavirint s kuglicom – sve teže i teže!' },
   { id: 'tacno', c: 'c8', ic: 'check', h: 'Tačno ili netačno', pod: 'Brza igra', op: 'Je li ponuđeni odgovor tačan? 60 sekundi – što više tačnih procjena!' }
 ];
 function nazivModa() {
@@ -971,6 +971,7 @@ var AKCIJE = {
   slDalje: function () { slDalje(); },
   slStart: function () { slRunda(); },
   zicaStart: function () { zicaDuelStart(); },
+  zicaOd: function (v) { zicaPocniSolo(parseInt(v, 10)); },
   broj: function (v) { var i = parseInt(v, 10); if (BR.lock || brKoristen(i)) return; BR.ex.push({ t: 'n', v: BR.br[i], i: i }); zvuk('klik'); brCrtaj(); },
   op: function (v) { if (BR.lock) return; BR.ex.push(v === '(' || v === ')' ? { t: 'z', v: v } : { t: 'o', v: v }); brCrtaj(); },
   brBrisi: function () { if (!BR.lock) { BR.ex.pop(); brCrtaj(); } },
