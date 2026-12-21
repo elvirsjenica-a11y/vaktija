@@ -269,7 +269,7 @@ var KARTE = [
   { id: 'slova', c: 'c2', ic: 't', h: 'Slova', pod: 'Brojke i slova', op: 'Od 12 ponuđenih slova sastavi najdužu islamsku riječ, npr. RAMAZAN.' },
   { id: 'brojke', c: 'c3', ic: 'calc', h: 'Brojke', pod: 'Brojke i slova', op: 'Računaj sa ponuđenim brojevima i pogodi traženi broj, npr. 2, 3, 5, 10 → 50.' },
   { id: 'ikre', c: 'c5', ic: 'book', h: 'Ikre', pod: 'Uči uz objašnjenje', op: 'Pitanja iz Ilmihala, a poslije svakog odgovora objašnjenje tačnog odgovora.' },
-  { id: 'zica', c: 'c3', ic: 'bolt', h: 'Pređi žicu', pod: 'Velika igra u 11 dijelova', op: 'Žica, asfalt, cigle, farma, hram, pruga, krovovi, lavirint, kuglice u nizu, snježna trka i pećinar – uđi u koji hoćeš!' },
+  { id: 'zica', c: 'c3', ic: 'bolt', h: 'Pređi žicu', pod: 'Velika igra u 14 dijelova', op: 'Žica, asfalt, cigle, farma, hram, pruga, krovovi, lavirint, kuglice, snježna trka, pećinar, zimska dostava, kockasti svijet i svemir – uđi u koji hoćeš!' },
   { id: 'tacno', c: 'c8', ic: 'check', h: 'Tačno ili netačno', pod: 'Brza igra', op: 'Je li ponuđeni odgovor tačan? 60 sekundi – što više tačnih procjena!' }
 ];
 function nazivModa() {

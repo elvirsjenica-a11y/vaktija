@@ -377,7 +377,7 @@ function pecinaKorak(Z, dt) {
     }
   }
   zicaKlizanje(Z.zvuk, 0, Z.D, 0);
-  if (pc.zem <= 0 && !Z.kraj) { Z.bodovi += 800; zicaPobjeda(Z); }
+  if (pc.zem <= 0 && !Z.kraj && !Z.uc) { Z.bodovi += 800; zicaSljedeciDio(Z); }
 }
 function pecinaRazbij(Z, x, y) {
   var pc = Z.pc;
