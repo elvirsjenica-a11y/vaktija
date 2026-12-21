@@ -1,0 +1,17 @@
+{
+  "name": "ilmudin-bojanka",
+  "version": "1.0.0",
+  "description": "Ilmudin bojanka",
+  "author": "Elvir Fijuljanin",
+  "main": "main.js",
+  "scripts": { "dist": "electron-builder --win portable" },
+  "devDependencies": { "electron": "22.3.27", "electron-builder": "24.13.3" },
+  "build": {
+    "appId": "ba.dubnice.bojanka",
+    "productName": "Ilmudin bojanka",
+    "files": ["main.js", "index.html", "ilahija.mp3", "icon.png"],
+    "icon": "icon.png",
+    "win": { "target": [{ "target": "portable", "arch": ["ia32"] }] },
+    "portable": { "artifactName": "Ilmudin-bojanka.exe" }
+  }
+}

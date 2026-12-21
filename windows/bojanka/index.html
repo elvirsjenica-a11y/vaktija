@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Ilmudin bojanka</title>
+<meta name="claude:search" content="Dječja vjeronaučna aplikacija-bojanka za 6. razred (Ilmudin): bojenje slika džamije, Kur'ana, Kabe i mjeseca, igra smije ili ne smije, zaokruži tačan odgovor i popuni prazno polje. Veliki dugmići, dva ponuđena odgovora i čitanje naglas, prilagođeno za djecu koja rade po individualnom planu. Radi na telefonu i tabletu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Amiri&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e0;--ink:#183a2e;--g:#0e6b4f;--o:#ff8a1f;--card:#fff;--ok:#1f9d55;--no:#e03b3b;--line:#e8dcc0}
+:root[data-theme=dark]{--bg:#12251e;--ink:#f4ecd8;--card:#1c3329;--line:#2e4a3e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12251e;--ink:#f4ecd8;--card:#1c3329;--line:#2e4a3e}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:800 20px/1.35 Nunito,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--o);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--g);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px;position:sticky;top:0;z-index:5}
+header h1{font-size:clamp(22px,5vw,32px);margin:0;flex:1;line-height:1.05}
+.hb{background:#ffffff26;border-radius:16px;min-width:56px;height:56px;font-size:28px;padding:0 12px}
+.stars{font-size:24px;background:#fff;color:var(--g);border-radius:16px;padding:8px 14px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.scr{display:none}.scr.on{display:block}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.mi{background:var(--card);border:4px solid var(--line);border-radius:28px;padding:22px 16px;text-align:center;font-size:26px;box-shadow:0 6px 0 var(--line)}
+.mi:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.mi span{display:block;font-size:72px;line-height:1.1}
+.mi small{display:block;font-size:17px;opacity:.75;font-weight:600}
+.q{display:flex;gap:12px;align-items:center;justify-content:center;text-align:center;font-size:clamp(24px,5vw,34px);margin:6px 0 16px}
+.say{background:var(--o);color:#fff;border-radius:50%;width:60px;height:60px;font-size:28px;flex:none}
+.prog{text-align:center;font-size:17px;opacity:.7;margin-bottom:4px}
+.big{background:var(--g);color:#fff;border-radius:20px;padding:14px 26px;font-size:26px;min-height:64px}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+</style>
+<header>
+  <button class="hb" id="home" aria-label="Početna">🏠</button>
+  <h1>Ilmudin bojanka</h1>
+  <button class="hb" id="musB" aria-label="Ilahija">🎵</button>
+  <div class="stars" id="stars">⭐ 0</div>
+</header>
+<style>
+.mus{display:none;position:fixed;top:82px;right:12px;z-index:8;background:var(--card);border:4px solid var(--line);border-radius:24px;padding:16px;width:min(330px,calc(100vw - 24px));box-shadow:0 10px 30px #0003}
+.mus.on{display:block}
+.mus p{margin:0 0 10px;font-size:20px}
+.tog{width:100%;border-radius:18px;padding:12px;font-size:24px;min-height:60px;color:#fff;background:var(--ok)}
+.tog.off{background:var(--no)}
+.vol{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:28px}
+.vol input{flex:1;height:44px;accent-color:var(--o)}
+</style>
+<div class="mus" id="mus">
+  <p>🎵 Ilahija „Ramazan“</p>
+  <button class="tog" id="musT">🔊 Ilahija UKLJUČENA</button>
+  <div class="vol">🔈<input type="range" id="musV" min="0" max="100" step="5" aria-label="Jačina ilahije">🔊</div>
+  <button class="big" id="musX" style="width:100%;margin-top:14px">✔️ U redu</button>
+</div>
+<audio id="ila" src="ilahija.mp3" loop preload="auto"></audio>
+<style>
+.path{display:none;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.path.on{display:flex}
+.path i{font-style:normal;width:clamp(28px,8vw,44px);height:clamp(28px,8vw,44px);border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;font-size:clamp(14px,4vw,22px)}
+.path i.d{background:#ffd600;border-color:#e0b800}
+.path i.c{border-color:var(--o);transform:scale(1.15)}
+</style>
+<main>
+<div class="path" id="path"></div>
+
+<section class="scr on" id="s-menu">
+  <p class="q" style="font-size:24px">Esselamu alejkum! 👋</p>
+  <button class="mi" id="playQuiz" style="width:100%;background:var(--o);color:#fff;border-color:#c8640c;box-shadow:0 6px 0 #c8640c;font-size:34px;margin-bottom:22px"><span>▶️</span>IGRAJ KVIZ<small style="color:#fff">12 lakih zadataka</small></button>
+  <p class="prog">ili izaberi samo jednu igru:</p>
+  <div class="menu">
+    <button class="mi" data-go="color"><span>🎨</span>Bojanka<small>Oboji sliku</small></button>
+    <button class="mi" data-go="sort"><span>✅❌</span>Smije – ne smije<small>Šta musliman smije?</small></button>
+    <button class="mi" data-go="circle"><span>⭕</span>Zaokruži<small>Tačan odgovor</small></button>
+    <button class="mi" data-go="fill"><span>✏️</span>Popuni<small>Prazno polje</small></button>
+    <button class="mi" data-go="scr"><span>👆</span>Otkrij<small>Briši prstom: dove i slike</small></button>
+  </div>
+</section>
+
+<style>
+.cwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:760px){.cwrap{grid-template-columns:minmax(0,1fr) 230px}}
+.canvas{background:#fff;border:4px solid var(--line);border-radius:24px;padding:8px}
+.canvas svg{width:100%;height:auto;display:block;max-height:68vh}
+.canvas .r{stroke:#2b2b2b;stroke-width:3;stroke-linejoin:round;cursor:pointer}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-content:start}
+@media(min-width:760px){.pal{grid-template-columns:repeat(3,1fr)}}
+.pc{aspect-ratio:1;border-radius:50%;border:4px solid #0002;min-height:52px}
+.pc.sel{outline:6px solid var(--o);outline-offset:2px}
+.pics{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.pics button{flex:none;scroll-snap-align:start;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px 14px;font-size:18px;min-height:56px}
+.pics button.sel{border-color:var(--o);background:#ffe2c4;color:#183a2e}
+.tools{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1;justify-content:center}
+.tools button{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 18px;min-height:56px;font-size:20px}
+</style>
+<section class="scr" id="s-color">
+  <div class="q">Oboji sliku! <button class="say" data-say="Izaberi boju, pa dodirni dio slike.">🔊</button></div>
+  <div class="pics" id="pics"></div>
+  <div class="cwrap">
+    <div class="canvas" id="canvas"></div>
+    <div class="pal" id="pal"></div>
+    <div class="tools">
+      <button id="undo">↩️ Vrati</button>
+      <button id="clear">🧽 Obriši sve</button>
+      <button id="done">⭐ Gotovo!</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.sortb{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+@media(min-width:760px){.sortb{grid-template-columns:1fr minmax(0,1.2fr) 1fr}}
+.card{background:var(--card);border:4px solid var(--line);border-radius:28px;text-align:center;padding:18px 12px;grid-column:1/-1}
+@media(min-width:760px){.card{grid-column:2;grid-row:1}}
+.card .pic{font-size:clamp(90px,22vw,150px);line-height:1.15}
+.card .lbl{font-size:clamp(24px,5vw,32px)}
+.zone{border-radius:28px;color:#fff;padding:14px 10px;font-size:clamp(26px,6vw,36px);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:150px}
+.zone b{font-size:56px;line-height:1}
+.zone.y{background:var(--ok)}.zone.n{background:var(--no)}
+.zone .got{font-size:30px;line-height:1.2;word-break:break-all}
+@media(min-width:760px){.zone.y{grid-column:1;grid-row:1}.zone.n{grid-column:3;grid-row:1}}
+</style>
+<section class="scr" id="s-sort">
+  <div class="q">Šta musliman smije, a šta ne smije? <button class="say" id="saySort">🔊</button></div>
+  <div class="prog" id="sortProg"></div>
+  <div class="sortb">
+    <div class="card"><div class="pic" id="sPic"></div><div class="lbl" id="sLbl"></div></div>
+    <button class="zone y" data-a="1"><b>✅</b>SMIJE<div class="got" id="gotY"></div></button>
+    <button class="zone n" data-a="0"><b>❌</b>NE SMIJE<div class="got" id="gotN"></div></button>
+  </div>
+</section>
+
+<style>
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.opt{position:relative;background:var(--card);border:4px solid var(--line);border-radius:28px;padding:18px 8px;font-size:clamp(22px,5vw,30px);min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.opt .pic{font-size:clamp(64px,16vw,110px);line-height:1.1}
+.opt svg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);pointer-events:none}
+.opt svg ellipse{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.sent{background:var(--card);border:4px solid var(--line);border-radius:28px;padding:22px 14px;text-align:center;font-size:clamp(26px,6vw,38px);line-height:1.6}
+.blank{display:inline-block;min-width:5.5em;border-bottom:5px dashed var(--o);color:var(--g);padding:0 6px}
+.blank.ok{border-bottom-style:solid;border-color:var(--ok);color:var(--ok)}
+.tiles{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.tile{background:var(--o);color:#fff;border-radius:20px;padding:16px 26px;font-size:clamp(26px,6vw,36px);min-width:150px;box-shadow:0 6px 0 #c8640c}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #c8640c}
+</style>
+<section class="scr" id="s-circle">
+  <div class="prog" id="cProg"></div>
+  <div class="q"><span id="cQ"></span> <button class="say" id="sayC">🔊</button></div>
+  <div class="opts" id="cOpts"></div>
+  <div class="row"><button class="big" id="cNext" hidden>Dalje ➡️</button></div>
+</section>
+
+<section class="scr" id="s-fill">
+  <div class="prog" id="fProg"></div>
+  <div class="q">Popuni prazno polje <button class="say" id="sayF">🔊</button></div>
+  <div class="sent" id="fSent"></div>
+  <div class="tiles" id="fTiles"></div>
+  <div class="row"><button class="big" id="fNext" hidden>Dalje ➡️</button></div>
+</section>
+
+<style>
+.scbox{position:relative;border-radius:28px;overflow:hidden;border:5px solid #c9a227;background:#fffaf0;min-height:min(62vh,560px);display:grid}
+.scin{display:grid;place-items:center;text-align:center;padding:18px 14px;color:#183a2e}
+.scin svg{width:100%;height:auto;max-height:52vh;display:block}
+.scin .cap{font-size:clamp(22px,5vw,32px);margin-top:6px}
+.ar{font-family:'Amiri','Noto Naskh Arabic','Scheherazade New',serif;font-size:clamp(26px,6vw,46px);line-height:1.9;direction:rtl;color:#0e6b4f;font-weight:400}
+.lat{font-size:clamp(19px,4.2vw,27px);color:#7a4b00;margin:6px 0}
+.tr{font-size:clamp(16px,3.6vw,21px);font-weight:600;opacity:.85;margin-top:4px}
+#scC{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .8s}
+#scC.gone{opacity:0;pointer-events:none}
+</style>
+<section class="scr" id="s-scr">
+  <div class="q"><span>Briši prstom i otkrij!</span> <button class="say" id="saySc">🔊</button></div>
+  <div class="pics" id="scPicks"></div>
+  <div class="scbox" id="scBox"><div class="scin" id="scIn"></div><canvas id="scC"></canvas></div>
+  <div class="row"><button class="big" id="scAgain" hidden style="background:var(--o)">🔄 Ponovo</button><button class="big" id="scNext" hidden>Dalje ➡️</button></div>
+</section>
+
+<section class="scr" id="s-end">
+  <div class="sent"><div style="font-size:110px">🏆</div>Svaka čast! Završio si igru!<br><span id="endS"></span>Allah voli one koji uče. 🤲</div>
+  <div class="row"><button class="big" data-go="menu">🏠 Izaberi novu igru</button></div>
+</section>
+
+</main>
+
+<style>
+.pop{position:fixed;inset:0;display:none;place-items:center;background:#0006;z-index:9}
+.pop.on{display:grid}
+.pop div{background:#fff;color:#183a2e;border-radius:32px;padding:28px 40px;text-align:center;font-size:40px;animation:pp .35s}
+.pop div span{display:block;font-size:100px;line-height:1.1}
+@keyframes pp{from{transform:scale(.5)}}
+</style>
+<div class="pop" id="pop"><div><span id="popE">⭐</span><b id="popT">Bravo!</b></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let st={stars:0};
+try{st.stars=+localStorage.getItem('ilm_stars')||0}catch(e){}
+const showStars=()=>{$('stars').textContent='⭐ '+st.stars;try{localStorage.setItem('ilm_stars',st.stars)}catch(e){}};
+showStars();
+
+/* ---- glas ---- */
+let voice=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^bs/i.test(x.lang))||v.find(x=>/^hr/i.test(x.lang))||v.find(x=>/^sr/i.test(x.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(t){try{if(!voice&&speechSynthesis.getVoices().length)return;duck(1);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?'’-]/gu,''));u.lang=voice?voice.lang:'hr-HR';if(voice)u.voice=voice;u.rate=.85;u.onend=u.onerror=()=>duck(0);speechSynthesis.speak(u);setTimeout(()=>duck(0),8000)}catch(e){duck(0)}}
+
+/* ---- ilahija u pozadini ---- */
+const ila=$('ila');let mOn=true,mVol=40,ducked=false;
+try{const m=localStorage.getItem('ilm_mus');if(m)({on:mOn,vol:mVol}=JSON.parse(m))}catch(e){}
+function mApply(){ila.volume=(mVol/100)*(ducked?.3:1);$('musV').value=mVol;$('musT').textContent=mOn?'🔊 Ilahija UKLJUČENA':'🔇 Ilahija ISKLJUČENA';$('musT').classList.toggle('off',!mOn);$('musB').textContent=mOn?'🎵':'🔇';try{localStorage.setItem('ilm_mus',JSON.stringify({on:mOn,vol:mVol}))}catch(e){}}
+function mPlay(){if(mOn&&!document.hidden){const p=ila.play();if(p)p.catch(()=>{})}else ila.pause()}
+function duck(d){ducked=!!d;ila.volume=(mVol/100)*(ducked?.3:1)}
+mApply();mPlay();
+addEventListener('pointerdown',()=>{if(mOn&&ila.paused)mPlay()},true);
+document.addEventListener('visibilitychange',mPlay);
+$('musB').onclick=()=>$('mus').classList.toggle('on');
+$('musX').onclick=()=>$('mus').classList.remove('on');
+$('musT').onclick=()=>{mOn=!mOn;mApply();mPlay()};
+$('musV').oninput=e=>{mVol=+e.target.value;mApply()};
+
+/* ---- zvuk ---- */
+let ac;
+function tone(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ok?[523,659,784]:[330,262];n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,ac.currentTime+i*.13);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+i*.13+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.13+.35);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.13);o.stop(ac.currentTime+i*.13+.4)})}catch(e){}}
+const praise=['Bravo!','Odlično!','Svaka čast!','Mašallah!','Tačno!'];
+function win(){st.stars++;showStars();tone(1);const t=praise[Math.floor(Math.random()*praise.length)];$('popT').textContent=t;$('popE').textContent='⭐';$('pop').classList.add('on');say(t);setTimeout(()=>$('pop').classList.remove('on'),1100)}
+function oops(el){tone(0);say('Pokušaj ponovo');if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
+
+/* ---- ekrani ---- */
+let quiz=null;
+function show(s){document.querySelectorAll('.scr').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));scrollTo(0,0);$('path').classList.toggle('on',!!quiz&&s!=='end'&&s!=='menu');$('pics').hidden=!!quiz;$('scPicks').hidden=!!quiz;
+ if(s==='end')$('endS').textContent=quiz?'Skupio si ⭐ '+quiz.got+' zvjezdica! ':'';if(s==='end'||s==='menu')quiz=null}
+function go(s){if(s==='menu')quiz=null;show(s);if(s==='sort')startSort();if(s==='circle')startC();if(s==='fill')startF();if(s==='color'&&cur===null)pickPic(0);if(s==='scr')scLoad(0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);const s=e.target.closest('[data-say]');if(s)say(s.dataset.say)});
+$('home').onclick=()=>go('menu');
+/* ---- KVIZ: 10 koraka redom ---- */
+const PLAN=['scr0','color','sort','circle','fill','scrP','sort','circle','color','fill','circle','scr1'];
+const ICON={color:'🎨',sort:'✅',circle:'⭕',fill:'✏️',scr0:'🤲',scr1:'🤲',scrP:'👆'};
+function startQuiz(){quiz={i:0,got:0,s:shuffle(SORT),c:shuffle(CQ),f:shuffle(FQ),p:shuffle([0,1,2,3,4])};runStep()}
+function drawPath(){$('path').innerHTML=PLAN.map((t,k)=>`<i class="${k<quiz.i?'d':k===quiz.i?'c':''}">${k<quiz.i?'⭐':ICON[t]}</i>`).join('')}
+function runStep(){if(!quiz)return;if(quiz.i>=PLAN.length)return show('end');drawPath();const t=PLAN[quiz.i];
+ if(t.startsWith('scr')){show('scr');scLoad(t==='scr0'?0:t==='scr1'?1:2+Math.floor(Math.random()*5));say('Briši prstom i otkrij šta je ispod.')}
+ if(t==='color'){show('color');pickPic(quiz.p.pop());say('Oboji sliku. Kad završiš, dodirni Gotovo.')}
+ if(t==='sort'){show('sort');sq=[quiz.s.pop()];si=0;$('gotY').textContent='';$('gotN').textContent='';showSort();$('sortProg').textContent='';say(sq[0][1]+'. Da li musliman smije?')}
+ if(t==='circle'){show('circle');cq=[quiz.c.pop()];ci=0;showC();$('cProg').textContent='';$('sayC').click()}
+ if(t==='fill'){show('fill');fq=[quiz.f.pop()];fi=0;showF();$('fProg').textContent='';$('sayF').click()}}
+function stepDone(){if(!quiz)return false;quiz.got++;setTimeout(()=>{if(quiz){quiz.i++;runStep()}},1400);return true}
+$('playQuiz').onclick=startQuiz;
+/* ---- OTKRIJ (briši prstom) ---- */
+const SC=[
+ {n:'🤲 Euzu – Bismilla',say:'Euzu billahi mineš-šejtanir-radžim. Bismillahir-rahmanir-rahim.',html:`<div>
+  <div class="ar">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div>
+  <div class="lat">E'uzu billahi mineš-šejtanir-radžim</div>
+  <div class="tr">Utječem se Allahu od šejtana prokletog.</div>
+  <div class="ar" style="margin-top:10px">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <div class="lat">Bismillahir-rahmanir-rahim</div>
+  <div class="tr">U ime Allaha, Milostivog, Samilosnog.</div></div>`},
+ {n:'🤲 Rabbena atina',say:'Rabbena atina fid-dunja haseneten ve fil-ahireti haseneten ve kina azaben-nar. Rabbenagfirli ve li validejje ve lil-mu\'minine jevme jekumul-hisab.',html:`<div>
+  <div class="ar">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</div>
+  <div class="lat">Rabbena atina fid-dunja haseneten ve fil-ahireti haseneten ve kina azaben-nar.</div>
+  <div class="tr">Gospodaru naš, daj nam dobro i na ovom i na onom svijetu, i sačuvaj nas od vatre.</div>
+  <div class="ar" style="margin-top:10px">رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ</div>
+  <div class="lat">Rabbenagfirli ve li validejje ve lil-mu'minine jevme jekumul-hisab.</div>
+  <div class="tr">Gospodaru naš, oprosti meni, mojim roditeljima i svim vjernicima na Dan obračuna.</div></div>`},
+ {n:'🕌 Džamija',say:'Džamija. Allahova kuća.',html:`<div><svg viewBox="0 0 400 300"><defs><linearGradient id="n1" x2="0" y2="1"><stop offset="0" stop-color="#0b1d4a"/><stop offset="1" stop-color="#2d4e9a"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#n1)"/><path d="M320 30a34 34 0 1 0 22 60a28 28 0 1 1-22-60z" fill="#ffd95a"/>
+  ${[[40,40],[90,70],[150,30],[250,55],[370,120],[30,120],[200,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('')}
+  <rect y="250" width="400" height="50" fill="#1f6b3a"/><rect x="110" y="160" width="180" height="90" fill="#f4ecd8"/>
+  <path d="M125 160Q200 50 275 160Z" fill="#0e8a5f"/><path d="M200 70v-16" stroke="#ffd95a" stroke-width="4"/><circle cx="200" cy="50" r="6" fill="#ffd95a"/>
+  <rect x="60" y="90" width="24" height="160" fill="#f4ecd8"/><path d="M56 90l16-46 16 46z" fill="#0e8a5f"/><rect x="316" y="90" width="24" height="160" fill="#f4ecd8"/><path d="M312 90l16-46 16 46z" fill="#0e8a5f"/>
+  <path d="M182 250v-36q18-26 36 0v36z" fill="#8d5524"/>${[130,250].map(x=>`<path d="M${x} 215v-25q10-16 20 0v25z" fill="#ffd95a"/>`).join('')}</svg><div class="cap">Džamija – Allahova kuća</div></div>`},
+ {n:'🕋 Kaba',say:'Kaba u Mekki.',html:`<div><svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#bfe6ff"/><circle cx="60" cy="55" r="30" fill="#ffd54f"/><rect y="230" width="400" height="70" fill="#f3f1ea"/>
+  <path d="M110 105L200 80L300 100L210 128Z" fill="#333"/><path d="M110 105L210 128V255L110 232Z" fill="#111"/><path d="M210 128L300 100V228L210 255Z" fill="#222"/>
+  <path d="M110 125L210 148V162L110 139Z" fill="#d4a62a"/><path d="M210 148L300 120V134L210 162Z" fill="#c4961f"/><path d="M140 180L168 187V240L140 233Z" fill="#d4a62a"/></svg><div class="cap">Kaba u Mekki</div></div>`},
+ {n:'📖 Kur\'an',say:'Kur\'an. Allahova knjiga.',html:`<div><svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#0e6b4f"/><circle cx="200" cy="150" r="130" fill="none" stroke="#ffd95a" stroke-width="3" stroke-dasharray="8 8"/>
+  <path d="M120 270L150 270L270 160L240 160Z" fill="#8d5524"/><path d="M250 270L280 270L160 160L130 160Z" fill="#a0652c"/>
+  <path d="M80 165L200 190V90L90 65Z" fill="#fff8e1"/><path d="M200 190L320 165L310 65L200 90Z" fill="#fffdf3"/><path d="M200 90V190" stroke="#c9a227" stroke-width="4"/>
+  ${[95,110,125,140,155].map(y=>`<path d="M100 ${y-10+ (y-95)*.15}L185 ${y+8}" stroke="#0e6b4f" stroke-width="3"/><path d="M215 ${y+8}L300 ${y-10+(y-95)*.15}" stroke="#0e6b4f" stroke-width="3"/>`).join('')}</svg><div class="cap">Kur'an – Allahova knjiga</div></div>`},
+ {n:'🏮 Fenjer',say:'Ramazanski fenjer.',html:`<div><svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#2a1a4a"/><circle cx="200" cy="170" r="95" fill="#ffcf4d" opacity=".25"/>
+  <path d="M200 0V60" stroke="#c9a227" stroke-width="4"/><path d="M175 60h50l-8 20h-34z" fill="#c9a227"/><path d="M160 80h80l15 40v80l-15 30h-80l-15-30v-80z" fill="#d4a62a"/>
+  <path d="M170 95h60l10 30v70l-10 20h-60l-10-20v-70z" fill="#ffe27a"/><path d="M200 120c14 18 14 40 0 58c-14-18-14-40 0-58z" fill="#ff8a1f"/><path d="M175 230h50l-10 22h-30z" fill="#c9a227"/>
+  <path d="M320 40a26 26 0 1 0 16 46a21 21 0 1 1-16-46z" fill="#ffd95a"/>${[[60,50],[90,200],[330,220],[40,260]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('')}</svg><div class="cap">Ramazanski fenjer</div></div>`},
+ {n:'📿 Tespih',say:'Tespih. Subhanallah, elhamdulillah, Allahu ekber.',html:`<div><svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#fff3d6"/>
+  ${Array.from({length:33},(_,k)=>{const a=k/33*Math.PI*2-Math.PI/2;return `<circle cx="${200+95*Math.cos(a)}" cy="${135+95*Math.sin(a)}" r="10" fill="${k%11===0?'#c9a227':'#0e8a5f'}" stroke="#05432f" stroke-width="2"/>`}).join('')}
+  <path d="M200 230v30" stroke="#c9a227" stroke-width="6"/><path d="M188 260h24l6 30h-36z" fill="#e53935"/></svg><div class="cap">Tespih za zikr</div></div>`}
+];
+const scC=$('scC'),sx=scC.getContext('2d');let scCur=0,grid=null,scDone=false,scW=0,scH=0;
+$('scPicks').innerHTML=SC.map((c,i)=>`<button data-sc="${i}">${c.n}</button>`).join('');
+$('scPicks').onclick=e=>{const b=e.target.closest('[data-sc]');if(b)scLoad(+b.dataset.sc)};
+function scLoad(i){scCur=i;scDone=false;$('scNext').hidden=true;$('scAgain').hidden=true;$('scIn').innerHTML=SC[i].html;
+ document.querySelectorAll('#scPicks button').forEach((b,k)=>b.classList.toggle('sel',k===i));
+ requestAnimationFrame(()=>{const r=$('scBox').getBoundingClientRect(),d=devicePixelRatio||1;scW=r.width;scH=r.height;scC.width=scW*d;scC.height=scH*d;sx.setTransform(d,0,0,d,0,0);
+  sx.globalCompositeOperation='source-over';const g=sx.createLinearGradient(0,0,scW,scH);g.addColorStop(0,'#0e8a5f');g.addColorStop(1,'#064d36');sx.fillStyle=g;sx.fillRect(0,0,scW,scH);
+  sx.fillStyle='#ffd95a';for(let k=0;k<40;k++){const x=(k*97)%scW,y=(k*61)%scH;sx.beginPath();sx.arc(x,y,3+k%4,0,7);sx.fill()}
+  sx.font='900 '+Math.max(26,Math.min(48,scW/12))+'px Nunito,sans-serif';sx.textAlign='center';sx.fillStyle='#fff';sx.fillText('👆 Briši prstom',scW/2,scH/2);
+  sx.font='700 '+Math.max(18,Math.min(30,scW/18))+'px Nunito,sans-serif';sx.fillText('i otkrij šta je ispod!',scW/2,scH/2+44);
+  scC.classList.remove('gone');grid=new Uint8Array(16*12)})}
+function scRub(x,y){if(scDone||!grid)return;const R=Math.max(34,scW/14);sx.globalCompositeOperation='destination-out';sx.beginPath();sx.arc(x,y,R,0,7);sx.fill();
+ for(let gy=0;gy<12;gy++)for(let gx=0;gx<16;gx++){const cx=(gx+.5)*scW/16,cy=(gy+.5)*scH/12;if((cx-x)**2+(cy-y)**2<R*R*1.2)grid[gy*16+gx]=1}
+ if(grid.reduce((a,b)=>a+b,0)/grid.length>.6){scDone=true;scC.classList.add('gone');win();say(SC[scCur].say);if(!stepDone()){$('scNext').hidden=false;$('scAgain').hidden=false}}}
+let rub=false,lp=null;
+scC.addEventListener('pointerdown',e=>{rub=true;scC.setPointerCapture?.(e.pointerId);const r=scC.getBoundingClientRect();lp=[e.clientX-r.left,e.clientY-r.top];scRub(...lp)});
+scC.addEventListener('pointermove',e=>{if(!rub)return;const r=scC.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];const n=Math.ceil(Math.hypot(p[0]-lp[0],p[1]-lp[1])/12);for(let k=1;k<=n;k++)scRub(lp[0]+(p[0]-lp[0])*k/n,lp[1]+(p[1]-lp[1])*k/n);lp=p});
+['pointerup','pointercancel','pointerleave'].forEach(t=>scC.addEventListener(t,()=>rub=false));
+$('scAgain').onclick=()=>scLoad(scCur);
+$('scNext').onclick=()=>scLoad((scCur+1)%SC.length);
+$('saySc').onclick=()=>say(scDone?SC[scCur].say:'Briši prstom i otkrij šta je ispod.');
+
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---- BOJANKA ---- */
+const R=(d,extra='')=>`<path class="r" d="${d}" fill="#fff" ${extra}/>`;
+const PICS=[
+ {n:'🕌 Džamija',svg:`<svg viewBox="0 0 300 300">
+  ${R('M0 0H300V240H0Z')}${R('M0 240H300V300H0Z')}
+  ${R('M52 50m-26 0a26 26 0 1 0 52 0a26 26 0 1 0-52 0')}
+  ${R('M70 150H230V240H70Z')}
+  ${R('M85 150Q150 50 215 150Z')}
+  ${R('M150 62L144 84H156Z')}
+  ${R('M240 85H262V240H240Z')}${R('M236 85L251 38L266 85Z')}${R('M234 125H268V135H234Z')}
+  ${R('M132 240V208Q150 182 168 208V240Z')}
+  ${R('M88 215V188Q100 172 112 188V215Z')}${R('M188 215V188Q200 172 212 188V215Z')}
+ </svg>`},
+ {n:'🌙 Mjesec i zvijezda',svg:`<svg viewBox="0 0 300 300">
+  ${R('M0 0H300V300H0Z')}
+  ${R('M170 45A105 105 0 1 0 170 255A82 82 0 1 1 170 45Z')}
+  ${R('M215 120L224 145L250 146L229 162L237 188L215 172L193 188L201 162L180 146L206 145Z')}
+  ${R('M60 40L65 53L78 53L68 61L72 74L60 66L48 74L52 61L42 53L55 53Z')}
+  ${R('M250 240L254 250L265 250L256 257L259 268L250 261L241 268L244 257L235 250L246 250Z')}
+  ${R('M20 270Q40 245 70 260Q95 245 115 268Q120 290 95 290H35Q10 290 20 270Z')}
+ </svg>`},
+ {n:'📖 Kur\'an na rahli',svg:`<svg viewBox="0 0 300 300">
+  ${R('M0 0H300V300H0Z')}
+  ${R('M80 275H112L222 160H190Z')}${R('M188 275H220L110 160H78Z')}
+  ${R('M55 160L150 182V95L65 72Z')}${R('M150 182L245 160L235 72L150 95Z')}
+  ${R('M70 82L140 100V116L72 98Z')}${R('M160 100L230 82L228 98L160 116Z')}
+  ${R('M150 20l8 16 18 2-13 12 4 18-17-9-17 9 4-18-13-12 18-2z')}
+ </svg>`},
+ {n:'🕋 Kaba',svg:`<svg viewBox="0 0 300 300">
+  ${R('M0 0H300V230H0Z')}${R('M0 230H300V300H0Z')}
+  ${R('M60 115L140 88L245 110L165 138Z')}
+  ${R('M60 115L165 138V262L60 240Z')}${R('M165 138L245 110V232L165 262Z')}
+  ${R('M60 135L165 158V174L60 151Z')}${R('M165 158L245 130V146L165 174Z')}
+  ${R('M95 190L125 197V246L95 239Z')}
+  ${R('M250 40m-22 0a22 22 0 1 0 44 0a22 22 0 1 0-44 0')}
+ </svg>`},
+ {n:'🧎 Sedžada',svg:`<svg viewBox="0 0 300 300">
+  ${R('M0 0H300V300H0Z')}
+  ${R('M70 25H230V275H70Z')}${R('M86 41H214V259H86Z')}
+  ${R('M108 250V115Q150 55 192 115V250Z')}
+  ${R('M150 120m-14 0a14 14 0 1 0 28 0a14 14 0 1 0-28 0')}
+  ${R('M120 200H180V230H120Z')}
+  <g stroke="#2b2b2b" stroke-width="3">${[80,100,120,140,160,180,200,220].map(x=>`<line x1="${x}" y1="275" x2="${x}" y2="292"/><line x1="${x}" y1="8" x2="${x}" y2="25"/>`).join('')}</g>
+ </svg>`}
+];
+const COLORS=['#e53935','#ff8a1f','#ffd600','#43a047','#0e6b4f','#29b6f6','#1e40af','#8e44ad','#f48fb1','#8d5524','#9e9e9e','#212121','#ffffff','#f5d27a','#7fdcc4'];
+let col=COLORS[3],cur=null,hist=[];
+$('pal').innerHTML=COLORS.map((c,i)=>`<button class="pc${i===3?' sel':''}" style="background:${c}" data-c="${c}" aria-label="boja"></button>`).join('');
+$('pal').onclick=e=>{const b=e.target.closest('.pc');if(!b)return;col=b.dataset.c;document.querySelectorAll('.pc').forEach(x=>x.classList.toggle('sel',x===b))};
+$('pics').innerHTML=PICS.map((p,i)=>`<button data-p="${i}">${p.n}</button>`).join('');
+$('pics').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pickPic(+b.dataset.p)};
+function pickPic(i){cur=i;hist=[];$('canvas').innerHTML=PICS[i].svg;document.querySelectorAll('#pics button').forEach((b,k)=>b.classList.toggle('sel',k===i))}
+$('canvas').addEventListener('pointerdown',e=>{const r=e.target.closest('.r');if(!r)return;hist.push([r,r.getAttribute('fill')]);r.setAttribute('fill',col)});
+$('undo').onclick=()=>{const h=hist.pop();if(h)h[0].setAttribute('fill',h[1])};
+$('clear').onclick=()=>{hist=[];document.querySelectorAll('#canvas .r').forEach(r=>r.setAttribute('fill','#fff'))};
+$('done').onclick=()=>{if(!hist.length){say('Prvo oboji sliku');oops($('done'));return}win();stepDone()};
+
+/* ---- SMIJE / NE SMIJE ---- */
+const SORT=[
+ ['🤲','Učiti dovu',1],['🕌','Ići u džamiju',1],['🧼','Oprati ruke prije jela',1],['📖','Učiti Kur\'an',1],
+ ['🤝','Pomagati drugima',1],['👪','Slušati mamu i tatu',1],['🍽️','Reći Bismillah prije jela',1],['🪙','Dati sadaku',1],['😊','Biti lijep prema drugima',1],
+ ['🍺','Piti alkohol',0],['🐷','Jesti svinjetinu',0],['🤥','Lagati',0],['👊','Tući se',0],['👛','Uzeti tuđe (krasti)',0],['🗑️','Bacati smeće u prirodu',0],['😡','Vikati na roditelje',0]
+];
+let sq=[],si=0;
+function startSort(){sq=shuffle(SORT).slice(0,10);si=0;$('gotY').textContent='';$('gotN').textContent='';showSort()}
+function showSort(){if(si>=sq.length)return go('end');const [p,l]=sq[si];$('sPic').textContent=p;$('sLbl').textContent=l;$('sortProg').textContent=(si+1)+' / '+sq.length}
+$('saySort').onclick=()=>say(sq[si]?sq[si][1]+'. Da li musliman smije?':'');
+document.querySelectorAll('.zone').forEach(z=>z.onclick=()=>{const it=sq[si];if(!it)return;if(+z.dataset.a===it[2]){$(it[2]?'gotY':'gotN').textContent+=it[0];win();if(stepDone()){si++;return}si++;setTimeout(showSort,700)}else oops(z)});
+
+/* ---- ZAOKRUŽI ---- */
+const CQ=[
+ ['Kako se zove naša vjera?',['🕌','ISLAM'],['🏫','ŠKOLA']],
+ ['Šta znači riječ ISLAM?',['🤲','Pokornost Allahu'],['⚽','Igra']],
+ ['Ko je stvorio sve?',['☝️','Allah'],['🧍','Čovjek']],
+ ['Koliko ima Allaha?',['1️⃣','Jedan'],['3️⃣','Tri']],
+ ['Naša sveta knjiga je:',['📖','Kur\'an'],['📒','Sveska']],
+ ['Poslanik islama je:',['🌙','Muhammed, a.s.'],['👦','Moj drug']],
+ ['Kad se probudimo, kažemo:',['🤲','Elhamdulillah'],['😴','Ništa']],
+ ['Allah voli:',['❤️','Dobra djela'],['💢','Loša djela']],
+ ['Musliman klanja:',['🧎','Namaz'],['🛌','Spava cijeli dan']],
+ ['Svi ljudi su:',['🤝','Braća'],['👊','Neprijatelji']],
+ ['Islam je vjera za:',['🌍','Sve ljude'],['🧍','Samo jednog čovjeka']]
+];
+let cq=[],ci=0,cdone=false;
+function startC(){cq=shuffle(CQ).slice(0,8);ci=0;showC()}
+function showC(){if(ci>=cq.length)return go('end');cdone=false;$('cNext').hidden=true;const [q,a,b]=cq[ci];$('cQ').textContent=q;$('cProg').textContent=(ci+1)+' / '+cq.length;
+ const o=shuffle([[a,1],[b,0]]);$('cOpts').innerHTML=o.map(([x,ok])=>`<button class="opt" data-ok="${ok}"><span class="pic">${x[0]}</span>${x[1]}</button>`).join('');}
+$('cOpts').onclick=e=>{const b=e.target.closest('.opt');if(!b||cdone)return;const ok=b.dataset.ok==='1';
+ b.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="46" ry="45" stroke="${ok?'#1f9d55':'#e03b3b'}" vector-effect="non-scaling-stroke"/></svg>`);
+ if(ok){cdone=true;win();if(!stepDone())$('cNext').hidden=false}else{oops(b);setTimeout(()=>b.querySelector('svg')?.remove(),700)}};
+$('cNext').onclick=()=>{ci++;showC()};
+$('sayC').onclick=()=>{const q=cq[ci];if(q)say(q[0]+' '+q[1][1]+', ili '+q[2][1]+'?')};
+
+/* ---- POPUNI ---- */
+const FQ=[
+ ['Naša vjera je','.','ISLAM','KUĆA'],
+ ['Prije jela kažemo','.','BISMILLAH','ZDRAVO'],
+ ['Allah je','.','JEDAN','DVA'],
+ ['Sveta knjiga muslimana je','.','KUR\'AN','SVESKA'],
+ ['Musliman klanja','.','NAMAZ','FUDBAL'],
+ ['Allah je sa onima koji su','.','STRPLJIVI','LJUTI'],
+ ['Svi ljudi su','.','BRAĆA','STRANCI'],
+ ['Islam znači','Allahu.','POKORNOST','IGRA'],
+ ['Kad se probudimo, učimo','.','DOVU','PJESMU']
+];
+let fq=[],fi=0,fdone=false;
+function startF(){fq=shuffle(FQ).slice(0,7);fi=0;showF()}
+function showF(){if(fi>=fq.length)return go('end');fdone=false;$('fNext').hidden=true;const [a,z,ok,no]=fq[fi];$('fProg').textContent=(fi+1)+' / '+fq.length;
+ $('fSent').innerHTML=`${a} <span class="blank" id="fB">&nbsp;</span> ${z}`;
+ $('fTiles').innerHTML=shuffle([[ok,1],[no,0]]).map(([w,k])=>`<button class="tile" data-ok="${k}">${w}</button>`).join('')}
+$('fTiles').onclick=e=>{const t=e.target.closest('.tile');if(!t||fdone)return;if(t.dataset.ok==='1'){fdone=true;$('fB').textContent=t.textContent;$('fB').classList.add('ok');t.style.visibility='hidden';win();if(!stepDone())$('fNext').hidden=false}else oops(t)};
+$('fNext').onclick=()=>{fi++;showF()};
+$('sayF').onclick=()=>{const q=fq[fi];if(q)say(q[0]+' ... '+q[1]+'. '+q[2]+', ili '+q[3]+'?')};
+}
+</script>
+</body>
+</html>

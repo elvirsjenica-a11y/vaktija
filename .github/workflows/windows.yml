@@ -15,7 +15,7 @@ jobs:
     runs-on: windows-latest
     strategy:
       matrix:
-        app: [milioner, kviz]
+        app: [milioner, kviz, bojanka]
     defaults:
       run:
         working-directory: windows/${{ matrix.app }}
