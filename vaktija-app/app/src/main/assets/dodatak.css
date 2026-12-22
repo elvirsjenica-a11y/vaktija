@@ -141,3 +141,15 @@ body.ly-pill .rws .rw{border-radius:99px;border:2px solid var(--acc);margin:0 ca
 #rsBox{position:fixed;left:0;top:0;width:0;height:0;z-index:70;display:none}
 #rsBox .rh{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 6px #0009;touch-action:none;z-index:71}
 body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
+
+#stpan{position:fixed;left:0;right:0;bottom:0;max-height:52vh;overflow:auto;z-index:90;background:#0b1a14f2;color:#fff;border-top:2px solid var(--acc);padding:8px;-webkit-overflow-scrolling:touch}
+#stpan .sth{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#stpan .stx{border:0;background:transparent;color:#fff;font-size:20px}
+#stpan .stt{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+#stpan .stt button{border:1px solid var(--acc);background:transparent;color:#fff;border-radius:14px;padding:5px 10px;font-size:13px}
+#stpan .stt button.on{background:var(--acc);color:#000}
+#stpan .stg{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#stpan .stg.ff{grid-template-columns:repeat(2,1fr)}
+#stpan .sti,#stpan .stn{min-height:38px;border:2px solid #fff4;border-radius:6px;font-size:12px;color:#fff;background:#0000;padding:2px}
+#stpan .sti.on,#stpan .stn.on{border-color:#fff;outline:2px solid var(--acc)}
+#stpan .stn{grid-column:span 2}

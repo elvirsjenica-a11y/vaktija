@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="110dp" android:minHeight="110dp" android:minResizeWidth="60dp" android:minResizeHeight="40dp" android:targetCellWidth="2" android:targetCellHeight="2" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:previewLayout="@layout/tv7" android:initialLayout="@layout/tv7" android:widgetCategory="home_screen" />

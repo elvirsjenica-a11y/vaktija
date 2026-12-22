@@ -483,6 +483,86 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/a10" />
         </receiver>
+        <receiver android:name=".Novi$Dv1" android:exported="false" android:label="3D digitalni 1 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv1" />
+        </receiver>
+        <receiver android:name=".Novi$Dv2" android:exported="false" android:label="3D digitalni 2 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv2" />
+        </receiver>
+        <receiver android:name=".Novi$Dv3" android:exported="false" android:label="3D digitalni 3 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv3" />
+        </receiver>
+        <receiver android:name=".Novi$Dv4" android:exported="false" android:label="3D digitalni 4 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv4" />
+        </receiver>
+        <receiver android:name=".Novi$Dv5" android:exported="false" android:label="3D digitalni 5 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv5" />
+        </receiver>
+        <receiver android:name=".Novi$Dv6" android:exported="false" android:label="3D digitalni 6 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv6" />
+        </receiver>
+        <receiver android:name=".Novi$Dv7" android:exported="false" android:label="3D digitalni 7 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv7" />
+        </receiver>
+        <receiver android:name=".Novi$Dv8" android:exported="false" android:label="3D digitalni 8 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv8" />
+        </receiver>
+        <receiver android:name=".Novi$Dv9" android:exported="false" android:label="3D digitalni 9 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv9" />
+        </receiver>
+        <receiver android:name=".Novi$Dv10" android:exported="false" android:label="3D digitalni 10 sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dv10" />
+        </receiver>
+        <receiver android:name=".Novi$Tv1" android:exported="false" android:label="Prozirni digitalni 1 · tanki sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv1" />
+        </receiver>
+        <receiver android:name=".Novi$Tv2" android:exported="false" android:label="Prozirni digitalni 2 · laki sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv2" />
+        </receiver>
+        <receiver android:name=".Novi$Tv3" android:exported="false" android:label="Prozirni digitalni 3 · debeli sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv3" />
+        </receiver>
+        <receiver android:name=".Novi$Tv4" android:exported="false" android:label="Prozirni digitalni 4 · uski sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv4" />
+        </receiver>
+        <receiver android:name=".Novi$Tv5" android:exported="false" android:label="Prozirni digitalni 5 · mašinski sa sekundama">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv5" />
+        </receiver>
+        <receiver android:name=".Novi$Tv6" android:exported="false" android:label="Prozirni analogni 6 · sa sekundarom">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv6" />
+        </receiver>
+        <receiver android:name=".Novi$Tv7" android:exported="false" android:label="Prozirni analogni 7 · sa sekundarom">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv7" />
+        </receiver>
+        <receiver android:name=".Novi$Tv8" android:exported="false" android:label="Prozirni analogni 8 · sa sekundarom">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv8" />
+        </receiver>
+        <receiver android:name=".Novi$Tv9" android:exported="false" android:label="Prozirni analogni 9 · sa sekundarom">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv9" />
+        </receiver>
+        <receiver android:name=".Novi$Tv10" android:exported="false" android:label="Prozirni analogni 10 · sa sekundarom">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tv10" />
+        </receiver>
         <receiver android:name=".Prozirni$P1" android:exported="false" android:label="Prozirni sat 1 · tanki">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/p1" />

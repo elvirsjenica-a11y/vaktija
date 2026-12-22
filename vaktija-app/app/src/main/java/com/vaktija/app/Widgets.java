@@ -74,6 +74,7 @@ public final class Widgets {
         analog(c, d, An9.class, R.layout.a9);
         analog(c, d, An10.class, R.layout.a10);
         Prozirni.updateAll(c, d);
+        Novi.updateAll(c);
     }
 
     private static void analog(Context c, Data d, Class<?> type, int layout) {
