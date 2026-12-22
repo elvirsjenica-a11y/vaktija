@@ -542,8 +542,7 @@ function bpBuild(){
   b.querySelectorAll('[data-play]').forEach(x=>x.onclick=()=>A.play(x.dataset.play));
   b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{if(confirm('Obrisati?')){A.del(+x.dataset.del);read();bpBuild()}})}
 bpp.onShut=()=>{if(window.AndroidRok)window.AndroidRok.stopPlay();rmBuild()};
-{const b=el('button','','🎙 Snimanje zadataka');b.id='xRmB';$('nh').before(b);
-  b.onclick=()=>{rmNew();rmBuild();show(rmp)};
+{item('mRm','🎙  Snimanje zadataka',()=>{rmNew();rmBuild();show(rmp)});
   new MutationObserver(()=>{if(!rmp.classList.contains('on')&&window.AndroidRok){if(rmRec)rmStop();window.AndroidRok.stopPlay()}}).observe(rmp,{attributes:true})}
 
 /* ---------- primjena ---------- */
