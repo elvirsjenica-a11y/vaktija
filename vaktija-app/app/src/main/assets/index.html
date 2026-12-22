@@ -154,10 +154,10 @@ small.h{color:var(--mut);font-size:12px}
 #kdlg .ps button{height:38px;border-radius:10px;border:2px solid #8886;font-size:11px}#kdlg .ps button.on{border:4px solid var(--acc)}
 #kdlg .sh{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #kdlg .sh button{font:inherit;font-size:13px;color:var(--tx);background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:40px}#kdlg .sh button.on{border:3px solid var(--acc);font-weight:700}
-#cw,#dw,.cd,.rw{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cw,#dw,.cd,.rw,.hd span{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.edit .rw{outline:2px dashed var(--acc);outline-offset:-2px;touch-action:none;cursor:ns-resize;position:relative;z-index:12}body.edit .rw.sel{outline:3px solid var(--acc)}
 body.edit #cw,body.edit #dw,body.edit .cd{outline:2px dashed var(--acc);outline-offset:4px;touch-action:none;cursor:move;position:relative;z-index:12}
-body.edit .cd{z-index:12}body.edit #cw.sel,body.edit #dw.sel,body.edit .cd.sel{outline:3px solid var(--acc);background:#ffffff22}
+body.edit .hd span{outline:2px dashed var(--acc);outline-offset:3px;touch-action:none;cursor:move;position:relative;z-index:12}body.edit .hd span.sel{outline:3px solid var(--acc);background:#ffffff22}body.edit .cd{z-index:12}body.edit #cw.sel,body.edit #dw.sel,body.edit .cd.sel{outline:3px solid var(--acc);background:#ffffff22}
 #eb{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--paper);color:var(--tx);border-top:2px solid var(--acc);padding:10px 12px;display:none;font-size:15px;--u:1px}
 body.edit #eb{display:block}
 #eb .r{display:flex;gap:8px;align-items:center;margin-top:6px}
@@ -743,7 +743,7 @@ addEventListener('click',first,true);addEventListener('keydown',first,true);
 document.addEventListener('visibilitychange',()=>{document.hidden?au.pause():sndPlay()});
 sndPlay();
 /* raspored: povlačenje i veličina */
-const EL={clock:()=>$('cw'),date:()=>$('dw'),cd:()=>document.querySelector('.cd'),zikr:()=>document.querySelector('.bism')},EN={clock:'Sat',date:'Datum i dan',cd:'Odbrojavanje',zikr:'Kaligrafija iznad sata'};
+const EL={clock:()=>$('cw'),date:()=>$('dw'),cd:()=>document.querySelector('.cd'),zikr:()=>document.querySelector('.bism'),h1:()=>document.querySelector('.hd span:nth-child(1)'),h2:()=>document.querySelector('.hd span:nth-child(2)'),h3:()=>document.querySelector('.hd span:nth-child(3)')},EN={clock:'Sat',date:'Datum i dan',cd:'Odbrojavanje',zikr:'Kaligrafija iznad sata',h1:'Naslov: Namaz',h2:'Naslov: Vrijeme',h3:'Naslov: Ikamet'};
 function applyPos(){for(const k in EL){if(k==='zikr')continue;const q=(cfg.pos||{})[k]||{x:0,y:0,s:1},e=EL[k]();e.style.transform=`translate(${q.x}px,${q.y}px) scale(${q.s*(q.sx||1)},${q.s*(q.sy||1)})`}}
 let cur='clock',drag=null,hold=null;
 function holdStart(ev,fn){holdCancel();hold={x:ev.clientX,y:ev.clientY,t:setTimeout(()=>{const f=hold&&hold.fn;hold=null;f&&f()},550),fn}}

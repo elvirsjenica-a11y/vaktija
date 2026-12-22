@@ -137,7 +137,7 @@ bism.addEventListener('pointerup',e=>{zend(e);save()});bism.addEventListener('po
 
 
 /* ================= STIL POLJA: boje, fontovi, pozadina, 3D slova i oblici ================= */
-const SSEL={clock:'#cw',date:'#dw',cd:'.cd',zikr:'.bism'};
+const SSEL={clock:'#cw',date:'#dw',cd:'.cd',zikr:'.bism',h1:'.hd span:nth-child(1)',h2:'.hd span:nth-child(2)',h3:'.hd span:nth-child(3)'};
 const hsl=(h,sa,l)=>`hsl(${h},${sa}%,${l}%)`;
 const sKolor=i=>{const h=(i%20)*18,t=Math.floor(i/20);return t===0?hsl(0,0,[0,100][h%2?1:0]):hsl(h,t<2?30:88,Math.max(8,Math.min(92,t*9+6)))};
 const sBoja=i=>i<10?hsl(0,0,i*11):sKolor(i);
@@ -239,7 +239,7 @@ RH.forEach(h=>{const d=el('div','rh');rsBox.appendChild(d);
     else{q.x=Math.round(t.q0.x+cx);q.y=Math.round(t.q0.y+cy);applyPos()}});
   const end=()=>{if(rsD){rsD=null;save()}};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)});
 const rowEl=()=>window.selRid!=null?document.querySelector(`.rw[data-rid="${window.selRid}"]`):null;
-function rsPlace(){const ok=document.body.classList.contains('edit')&&(EL[cur]||(cur==='row'&&rowEl()));rsBox.style.display=ok?'block':'none';$('eset').style.display=(EL[cur]||cur==='row')?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit'))stp.style.display='none';
+function rsPlace(){const ok=document.body.classList.contains('edit')&&(EL[cur]||(cur==='row'&&rowEl()));rsBox.style.display=ok?'block':'none';$('eset').style.display=((EL[cur]&&cur[0]!=='h')||cur==='row')?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit'))stp.style.display='none';
   if(ok){const r=(cur==='row'?rowEl():EL[cur]()).getBoundingClientRect();RH.forEach((h,i)=>{const d=rsBox.children[i];d.style.left=Math.max(18,Math.min(innerWidth-18,r.left+r.width*(h[0]+1)/2))+'px';d.style.top=Math.max(18,Math.min(innerHeight-18,r.top+r.height*(h[1]+1)/2))+'px'})}
   requestAnimationFrame(rsPlace)}
 rsPlace();
