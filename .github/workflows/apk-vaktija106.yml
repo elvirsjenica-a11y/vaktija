@@ -1,0 +1,42 @@
+name: APK Vaktija 10.6 (opcije Vaktije 33 i vidzeti)
+
+on:
+  push:
+    branches: ['vaktija106']
+    paths:
+      - 'vaktija106/**'
+      - '.github/workflows/apk-vaktija106.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build unsigned APK
+        run: |
+          A=vaktija106/app/src/main/assets
+          cp -r docs/nova/q docs/nova/bg $A/
+          cp -n docs/nova/fonts/* $A/fonts/ || true
+          cd vaktija106 && gradle assembleRelease > ../build.log 2>&1 || true
+      - name: Hand the result back to a separate branch
+        run: |
+          mkdir -p /tmp/o
+          cp vaktija106/app/build/outputs/apk/release/app-release-unsigned.apk /tmp/o/ || true
+          tail -n 120 build.log > /tmp/o/build.log
+          cp "$(ls -d $ANDROID_HOME/build-tools/*/lib/apksigner.jar | sort -V | tail -n 1)" /tmp/o/ || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan vaktija106-apk
+          git rm -rfq . && git clean -fdxq
+          cp /tmp/o/* . && git add -f . && git commit -qm "Vaktija 10.6 build output"
+          git push -f origin vaktija106-apk

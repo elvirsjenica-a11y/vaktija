@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent"><ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
+<TextClock android:id="@+id/clk" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:textColor="#7CE38B" android:textSize="40sp" android:format24Hour="HH:mm" android:format12Hour="HH:mm" android:shadowColor="#90000000" android:shadowRadius="4" android:shadowDy="1"/>
+</FrameLayout>
