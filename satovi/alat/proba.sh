@@ -2,9 +2,11 @@
 # Instalira APK na emulator, doda nekoliko vidzeta i snimi ekran.
 O=/tmp/out/proba; mkdir -p $O; S=$ANDROID_HOME; P=$S/platform-tools; B=$S/cmdline-tools/latest/bin
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME; df -h / | tail -1
 yes | $B/sdkmanager --install emulator platform-tools "system-images;android-34;default;x86_64" >/dev/null
 echo no | $B/avdmanager create avd -n t -k "system-images;android-34;default;x86_64" -d pixel_5 --force
 $S/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 >/tmp/emu.log 2>&1 &
+sleep 25; cat /tmp/emu.log; $P/adb devices; pgrep -f qemu >/dev/null || { cp /tmp/emu.log $O/emu.txt; exit 1; }
 timeout 300 $P/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 A="$P/adb"; sleep 15
 $A install -g app/build/outputs/apk/debug/app-debug.apk
