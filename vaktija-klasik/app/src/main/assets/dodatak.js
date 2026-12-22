@@ -572,6 +572,9 @@ function roBuild(){const b=body(rp);
 
 /* ---------- izvor vremena, lokacija, namazi ---------- */
 const CITIES={"Sjenica":[43.2736,20.0006],"Novi Pazar":[43.1367,20.5122],"Tutin":[42.9908,20.3361],"Prijepolje":[43.3911,19.6483],"Priboj":[43.5833,19.5236],"Beograd":[44.8176,20.4633],"Niš":[43.3209,21.8958],"Sarajevo":[43.8563,18.4131],"Zagreb":[45.815,15.9819],"Skoplje":[41.9981,21.4254]};
+const CGROUPS=[];(window.LOK||[]).forEach(g=>{const n=[];g[1].forEach(c=>{CITIES[c[0]]=[c[1],c[2]];n.push(c[0])});CGROUPS.push([g[0],n])});
+{const used=new Set();CGROUPS.forEach(g=>g[1].forEach(n=>used.add(n)));const rest=Object.keys(CITIES).filter(n=>!used.has(n));if(rest.length)CGROUPS.unshift(['Ostalo',rest])}
+const cityOpts=sel=>'<option value="">Ručno / GPS</option>'+CGROUPS.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(c=>'<option'+(c===sel?' selected':'')+'>'+c+'</option>').join('')+'</optgroup>').join('');
 const RD=Math.PI/180,sin=d=>Math.sin(d*RD),cos=d=>Math.cos(d*RD),tan=d=>Math.tan(d*RD),asin=x=>Math.asin(x)/RD,acos=x=>Math.acos(x)/RD,atan2=(y,x)=>Math.atan2(y,x)/RD;
 const fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
 function jul(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
@@ -582,6 +585,8 @@ function calc(y,m,d,lat,lng,tz,fa,ia,asrF){
  const asr=(f,t)=>{const dc=sunPos(jd0+t).decl;return ang(-Math.atan(1/(f+tan(Math.abs(lat-dc))))/RD,t,false)};
  let T={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
  for(let i=0;i<2;i++){const t=k=>T[k]/24;T={fajr:ang(fa,t('fajr'),true),sunrise:ang(.833,t('sunrise'),true),dhuhr:mid(t('dhuhr')),asr:asr(asrF,t('asr')),maghrib:ang(.833,t('maghrib'),false),isha:ang(ia,t('isha'),false)}}
+
+ {const n=24-(T.maghrib-T.sunrise);if(isNaN(T.fajr)||T.fajr<T.sunrise-n/2)T.fajr=T.sunrise-n/7;if(isNaN(T.isha)||T.isha>T.maghrib+n/2)T.isha=T.maghrib+n/7}
  const o={};for(const k in T)o[k]=T[k]+tz-lng/15;return o}
 const KEYS=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
 const tbl={};
@@ -605,7 +610,7 @@ function vrBuild(){const b=body(tp),y=tp.querySelector('.bd').scrollTop,src=cfg.
   const locs=window.VK&&VK.locations||[];
   b.innerHTML=`<h4>Izvor vremena</h4>${chips('src',[['','Kao do sada'],['ba','vaktija.ba (Rijaset)'],['calc','Po lokaciji']],src)}
   ${src==='ba'?`<label>Mjesto</label><select id="vrVid">${locs.map((n,i)=>`<option value="${i}" ${(cfg.vid==null?116:cfg.vid)===i?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="b s" id="vrRef">Osvježi vremena</button>`:''}
-  ${src==='calc'?`<label>Grad</label><select id="vrCity"><option value="">Ručno / GPS</option>${Object.keys(CITIES).map(c=>`<option ${cfg.city===c?'selected':''}>${c}</option>`).join('')}</select>
+  ${src==='calc'?`<label>Grad</label><select id="vrCity">${cityOpts(cfg.city)}</select>
    <button class="b s" id="vrGps">Moja lokacija (GPS)</button><label>Širina</label><input type="text" id="vrLat" value="${cfg.lat||43.2736}"><label>Dužina</label><input type="text" id="vrLng" value="${cfg.lng||20.0006}">
    <label>Ugao zore</label><input type="text" id="vrFa" value="${cfg.fa||18}"><label>Ugao jacije</label><input type="text" id="vrIa" value="${cfg.ia||17}">
    <h4>Ikindija</h4>${chips('asr',[[1,'Standardno'],[2,'Hanefijski']],cfg.asr||1)}`:''}
