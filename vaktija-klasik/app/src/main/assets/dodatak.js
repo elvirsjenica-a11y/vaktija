@@ -403,6 +403,7 @@ setTimeout(pushNative,1500);setInterval(pushNative,60000);
 item('📜  Sura Mulk',()=>mulk(67));
 item('📜  Sura Jasin',()=>mulk(36));
 item('📖  Kur’an',()=>{if(!window.QI)return alert('Tekst Kur’ana nije pronađen u aplikaciji.');au.pause();show(qp);index()});
+window.vkOtvori=w=>{if(w==='kuran'&&window.QI){au.pause();show(qp);index()}};
 item('⚙  Podešavanje Kur’ana',openQs);
 item('🎵  Ilahije i učenje',()=>{auBuild();show(ap)});
 item('🎙  Snimanje zadataka',()=>{rmNew();rmBuild();show(rmp)});
@@ -410,6 +411,7 @@ item('📒  Bilješke i podsjetnici',()=>{bpNew();bpBuild();show(bpp)});
 item('🕋  Smjer kible',qOpen);
 const nb=item('',()=>{cfg.notif=!cfg.notif;keep();pushNative();nbText()});
 const nbText=()=>nb.textContent='🔔  Notifikacija s vremenima: '+(cfg.notif?'da':'ne');nbText();
+item('🔔  Izgled notifikacije (boje, slova, Kur’an)',()=>{const A=window.AndroidIkona;if(A&&A.notifikacije){pushNative();A.notifikacije()}else alert('Ovo radi samo u instaliranoj aplikaciji na telefonu.')});
 item('🧩  Izgled vidžeta',()=>{const A=window.AndroidIkona;if(A&&A.vidzeti){pushNative();A.vidzeti()}else alert('Ovo radi samo u instaliranoj aplikaciji na telefonu.')});
 item('🎨  Izgled ikone aplikacije',()=>{ikBuild();show(ikp)});
 /* ================= BOJE, POZADINE I RAMOVI ================= */

@@ -1,0 +1,193 @@
+package com.vaktija.app;
+
+import android.app.Notification;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.os.SystemClock;
+import android.view.View;
+import android.widget.RemoteViews;
+import java.util.ArrayList;
+import java.util.List;
+
+/** The notification with all prayer times: own background, letters, 200 colours that change by themselves, shortcut to the Qur'an. */
+final class Nt {
+    static final String[] FONTOVI = {"Arial (običan)", "Tanki (Calibri Light)", "Najtanji", "Uski (Arial Narrow)",
+            "Srednji (Calibri)", "Debeli (Arial Black)", "Times New Roman", "Courier New", "Rukopis (Brush Script)", "Veseli (Comic Sans)"};
+    static final String[] FAMILIJE = {"sans-serif", "sans-serif-light", "sans-serif-thin", "sans-serif-condensed",
+            "sans-serif-medium", "sans-serif-black", "serif", "monospace", "cursive", "casual"};
+    static final String[] EFEKTI = {"Bez efekta", "Meka sjena", "3D sjena", "Duboka 3D sjena", "Reljef (svijetli rub)",
+            "Bijeli sjaj", "Zlatni sjaj", "Neon plavi"};
+    static final float[][] SJ = {{0, 0, 0}, {2, 3, 6}, {5, 5, 0.01f}, {10, 10, 0.01f}, {-3, -3, 0.01f}, {0, 0, 18}, {0, 0, 18}, {0, 0, 26}};
+    static final int[] SJB = {0, 0xaa000000, 0xff000000, 0xff222222, 0xffffffff, 0xffffffff, 0xffffc928, 0xff00e5ff};
+
+    /** One of 200 colours: 20 hues in ten tones, from open and light to closed and dark. */
+    static int kolor(int i) {
+        i = ((i % 200) + 200) % 200;
+        float[][] tone = {{.25f, 1f}, {.45f, 1f}, {.65f, 1f}, {.85f, 1f}, {1f, 1f}, {1f, .85f}, {1f, .7f}, {1f, .55f}, {1f, .4f}, {1f, .28f}};
+        return android.graphics.Color.HSVToColor(new float[] {(i % 20) * 18f, tone[i / 20][0], tone[i / 20][1]}) | 0xff000000;
+    }
+
+    static final int W = 864, RH = 46;
+    static final int[] NBF = {R.id.nbf0, R.id.nbf1, R.id.nbf2, R.id.nbf3};
+    static final int[] NTF = {R.id.ntf0, R.id.ntf1, R.id.ntf2, R.id.ntf3};
+    static final int[] INTERVAL = {1, 2, 4, 8};
+
+    static final class Cfg {
+        int on = 1, bgcol, bgcyc, bgspd = 1, txcol, txcyc, txspd = 1, font, fx, size = 100, kuran = 1;
+
+        static Cfg load(Context c, Data d) {
+            SharedPreferences p = c.getSharedPreferences("nt", 0);
+            Cfg g = new Cfg();
+            g.on = p.getInt("on", 1);
+            g.bgcol = p.getInt("bgcol", d.bg);
+            g.bgcyc = p.getInt("bgcyc", 0);
+            g.bgspd = p.getInt("bgspd", 1);
+            g.txcol = p.getInt("txcol", d.tx);
+            g.txcyc = p.getInt("txcyc", 0);
+            g.txspd = p.getInt("txspd", 1);
+            g.font = p.getInt("font", 0);
+            g.fx = p.getInt("fx", 0);
+            g.size = p.getInt("size", 100);
+            g.kuran = p.getInt("kuran", 1);
+            return g;
+        }
+
+        void save(Context c) {
+            c.getSharedPreferences("nt", 0).edit().putInt("on", on).putInt("bgcol", bgcol).putInt("bgcyc", bgcyc)
+                    .putInt("bgspd", bgspd).putInt("txcol", txcol).putInt("txcyc", txcyc).putInt("txspd", txspd)
+                    .putInt("font", font).putInt("fx", fx).putInt("size", size).putInt("kuran", kuran).apply();
+        }
+    }
+
+    static boolean on(Context c) {
+        return c.getSharedPreferences("nt", 0).getInt("on", 1) == 1;
+    }
+
+    /** Rows name/time; the index of the next prayer in [0]. Sample rows when the times are not stored yet. */
+    static List<String[]> rows(Data d, int[] next) {
+        List<String[]> r = new ArrayList<>();
+        next[0] = -1;
+        if (d.today != null && !d.today.isEmpty()) {
+            for (Data.Vakat v : d.today) {
+                if (d.next != null && v.at == d.next.at) next[0] = r.size();
+                r.add(new String[] {v.name, v.time});
+            }
+        } else {
+            String[][] s = {{"Zora", "05:27"}, {"Izlazak sunca", "07:05"}, {"Podne", "11:39"}, {"Ikindija", "13:47"}, {"Akšam", "16:09"}, {"Jacija", "17:37"}};
+            for (String[] x : s) r.add(x);
+            next[0] = 3;
+        }
+        return r;
+    }
+
+    private static Paint paint(Cfg g, float size, boolean bold, boolean shadow) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(Typeface.create(FAMILIJE[Math.max(0, Math.min(9, g.font))], bold ? Typeface.BOLD : Typeface.NORMAL));
+        p.setTextSize(size);
+        if (shadow) {
+            int f = Math.max(0, Math.min(7, g.fx));
+            p.setColor(SJB[f]);
+            p.setShadowLayer(Math.max(0.5f, SJ[f][2] * 2f), SJ[f][0] * 2f, SJ[f][1] * 2f, SJB[f]);
+        } else {
+            p.setColor(0xffffffff);
+        }
+        return p;
+    }
+
+    /** All prayer times one under another: white letters (mask) or the shadow of the letters. */
+    static Bitmap table(Data d, Cfg g, boolean shadow) {
+        int[] nx = new int[1];
+        List<String[]> r = rows(d, nx);
+        Bitmap b = Bitmap.createBitmap(W, r.size() * RH + 14, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        float ts = 27f * g.size / 100f;
+        for (int i = 0; i < r.size(); i++) {
+            boolean n = i == nx[0];
+            Paint p = paint(g, ts, n, shadow);
+            float y = 7 + i * RH + RH / 2f + ts * 0.35f;
+            p.setTextAlign(Paint.Align.LEFT);
+            cv.drawText((n ? "▶ " : "") + r.get(i)[0], 26, y, p);
+            p.setTextAlign(Paint.Align.RIGHT);
+            cv.drawText(r.get(i)[1], W - 26, y, p);
+        }
+        return b;
+    }
+
+    /** The collapsed notification: the next prayer and its time. */
+    static Bitmap title(Data d, Cfg g, boolean shadow) {
+        int[] nx = new int[1];
+        List<String[]> r = rows(d, nx);
+        String[] v = r.get(Math.max(0, nx[0]));
+        Bitmap b = Bitmap.createBitmap(W, 72, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        float ts = 34f * g.size / 100f;
+        Paint p = paint(g, ts, true, shadow);
+        cv.drawText(v[0] + "  " + v[1], 26, 36 + ts * 0.35f, p);
+        return b;
+    }
+
+    private static void flip(Context c, RemoteViews v, int[] ids, Bitmap bm, boolean cyc, int spd, int stat) {
+        int sel = Math.max(0, Math.min(3, spd));
+        for (int q = 0; q < 4; q++) {
+            v.removeAllViews(ids[q]);
+            v.setViewVisibility(ids[q], q == sel ? View.VISIBLE : View.GONE);
+        }
+        for (int q = 0; q < (cyc ? 200 : 1); q++) {
+            RemoteViews ch = new RemoteViews(c.getPackageName(), R.layout.kim);
+            ch.setImageViewBitmap(R.id.kim, bm);
+            ch.setInt(R.id.kim, "setColorFilter", cyc ? kolor(q) : stat);
+            v.addView(ids[sel], ch);
+        }
+    }
+
+    private static void fill(Context c, RemoteViews v, Cfg g, Bitmap mask, Bitmap shade, Bitmap tiny) {
+        v.setImageViewBitmap(R.id.nsz, mask);
+        v.setInt(R.id.nsz, "setImageAlpha", 0);
+        flip(c, v, NBF, tiny, g.bgcyc == 1, g.bgspd, g.bgcol | 0xff000000);
+        flip(c, v, NTF, mask, g.txcyc == 1, g.txspd, g.txcol | 0xff000000);
+        if (shade != null) {
+            v.setViewVisibility(R.id.nsh, View.VISIBLE);
+            v.setImageViewBitmap(R.id.nsh, shade);
+        } else {
+            v.setViewVisibility(R.id.nsh, View.GONE);
+        }
+    }
+
+    static PendingIntent kuran(Context c) {
+        Intent i = new Intent(c, MainActivity.class).putExtra("otvori", "kuran")
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 2, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Gives the builder the own look: small and big view. */
+    static void style(Context c, Notification.Builder b, Data d) {
+        Cfg g = Cfg.load(c, d);
+        Bitmap tiny = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888);
+        tiny.eraseColor(0xffffffff);
+        Bitmap mask = table(d, g, false);
+        Bitmap shade = g.fx > 0 ? table(d, g, true) : null;
+        RemoteViews big = new RemoteViews(c.getPackageName(), R.layout.nt_big);
+        fill(c, big, g, mask, shade, tiny);
+        big.setViewVisibility(R.id.nk, g.kuran == 1 ? View.VISIBLE : View.GONE);
+        big.setTextColor(R.id.nk, g.txcyc == 1 ? 0xffffffff : (g.txcol | 0xff000000));
+        big.setInt(R.id.nk, "setBackgroundColor", 0x40000000);
+        big.setOnClickPendingIntent(R.id.nk, kuran(c));
+
+        RemoteViews small = new RemoteViews(c.getPackageName(), R.layout.nt_small);
+        fill(c, small, g, title(d, g, false), g.fx > 0 ? title(d, g, true) : null, tiny);
+        small.setTextColor(R.id.nch, g.txcyc == 1 ? 0xffffffff : (g.txcol | 0xff000000));
+        if (d.next != null) {
+            small.setChronometer(R.id.nch, SystemClock.elapsedRealtime() + (d.next.at - System.currentTimeMillis()), null, true);
+            small.setChronometerCountDown(R.id.nch, true);
+        }
+        b.setStyle(new Notification.DecoratedCustomViewStyle())
+                .setCustomContentView(small)
+                .setCustomBigContentView(big);
+    }
+}

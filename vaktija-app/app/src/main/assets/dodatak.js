@@ -393,6 +393,7 @@ const item=(id,text,fn)=>{const b=el('button','',text);b.id=id;mnu.insertBefore(
 item('mMulk','📜  Sura Mulk',()=>mulk(67));
 item('mJasin','📜  Sura Jasin',()=>mulk(36));
 item('mKur','📖  <span style="font-family:Amiri,serif;font-size:1.3em">القرآن</span>',()=>{if(!window.QI)return alert('Tekst Kur’ana nije pronađen u aplikaciji.');au.pause();show(qp);index()});
+window.vkOtvori=w=>{if(w==='kuran'&&window.QI){au.pause();show(qp);index()}};
 
 /* ================= STIL POČETNE STRANE (raspored namaza i pozadine) ================= */
 const LY=[['','Lista'],['k2','Dvije kolone'],['k3','Tri kolone'],['big','Velika vremena'],['mid','Vrijeme u sredini'],['zig','Cik-cak'],['pill','Odvojene kapsule']];
@@ -453,6 +454,8 @@ function ikBuild(){
   $('ikPin').onclick=()=>{if(!A)return no();const n=$('ikN').value.trim()||'Vaktija';
     if(!A.pin(n,$('ikB').toDataURL('image/png').split(',')[1]))alert('Ovaj uređaj ne dozvoljava dodavanje ikonice iz aplikacije.')}}
 {const b=el('button','','🎨  Izgled ikone aplikacije');b.id='mIk';$('mq').after(b);b.onclick=()=>{mnu.classList.remove('on');ikBuild();show(ikp)}}
+{const b=el('button','','🔔  Izgled notifikacije (boje, slova, Kur’an)');b.id='mNt';$('mIk').after(b);b.onclick=()=>{mnu.classList.remove('on');
+  const A=window.AndroidIkona;if(A&&A.notifikacije)A.notifikacije();else alert('Ovo radi samo u instaliranoj aplikaciji na telefonu.')}}
 {const b=el('button','','🧩  Izgled vidžeta');b.id='mVz';$('mIk').after(b);b.onclick=()=>{mnu.classList.remove('on');
   const A=window.AndroidIkona;if(A&&A.vidzeti)A.vidzeti();else alert('Ovo radi samo u instaliranoj aplikaciji na telefonu.')}}
 

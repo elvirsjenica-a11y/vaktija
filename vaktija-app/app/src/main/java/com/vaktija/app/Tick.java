@@ -31,6 +31,10 @@ public class Tick extends BroadcastReceiver {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    static void notificationNow(Context c) {
+        notification(c, Data.load(c));
+    }
+
     private static void notification(Context c, Data d) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (!d.notify || d.next == null) {
@@ -56,9 +60,17 @@ public class Tick extends BroadcastReceiver {
         b.setSmallIcon(R.drawable.ic_stat)
                 .setColor(d.acc)
                 .setContentTitle(title)
-                .setContentText(line(d))
-                .setStyle(new Notification.BigTextStyle().setBigContentTitle(title).bigText(all))
-                .setWhen(d.next.at)
+                .setContentText(line(d));
+        if (Nt.on(c)) {
+            try {
+                Nt.style(c, b, d);
+            } catch (Exception e) {
+                b.setStyle(new Notification.BigTextStyle().setBigContentTitle(title).bigText(all));
+            }
+        } else {
+            b.setStyle(new Notification.BigTextStyle().setBigContentTitle(title).bigText(all));
+        }
+        b.setWhen(d.next.at)
                 .setShowWhen(true)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)

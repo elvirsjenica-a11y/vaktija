@@ -523,6 +523,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/s5" />
         </receiver>
+        <activity android:name=".NotifPostavke" android:exported="false" android:label="Izgled notifikacije" android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity android:name=".VidzetPostavke" android:exported="true" android:label="Izgled vidžeta" android:theme="@android:style/Theme.Material.Light.NoActionBar">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>

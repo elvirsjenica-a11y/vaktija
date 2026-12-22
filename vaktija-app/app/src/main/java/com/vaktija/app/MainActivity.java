@@ -87,6 +87,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.addJavascriptInterface(zadaci, "AndroidRok");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+        openLater(getIntent().getStringExtra("otvori"), 0);
         tts = new TextToSpeech(this, this);
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0) {
@@ -210,9 +211,29 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         }
     }
 
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        openLater(i.getStringExtra("otvori"), 0);
+    }
+
+    /** Opens a page of the app (the Qur'an) when the notification button asked for it; waits until the page is loaded. */
+    private void openLater(final String what, final int tries) {
+        if (what == null || !what.equals("kuran") || tries > 25) return;
+        web.postDelayed(() -> web.evaluateJavascript("(window.vkOtvori?(vkOtvori('kuran'),1):0)", r -> {
+            if (!"1".equals(r)) openLater(what, tries + 1);
+        }), tries == 0 ? 700 : 600);
+    }
+
     /** Launcher icon: one activity-alias per style and colour, or a pinned shortcut with any name. */
     class Ikona {
         /** Background, shape and style of the home screen widgets. */
+        @JavascriptInterface
+        public void notifikacije() {
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, NotifPostavke.class)));
+        }
+
         @JavascriptInterface
         public void vidzeti() {
             runOnUiThread(() -> startActivity(new Intent(MainActivity.this, VidzetPostavke.class)));
