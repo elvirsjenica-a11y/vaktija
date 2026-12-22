@@ -101,7 +101,8 @@ function zkApply(){
   s.fontWeight=z.ef==='b'?'700':'';s.textShadow=z.ef==='s'?'2px 3px 4px #0008':z.ef==='g'?'0 0 8px var(--acc),0 0 18px var(--acc)':'';
   s.webkitTextStroke=z.ef==='o'?'1px var(--acc)':'';if(z.ef==='o')s.color='transparent';
   s.background=z.ef==='z'?'linear-gradient(#8a6410,#e9c75a 45%,#a47a18)':'';s.webkitBackgroundClip=z.ef==='z'?'text':'';if(z.ef==='z')s.color='transparent';
-  s.transform=`translate(calc(var(--u)*${z.x}),calc(var(--u)*${z.y}))`}
+  const pq=pget('zikr');s.transform=`translate(calc(var(--u)*${z.x}),calc(var(--u)*${z.y})) scale(${pq.s*(pq.sx||1)},${pq.s*(pq.sy||1)})`}
+window.zkApplyX=zkApply;
 const zp=panel('xZk','Tekst iznad sata');
 function zkBuild(){
   const z=zk(),b=body(zp),y=zp.querySelector('.bd').scrollTop;
@@ -129,10 +130,29 @@ function zkBuild(){
 btn('xBism','Tekst iznad sata','⚙',document.querySelector('.top')).onclick=()=>{zkBuild();show(zp)};
 const probe=el('div');probe.style.cssText='position:absolute;visibility:hidden;height:0;width:calc(var(--u)*100)';document.body.appendChild(probe);
 let zd=null;
-bism.addEventListener('pointerdown',e=>{const z=zk();zd={x:e.clientX,y:e.clientY,ox:z.x,oy:z.y,on:false,t:setTimeout(()=>{if(zd){zd.on=true;bism.classList.add('drag');try{navigator.vibrate(30)}catch(x){}}},250)};try{bism.setPointerCapture(e.pointerId)}catch(x){}});
+bism.addEventListener('pointerdown',e=>{const z=zk(),ed=document.body.classList.contains('edit');zd={x:e.clientX,y:e.clientY,ox:z.x,oy:z.y,on:ed,t:setTimeout(()=>{if(zd){zd.on=true;bism.classList.add('drag');try{navigator.vibrate(30)}catch(x){}editOn();esel('zikr')}},ed?99999:550)};if(ed){bism.classList.add('drag');esel('zikr')}try{bism.setPointerCapture(e.pointerId)}catch(x){}});
 bism.addEventListener('pointermove',e=>{if(!zd||!zd.on)return;const [dx,dy]=rdv(e.clientX-zd.x,e.clientY-zd.y),u=probe.offsetWidth/100,z=zk();z.x=+(zd.ox+dx/u).toFixed(2);z.y=+(zd.oy+dy/u).toFixed(2);zkApply()});
 const zend=e=>{if(!zd)return;clearTimeout(zd.t);if(zd.on){keep();e.stopPropagation()}bism.classList.remove('drag');zd=null};
-bism.addEventListener('pointerup',zend);bism.addEventListener('pointercancel',zend);
+bism.addEventListener('pointerup',e=>{zend(e);save()});bism.addEventListener('pointercancel',zend);
+
+/* ================= RUČKE ZA VELIČINU SA SVIH STRANA (tap i drži na polje) ================= */
+const RH=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];let rsD=null;
+const rsBox=el('div');rsBox.id='rsBox';document.body.appendChild(rsBox);
+RH.forEach(h=>{const d=el('div','rh');rsBox.appendChild(d);
+  d.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();const k=cur;if(!EL[k])return;const e=EL[k](),q=pget(k),lh=rdv(h[0],h[1]);
+    rsD={sx:ev.clientX,sy:ev.clientY,k,lhx:lh[0],lhy:lh[1],q0:{x:q.x,y:q.y,sx:q.sx||1,sy:q.sy||1},W:e.offsetWidth*q.s*(q.sx||1),H:e.offsetHeight*q.s*(q.sy||1),z0:k==='zikr'?{x:zk().x,y:zk().y}:null};
+    try{d.setPointerCapture(ev.pointerId)}catch(x){}});
+  d.addEventListener('pointermove',ev=>{if(!rsD)return;const t=rsD,q=pget(t.k),m=rdv(ev.clientX-t.sx,ev.clientY-t.sy);let cx=0,cy=0;
+    if(t.lhx){const nw=Math.max(t.W*.2,t.W+t.lhx*m[0]);q.sx=Math.max(.15,Math.min(6,t.q0.sx*nw/t.W));cx=t.lhx*(nw-t.W)/2}
+    if(t.lhy){const nh=Math.max(t.H*.2,t.H+t.lhy*m[1]);q.sy=Math.max(.15,Math.min(6,t.q0.sy*nh/t.H));cy=t.lhy*(nh-t.H)/2}
+    if(t.k==='zikr'){const u=probe.offsetWidth/100,z=zk();z.x=+(t.z0.x+cx/u).toFixed(2);z.y=+(t.z0.y+cy/u).toFixed(2);zkApply()}
+    else{q.x=Math.round(t.q0.x+cx);q.y=Math.round(t.q0.y+cy);applyPos()}});
+  const end=()=>{if(rsD){rsD=null;save()}};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)});
+function rsPlace(){const ok=document.body.classList.contains('edit')&&EL[cur];rsBox.style.display=ok?'block':'none';$('eset').style.display=EL[cur]?'':'none';
+  if(ok){const r=EL[cur]().getBoundingClientRect();RH.forEach((h,i)=>{const d=rsBox.children[i];d.style.left=Math.max(18,Math.min(innerWidth-18,r.left+r.width*(h[0]+1)/2))+'px';d.style.top=Math.max(18,Math.min(innerHeight-18,r.top+r.height*(h[1]+1)/2))+'px'})}
+  requestAnimationFrame(rsPlace)}
+rsPlace();
+$('eset').onclick=()=>{const id={clock:'cg',date:'dg',cd:'kg',zikr:'xBism'}[cur];if(!id)return;const b=$(id);editOff();setTimeout(()=>b&&b.click(),60)};
 
 /* ================= KRUŽIĆ SA SLIKOM ================= */
 const circ=el('button','','＋');circ.id='xCirc';circ.setAttribute('aria-label','Slika u krugu');$('dw').appendChild(circ);

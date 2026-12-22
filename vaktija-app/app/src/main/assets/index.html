@@ -111,6 +111,7 @@ small.h{color:var(--mut);font-size:12px}
 #cw{position:relative;isolation:isolate;display:flow-root;margin-top:calc(var(--u)*3);padding:calc(var(--u)*1.5) 0}
 #cw #clock{margin-top:0}
 #cw::before{content:'';position:absolute;top:0;bottom:0;left:calc(var(--u)*4);right:calc(var(--u)*4);z-index:-1;background:var(--cbg,none);opacity:var(--cbo,1);border-radius:var(--cbr,18px)}
+#cg,#dg,#kg{display:none!important}
 #cg{position:absolute;right:calc(var(--u)*5);top:calc(var(--u)*1);margin:0;opacity:.7}
 #cdlg{position:fixed;top:0;left:0;right:0;bottom:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:30;font-size:16px}
 #cdlg.on{display:flex}
@@ -370,7 +371,7 @@ body.st-mihrab .cd{border-radius:50% 50% calc(var(--u)*2) calc(var(--u)*2)/calc(
 </div></div>
 <audio id="au" src="hadisi.m4a" loop preload="auto"></audio>
 <div id="eb"><div class="t" id="et">Prstom povucite sat, datum, odbrojavanje ili namaz</div>
-  <div class="r"><button class="b s" id="em">−</button><span id="ez" style="min-width:56px;text-align:center"></span><button class="b s" id="ep">+</button><button class="b s" id="er">Poništi</button><button class="b" id="edone">Gotovo</button></div></div>
+  <div class="r"><button class="b s" id="em">−</button><span id="ez" style="min-width:56px;text-align:center"></span><button class="b s" id="ep">+</button><button class="b s" id="er">Poništi</button><button class="b s" id="eset">⚙ Podesi</button><button class="b" id="edone">Gotovo</button></div></div>
 <div id="night"><div class="sh2"><div class="gp"></div><div class="nt" id="ntt"></div>
   <div class="nr"><span>Pola noći<small>sredina između akšama i zore</small></span><b id="nhalf"></b></div>
   <div class="nr"><span>Zadnja trećina noći<small>počinje u</small></span><b id="nthird"></b></div>
@@ -742,17 +743,17 @@ addEventListener('click',first,true);addEventListener('keydown',first,true);
 document.addEventListener('visibilitychange',()=>{document.hidden?au.pause():sndPlay()});
 sndPlay();
 /* raspored: povlačenje i veličina */
-const EL={clock:()=>$('cw'),date:()=>$('dw'),cd:()=>document.querySelector('.cd')},EN={clock:'Sat',date:'Datum i dan',cd:'Odbrojavanje'};
-function applyPos(){for(const k in EL){const q=(cfg.pos||{})[k]||{x:0,y:0,s:1},e=EL[k]();e.style.transform=`translate(${q.x}px,${q.y}px) scale(${q.s})`}}
+const EL={clock:()=>$('cw'),date:()=>$('dw'),cd:()=>document.querySelector('.cd'),zikr:()=>document.querySelector('.bism')},EN={clock:'Sat',date:'Datum i dan',cd:'Odbrojavanje',zikr:'Kaligrafija iznad sata'};
+function applyPos(){for(const k in EL){if(k==='zikr')continue;const q=(cfg.pos||{})[k]||{x:0,y:0,s:1},e=EL[k]();e.style.transform=`translate(${q.x}px,${q.y}px) scale(${q.s*(q.sx||1)},${q.s*(q.sy||1)})`}}
 let cur='clock',drag=null,hold=null;
 function holdStart(ev,fn){holdCancel();hold={x:ev.clientX,y:ev.clientY,t:setTimeout(()=>{const f=hold&&hold.fn;hold=null;f&&f()},550),fn}}
 function holdMove(ev){if(hold&&Math.hypot(ev.clientX-hold.x,ev.clientY-hold.y)>12)holdCancel()}
 function holdCancel(){if(hold){clearTimeout(hold.t);hold=null}}
 function pget(k){cfg.pos=cfg.pos||{};return cfg.pos[k]=cfg.pos[k]||{x:0,y:0,s:1}}
-function esel(k){cur=k;document.querySelectorAll('.rw.sel').forEach(x=>x.classList.remove('sel'));for(const n in EL)EL[n]().classList.toggle('sel',n===k);$('et').textContent=EN[k]+' — povucite prstom';$('ez').textContent=Math.round(pget(k).s*100)+'%'}
+function esel(k){cur=k;document.querySelectorAll('.rw.sel').forEach(x=>x.classList.remove('sel'));for(const n in EL)EL[n]().classList.toggle('sel',n===k);$('et').textContent=EN[k]+' — povucite prstom, ručke na rubovima mijenjaju veličinu';$('ez').textContent=Math.round(pget(k).s*100)+'%'}
 function editOn(){document.body.classList.add('edit');esel(cur)}
 function editOff(){document.body.classList.remove('edit');for(const n in EL)EL[n]().classList.remove('sel');save()}
-for(const k in EL){const e=EL[k]();
+for(const k in EL){if(k==='zikr')continue;const e=EL[k]();
   e.addEventListener('pointerdown',ev=>{const go=()=>{ev.preventDefault&&ev.preventDefault();esel(k);const q=pget(k);drag={k,sx:ev.clientX,sy:ev.clientY,x:q.x,y:q.y};try{e.setPointerCapture(ev.pointerId)}catch(x){}};
     if(document.body.classList.contains('edit')){go();return}
     holdStart(ev,()=>{editOn();navigator.vibrate&&navigator.vibrate(30);go()})});
@@ -772,7 +773,7 @@ rw.addEventListener('pointerup',()=>{holdCancel();if(rd){rd=null;save();lastKey=
 rw.addEventListener('click',ev=>{if(document.body.classList.contains('edit')){ev.stopPropagation();ev.preventDefault()}},true);
 const zoom=d=>{if(cur==='row')return;const q=pget(cur);q.s=Math.max(.4,Math.min(2.5,Math.round((q.s+d)*20)/20));applyPos();esel(cur);save()};
 $('em').onclick=()=>zoom(-.05);$('ep').onclick=()=>zoom(.05);
-$('er').onclick=()=>{if(cur==='row'){const r=document.querySelector('.rw.sel');if(r){cfg.rowy[r.dataset.rid]=0;r.style.transform='';save()}return}cfg.pos[cur]={x:0,y:0,s:1};applyPos();esel(cur);save()};
+$('er').onclick=()=>{if(cur==='row'){const r=document.querySelector('.rw.sel');if(r){cfg.rowy[r.dataset.rid]=0;r.style.transform='';save()}return}cfg.pos[cur]={x:0,y:0,s:1};if(cur==='zikr'&&cfg.zk){cfg.zk.x=0;cfg.zk.y=0;window.zkApplyX&&window.zkApplyX()}applyPos();esel(cur);save()};
 $('edone').onclick=editOff;
 const AST=[['klasik','Klasični'],['brojevi','S brojevima'],['rimski','Rimski'],['minimal','Minimalni'],['kvadrat','Kvadrat'],['zvijezda','Zvijezda'],['luk','Luk']];
 const FONTS=[['kartice','Pločice'],['okvir','Okvir'],['obicni','Obični'],['tanki','Tanki'],['masni','Masni'],['klasik','Klasični'],['serif','Serif'],['mono','Mašinski'],['digital','Digitalni'],['obris','Obris'],['sjaj','Sjaj'],['sjena','Sjena']];

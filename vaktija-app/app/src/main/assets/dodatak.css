@@ -136,3 +136,8 @@ body.ly-pill .rws .rw{border-radius:99px;border:2px solid var(--acc);margin:0 ca
 #xBp label{display:block;margin:10px 0 4px}#xBp label.rmc{display:flex}#xBp .vr{margin:8px 0;flex-wrap:wrap}
 /* niski ekrani: manje dugme da se redovi ne zbiju */
 @media (max-height:720px) and (orientation:portrait){#xRmB{margin:0;padding:0 calc(var(--u)*3);font-size:calc(var(--u)*3);line-height:1.5}body .rw{min-height:0}body:not(.rgap) .rws{gap:calc(var(--u)*.3)}}
+
+#xBism{display:none!important}
+#rsBox{position:fixed;left:0;top:0;width:0;height:0;z-index:70;display:none}
+#rsBox .rh{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 6px #0009;touch-action:none;z-index:71}
+body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
