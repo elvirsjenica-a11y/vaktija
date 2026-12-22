@@ -1,0 +1,21 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{d642f53 u0 ba.dubnice.satovi/.Otkucaj}
+    intent={cmp=ba.dubnice.satovi/.Otkucaj}
+    packageName=ba.dubnice.satovi
+    processName=ba.dubnice.satovi
+    baseDir=/data/app/~~JRadaj7tNmB9bl2T7DmsrA==/ba.dubnice.satovi-uyZgF1hDL-jeWslC4_93mQ==/base.apk
+    dataDir=/data/user/0/ba.dubnice.satovi
+    app=ProcessRecord{b18dea2 2302:ba.dubnice.satovi/u0a141}
+    mAllowWhileInUsePermissionInFgsReason=PROC_STATE_TOP
+    allowUiJobScheduling=true
+    recentCallingPackage=ba.dubnice.satovi
+    recentCallingUid=10141
+    allowStartForeground=PROC_STATE_TOP
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: ba.dubnice.satovi; callingUid: 10141; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=ba.dubnice.satovi/.Otkucaj }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=1 types=40000000 foregroundNoti=Notification(channel=sat shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)
+    createTime=-35s863ms startingBgTimeout=--
+    lastActivity=-35s863ms restartTime=-35s863ms createdFromFg=true
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1
+ startCommandResult=1
