@@ -561,7 +561,7 @@ function tick(){
   else{nx=rows.tom[0]||rows[0];nt=((nx?nx.t:0)+1440)*60;pt=rows.length?rows[rows.length-1].t*60:0}
   const sig=rows.map(x=>x.t+'|'+x.ik+'|'+x.r.kor+x.r.label).join()+JSON.stringify(cfg.rowy||{})+ci+cfg.ikh;
   if(sig!==lastKey){lastKey=sig;
-    $('rows').innerHTML=rows.map((x,i)=>`<div data-rid="${x.r.id}" style="transform:translateY(${((cfg.rowy||{})[x.r.id])||0}px)" class="rw ${x.r.minor?'minor':''} ${i===ci?'cur':''} ${i<ci?'past':''}"><span><button class="kg" data-id="${x.r.id}" aria-label="Korekcija: ${esc(x.r.label)}">&#9881;</button><b>${esc(x.r.label)}</b>${+x.r.kor?`<em>${kz(+x.r.kor)}</em>`:''}</span><span>${fm(x.t)}</span><span>${x.ik==null?(x.r.ik==='none'&&x.r.minor?'':'–'):fm(x.ik)}</span></div>`).join('');
+    $('rows').innerHTML=rows.map((x,i)=>`<div data-rid="${x.r.id}" style="transform:${rowT(x.r.id)}" class="rw ${x.r.minor?'minor':''} ${i===ci?'cur':''} ${i<ci?'past':''}"><span><button class="kg" data-id="${x.r.id}" aria-label="Korekcija: ${esc(x.r.label)}">&#9881;</button><b>${esc(x.r.label)}</b>${+x.r.kor?`<em>${kz(+x.r.kor)}</em>`:''}</span><span>${fm(x.t)}</span><span>${x.ik==null?(x.r.ik==='none'&&x.r.minor?'':'–'):fm(x.ik)}</span></div>`).join('');
     $('ikh').textContent=cfg.ikh}
   document.querySelector('.cd').classList.toggle('warn',!!nx&&nt-ns>0&&nt-ns<=300);
   if(nx){const s=Math.max(0,nt-ns);$('cdl').innerHTML=`<b>${esc(nx.r.label)}</b> <em>počinje za</em>`;
@@ -749,6 +749,7 @@ let cur='clock',drag=null,hold=null;
 function holdStart(ev,fn){holdCancel();hold={x:ev.clientX,y:ev.clientY,t:setTimeout(()=>{const f=hold&&hold.fn;hold=null;f&&f()},550),fn}}
 function holdMove(ev){if(hold&&Math.hypot(ev.clientX-hold.x,ev.clientY-hold.y)>12)holdCancel()}
 function holdCancel(){if(hold){clearTimeout(hold.t);hold=null}}
+function rowT(id){const y=(cfg.rowy||{})[id]||0,q=(cfg.rowsz||{})[id]||{};return `translateY(${y}px) scale(${q.sx||1},${q.sy||1})`}
 function pget(k){cfg.pos=cfg.pos||{};return cfg.pos[k]=cfg.pos[k]||{x:0,y:0,s:1}}
 function esel(k){cur=k;document.querySelectorAll('.rw.sel').forEach(x=>x.classList.remove('sel'));for(const n in EL)EL[n]().classList.toggle('sel',n===k);$('et').textContent=EN[k]+' — povucite prstom, ručke na rubovima mijenjaju veličinu';$('ez').textContent=Math.round(pget(k).s*100)+'%'}
 function editOn(){document.body.classList.add('edit');esel(cur)}
@@ -768,12 +769,12 @@ rw.addEventListener('pointerdown',ev=>{const r=ev.target.closest('.rw');if(!r)re
   const go=()=>{rw.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');cfg.rowy=cfg.rowy||{};const id=r.dataset.rid;rd={r,id,sx:ev.clientX,sy:cy,y:cfg.rowy[id]||0};cur='row';window.selRid=id;window.selRname=r.firstChild.textContent.trim();$('et').textContent=r.firstChild.textContent.trim()+' — povucite gore ili dolje';$('ez').textContent='';try{r.setPointerCapture(pid)}catch(x){}};
   if(ed){ev.preventDefault();go();return}
   holdStart(ev,()=>{editOn();navigator.vibrate&&navigator.vibrate(30);go()})});
-rw.addEventListener('pointermove',ev=>{holdMove(ev);if(!rd)return;const y=Math.max(-300,Math.min(300,Math.round(rd.y+rdv(ev.clientX-rd.sx,ev.clientY-rd.sy)[1])));cfg.rowy[rd.id]=y;rd.r.style.transform=`translateY(${y}px)`});
+rw.addEventListener('pointermove',ev=>{holdMove(ev);if(!rd)return;const y=Math.max(-300,Math.min(300,Math.round(rd.y+rdv(ev.clientX-rd.sx,ev.clientY-rd.sy)[1])));cfg.rowy[rd.id]=y;rd.r.style.transform=rowT(rd.id)});
 rw.addEventListener('pointerup',()=>{holdCancel();if(rd){rd=null;save();lastKey=''}});
 rw.addEventListener('click',ev=>{if(document.body.classList.contains('edit')){ev.stopPropagation();ev.preventDefault()}},true);
 const zoom=d=>{if(cur==='row')return;const q=pget(cur);q.s=Math.max(.4,Math.min(2.5,Math.round((q.s+d)*20)/20));applyPos();esel(cur);save()};
 $('em').onclick=()=>zoom(-.05);$('ep').onclick=()=>zoom(.05);
-$('er').onclick=()=>{if(cur==='row'){const r=document.querySelector('.rw.sel');if(r){cfg.rowy[r.dataset.rid]=0;r.style.transform='';save()}return}cfg.pos[cur]={x:0,y:0,s:1};if(cur==='zikr'&&cfg.zk){cfg.zk.x=0;cfg.zk.y=0;window.zkApplyX&&window.zkApplyX()}applyPos();esel(cur);save()};
+$('er').onclick=()=>{if(cur==='row'){const r=document.querySelector('.rw.sel');if(r){cfg.rowy[r.dataset.rid]=0;if(cfg.rowsz)delete cfg.rowsz[r.dataset.rid];r.style.transform=rowT(r.dataset.rid);save()}return}cfg.pos[cur]={x:0,y:0,s:1};if(cur==='zikr'&&cfg.zk){cfg.zk.x=0;cfg.zk.y=0;window.zkApplyX&&window.zkApplyX()}applyPos();esel(cur);save()};
 $('edone').onclick=editOff;
 const AST=[['klasik','Klasični'],['brojevi','S brojevima'],['rimski','Rimski'],['minimal','Minimalni'],['kvadrat','Kvadrat'],['zvijezda','Zvijezda'],['luk','Luk']];
 const FONTS=[['kartice','Pločice'],['okvir','Okvir'],['obicni','Obični'],['tanki','Tanki'],['masni','Masni'],['klasik','Klasični'],['serif','Serif'],['mono','Mašinski'],['digital','Digitalni'],['obris','Obris'],['sjaj','Sjaj'],['sjena','Sjena']];

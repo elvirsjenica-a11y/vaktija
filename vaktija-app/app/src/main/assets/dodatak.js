@@ -227,17 +227,20 @@ window.fstBuild=fstBuild;
 const RH=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];let rsD=null;
 const rsBox=el('div');rsBox.id='rsBox';document.body.appendChild(rsBox);
 RH.forEach(h=>{const d=el('div','rh');rsBox.appendChild(d);
-  d.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();const k=cur;if(!EL[k])return;const e=EL[k](),q=pget(k),lh=rdv(h[0],h[1]);
+  d.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();const k=cur,lh=rdv(h[0],h[1]);if(k==='row'){const e=rowEl();if(!e)return;cfg.rowsz=cfg.rowsz||{};cfg.rowy=cfg.rowy||{};const id=window.selRid,q=cfg.rowsz[id]=cfg.rowsz[id]||{sx:1,sy:1};rsD={row:id,sx:ev.clientX,sy:ev.clientY,lhx:lh[0],lhy:lh[1],q0:{sx:q.sx||1,sy:q.sy||1,y:cfg.rowy[id]||0},W:e.offsetWidth*(q.sx||1),H:e.offsetHeight*(q.sy||1)};try{d.setPointerCapture(ev.pointerId)}catch(x){}return}
+    if(!EL[k])return;const e=EL[k](),q=pget(k);
     rsD={sx:ev.clientX,sy:ev.clientY,k,lhx:lh[0],lhy:lh[1],q0:{x:q.x,y:q.y,sx:q.sx||1,sy:q.sy||1},W:e.offsetWidth*q.s*(q.sx||1),H:e.offsetHeight*q.s*(q.sy||1),z0:k==='zikr'?{x:zk().x,y:zk().y}:null};
     try{d.setPointerCapture(ev.pointerId)}catch(x){}});
-  d.addEventListener('pointermove',ev=>{if(!rsD)return;const t=rsD,q=pget(t.k),m=rdv(ev.clientX-t.sx,ev.clientY-t.sy);let cx=0,cy=0;
+  d.addEventListener('pointermove',ev=>{if(!rsD)return;const t=rsD,q=t.row?cfg.rowsz[t.row]:pget(t.k),m=rdv(ev.clientX-t.sx,ev.clientY-t.sy);let cx=0,cy=0;
     if(t.lhx){const nw=Math.max(t.W*.2,t.W+t.lhx*m[0]);q.sx=Math.max(.15,Math.min(6,t.q0.sx*nw/t.W));cx=t.lhx*(nw-t.W)/2}
     if(t.lhy){const nh=Math.max(t.H*.2,t.H+t.lhy*m[1]);q.sy=Math.max(.15,Math.min(6,t.q0.sy*nh/t.H));cy=t.lhy*(nh-t.H)/2}
-    if(t.k==='zikr'){const u=probe.offsetWidth/100,z=zk();z.x=+(t.z0.x+cx/u).toFixed(2);z.y=+(t.z0.y+cy/u).toFixed(2);zkApply()}
+    if(t.row){cfg.rowy[t.row]=Math.round(t.q0.y+cy);const e=rowEl();if(e)e.style.transform=rowT(t.row)}
+    else if(t.k==='zikr'){const u=probe.offsetWidth/100,z=zk();z.x=+(t.z0.x+cx/u).toFixed(2);z.y=+(t.z0.y+cy/u).toFixed(2);zkApply()}
     else{q.x=Math.round(t.q0.x+cx);q.y=Math.round(t.q0.y+cy);applyPos()}});
   const end=()=>{if(rsD){rsD=null;save()}};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)});
-function rsPlace(){const ok=document.body.classList.contains('edit')&&EL[cur];rsBox.style.display=ok?'block':'none';$('eset').style.display=(EL[cur]||cur==='row')?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit'))stp.style.display='none';
-  if(ok){const r=EL[cur]().getBoundingClientRect();RH.forEach((h,i)=>{const d=rsBox.children[i];d.style.left=Math.max(18,Math.min(innerWidth-18,r.left+r.width*(h[0]+1)/2))+'px';d.style.top=Math.max(18,Math.min(innerHeight-18,r.top+r.height*(h[1]+1)/2))+'px'})}
+const rowEl=()=>window.selRid!=null?document.querySelector(`.rw[data-rid="${window.selRid}"]`):null;
+function rsPlace(){const ok=document.body.classList.contains('edit')&&(EL[cur]||(cur==='row'&&rowEl()));rsBox.style.display=ok?'block':'none';$('eset').style.display=(EL[cur]||cur==='row')?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit'))stp.style.display='none';
+  if(ok){const r=(cur==='row'?rowEl():EL[cur]()).getBoundingClientRect();RH.forEach((h,i)=>{const d=rsBox.children[i];d.style.left=Math.max(18,Math.min(innerWidth-18,r.left+r.width*(h[0]+1)/2))+'px';d.style.top=Math.max(18,Math.min(innerHeight-18,r.top+r.height*(h[1]+1)/2))+'px'})}
   requestAnimationFrame(rsPlace)}
 rsPlace();
 $('est').onclick=()=>{if(EL[cur]||cur==='row')fstBuild()};
