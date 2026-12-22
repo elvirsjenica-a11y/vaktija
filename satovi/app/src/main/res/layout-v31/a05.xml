@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/k" android:layout_width="match_parent" android:layout_height="match_parent"><AnalogClock android:layout_width="match_parent" android:layout_height="match_parent" android:dial="@drawable/a05_d" android:hand_hour="@drawable/a05_h" android:hand_minute="@drawable/a05_m" android:hand_second="@drawable/a05_s"/></FrameLayout>
