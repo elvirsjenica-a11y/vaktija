@@ -236,12 +236,12 @@ RH.forEach(h=>{const d=el('div','rh');rsBox.appendChild(d);
     if(t.k==='zikr'){const u=probe.offsetWidth/100,z=zk();z.x=+(t.z0.x+cx/u).toFixed(2);z.y=+(t.z0.y+cy/u).toFixed(2);zkApply()}
     else{q.x=Math.round(t.q0.x+cx);q.y=Math.round(t.q0.y+cy);applyPos()}});
   const end=()=>{if(rsD){rsD=null;save()}};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)});
-function rsPlace(){const ok=document.body.classList.contains('edit')&&EL[cur];rsBox.style.display=ok?'block':'none';$('eset').style.display=EL[cur]?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit'))stp.style.display='none';
+function rsPlace(){const ok=document.body.classList.contains('edit')&&EL[cur];rsBox.style.display=ok?'block':'none';$('eset').style.display=(EL[cur]||cur==='row')?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit'))stp.style.display='none';
   if(ok){const r=EL[cur]().getBoundingClientRect();RH.forEach((h,i)=>{const d=rsBox.children[i];d.style.left=Math.max(18,Math.min(innerWidth-18,r.left+r.width*(h[0]+1)/2))+'px';d.style.top=Math.max(18,Math.min(innerHeight-18,r.top+r.height*(h[1]+1)/2))+'px'})}
   requestAnimationFrame(rsPlace)}
 rsPlace();
 $('est').onclick=()=>{if(EL[cur]||cur==='row')fstBuild()};
-$('eset').onclick=()=>{const id={clock:'cg',date:'dg',cd:'kg',zikr:'xBism'}[cur];if(!id)return;const b=$(id);editOff();setTimeout(()=>b&&b.click(),60)};
+$('eset').onclick=()=>{let b;if(cur==='row')b=document.querySelector(`.rw[data-rid="${window.selRid}"] .kg`);else{const id={clock:'cg',date:'dg',cd:'kg',zikr:'xBism'}[cur];if(!id)return;b=$(id)}editOff();setTimeout(()=>b&&b.click(),60)};
 
 /* ================= KRUŽIĆ SA SLIKOM ================= */
 const circ=el('button','','＋');circ.id='xCirc';circ.setAttribute('aria-label','Slika u krugu');$('dw').appendChild(circ);
