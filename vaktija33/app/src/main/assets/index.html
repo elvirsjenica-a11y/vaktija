@@ -62,6 +62,13 @@ label{display:block;margin-top:10px;font-weight:700}
 <div id="panel">
 <h2>⚙️ Podešavanja</h2>
 <p><b>Jedan dodir</b> na polje: pojavi se traka za pomjeranje (strelice, veličina, centriranje) i polje možeš vući prstom gdje želiš. <b>Dodir i zadrži</b>: font, boje, šare, pozadina, 3D slova i brojevi, okvir. Svaki red vremena namaza je posebno polje.</p>
+<label>📍 Lokacija (vremena namaza se računaju po gradu)</label>
+<select id="lcountry"></select> <select id="lcity"></select>
+<div id="lcustom" style="display:none"><input id="llat" placeholder="Širina npr. 43.27" inputmode="decimal" style="width:44%"><input id="llon" placeholder="Dužina npr. 20.00" inputmode="decimal" style="width:44%"></div>
+<small id="lst"></small>
+<label>🔔 Notifikacija s vremenima</label>
+<div><label style="font-weight:400"><input type="checkbox" id="noton" checked> Prikaži notifikaciju (povlačenje prstom odozgo)</label></div>
+<button id="ntset">🔔 Izgled notifikacije (boje, slova, 200 boja)</button>
 <label>Hidžretski datum: korekcija</label><select id="hadj"><option value="-2">-2 dana</option><option value="-1">-1 dan</option><option value="0">bez korekcije</option><option value="1">+1 dan (kao u Bosni)</option><option value="2">+2 dana</option></select>
 <label>Hidžretski datum: prikaz</label><select id="hmode"><option value="both">Bosanski + arapski tekst</option><option value="bs">Samo bosanski</option><option value="ar">Samo arapski tekst</option></select>
 <label>Klizajući hadisi i obavijest</label>
@@ -94,6 +101,7 @@ label{display:block;margin-top:10px;font-weight:700}
 <div><button id="resetall">♻ Vrati sve na početno</button> <button id="close">Zatvori ✖</button></div>
 </div>
 <div id="ep"><div class="hd"><b id="eptitle">Polje</b><button id="epdel" style="display:none">🗑</button><button id="epclose">Gotovo ✔</button></div><div class="tabs" id="eptabs"></div><div id="epb"></div></div>
+<script src="lokacije.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -392,4 +400,54 @@ wxRender((()=>{try{return JSON.parse(localStorage.wxdata||'null')}catch(e){retur
 document.fonts&&document.fonts.ready.then(()=>{});
 $('resetall').onclick=()=>{if(confirm('Vratiti sve na početno?')){try{localStorage.removeItem('vak4');localStorage.removeItem('pic3')}catch(e){}location.reload()}};
 
+
+/* ===== lokacija, vremena namaza po gradu i notifikacija ===== */
+const LOKG=[['Bosna i Hercegovina i ostalo',CITIES.map(c=>[c.n,c.la,c.lo])]].concat(window.LOK||[]);
+const R_=Math.PI/180;
+function sunP(jd){const T=(jd-2451545)/36525,L0=(280.46646+T*(36000.76983+T*0.0003032))%360,M=357.52911+T*(35999.05029-0.0001537*T),e=0.016708634-T*(0.000042037+0.0000001267*T),Mr=M*R_,
+C=Math.sin(Mr)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*Mr)*(0.019993-0.000101*T)+Math.sin(3*Mr)*0.000289,tl=L0+C,om=125.04-1934.136*T,lam=tl-0.00569-0.00478*Math.sin(om*R_),
+eps=23+(26+((21.448-T*(46.815+T*(0.00059-T*0.001813))))/60)/60+0.00256*Math.cos(om*R_),dec=Math.asin(Math.sin(eps*R_)*Math.sin(lam*R_))/R_,y=Math.pow(Math.tan(eps*R_/2),2),l0=L0*R_,
+eqt=4*(y*Math.sin(2*l0)-2*e*Math.sin(Mr)+4*e*y*Math.sin(Mr)*Math.cos(2*l0)-0.5*y*y*Math.sin(4*l0)-1.25*e*e*Math.sin(2*Mr))/R_;return[dec,eqt]}
+/* [zora, izlazak, podne, ikindija, akšam, jacija] u minutama lokalnog vremena (zora 18°, jacija 16°, kao u tabeli Rijaseta) */
+function lokCalc(lat,lon,y,m,d,tz){
+  const s=sunP(Date.UTC(y,m,d,12)/864e5+2440587.5),la=lat*R_,de=s[0]*R_,noon=720-4*lon-s[1]+tz*60;
+  const ha=alt=>{const c=(Math.sin(alt*R_)-Math.sin(la)*Math.sin(de))/(Math.cos(la)*Math.cos(de));return c>1||c<-1?null:Math.acos(c)/R_*4};
+  const at=(alt,sg)=>{const h=ha(alt);return h==null?null:noon+sg*h};
+  let rise=at(-0.833,-1),set=at(-0.833,1),fajr=at(-18,-1),isha=at(-16,1);
+  const asr=at(Math.atan(1/(1+Math.tan(Math.abs(la-de))))/R_,1);
+  if(rise==null||set==null){rise=noon-360;set=noon+360}
+  const night=1440-(set-rise);
+  if(fajr==null||fajr<rise-night*0.5)fajr=rise-night/7;
+  if(isha==null||isha>set+night*0.5)isha=set+night/7;
+  return[fajr,rise-6,noon+1,asr,set+6,isha].map(Math.round)}
+function lokPos(){
+  const c=ls('lcountry','Srbija'),n=ls('lcity','Sjenica');
+  if(c==='custom'){const a=parseFloat(String(ls('llat','')).replace(',','.')),o=parseFloat(String(ls('llon','')).replace(',','.'));if(!isNaN(a)&&!isNaN(o))return{n:'Moja lokacija',la:a,lo:o}}
+  for(const g of LOKG)if(g[0]===c){const f=g[1].find(x=>x[0]===n)||g[1][0];return{n:f[0],la:f[1],lo:f[2]}}
+  const f=LOKG.find(g=>g[0]==='Srbija')[1].find(x=>x[0]==='Sjenica');return{n:f[0],la:f[1],lo:f[2]}}
+const NAMES7=['Imsak','Sabah','Izlazak sunca','Podne','Ikindija','Akšam','Jacija'];
+function dayMins(d){const p=lokPos(),tz=-d.getTimezoneOffset()/60,a=lokCalc(p.la,p.lo,d.getFullYear(),d.getMonth(),d.getDate(),tz);return[a[0],a[1]-40,a[1],a[2],a[3],a[4],a[5]]}
+const hmm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+function setTimes(d){
+  dayMins(d).forEach((m,i)=>{times[i][1]=hmm(m);const e=$('r'+i);if(!e)return;const tm=e.querySelector('.tm');if(tm){tm.innerHTML=wrapNum(times[i][1]);applyNum(e)}});
+  const p=lokPos();$('lst').textContent='Vremena za: '+p.n+' ('+p.la.toFixed(2)+', '+p.lo.toFixed(2)+')'}
+function pushNot(){
+  if(!window.AndroidNot)return;
+  const days={},t0=new Date();t0.setHours(12,0,0,0);
+  for(let i=0;i<90;i++){const d=new Date(t0.getTime()+i*864e5),m=dayMins(d);
+    days[d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()]=NAMES7.map((n,k)=>[n,m[k],(k===0||k===2)?1:0])}
+  try{AndroidNot.save(JSON.stringify({notify:ls('noton','1')!=='0',bg:'#16324f',tx:'#ffffff',acc:'#ff7a00',act:'#f1dccf',tz:'device',days}))}catch(e){}}
+(function(){
+  const cs=$('lcountry'),ci=$('lcity');
+  cs.innerHTML=LOKG.map(g=>'<option>'+g[0]+'</option>').join('')+'<option value="custom">Druga lokacija (koordinate)</option>';
+  const fillCity=()=>{const c=cs.value;$('lcustom').style.display=c==='custom'?'block':'none';ci.style.display=c==='custom'?'none':'inline-block';
+    const g=LOKG.find(x=>x[0]===c);ci.innerHTML=g?g[1].map(x=>'<option>'+x[0]+'</option>').join(''):''};
+  cs.value=ls('lcountry','Srbija');if(!cs.value)cs.value='Srbija';fillCity();ci.value=ls('lcity','Sjenica');
+  $('llat').value=ls('llat','');$('llon').value=ls('llon','');
+  const upd=()=>{try{localStorage.lcountry=cs.value;localStorage.lcity=ci.value||'';localStorage.llat=$('llat').value;localStorage.llon=$('llon').value}catch(e){}setTimes(new Date());pushNot()};
+  cs.onchange=()=>{fillCity();upd()};ci.onchange=upd;$('llat').onchange=$('llon').onchange=upd;
+  const on=$('noton');on.checked=ls('noton','1')!=='0';on.onchange=()=>{try{localStorage.noton=on.checked?'1':'0'}catch(e){}pushNot()};
+  $('ntset').onclick=()=>{if(window.AndroidNot){pushNot();AndroidNot.settings()}else alert('Ovo radi samo u aplikaciji na telefonu.')};
+  let last='';setInterval(()=>{const d=new Date(),k=d.toDateString();if(k!==last){last=k;setTimes(d);pushNot()}},1000);
+})();
 </script>

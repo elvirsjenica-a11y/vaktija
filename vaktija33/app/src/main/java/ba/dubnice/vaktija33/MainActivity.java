@@ -8,6 +8,7 @@ import android.view.WindowManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
 public class MainActivity extends Activity {
@@ -38,8 +39,27 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.addJavascriptInterface(new Not(), "AndroidNot");
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0) {
+            requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 2);
+        }
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** The page gives the times of the coming days; the notification with all prayer times is built from them. */
+    class Not {
+        @JavascriptInterface
+        public void save(String json) {
+            Data.save(MainActivity.this, json);
+            Tick.refresh(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void settings() {
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, NotifPostavke.class)));
+        }
     }
 
     @Override
