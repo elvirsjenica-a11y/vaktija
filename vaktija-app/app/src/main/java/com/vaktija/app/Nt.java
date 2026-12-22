@@ -181,10 +181,20 @@ final class Nt {
 
         RemoteViews small = new RemoteViews(c.getPackageName(), R.layout.nt_small);
         fill(c, small, g, title(d, g, false), g.fx > 0 ? title(d, g, true) : null, tiny);
-        small.setTextColor(R.id.nch, g.txcyc == 1 ? 0xffffffff : (g.txcol | 0xff000000));
-        if (d.next != null) {
-            small.setChronometer(R.id.nch, SystemClock.elapsedRealtime() + (d.next.at - System.currentTimeMillis()), null, true);
-            small.setChronometerCountDown(R.id.nch, true);
+        int[] ncf = {R.id.ncf0, R.id.ncf1, R.id.ncf2, R.id.ncf3};
+        int sel = Math.max(0, Math.min(3, g.txspd));
+        for (int q = 0; q < 4; q++) {
+            small.removeAllViews(ncf[q]);
+            small.setViewVisibility(ncf[q], q == sel ? View.VISIBLE : View.GONE);
+        }
+        long left = d.next != null ? d.next.at - System.currentTimeMillis() : 0;
+        for (int q = 0; q < (g.txcyc == 1 ? 200 : 1); q++) {
+            RemoteViews ch = new RemoteViews(c.getPackageName(), NtRes.CD[Math.max(0, Math.min(9, g.font))][Math.max(0, Math.min(7, g.fx))]);
+            ch.setTextColor(R.id.cd, g.txcyc == 1 ? kolor(q) : (g.txcol | 0xff000000));
+            ch.setTextViewTextSize(R.id.cd, android.util.TypedValue.COMPLEX_UNIT_DIP, 22f * g.size / 100f);
+            ch.setChronometerCountDown(R.id.cd, true);
+            ch.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
+            small.addView(ncf[sel], ch);
         }
         b.setStyle(new Notification.DecoratedCustomViewStyle())
                 .setCustomContentView(small)
