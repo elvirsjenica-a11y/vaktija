@@ -177,13 +177,14 @@ function s3b(i){/* 300 3D oblika pozadine: 30 oblika x 10 jačina 3D */
   if(k===29)o.filter='blur';
   return o}
 function styCSS(){let css='';const S=cfg.sty||{};
-  for(const k in SSEL){const q=S[k];if(!q)continue;const sel=SSEL[k],r=[];
+  const keys=Object.keys(SSEL).concat(Object.keys(S).filter(x=>x.startsWith('row:')));
+  for(const k of keys){const q=S[k];if(!q)continue;const isr=k.startsWith('row:'),sel=isr?`.rw[data-rid="${k.slice(4)}"]`:SSEL[k],r=[];
     if(q.fc!=null)r.push(`color:${sBoja(q.fc)}!important`);
     if(q.ff!=null)r.push(`font-family:${SFONTS[q.ff][1]}!important`);
     if(q.e3!=null)r.push(`text-shadow:${s3t(q.e3)}!important`);
     let bg='';
     if(q.bc!=null||q.sh!=null){const b=q.sh!=null?s3b(q.sh):{radius:'12px',clip:'',border:'',shadow:'',img:''};
-      r.push(`padding:.15em .7em!important`,`border-radius:${b.radius}!important`);
+      if(!isr)r.push(`padding:.15em .7em!important`);r.push(`border-radius:${b.radius}!important`);
       if(b.clip)r.push(`clip-path:${b.clip}!important`);
       if(b.border)r.push(`border:${b.border}!important`);
       if(b.shadow)r.push(`box-shadow:${b.shadow}!important`);
@@ -200,12 +201,14 @@ window.styApply=()=>{styEl.textContent=styCSS()};styApply();
 const stp=el('div');stp.id='stpan';stp.style.display='none';document.body.appendChild(stp);
 let stTab='fc';
 const STABS=[['fc','Boja slova'],['bc','Pozadina'],['ff','Font'],['e3','3D slova'],['sh','3D oblik']];
-function fstBuild(){const S=(cfg.sty=cfg.sty||{}),q=S[cur]=S[cur]||{};
+const skey=()=>{if(cur==='row')return window.selRid!=null?'row:'+window.selRid:null;return cur};
+function fstBuild(){const S=(cfg.sty=cfg.sty||{}),kk=skey();if(!kk)return;const q=S[kk]=S[kk]||{};
   stp.innerHTML='';const hd=el('div','sth');
-  hd.appendChild(el('b','',(EN[cur]||'')+' — stil'));
+  hd.appendChild(el('b','',(cur==='row'?(window.selRname||'Namaz'):EN[cur]||'')+' — stil'));
   const x=el('button','stx','✕');x.onclick=()=>{stp.style.display='none'};hd.appendChild(x);stp.appendChild(hd);
   const tb=el('div','stt');STABS.forEach(t=>{const b=el('button',t[0]===stTab?'on':'',t[1]);b.onclick=()=>{stTab=t[0];fstBuild()};tb.appendChild(b)});
-  const rs=el('button','','↺ Poništi');rs.onclick=()=>{delete S[cur];save();styApply();fstBuild()};tb.appendChild(rs);stp.appendChild(tb);
+  const rs=el('button','','↺ Poništi');rs.onclick=()=>{delete S[kk];save();styApply();fstBuild()};tb.appendChild(rs);
+  if(cur==='row'){const all=el('button','','Svi namazi');all.onclick=()=>{document.querySelectorAll('.rw').forEach(r=>{S['row:'+r.dataset.rid]=Object.assign({},q)});save();styApply()};tb.appendChild(all)}stp.appendChild(tb);
   const g=el('div','stg'+(stTab==='ff'?' ff':''));
   const none=el('button','stn'+(q[stTab]==null?' on':''),'Bez');none.onclick=()=>{delete q[stTab];save();styApply();fstBuild()};g.appendChild(none);
   const N={fc:200,bc:200,ff:SFONTS.length,e3:300,sh:300}[stTab];
@@ -233,11 +236,11 @@ RH.forEach(h=>{const d=el('div','rh');rsBox.appendChild(d);
     if(t.k==='zikr'){const u=probe.offsetWidth/100,z=zk();z.x=+(t.z0.x+cx/u).toFixed(2);z.y=+(t.z0.y+cy/u).toFixed(2);zkApply()}
     else{q.x=Math.round(t.q0.x+cx);q.y=Math.round(t.q0.y+cy);applyPos()}});
   const end=()=>{if(rsD){rsD=null;save()}};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)});
-function rsPlace(){const ok=document.body.classList.contains('edit')&&EL[cur];rsBox.style.display=ok?'block':'none';$('eset').style.display=EL[cur]?'':'none';$('est').style.display=EL[cur]?'':'none';if(!ok)stp.style.display='none';
+function rsPlace(){const ok=document.body.classList.contains('edit')&&EL[cur];rsBox.style.display=ok?'block':'none';$('eset').style.display=EL[cur]?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit'))stp.style.display='none';
   if(ok){const r=EL[cur]().getBoundingClientRect();RH.forEach((h,i)=>{const d=rsBox.children[i];d.style.left=Math.max(18,Math.min(innerWidth-18,r.left+r.width*(h[0]+1)/2))+'px';d.style.top=Math.max(18,Math.min(innerHeight-18,r.top+r.height*(h[1]+1)/2))+'px'})}
   requestAnimationFrame(rsPlace)}
 rsPlace();
-$('est').onclick=()=>{if(EL[cur])fstBuild()};
+$('est').onclick=()=>{if(EL[cur]||cur==='row')fstBuild()};
 $('eset').onclick=()=>{const id={clock:'cg',date:'dg',cd:'kg',zikr:'xBism'}[cur];if(!id)return;const b=$(id);editOff();setTimeout(()=>b&&b.click(),60)};
 
 /* ================= KRUŽIĆ SA SLIKOM ================= */

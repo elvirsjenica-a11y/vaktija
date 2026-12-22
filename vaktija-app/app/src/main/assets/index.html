@@ -765,7 +765,7 @@ for(const k in EL){if(k==='zikr')continue;const e=EL[k]();
 let rd=null;const rw=$('rows');
 rw.addEventListener('contextmenu',ev=>ev.preventDefault());
 rw.addEventListener('pointerdown',ev=>{const r=ev.target.closest('.rw');if(!r)return;const ed=document.body.classList.contains('edit'),rr=r,pid=ev.pointerId,cy=ev.clientY;
-  const go=()=>{rw.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');cfg.rowy=cfg.rowy||{};const id=r.dataset.rid;rd={r,id,sx:ev.clientX,sy:cy,y:cfg.rowy[id]||0};cur='row';$('et').textContent=r.firstChild.textContent.trim()+' — povucite gore ili dolje';$('ez').textContent='';try{r.setPointerCapture(pid)}catch(x){}};
+  const go=()=>{rw.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');cfg.rowy=cfg.rowy||{};const id=r.dataset.rid;rd={r,id,sx:ev.clientX,sy:cy,y:cfg.rowy[id]||0};cur='row';window.selRid=id;window.selRname=r.firstChild.textContent.trim();$('et').textContent=r.firstChild.textContent.trim()+' — povucite gore ili dolje';$('ez').textContent='';try{r.setPointerCapture(pid)}catch(x){}};
   if(ed){ev.preventDefault();go();return}
   holdStart(ev,()=>{editOn();navigator.vibrate&&navigator.vibrate(30);go()})});
 rw.addEventListener('pointermove',ev=>{holdMove(ev);if(!rd)return;const y=Math.max(-300,Math.min(300,Math.round(rd.y+rdv(ev.clientX-rd.sx,ev.clientY-rd.sy)[1])));cfg.rowy[rd.id]=y;rd.r.style.transform=`translateY(${y}px)`});
