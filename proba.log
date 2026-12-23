@@ -1,0 +1,36 @@
+KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
+yes: standard output: Broken pipe
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+restarting adbd as root
+Night mode: no
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.vaktija.v14/com.vaktija.app.MainActivity }
+Starting: Intent { cmp=com.vaktija.v14/com.vaktija.app.MainActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+Broadcast completed: result=0
+/sdcard/u.xml: 1 file pulled, 0 skipped. 3.1 MB/s (37889 bytes in 0.012s)
+Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+Broadcast completed: result=0
+/sdcard/u.xml: 1 file pulled, 0 skipped. 2.5 MB/s (37498 bytes in 0.014s)
+Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+Broadcast completed: result=0
+/sdcard/u.xml: 1 file pulled, 0 skipped. 25.9 MB/s (36047 bytes in 0.001s)
+Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+Broadcast completed: result=0
+/sdcard/u.xml: 1 file pulled, 0 skipped. 4.4 MB/s (38238 bytes in 0.008s)
+Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+Broadcast completed: result=0
+/sdcard/u.xml: 1 file pulled, 0 skipped. 8.1 MB/s (37890 bytes in 0.004s)
+Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+Broadcast completed: result=0
+/sdcard/u.xml: 1 file pulled, 0 skipped. 7.9 MB/s (37890 bytes in 0.005s)
+Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+Broadcast completed: result=0
+/sdcard/u.xml: 1 file pulled, 0 skipped. 13.5 MB/s (37890 bytes in 0.003s)
+Starting: Intent { cmp=com.vaktija.v14/com.vaktija.app.NotifPostavke }
+OK: killing emulator, bye bye
+OK
