@@ -525,7 +525,7 @@ function boBuild(){
   <label>Koliko da se slika vidi</label><input type="range" id="boV" min="0" max="90" step="5" value="${90-(B.veo==null?45:B.veo)}">
   <h4>Šare preko pozadine</h4>${ch('sara',SAREIME)}
   <h4>Ramovi polja</h4>${ch('ram',RAMOVI)}
-  <h4>Ram oko cijele aplikacije</h4>${ch('okvir',OKVIRI)}
+  <h4>Ram oko cijele aplikacije</h4><button class="b s" id="boOk" style="width:100%">🖼 200 ramova i 100 3D funkcija</button>
   <h4>Boja ramova</h4>${sw('ramBoja','kao aplikacija')}
   <h4>Raspored namaza</h4>${ch('ras',RASPORED)}
   <h4>Slova sata</h4>${ch('font',SLOVA,v=>v?`font-family:${v}`:'')}
@@ -540,6 +540,7 @@ function boBuild(){
     keep();primijeni();boBuild()};
   b.querySelectorAll('button[data-k]').forEach(x=>x.onclick=()=>set(x.dataset.k,x.dataset.k==='tema'?+x.dataset.v:x.dataset.v));
   b.querySelectorAll('[data-c]').forEach(x=>x.onchange=()=>set(x.dataset.c,x.value));
+  $('boOk').onclick=()=>{shut(bp2);if(window.VKRAM)VKRAM.otvori()};
   $('boV').oninput=e=>{B.veo=90-e.target.value;keep();primijeni()};
   $('boR').onclick=()=>{cfg.b={};for(const k in B)delete B[k];cfg.b=B;keep();primijeni();boBuild()}}
 const bm=item('🎨  Boje, pozadine i ramovi',()=>{boBuild();show(bp2)});mnu.insertBefore(bm,mnu.firstChild);
@@ -1186,5 +1187,6 @@ rowCfg();rotApply();startWx();ajeti();dzApply();V.refresh();
 rdStart();mute();
 if(cfg.snd){zvSet();document.addEventListener('click',()=>{if(zv.paused)zvApply()},{once:true})}
 if(cfg.src==='ba')refreshYear(new Date().getFullYear());
+window.VKD={panel,show,shut,body,item,cfg,keep,B,primijeni,mnu,app};
 setInterval(moon,3600000);
 })();
