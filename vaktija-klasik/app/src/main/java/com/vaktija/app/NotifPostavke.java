@@ -58,28 +58,33 @@ public class NotifPostavke extends Activity {
         d = Data.load(this);
         g = Nt.Cfg.load(this, d);
         makeBitmaps();
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setBackgroundColor(0xff263238);
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.VERTICAL);
+        head.setPadding(px(12), px(4), px(12), px(8));
+        page.addView(head);
         ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(0xff263238);
+        page.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(px(12), px(12), px(12), px(30));
+        root.setPadding(px(12), 0, px(12), px(30));
         sv.addView(root);
-        setContentView(sv);
+        setContentView(page);
 
-        root.addView(label("🔔  Izgled notifikacije", 20));
-        root.addView(small("Notifikacija se vidi kad povučete prstom odozgo. Evo kako izgleda:"));
+        head.addView(label("🔔  Izgled notifikacije", 20));
         prev = new ImageView(this);
         prev.setAdjustViewBounds(true);
         prev.setScaleType(ImageView.ScaleType.FIT_XY);
-        root.addView(prev, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        head.addView(prev, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         kur = new TextView(this);
-        kur.setText("📖  Kur’an");
-        kur.setGravity(Gravity.CENTER);
+                kur.setGravity(Gravity.CENTER);
         kur.setTextColor(0xffffffff);
         kur.setBackgroundColor(0x66000000);
         kur.setPadding(px(6), px(8), px(6), px(8));
         kur.setTextSize(15);
-        root.addView(kur, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        head.addView(kur, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         toggle(root, "Poseban izgled notifikacije", g.on, v -> {
             g.on = v;
@@ -87,7 +92,21 @@ public class NotifPostavke extends Activity {
         });
         toggle(root, "Prečica za Kur’an u notifikaciji", g.kuran, v -> {
             g.kuran = v;
-            changed(false);
+            changed(true);
+        });
+
+        root.addView(label("Veličina i raširenost", 17));
+        toggle(root, "Raširi preko cijele notifikacije", g.full, v -> {
+            g.full = v;
+            changed(true);
+        });
+        slide(root, "Visina notifikacije (gore–dole)", 160, 350, g.hdp, v -> g.hdp = v);
+        slide(root, "Visina slova i brojeva", 60, 140, g.size, v -> g.size = v);
+        slide(root, "Širina slova i brojeva", 60, 200, g.sir, v -> g.sir = v);
+        slide(root, "Razmak od lijeve i desne ivice", 0, 60, g.rub, v -> g.rub = v);
+        toggle(root, "Odbrojavanje u donjem redu", g.odb, v -> {
+            g.odb = v;
+            changed(true);
         });
 
         root.addView(label("Boje (200)", 17));
@@ -161,27 +180,6 @@ public class NotifPostavke extends Activity {
             g.fx = i;
             changed(true);
         });
-        root.addView(small("Veličina slova"));
-        SeekBar sb = new SeekBar(this);
-        sb.setMax(80);
-        sb.setProgress(g.size - 60);
-        sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar s, int p, boolean u) {
-                if (!u) return;
-                g.size = 60 + p;
-                changed(true);
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar s) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar s) {
-            }
-        });
-        root.addView(sb);
         root.addView(small("Izmjene se same primjenjuju na notifikaciju."));
         draw();
     }
@@ -219,8 +217,8 @@ public class NotifPostavke extends Activity {
     }
 
     private void makeBitmaps() {
-        mask = Nt.table(d, g, false);
-        shade = g.fx > 0 ? Nt.table(d, g, true) : null;
+        mask = Nt.table(this, d, g, false);
+        shade = g.fx > 0 ? Nt.table(this, d, g, true) : null;
     }
 
     private void changed(boolean bitmaps) {
@@ -250,7 +248,14 @@ public class NotifPostavke extends Activity {
         p.setColorFilter(new PorterDuffColorFilter(tx, PorterDuff.Mode.SRC_ATOP));
         cv.drawBitmap(mask, 0, 0, p);
         prev.setImageBitmap(o);
-        kur.setVisibility(g.kuran == 1 ? View.VISIBLE : View.GONE);
+        kur.setVisibility(Nt.bottom(g) ? View.VISIBLE : View.GONE);
+        String t = "";
+        if (g.full == 1 && g.odb == 1 && d.next != null) {
+            t = android.text.format.DateUtils.formatElapsedTime(Math.max(0, d.next.at - System.currentTimeMillis()) / 1000);
+        }
+        if (g.kuran == 1) t += (t.isEmpty() ? "" : "            ") + "📖  Kur’an";
+        kur.setText(t);
+        kur.setBackgroundColor(g.full == 1 ? Nt.dark(bg) : 0x66000000);
         kur.setTextColor(g.txcyc == 1 ? 0xffffffff : (g.txcol | 0xff000000));
     }
 
@@ -305,6 +310,33 @@ public class NotifPostavke extends Activity {
 
             @Override
             public void onNothingSelected(AdapterView<?> p) {
+            }
+        });
+        root.addView(s);
+    }
+
+    private void slide(LinearLayout root, final String t, final int min, int max, int cur, final IntSet fn) {
+        final TextView l = small(t + ": " + cur);
+        root.addView(l);
+        SeekBar s = new SeekBar(this);
+        s.setMax(max - min);
+        s.setProgress(cur - min);
+        s.setPadding(px(16), px(10), px(16), px(10));
+        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar b, int p, boolean u) {
+                if (!u) return;
+                fn.set(min + p);
+                l.setText(t + ": " + (min + p));
+                changed(true);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar b) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar b) {
             }
         });
         root.addView(s);

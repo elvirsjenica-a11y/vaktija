@@ -4,11 +4,12 @@ android {
     namespace 'com.vaktija.app'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.vaktija.klasik'
+        applicationId project.findProperty('appId') ?: 'com.vaktija.klasik'
         minSdk 24
-        targetSdk 33
-        versionCode 46
-        versionName '14.0'
+        // 30: od Androida 12 (31+) sistem uvijek uokviri vlastiti izgled notifikacije i ne da punu širinu
+        targetSdk 30
+        versionCode 47
+        versionName '14.1'
     }
     lint { checkReleaseBuilds false }
     compileOptions {
