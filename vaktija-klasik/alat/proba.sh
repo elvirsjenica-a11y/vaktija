@@ -24,7 +24,8 @@ jos '' 2_osnovno
 jos '<int name="hdp" value="350"/><int name="size" value="140"/><int name="sir" value="200"/><int name="rub" value="4"/><int name="fx" value="2"/><int name="bgcol" value="-16764109"/><int name="txcol" value="-10432"/>' 3_najvece
 jos '<int name="hdp" value="350"/><int name="kuran" value="0"/><int name="odb" value="0"/>' 4_bez_reda
 jos '<int name="txcyc" value="1"/><int name="bgcyc" value="1"/><int name="fx" value="2"/>' 5_boje
-jos '<int name="full" value="0"/>' 6_staro
+jos '<int name="full" value="0"/><int name="bgcol" value="-12852"/>' 6_manja
+jos '<int name="full" value="0"/><int name="bgcyc" value="1"/><int name="txcol" value="-15719892"/>' 6a_manja_boje
 jos '' 6b_osnovno
 $A shell input keyevent 26; sleep 2; $A shell input keyevent 26; sleep 3; snap 6c_zakljucan; $A shell input keyevent 82; $A shell wm dismiss-keyguard; sleep 2
 $A shell am force-stop $I

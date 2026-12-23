@@ -8,8 +8,8 @@ android {
         minSdk 24
         // 30: od Androida 12 (31+) sistem uvijek uokviri vlastiti izgled notifikacije i ne da punu širinu
         targetSdk 30
-        versionCode 47
-        versionName '14.1'
+        versionCode 48
+        versionName '14.2'
     }
     lint { checkReleaseBuilds false }
     compileOptions {

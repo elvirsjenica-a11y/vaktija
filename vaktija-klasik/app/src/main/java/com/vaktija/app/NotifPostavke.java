@@ -96,7 +96,7 @@ public class NotifPostavke extends Activity {
         });
 
         root.addView(label("Veličina i raširenost", 17));
-        toggle(root, "Raširi preko cijele notifikacije", g.full, v -> {
+        toggle(root, "Velika notifikacija (cijela visina)", g.full, v -> {
             g.full = v;
             changed(true);
         });
@@ -250,12 +250,15 @@ public class NotifPostavke extends Activity {
         prev.setImageBitmap(o);
         kur.setVisibility(Nt.bottom(g) ? View.VISIBLE : View.GONE);
         String t = "";
-        if (g.full == 1 && g.odb == 1 && d.next != null) {
+        if (g.odb == 1 && d.next != null) {
             t = android.text.format.DateUtils.formatElapsedTime(Math.max(0, d.next.at - System.currentTimeMillis()) / 1000);
         }
         if (g.kuran == 1) t += (t.isEmpty() ? "" : "            ") + "📖  Kur’an";
         kur.setText(t);
-        kur.setBackgroundColor(g.full == 1 ? Nt.dark(bg) : 0x66000000);
+        Bitmap one = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+        one.eraseColor(bg);
+        new Canvas(one).drawColor(g.txcyc == 1 ? 0x99000000 : 0x22000000);
+        kur.setBackgroundColor(one.getPixel(0, 0));
         kur.setTextColor(g.txcyc == 1 ? 0xffffffff : (g.txcol | 0xff000000));
     }
 

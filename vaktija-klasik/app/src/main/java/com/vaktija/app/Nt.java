@@ -117,7 +117,7 @@ final class Nt {
     }
 
     static boolean bottom(Cfg g) {
-        return g.kuran == 1 || (g.full == 1 && g.odb == 1);
+        return g.kuran == 1 || g.odb == 1;
     }
 
     /** All prayer times one under another: white letters (mask) or the shadow of the letters. */
@@ -159,15 +159,14 @@ final class Nt {
         int[] nx = new int[1];
         List<String[]> r = rows(d, nx);
         String[] v = r.get(Math.max(0, nx[0]));
-        boolean f = g.full == 1;
-        int h = f ? 150 : 72;
+        int h = 150;
         Bitmap b = Bitmap.createBitmap(W, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
-        float ts = (f ? 56f : 34f) * g.size / 100f;
+        float ts = 56f * g.size / 100f;
         Paint p = paint(g, ts, true, shadow);
         String t = v[0] + "  " + v[1];
-        float m = f ? 40 : 26;
-        if (f) p.setTextScaleX(Math.min(1f, (W - m - 340) / p.measureText(t)));
+        float m = 40;
+        p.setTextScaleX(Math.min(1f, (W - m - 340) / p.measureText(t)));
         cv.drawText(t, m, h / 2f + ts * 0.35f, p);
         return b;
     }
@@ -199,12 +198,6 @@ final class Nt {
         }
     }
 
-    /** A little darker shade of the background, for the bottom row. */
-    static int dark(int col) {
-        return android.graphics.Color.rgb(android.graphics.Color.red(col) * 86 / 100, android.graphics.Color.green(col) * 86 / 100,
-                android.graphics.Color.blue(col) * 86 / 100);
-    }
-
     static PendingIntent kuran(Context c) {
         Intent i = new Intent(c, MainActivity.class).putExtra("otvori", "kuran")
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -224,8 +217,8 @@ final class Nt {
         big.setTextColor(R.id.nk, g.txcyc == 1 ? 0xffffffff : (g.txcol | 0xff000000));
         long left = d.next != null ? d.next.at - System.currentTimeMillis() : 0;
         big.setViewVisibility(R.id.nbot, bottom(g) ? View.VISIBLE : View.GONE);
-        big.setInt(R.id.nbot, "setBackgroundColor", g.full == 1 ? dark(g.bgcyc == 1 ? 0xff333333 : g.bgcol) : 0x40000000);
-        big.setViewVisibility(R.id.nkc, g.full == 1 && g.odb == 1 ? View.VISIBLE : View.GONE);
+        big.setInt(R.id.nbot, "setBackgroundColor", g.txcyc == 1 ? 0x99000000 : 0x22000000);
+        big.setViewVisibility(R.id.nkc, g.odb == 1 ? View.VISIBLE : View.GONE);
         big.setTextColor(R.id.nkc, g.txcyc == 1 ? 0xffffffff : (g.txcol | 0xff000000));
         big.setChronometerCountDown(R.id.nkc, true);
         big.setChronometer(R.id.nkc, SystemClock.elapsedRealtime() + left, null, d.next != null);
@@ -247,7 +240,6 @@ final class Nt {
             ch.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
             small.addView(ncf[sel], ch);
         }
-        if (g.full != 1) b.setStyle(new Notification.DecoratedCustomViewStyle());
         b.setCustomContentView(small)
                 .setCustomBigContentView(big);
     }
