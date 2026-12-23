@@ -25,7 +25,9 @@ jos '<int name="hdp" value="350"/><int name="size" value="140"/><int name="sir" 
 jos '<int name="hdp" value="350"/><int name="kuran" value="0"/><int name="odb" value="0"/>' 4_bez_reda
 jos '<int name="txcyc" value="1"/><int name="bgcyc" value="1"/><int name="fx" value="2"/>' 5_boje
 jos '<int name="full" value="0"/>' 6_staro
-$A shell "echo '<map></map>' > $P/nt.xml"
+jos '' 6b_osnovno
+$A shell input keyevent 26; sleep 2; $A shell input keyevent 26; sleep 3; snap 6c_zakljucan; $A shell input keyevent 82; $A shell wm dismiss-keyguard; sleep 2
+$A shell am force-stop $I
 $A shell am start -n $I/$N.NotifPostavke; sleep 4; snap 7_postavke
 $A shell input swipe 500 1900 500 1200 400; sleep 2; snap 8_postavke
 $A logcat -d | grep -iE "AndroidRuntime|RemoteViews|vaktija|E Notif" | tail -120 > $O/log.txt

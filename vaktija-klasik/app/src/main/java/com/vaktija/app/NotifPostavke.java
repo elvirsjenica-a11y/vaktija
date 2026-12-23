@@ -241,7 +241,7 @@ public class NotifPostavke extends Activity {
         Bitmap o = Bitmap.createBitmap(mask.getWidth(), mask.getHeight(), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(o);
         int bg = g.bgcyc == 1 ? Nt.kolor((sec / Nt.INTERVAL[Math.max(0, Math.min(3, g.bgspd))]) % 200) : (g.bgcol | 0xff000000);
-        int tx = g.txcyc == 1 ? Nt.kolor((sec / Nt.INTERVAL[Math.max(0, Math.min(3, g.txspd))]) % 200) : (g.txcol | 0xff000000);
+        int tx = g.txcyc == 1 ? Nt.kolor((sec / Nt.INTERVAL[Math.max(0, Math.min(3, g.txspd))]) % 200 + Nt.LETTERS) : (g.txcol | 0xff000000);
         cv.drawColor(bg);
         if (shade != null) cv.drawBitmap(shade, 0, 0, null);
         Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);

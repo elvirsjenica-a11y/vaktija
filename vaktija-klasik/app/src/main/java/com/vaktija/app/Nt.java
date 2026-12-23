@@ -34,6 +34,8 @@ final class Nt {
     }
 
     static final int W = 864, RH = 46, TW = 720, BOTTOM = 40;
+    /** Letters start half a circle away, so they never have the colour of the background when both change. */
+    static final int LETTERS = 110;
     static final int[] NBF = {R.id.nbf0, R.id.nbf1, R.id.nbf2, R.id.nbf3};
     static final int[] NTF = {R.id.ntf0, R.id.ntf1, R.id.ntf2, R.id.ntf3};
     static final int[] INTERVAL = {1, 2, 4, 8};
@@ -170,7 +172,7 @@ final class Nt {
         return b;
     }
 
-    private static void flip(Context c, RemoteViews v, int[] ids, Bitmap bm, boolean cyc, int spd, int stat) {
+    private static void flip(Context c, RemoteViews v, int[] ids, Bitmap bm, boolean cyc, int spd, int stat, int from) {
         int sel = Math.max(0, Math.min(3, spd));
         for (int q = 0; q < 4; q++) {
             v.removeAllViews(ids[q]);
@@ -179,7 +181,7 @@ final class Nt {
         for (int q = 0; q < (cyc ? 200 : 1); q++) {
             RemoteViews ch = new RemoteViews(c.getPackageName(), R.layout.kim);
             ch.setImageViewBitmap(R.id.kim, bm);
-            ch.setInt(R.id.kim, "setColorFilter", cyc ? kolor(q) : stat);
+            ch.setInt(R.id.kim, "setColorFilter", cyc ? kolor(q + from) : stat);
             v.addView(ids[sel], ch);
         }
     }
@@ -187,8 +189,8 @@ final class Nt {
     private static void fill(Context c, RemoteViews v, Cfg g, Bitmap mask, Bitmap shade, Bitmap tiny) {
         v.setImageViewBitmap(R.id.nsz, mask);
         v.setInt(R.id.nsz, "setImageAlpha", 0);
-        flip(c, v, NBF, tiny, g.bgcyc == 1, g.bgspd, g.bgcol | 0xff000000);
-        flip(c, v, NTF, mask, g.txcyc == 1, g.txspd, g.txcol | 0xff000000);
+        flip(c, v, NBF, tiny, g.bgcyc == 1, g.bgspd, g.bgcol | 0xff000000, 0);
+        flip(c, v, NTF, mask, g.txcyc == 1, g.txspd, g.txcol | 0xff000000, LETTERS);
         if (shade != null) {
             v.setViewVisibility(R.id.nsh, View.VISIBLE);
             v.setImageViewBitmap(R.id.nsh, shade);
@@ -239,7 +241,7 @@ final class Nt {
         }
         for (int q = 0; q < (g.txcyc == 1 ? 200 : 1); q++) {
             RemoteViews ch = new RemoteViews(c.getPackageName(), NtRes.CD[Math.max(0, Math.min(9, g.font))][Math.max(0, Math.min(7, g.fx))]);
-            ch.setTextColor(R.id.cd, g.txcyc == 1 ? kolor(q) : (g.txcol | 0xff000000));
+            ch.setTextColor(R.id.cd, g.txcyc == 1 ? kolor(q + LETTERS) : (g.txcol | 0xff000000));
             ch.setTextViewTextSize(R.id.cd, android.util.TypedValue.COMPLEX_UNIT_DIP, 22f * g.size / 100f);
             ch.setChronometerCountDown(R.id.cd, true);
             ch.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + left, null, d.next != null);
