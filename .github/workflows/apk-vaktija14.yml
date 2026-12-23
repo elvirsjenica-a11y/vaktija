@@ -26,7 +26,7 @@ jobs:
       - name: Build
         working-directory: vaktija-klasik
         run: |
-          (python3 tools/quran.py && python3 tools/bg.py && gradle assembleRelease assembleDebug -PappId=com.vaktija.v14) > ../build.log 2>&1 || true
+          (python3 tools/quran.py && rm -rf app/src/main/assets/bg && cp -r ../docs/bg app/src/main/assets/bg && gradle assembleRelease assembleDebug -PappId=com.vaktija.v14) > ../build.log 2>&1 || true
       - name: Proba na emulatoru
         continue-on-error: true
         timeout-minutes: 15
