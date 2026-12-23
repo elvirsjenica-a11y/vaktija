@@ -20,16 +20,13 @@ jos(){ # $1 = sadržaj nt.xml, $2 = naziv
   $A shell am broadcast -f 0x20 -a android.intent.action.TIME_SET -n $I/$N.Tick; sleep 3
   $A shell cmd statusbar expand-notifications; sleep 3; snap $2
   $A shell uiautomator dump /sdcard/u.xml >/dev/null; $A pull /sdcard/u.xml $O/$2.xml >/dev/null; $A shell cmd statusbar collapse; sleep 1; }
-tap(){ $A shell uiautomator dump /sdcard/u.xml >/dev/null; $A pull /sdcard/u.xml /tmp/u.xml >/dev/null
-  set -- $(python3 - "$1" <<'P'
-import re,sys
-for m in re.finditer(r'<node[^>]*>',open('/tmp/u.xml',encoding='utf-8').read()):
-    if sys.argv[1] in m.group(0):
-        b=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',m.group(0)).group(1))));print((b[0]+b[2])//2,(b[1]+b[3])//2);break
-P
-); echo "tap $*"; [ -n "$2" ] && $A shell input tap $1 $2; sleep 2; }
 $A shell am start -n $I/$N.MainActivity; sleep 8
-tap 'text="⋮"'; snap 1a_meni; tap 'Ram oko ekrana'; snap 1b_ramovi; tap '4. Krivudava loza'; snap 1c_ram; tap '100 3D'; tap 'Izdignut'; snap 1d_3d; tap 'Zatvori'; sleep 1; snap 1e_ram
+$A shell input tap 976 351; sleep 3; snap 1a_meni
+$A shell input tap 748 539; sleep 3; snap 1b_ramovi
+$A shell input tap 886 1834; sleep 3; snap 1c_ram
+$A shell input tap 523 1358; sleep 3
+$A shell input tap 195 1976; sleep 3; snap 1d_3d
+$A shell input tap 993 1179; sleep 3; snap 1e_ram
 $A shell input tap 14 1500; sleep 2; snap 1f_dodir
 jos '' 2_osnovno
 jos '<int name="hdp" value="350"/><int name="size" value="140"/><int name="sir" value="200"/><int name="rub" value="4"/><int name="fx" value="2"/><int name="bgcol" value="-16764109"/><int name="txcol" value="-10432"/>' 3_najvece
