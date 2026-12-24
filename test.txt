@@ -1,0 +1,21 @@
+OK Pogrešno korisničko ime ili lozinka.
+OK Sportski
+OK Proba 1 HD
+OK DANAS
+OK JUČER
+OK Dodaj u omiljene
+OK Zaustavi snimanje
+total 198148
+-rw-rw---- 1 u0_a192 ext_data_rw 202896984 2026-12-24 21:08 Test_Sport_2_2026-12-24_21-08.ts
+
+OK Kanal Čaršija
+OK Probni film broj 100
+OK Epizoda 1
+OK Omiljeni
+OK Prijavljeni nalog: proba
+OK Snimaka: 1
+OK Sportski
+OK Test Sport 1
+OK Film iz liste
+OK Sportski
+REZULTAT SVE OK
