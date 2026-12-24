@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#2AA7E8</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">#15232E</item>
+        <item name="android:navigationBarColor">#15232E</item>
+    </style>
+    <style name="App.Player" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:colorAccent">#2AA7E8</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="27">shortEdges</item>
+    </style>
+    <color name="bg">#081119</color>
+</resources>

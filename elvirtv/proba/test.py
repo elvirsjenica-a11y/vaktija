@@ -1,0 +1,66 @@
+"""Prolazi kroz aplikaciju na emulatoru i pravi slike."""
+import subprocess as sp, time, re, os, html, sys
+O='/tmp/out/slike'; os.makedirs(O,exist_ok=True); bad=[]
+def sh(*a): return sp.run(['adb','shell',*a],capture_output=True,text=True,timeout=90).stdout
+def dump():
+    for _ in range(4):
+        sh('rm','-f','/sdcard/u.xml'); sh('uiautomator','dump','/sdcard/u.xml'); x=sh('cat','/sdcard/u.xml')
+        if '<node' in x: return x
+        time.sleep(1)
+    return ''
+def find(t,x=None):
+    x=x or dump()
+    for m in re.finditer(r'<node[^>]*>',x):
+        n=m.group(0); v=[html.unescape(k) for k in re.findall(r'(?:text|content-desc|hint)="([^"]*)"',n)]
+        if any(t==k for k in v) or any(t in k for k in v if len(t)>5):
+            a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); return (a[0]+a[2])//2,(a[1]+a[3])//2
+def tap(t,long=False,must=True):
+    for _ in range(6):
+        p=find(t)
+        if p:
+            sh('input','swipe',*map(str,(*p,*p,'900' if long else '60'))); time.sleep(1.5); return p
+        time.sleep(1.5)
+    if must: bad.append('nema: '+t); print('NEMA',t,flush=True); shot('greska_'+re.sub(r'\W','',t))
+def have(t):
+    for _ in range(6):
+        if find(t): print('OK',t,flush=True); return
+        time.sleep(1.5)
+    bad.append('ne vidi se: '+t); print('NE VIDI SE',t,flush=True)
+n=0
+def shot(t):
+    global n; n+=1
+    open(f'{O}/{n:02d}_{t}.png','wb').write(sp.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
+def typ(field,s): tap(field); sh('input','text',s.replace(' ','%s')); 
+def back(): sh('input','keyevent','4'); time.sleep(1.5)
+for p in ('policy_control',): sh('settings','put','global','window_animation_scale','0')
+sh('pm','grant','ba.dubnice.elvirtv','android.permission.POST_NOTIFICATIONS')
+sh('am','start','-n','ba.dubnice.elvirtv/.MainActivity'); time.sleep(6); shot('prijava')
+# pogresna lozinka
+typ('Server, npr. http://adresa.com:8080','10.0.2.2:8099'); typ('Korisničko ime','proba'); typ('Lozinka','kriva')
+sh('input','keyevent','66'); time.sleep(4); have('Pogrešno korisničko ime ili lozinka.'); shot('pogresna')
+tap('Prikaži lozinku'); tap('kriva'); [sh('input','keyevent','67') for _ in range(7)]; sh('input','keyevent','123'); [sh('input','keyevent','67') for _ in range(6)]
+sh('input','text','tajna%s1'); sh('input','keyevent','66'); time.sleep(8); have('Sportski'); shot('pocetna')
+tap('Kanali'); have('Proba 1 HD'); shot('kanali')
+tap('TV program'); have('DANAS'); shot('program')
+tap('Prethodni dan'); have('JUČER'); shot('jucer')
+x=dump(); sh('input','tap','400','900'); time.sleep(7); shot('unazad'); back(); back()
+if find('DANAS') or find('JUČER'): back()
+tap('Proba 1 HD'); time.sleep(6); shot('plejer'); sz=sh('wm','size'); sh('input','tap','900','500'); time.sleep(1.5); shot('plejer_meni')
+back(); back()
+if not find('Kanali'): back()
+tap('Test Sport 1',long=True); have('Dodaj u omiljene'); shot('drzi_prst'); tap('Dodaj u omiljene')
+tap('Traži'); sh('input','text','carsija'); time.sleep(2); have('Kanal Čaršija'); shot('trazi'); back(); back()
+if not find('Filmovi'): back()
+tap('Filmovi'); time.sleep(3); have('Probni film broj 100'); shot('filmovi')
+tap('Serije'); tap('Probna serija'); have('Epizoda 1'); shot('epizode'); back()
+tap('Početna'); have('Omiljeni'); shot('pocetna2')
+tap('Više'); have('Prijavljeni nalog: proba'); shot('vise')
+tap('Promijeni nalog ili M3U listu'); tap('M3U lista'); typ('Link na M3U listu','http://10.0.2.2:8099/lista.m3u'); back(); shot('m3u'); tap('UČITAJ LISTU'); time.sleep(8); have('Sportski'); shot('pocetna_m3u')
+tap('Kanali'); have('Test Sport 1'); shot('kanali_m3u'); 
+tap('Filmovi'); have('Film iz liste')
+sh('am','force-stop','ba.dubnice.elvirtv'); sh('am','start','-n','ba.dubnice.elvirtv/.MainActivity'); time.sleep(6); have('Sportski')
+sh('settings','put','system','accelerometer_rotation','0'); sh('settings','put','system','user_rotation','1'); time.sleep(4); shot('polozeno')
+log=sp.run(['adb','logcat','-d'],capture_output=True,text=True,errors='replace').stdout
+cr=re.findall(r'.*(?:FATAL EXCEPTION|AndroidRuntime).*',log); open('/tmp/out/log.txt','w').write('\n'.join(cr))
+if 'FATAL EXCEPTION' in '\n'.join(cr): bad.append('pad aplikacije')
+open('/tmp/out/rezultat.txt','w').write('\n'.join(bad) or 'SVE OK'); print('REZULTAT',bad or 'SVE OK')
