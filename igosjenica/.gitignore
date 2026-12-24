@@ -1,3 +1,4 @@
 mapsforge/
 build/
 .gradle/
+app/src/main/assets/gradovi.txt

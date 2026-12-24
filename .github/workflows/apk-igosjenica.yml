@@ -42,7 +42,12 @@ jobs:
           cp /tmp/kljuc/igosjenica.keystore ~/.android/debug.keystore
           keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -i sha
       - run: git clone -q --depth 1 -b 0.31.0 https://github.com/mapsforge/mapsforge.git mapsforge
-      - run: gradle assembleDebug
+      - name: Gradovi svijeta (GeoNames, CC BY 4.0)
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o /tmp/g.zip https://download.geonames.org/export/dump/cities5000.zip
+          unzip -p /tmp/g.zip cities5000.txt | awk -F'\t' '$8!="PPLX"{printf "%s\t%.4f\t%.4f\t%s\t%s\n",$2,$5,$6,$15,$9}' > app/src/main/assets/gradovi.txt
+          wc app/src/main/assets/gradovi.txt; grep -c 'RS$' app/src/main/assets/gradovi.txt; grep -E '^(Užice|Ivanjica|Novi Pazar|Sjenica)' app/src/main/assets/gradovi.txt
+      - run: gradle assembleDebug || (sleep 20; gradle assembleDebug)
       - uses: actions/upload-artifact@v4
         with:
           name: IgoSjenica-apk
