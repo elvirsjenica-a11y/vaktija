@@ -8,8 +8,8 @@ android {
         minSdk 21
         multiDexEnabled true
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     packaging { resources { excludes += ['META-INF/**', '*.proto'] } }
     // mapsforge 0.31.0 se gradi iz izvornog koda (preuzima ga .github/workflows/apk-igosjenica.yml)

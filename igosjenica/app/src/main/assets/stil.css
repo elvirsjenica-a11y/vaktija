@@ -78,3 +78,15 @@ svg{width:100%;height:100%;display:block}
 .mreza{display:flex;flex-wrap:wrap;margin:-5px}.mreza button{width:calc(50% - 10px);margin:5px;background:#fff;border-radius:14px;padding:18px 8px;font-weight:700}.mreza svg{height:62px;margin-bottom:8px;color:var(--p)}
 @media (orientation:landscape){#uputa{right:auto;width:44%}#lijevo,#desno{bottom:76px}#lijevo{flex-wrap:wrap-reverse;flex-direction:row;width:190px;justify-content:flex-start}#lijevo button{margin-right:8px}#desno{flex-direction:row;flex-wrap:wrap;width:130px;justify-content:flex-end}#desno button{margin-left:8px}#upozorenja,.vozi #upozorenja,.blizu #upozorenja{left:auto;right:150px;top:calc(var(--v) + 60px)}.krug b{font-size:18px}.krug div{width:36px;height:36px}.krug{width:96px;height:96px}#voznja{flex-wrap:nowrap;align-items:center}#voznja button{flex:.7;margin:0 4px}#trazi{margin:0 22% 10px}#pregled{width:52%;border-radius:0 16px 0 0}#bCentar{bottom:84px}#cilj{left:46%;right:8px;top:calc(var(--v) + 8px)}}
 .cip{display:flex;overflow-x:auto;margin:0 -12px 11px;padding:0 9px}.cip button{flex:none;background:#dbe4f3;border-radius:20px;padding:11px 16px;margin:0 3px;font-weight:700}
+
+/* ===== iGO izgled (Primo stil) ===== */
+:root{--p:#0a3d91;--t:#041e4d;--c:#e5233c}
+#vrh{background:linear-gradient(#0d4aa8,#041e4d);border-bottom:3px solid #ff8a00}
+#uputa{background:linear-gradient(135deg,#0d5bd7,#042a6b);border:2px solid #7db4ff;border-radius:10px}
+#strelica{background:#fff;border-radius:10px;padding:6px;color:#0a3d91}
+#lijevo button,#desno button{border-radius:12px;background:linear-gradient(#1450b4,#041e4d);border:2px solid rgba(255,255,255,.55)}
+#brzina{background:linear-gradient(#1450b4,#041e4d);border:2px solid #ff8a00;border-radius:10px}
+#dno{background:linear-gradient(#0d4aa8,#041e4d)!important;border-top:3px solid #ff8a00}
+#bTrazi{background:#fff!important;color:#041e4d!important;font-weight:800;border-radius:10px!important}
+#voznja b{color:#ffd24d}
+.ploca,#ploca{background:#eef3fb!important;color:#10233f!important}
