@@ -26,11 +26,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Isti potpis za svaku verziju
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: potpis-igosjenica
+      # Ključ za potpis stoji u skrivenom nacrtu izdanja (vidi ga samo vlasnik), ne u javnom kodu.
+      # Isti ključ = nova verzija se instalira preko stare. Taj nacrt se ne smije brisati.
+      - name: Kljuc za potpis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ~/.android /tmp/kljuc
+          if gh release list -R "$GITHUB_REPOSITORY" --limit 100 | grep -q 'kljuc-igosjenica'; then
+            gh release download kljuc-igosjenica -R "$GITHUB_REPOSITORY" -p igosjenica.keystore -D /tmp/kljuc
+          else
+            keytool -genkeypair -keystore /tmp/kljuc/igosjenica.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=Igo Sjenica"
+            gh release create kljuc-igosjenica /tmp/kljuc/igosjenica.keystore -R "$GITHUB_REPOSITORY" --draft --title kljuc-igosjenica --notes "Kljuc za potpis aplikacije Igo Sjenica. Ne brisati i ne objavljivati."
+          fi
+          cp /tmp/kljuc/igosjenica.keystore ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -i sha
       - run: git clone -q --depth 1 -b 0.31.0 https://github.com/mapsforge/mapsforge.git mapsforge
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
@@ -44,11 +54,12 @@ jobs:
       - name: Spremi APK u granu igo-sjenica-apk
         run: |
           mkdir -p /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/IgoSjenica.apk
+          V=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' app/build.gradle); I=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle); echo "{\"verzija\":$V,\"ime\":\"$I\"}" > /tmp/out/verzija.json
           cd ..; git config user.name "github-actions"
           git config user.email "actions@github.com"
           git checkout --orphan igo-sjenica-apk
           git rm -rf . >/dev/null 2>&1 || true
           cp -r /tmp/out/. .
-          git add IgoSjenica.apk proba 2>/dev/null || git add IgoSjenica.apk
+          git add IgoSjenica.apk verzija.json; git add proba 2>/dev/null || true
           git commit -m "IgoSjenica.apk"
           git push -f origin igo-sjenica-apk
