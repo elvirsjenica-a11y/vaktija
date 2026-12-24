@@ -378,7 +378,7 @@ async function zavrsiS() {
 }
 async function voziSnimljenu(R, nazad, proba) {
   if (!zadnjiFix && !proba) return poruka('Čekam GPS…'); const pts = nazad ? R.p.slice().reverse() : R.p, r0 = { pts, cum: kumul(pts) }; r0.m = r0.cum[r0.cum.length - 1]; const imena = R.n.split(' → '), cilj = { n: imena.length === 2 ? imena[nazad ? 0 : 1] : R.n, a: 'Snimljena ruta', p: pts[pts.length - 1] };
-  let s0 = 0; if (!proba) { const q = projekcija(zadnjiFix.p, r0, 0, 1e12); if (q.d < 150) s0 = q.s; } const ost = r0.m - s0, n = Math.min(20, Math.max(1, Math.round(ost / 2500))), vias = []; for (let i = 0; i < n; i++) { const s = s0 + ost * (i + (s0 || proba ? 1 : 0)) / (n + 1); vias.push({ p: naLiniji(r0, s).p, s }); }
+  let s0 = 0; if (!proba) { const q = projekcija(zadnjiFix.p, r0, 0, 1e12); if (q.d < 150 && r0.m - q.s > 200) s0 = q.s; } const ost = r0.m - s0, n = Math.min(20, Math.max(1, Math.round(ost / 2500))), vias = []; for (let i = 0; i < n; i++) { const s = s0 + ost * (i + (s0 || proba ? 1 : 0)) / (n + 1); vias.push({ p: naLiniji(r0, s).p, s }); }
   zatvori(); poruka('Spremam snimljenu rutu…'); const od = proba ? pts[0] : zadnjiFix.p, doP = s0 || proba ? 0 : dist(od, pts[0]); let r = null; try { r = (await rute([od].concat(vias.map(v => v.p), [cilj.p])))[0]; if (r.m > (ost + doP * 1.8) * 1.2 + 400 || vracaSe(r) > .08) r = null; } catch (e) { /* vodi po samom tragu */ }
   if (!r) r = { pts, cum: r0.cum, m: r0.m, s: Math.max(60, R.traj / 1000), koraci: [{ s: r0.m, v: 'kraj', izl: 0, ime: '' }] }; kreni(r, cilj, proba, { vias: vias.map(v => ({ p: v.p, s: projekcija(v.p, r, 0, 1e12).s })) });
 }
