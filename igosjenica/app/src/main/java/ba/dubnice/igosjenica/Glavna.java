@@ -35,6 +35,7 @@ public class Glavna extends Activity implements LocationListener {
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         kes = new Kes(new File(getFilesDir(), "karta")); off = new Offline(this);
         lm = (LocationManager) getSystemService(LOCATION_SERVICE); am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         w = new WebView(this); w.setBackgroundColor(0xFF062B70); setContentView(w);
         WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);

@@ -48,6 +48,7 @@ public class Izvoz {
         rc.keyValues = new HashMap<>(); rc.keyValues.put("vmax", "110");
         if (bezAutoputa) rc.keyValues.put("avoid_motorways", "1");
         if (bezPutarine) rc.keyValues.put("avoid_toll", "1");
+        rc.turnInstructionMode = 3; // bez ovoga ruta nema skretanja
         rc.memoryclass = memorija; rc.alternativeIdx = alternativa;
         List<OsmNodeNamed> w = new ArrayList<>();
         for (int i = 0; i < tacke.length; i++) {
