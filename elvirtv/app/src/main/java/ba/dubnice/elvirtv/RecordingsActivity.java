@@ -47,7 +47,7 @@ public class RecordingsActivity extends Activity {
         root.setBackground(Ui.bg());
         int p = Ui.dp(this, 24);
         root.setPadding(p, Ui.dp(this, 14), p, Ui.dp(this, 10));
-        root.addView(Ui.title(this, "⏺ Moji snimci"));
+        root.addView(Ui.title(this, "Moji snimci"));
         info = Ui.label(this, "", 15, Ui.DIM);
         root.addView(info);
 
