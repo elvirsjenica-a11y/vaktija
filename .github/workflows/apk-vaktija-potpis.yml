@@ -48,9 +48,7 @@ jobs:
           sleep 20; $A install -g vaktija-app/app/build/outputs/apk/release/app-release.apk; $A logcat -c
           $A shell monkey -p com.vaktija.elvir -c android.intent.category.LAUNCHER 1; sleep 25
           $A exec-out screencap -p > $O/1.png
-          $A shell uiautomator dump /sdcard/u.xml; $A pull /sdcard/u.xml /tmp/u.xml
-          xy=$(python3 -c "import re;t=open('/tmp/u.xml').read();n=[x for x in re.findall(r'<node[^>]*>',t) if 'elvirfijuljanin' in x][0];a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((a[0]+a[2])//2,(a[1]+a[3])//2)") || true
-          [ -n "$xy" ] && $A shell input tap $xy; sleep 3; $A exec-out screencap -p > $O/2.png
+          $A shell input tap 540 206; sleep 3; $A exec-out screencap -p > $O/2.png; $A shell input text kriva; $A shell input keyevent 66; sleep 4; $A exec-out screencap -p > $O/2b.png
           $A shell input keyevent BACK; sleep 2; $A exec-out screencap -p > $O/3.png
           $A logcat -d | grep -E "FATAL|AndroidRuntime|chromium.*ERROR|Uncaught" | tail -40 > $O/log.txt || true
           $A emu kill || true
