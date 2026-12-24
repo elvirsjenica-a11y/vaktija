@@ -62,9 +62,9 @@ jobs:
           V=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' app/build.gradle); I=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle); echo "{\"verzija\":$V,\"ime\":\"$I\"}" > /tmp/out/verzija.json
           cd ..; git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git checkout --orphan igo-sjenica-apk
+          git checkout --orphan igo-proba-rez
           git rm -rf . >/dev/null 2>&1 || true
           cp -r /tmp/out/. .
           git add IgoSjenica.apk verzija.json; git add proba 2>/dev/null || true
           git commit -m "IgoSjenica.apk"
-          git push -f origin igo-sjenica-apk
+          git push -f origin igo-proba-rez
