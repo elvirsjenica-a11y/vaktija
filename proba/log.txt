@@ -1,0 +1,9 @@
+12-24 20:30:57.625  4365  4365 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 20:30:57.628  4365  4365 I AndroidRuntime: Using default boot image
+12-24 20:30:57.628  4365  4365 I AndroidRuntime: Leaving lock profiling enabled
+12-24 20:30:57.880  4365  4365 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-24 20:30:58.250  4365  4365 I AndroidRuntime: VM exiting with result code 0.
+12-24 20:31:05.664  4393  4468 E chromium: [ERROR:ssl_client_socket_impl.cc(992)] handshake failed; returned -1, SSL error code 1, net_error -101
+12-24 20:31:06.076  4393  4468 E chromium: [ERROR:ssl_client_socket_impl.cc(992)] handshake failed; returned -1, SSL error code 1, net_error -100
+12-24 20:31:06.196  4393  4468 E chromium: [ERROR:ssl_client_socket_impl.cc(992)] handshake failed; returned -1, SSL error code 1, net_error -101
+12-24 20:31:06.240  4393  4468 E chromium: [ERROR:ssl_client_socket_impl.cc(992)] handshake failed; returned -1, SSL error code 1, net_error -101
