@@ -34,7 +34,7 @@ document.body.appendChild(d);
 const $=i=>document.getElementById(i);let greske=0,cekaj=0;
 const crtaj=()=>{p.hidden=get()};
 const poruka=t=>$('zasP').textContent=t;
-function otvori(){$('zasI').value='';$('zasO').textContent=get()?'Prikaži':'Sakrij';poruka(get()?'E-mail je sakriven. Šifra ga vraća.':'Ovo može sakriti samo vlasnik.');d.classList.add('on')}
+function otvori(){$('zasI').value='';$('zasO').textContent=get()?'Prikaži':'Sakrij';poruka(get()?'E-mail je sakriven. Šifra ga vraća.':'Ovo može sakriti samo vlasnik.');d.classList.add('on');$('zasX').focus()}
 const zatvori=()=>d.classList.remove('on');
 p.onclick=e=>{e.stopPropagation();otvori()};
 ['pointerdown','contextmenu'].forEach(t=>p.addEventListener(t,e=>e.stopPropagation()));
