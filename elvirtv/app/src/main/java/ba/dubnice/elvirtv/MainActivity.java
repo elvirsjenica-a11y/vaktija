@@ -177,7 +177,9 @@ public class MainActivity extends Activity {
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, W.dp(this, 6), 0, W.dp(this, 6));
             t.addView(W.icon(this, ICONS[i], 0xFFFFFFFF, 26));
-            t.addView(W.text(this, TABS[i], 12, 0xFFFFFFFF, true));
+            TextView n = W.text(this, TABS[i], 12, 0xFFFFFFFF, true);
+            n.setGravity(Gravity.CENTER);
+            t.addView(n);
             t.setFocusable(true);
             t.setBackground(Ui.round(0, 0));
             t.setOnFocusChangeListener((v, has) -> v.setBackgroundColor(has ? 0xFF27404F : 0));

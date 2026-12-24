@@ -78,6 +78,11 @@ public class PlayerActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
         store = new Store(this);
         buildUi();
         buildPlayer();
@@ -100,6 +105,15 @@ public class PlayerActivity extends Activity {
             play();
         }
         h.post(tick);
+    }
+
+    /** Sakrij trake telefona da slika bude preko cijelog ekrana. */
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
 
     private void buildUi() {
@@ -142,7 +156,7 @@ public class PlayerActivity extends Activity {
         touch.setOnTouchListener((v, e) -> gd.onTouchEvent(e));
         root.addView(touch, new FrameLayout.LayoutParams(-1, -1));
 
-        recBadge = Ui.label(this, "⏺ Snimanje", 18, Color.WHITE);
+        recBadge = Ui.label(this, "● Snimanje", 18, Color.WHITE);
         recBadge.setTypeface(Typeface.DEFAULT_BOLD);
         recBadge.setBackground(Ui.round(0xEEE53935, Ui.dp(this, 22)));
         recBadge.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
@@ -164,7 +178,7 @@ public class PlayerActivity extends Activity {
         menu.setGravity(Gravity.CENTER);
         menu.setBackground(Ui.round(0xE615232E, Ui.dp(this, 16)));
         menu.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-        bRec = Ui.button(this, "⏺ Snimaj kanal");
+        bRec = Ui.button(this, "● Snimaj kanal");
         bRec.setBackground(Ui.selector(this, 0xFFB71C1C));
         bRec.setOnClickListener(v -> { toggleRecord(); bumpMenu(); });
         menu.addView(bRec);
@@ -184,7 +198,7 @@ public class PlayerActivity extends Activity {
             closeMenu();
         });
         menu.addView(bBack);
-        TextView bLive = Ui.button(this, "● Uživo");
+        TextView bLive = Ui.button(this, "▶ Uživo");
         bLive.setOnClickListener(v -> { if (channel != null) { archiveStart = -1; play(); } closeMenu(); });
         menu.addView(bLive);
         TextView bSch = Ui.button(this, "⏲ Zakaži snimanje");
@@ -269,6 +283,8 @@ public class PlayerActivity extends Activity {
             }
             @Override public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_READY) { retries = 0; msg.setVisibility(View.GONE); }
+                // uživo nema kraja: server je prekinuo vezu, spoji se ponovo
+                if (state == Player.STATE_ENDED && archiveStart <= 0 && !media()) h.postDelayed(() -> { if (!isFinishing() && archiveStart <= 0) play(); }, 1500);
                 if (state == Player.STATE_ENDED && archiveStart > 0) showMsg("Kraj snimka iz arhive.");
                 if (state == Player.STATE_ENDED && vodUrl != null) {
                     clearPos();
@@ -446,14 +462,14 @@ public class PlayerActivity extends Activity {
             toast("Snimanje zaustavljeno. Snimak je u „Moji snimci”.");
         } else {
             RecordService.start(this, channel, 0);
-            toast("⏺ Snimanje počelo: " + channel.name);
+            toast("● Snimanje počelo: " + channel.name);
         }
         h.postDelayed(this::updateMenu, 300);
     }
 
     private void updateMenu() {
         if (channel == null) return;
-        bRec.setText(RecordService.isRecording(channel.url) ? "⏹ Zaustavi snimanje" : "⏺ Snimaj kanal");
+        bRec.setText(RecordService.isRecording(channel.url) ? "⏹ Zaustavi snimanje" : "● Snimaj kanal");
         bFav.setText(store.isFavorite(channel.url) ? "★ Ukloni iz omiljenih" : "☆ Dodaj u omiljene");
     }
 
@@ -469,7 +485,7 @@ public class PlayerActivity extends Activity {
             t = (blink ? "⏹ " : "■ ") + "SNIMA " + RecordService.elapsed(channel.url);
             recBadge.setBackground(Ui.round(blink ? 0xFFE53935 : 0xFFB71C1C, Ui.dp(this, 22)));
         } else {
-            t = "⏺ Snimanje" + (n > 0 ? "  (" + n + ")" : "");
+            t = "● Snimanje" + (n > 0 ? "  (" + n + ")" : "");
             recBadge.setBackground(Ui.round(0xEEE53935, Ui.dp(this, 22)));
         }
         recBadge.setText(t);
