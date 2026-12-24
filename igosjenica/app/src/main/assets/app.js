@@ -472,5 +472,12 @@ function pocni() {
   window.addEventListener('online', () => primijeniStil()); window.addEventListener('offline', () => primijeniStil()); setInterval(primijeniStil, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden && cil) pokaziVozaca(cil.p, cil.br, 0); });
   const pr = S.get('snima', null); if (pr && pr.p && pr.p.length > 1) { SN = pr; zavrsiS(); } prikS(); postaviGlas(); if (Tel) { glasnocaSad(Tel.glasnoca(0)); Tel.spremno(); setTimeout(provjeriApp, 6000); } primijeniStil();
 }
+/* Stari WebView (npr. 113) ponekad ne nacrta ništa: provjeri sliku i ponovo pokreni mapu, najviše tri puta. */
+function provjeriSliku() {
+  if (document.hidden || !gotova) return setTimeout(provjeriSliku, 3000);
+  map.once('render', () => { const g = map.painter.context.gl, x = new Uint8Array(4); let ima = false; for (let i = 1; i < 8 && !ima; i++) { g.readPixels(g.drawingBufferWidth * i / 8 | 0, g.drawingBufferHeight / 4 | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); ima = x[3] > 0; }
+    if (ima) return sessionStorage.removeItem('prazno'); const n = +(sessionStorage.getItem('prazno') || 0); console.log('mapa je prazna, pokusaj', n + 1); if (N || SN) return; if (n < 3) { sessionStorage.setItem('prazno', n + 1); location.reload(); } else poruka('Mapa se ne crta. U Play prodavnici ažurirajte „Android System WebView“ i Chrome.', 15000); });
+  map.triggerRepaint();
+}
 window.preuzeto = () => { }; window.nasaoDozvolu = () => { if ($('gps').className === 'nema') $('gps').className = 'trazi'; };
-pocni();
+pocni(); setTimeout(provjeriSliku, 4000);

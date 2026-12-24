@@ -9,8 +9,8 @@ java -cp /tmp/k:app/libs/brouter.jar btools.router.Izvoz /tmp/rd /tmp/pr/p/car-v
 
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
-yes | $B/sdkmanager --install emulator platform-tools "system-images;android-34;google_apis;x86_64" >/dev/null
-echo no | $B/avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_5 --force; echo "disk.dataPartition.size=6G" >> $ANDROID_AVD_HOME/t.avd/config.ini
+yes | $B/sdkmanager --install emulator platform-tools "system-images;android-36;google_apis;x86_64" >/dev/null
+echo no | $B/avdmanager create avd -n t -k "system-images;android-36;google_apis;x86_64" -d pixel_5 --force; echo "disk.dataPartition.size=6G" >> $ANDROID_AVD_HOME/t.avd/config.ini
 $S/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 >/tmp/emu.log 2>&1 &
 sleep 25; pgrep -f qemu >/dev/null || { cp /tmp/emu.log $O/emu.txt; exit 1; }
 timeout 300 $P/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
