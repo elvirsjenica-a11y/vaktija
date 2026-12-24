@@ -312,7 +312,7 @@ function kreni(r, cilj, proba, extra) {
   N = Object.assign({ r, cilj, s: 0, i: 0, van: 0, rec: {}, doSkr: 1e9, zadnjeRac: Date.now() }, extra); pregledR = null; crtajPregled(); ciljM.setLngLat(cilj.p).addTo(map); $('trazi').hidden = true; $('voznja').hidden = false; $('uputa').hidden = false; document.body.classList.add('vozi'); zatvori(); prati = true; $('bCentar').hidden = true; zumRuc = 0;
   crtajPut(); pripremiKartu(r); if (proba) simulacija(r); else { if (Tel) Tel.rad(true, 'Vodim vas: ' + cilj.n); uIstoriju(r, cilj); } reci('Krećemo. Do odredišta ima ' + rijeci(r.m)); if (zadnjiFix && !proba) vodi(zadnjiFix); centriraj(); adresaCilja(cilj);
 }
-function kraj(t) { if (!N) return; const pr = !!simul; clearInterval(simul); simul = null; N = null; $('voznja').hidden = $('uputa').hidden = true; $('cilj').hidden = true; $('trazi').hidden = false; document.body.classList.remove('vozi'); ciljM.remove(); crtajPut(); if (Tel) { if (SN) Tel.rad(true, 'Snimam rutu'); else Tel.rad(false, ''); } if (t) { reci(t); poruka(t, 6000); } if (pr) zadnjiFix = null; centriraj(); }
+function kraj(t) { if (!N) return; const pr = !!simul; clearInterval(simul); simul = null; N = null; $('voznja').hidden = $('uputa').hidden = true; $('cilj').hidden = true; $('trazi').hidden = false; document.body.classList.remove('vozi', 'blizu'); ciljM.remove(); crtajPut(); if (Tel) { if (SN) Tel.rad(true, 'Snimam rutu'); else Tel.rad(false, ''); } if (t) { reci(t); poruka(t, 6000); } if (pr) zadnjiFix = null; centriraj(); }
 function crtajPut() { if (!N) { izvor('put', []); izvor('proslo', []); return; } const x = naLiniji(N.r, N.s); izvor('put', [lin([x.p].concat(N.r.pts.slice(x.i + 1)))]); izvor('proslo', x.i || N.s > 5 ? [lin(N.r.pts.slice(0, x.i + 1).concat([x.p]))] : []); }
 function vodi(f) {
   const r = N.r, br = f.v > 3 ? f.br : null; let q = projekcija(f.p, r, N.s - 120, N.s + Math.max(600, f.v * 40), br); if (!q || q.o > 60) { const w = projekcija(f.p, r, 0, 1e12, br); if (w && (!q || w.o < q.o - 30)) q = w; }
@@ -321,7 +321,7 @@ function vodi(f) {
   N.van = 0; N.s = q.s; crtajPut(); const ost = r.m - q.s; let k = r.koraci.findIndex(x => x.s > q.s + 8); if (k < 0) k = r.koraci.length - 1; const K = r.koraci[k], d = Math.max(0, (K ? K.s : r.m) - q.s); N.doSkr = d;
   const sek = r.s * ost / r.m; $('vVrijeme').textContent = trajanje(sek); $('vKm').textContent = kmT(ost); $('vStize').textContent = satMin(new Date(Date.now() + sek * 1000));
   if (K) { $('strelica').innerHTML = STREL[K.v]; $('uDalj').textContent = kmT(d); $('uTekst').textContent = opis(K) + (K.v === 'kraj' ? ': ' + N.cilj.n : K.ime ? ', ' + K.ime : ''); const z = r.koraci[k + 1]; $('uZatim').textContent = z && z.s - K.s < 400 && K.v !== 'kraj' ? 'zatim ' + opis(z).toLowerCase() : ''; najavi(K, k, d, f.v, z); }
-  $('cilj').hidden = ost > 700; if (ost < 25 || ost < 60 && f.v < 1.5) { kraj('Stigli ste na odredište'); return null; } return { p: q.p, br: naLiniji(r, Math.min(r.m, q.s + 6)).br };
+  $('cilj').hidden = ost > 700; document.body.classList.toggle('blizu', ost <= 700); if (ost < 25 || ost < 60 && f.v < 1.5) { kraj('Stigli ste na odredište'); return null; } return { p: q.p, br: naLiniji(r, Math.min(r.m, q.s + 6)).br };
 }
 function najavi(K, k, d, v, z) {
   const pr = v > 22 ? [2000, 800, 250] : v > 12 ? [800, 300, 70] : [350, 45], zn = N.rec[k] || (N.rec[k] = {}); let i = -1; pr.forEach((x, j) => { if (d <= x) i = j; });
