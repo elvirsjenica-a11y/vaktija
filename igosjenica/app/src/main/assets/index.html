@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="bs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Igo Sjenica</title>
+<link rel="stylesheet" href="maplibre-gl.css"><link rel="stylesheet" href="stil.css">
+</head><body>
+<div id="karta"></div>
+
+<header id="vrh"><button id="bTacke" aria-label="Podešavanja"><i></i><i></i><i></i></button><b id="sat">--:--:--</b><span id="cesta"></span><span id="gps" class="trazi"><i></i><em>GPS</em></span></header>
+
+<section id="uputa" hidden><div id="strelica"></div><div class="tekst"><b id="uDalj"></b><span id="uTekst"></span><small id="uZatim"></small></div></section>
+
+<nav id="lijevo">
+  <button id="bGlasnije" aria-label="Glasnije"></button>
+  <button id="bTise" aria-label="Tiše"></button>
+  <button id="bSnimaj" aria-label="Snimaj rutu"><i></i><span>Snimaj</span></button>
+  <button id="bPrijavi" aria-label="Označi na putu"></button>
+  <button id="bZupcanik" aria-label="Zupčanik"></button>
+</nav>
+
+<aside id="desno">
+  <div id="ogranicenje" class="nema"><b>–</b></div><small id="ogrOpis"></small>
+  <div id="brzina"><b>0</b><small>km/h</small></div>
+  <button id="bPlus" aria-label="Približi">+</button><button id="bMinus" aria-label="Udalji">−</button>
+  <button id="b3d" aria-label="Prikaz 3D">2D</button>
+</aside>
+
+<div id="upozorenja">
+  <button id="upoz" hidden><div class="krug"><div id="upIkona"></div><b id="upDalj"></b></div><span id="upTekst"></span></button>
+  <div id="semafor" hidden><div class="lampe"><i></i><i></i><i></i></div><div><span>Semafor</span><b id="semDalj"></b></div></div>
+</div>
+
+<button id="bCentar" hidden>Moj položaj</button>
+<div id="snimaTraka" hidden><i></i><span>Snimam rutu</span><b id="snimaKm">0 km</b></div>
+<div id="cilj" hidden><small>Odredište</small><b id="ciljIme"></b><span id="ciljAdr"></span></div>
+<div id="obavijest" hidden></div>
+<div id="nova" hidden><b>Ima nova karta</b><span id="novaTekst"></span><div><button id="bNovaDa">Ažuriraj</button><button id="bNovaNe">Kasnije</button></div></div>
+
+<footer id="dno">
+  <div id="trazi"><button id="bTrazi">Gdje idete?</button><button id="bMik" aria-label="Izgovori"></button><button id="bRute">Moje rute</button></div>
+  <div id="pregled" hidden></div>
+  <div id="voznja" hidden>
+    <div><small>Još vremena</small><b id="vVrijeme"></b></div>
+    <div><small>Još puta</small><b id="vKm"></b></div>
+    <div><small>Stižete u</small><b id="vStize"></b></div>
+    <button id="bCijela">Cijela ruta</button><button id="bKraj">Prekini</button>
+  </div>
+</footer>
+
+<section id="ploca" hidden><div class="glava"><button id="bZatvori" aria-label="Nazad"></button><h1 id="pNaslov"></h1></div><div id="pTijelo"></div></section>
+<script src="maplibre-gl.js"></script><script src="app.js"></script>
+</body></html>

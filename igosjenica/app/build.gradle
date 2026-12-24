@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ba.dubnice.igosjenica'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ba.dubnice.igosjenica'
+        minSdk 21
+        multiDexEnabled true
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    packaging { resources { excludes += ['META-INF/**', '*.proto'] } }
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.0.4'
+    implementation files('libs/brouter.jar')
+    implementation 'org.mapsforge:mapsforge-map-android:0.31.0'
+    implementation 'org.mapsforge:mapsforge-themes:0.31.0'
+}
