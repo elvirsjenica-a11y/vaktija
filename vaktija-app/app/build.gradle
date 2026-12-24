@@ -4,12 +4,14 @@ android {
     namespace 'com.vaktija.app'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.vaktija.app'
+        applicationId 'com.vaktija.elvir'
         minSdk 24
         targetSdk 33
-        versionCode 33
-        versionName '12.3'
+        versionCode 34
+        versionName '12.4'
     }
+    signingConfigs { release { storeFile file(System.getProperty('user.home') + '/kljuc/vaktija.keystore'); storePassword 'android'; keyAlias 'vaktija'; keyPassword 'android' } }
+    buildTypes { release { signingConfig signingConfigs.release } }
     lint { checkReleaseBuilds false }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

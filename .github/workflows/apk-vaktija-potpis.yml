@@ -1,0 +1,64 @@
+name: APK Vaktija 12.4 (zasticen e-mail)
+
+on:
+  push:
+    branches: ['vaktija-potpis']
+    paths:
+      - 'vaktija-app/**'
+      - '.github/workflows/apk-vaktija-potpis.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Stalni kljuc za potpis (skriveno izdanje)
+        run: |
+          mkdir -p ~/kljuc && cd ~/kljuc
+          if ! gh release download kljuc-vaktija -R "$GITHUB_REPOSITORY" -p vaktija.keystore; then
+            keytool -genkeypair -keystore vaktija.keystore -storepass android -keypass android -alias vaktija -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=Elvir Fijuljanin"
+            gh release create kljuc-vaktija vaktija.keystore -R "$GITHUB_REPOSITORY" --draft --title kljuc-vaktija --notes "Kljuc za potpis Vaktije. Ne brisati."
+          fi
+      - name: Gradnja
+        working-directory: vaktija-app
+        run: python3 tools/quran.py && python3 tools/bg.py && gradle assembleRelease
+      - name: Proba na emulatoru
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          O=/tmp/out/proba; mkdir -p $O; S=$ANDROID_HOME; A=$S/platform-tools/adb; export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          sudo chmod 666 /dev/kvm
+          (yes || true) | $S/cmdline-tools/latest/bin/sdkmanager --install emulator "system-images;android-34;google_apis;x86_64" >/dev/null || true
+          echo no | $S/cmdline-tools/latest/bin/avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_5 --force
+          $S/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 >/tmp/emu.log 2>&1 &
+          timeout 300 $A wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 20; $A install -g vaktija-app/app/build/outputs/apk/release/app-release.apk; $A logcat -c
+          $A shell monkey -p com.vaktija.elvir -c android.intent.category.LAUNCHER 1; sleep 25
+          $A exec-out screencap -p > $O/1.png
+          $A shell uiautomator dump /sdcard/u.xml; $A pull /sdcard/u.xml /tmp/u.xml
+          xy=$(python3 -c "import re;t=open('/tmp/u.xml').read();n=[x for x in re.findall(r'<node[^>]*>',t) if 'elvirfijuljanin' in x][0];a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((a[0]+a[2])//2,(a[1]+a[3])//2)") || true
+          [ -n "$xy" ] && $A shell input tap $xy; sleep 3; $A exec-out screencap -p > $O/2.png
+          $A shell input keyevent BACK; sleep 2; $A exec-out screencap -p > $O/3.png
+          $A logcat -d | grep -E "FATAL|AndroidRuntime|chromium.*ERROR|Uncaught" | tail -40 > $O/log.txt || true
+          $A emu kill || true
+      - name: Spremi APK u granu vaktija-potpis-apk
+        run: |
+          mkdir -p /tmp/out; cp vaktija-app/app/build/outputs/apk/release/app-release.apk /tmp/out/Vaktija-12.4.apk
+          "$(ls -d $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -n 1)" verify --print-certs /tmp/out/Vaktija-12.4.apk > /tmp/out/potpis.txt
+          mkdir /tmp/g && cd /tmp/g && git init -q -b vaktija-potpis-apk && cp -r /tmp/out/. . 
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "Vaktija 12.4"
+          git push -qf https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY vaktija-potpis-apk
