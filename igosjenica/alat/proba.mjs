@@ -2,7 +2,7 @@
 import { execSync } from 'node:child_process'; import { writeFileSync } from 'node:fs';
 const [A, O, PK] = process.argv.slice(2), sh = c => { try { return execSync(c, { maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return Buffer.from(''); } }, adb = c => sh(`${A} ${c}`);
 const ceka = s => new Promise(r => setTimeout(r, s * 1000)), fix = (x, y) => adb(`emu geo fix ${x} ${y}`), slika = n => writeFileSync(`${O}/${n}.png`, adb('exec-out screencap -p'));
-adb(`shell am start -n ${PK}/.Glavna`); await ceka(8); const pid = adb(`shell pidof ${PK}`).toString().trim(); adb(`forward tcp:9333 localabstract:webview_devtools_remote_${pid}`);
+adb(`shell am start -n ${PK}/.Glavna`); for (let i = 0; i < 9; i++) { fix(19.9994, 43.2731); await ceka(3); } slika('00_bez_veze'); adb(`shell am force-stop ${PK}`); await ceka(2); adb(`shell am start -n ${PK}/.Glavna`); for (let i = 0; i < 5; i++) { fix(19.9994, 43.2731); await ceka(3); } slika('00_drugi_put'); const pid = adb(`shell pidof ${PK}`).toString().trim(); adb(`forward tcp:9333 localabstract:webview_devtools_remote_${pid}`);
 let t; for (let i = 0; i < 20 && !t; i++) { try { t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => x.type === 'page'); } catch (e) { await ceka(1); } } if (!t) { console.log('nema veze'); slika('00'); process.exit(); }
 const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let n = 0; const c = {}; ws.onmessage = m => { m = JSON.parse(m.data); if (m.id && c[m.id]) { c[m.id](m); delete c[m.id]; } };
 const cdp = (method, params = {}) => new Promise(r => { c[++n] = r; ws.send(JSON.stringify({ id: n, method, params })); setTimeout(() => r({}), 20000); });
