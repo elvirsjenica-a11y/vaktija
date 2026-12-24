@@ -1,12 +1,16 @@
 import { execSync } from 'node:child_process'; import { writeFileSync } from 'node:fs';
 const [A, O, PK, G] = process.argv.slice(2), sh = c => { try { return execSync(c, { maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return Buffer.from(''); } }, adb = c => sh(`${A} ${c}`), ceka = s => new Promise(r => setTimeout(r, s * 1000));
 adb('logcat -G 16M');
-for (let k = 0; k < 7; k++) {
-  adb(`shell am force-stop ${PK}`); await ceka(2); adb(`logcat -c`); adb(`shell am start -n ${PK}/.Glavna`); for (let i = 0; i < 6; i++) { adb('emu geo fix 19.9994 43.2731'); await ceka(3); }
-  const pid = adb(`shell pidof ${PK}`).toString().trim(); if (!pid) { console.log(G, k, 'UGASENA'); writeFileSync(`${O}/pad_${G}_${k}.txt`, adb('logcat -d').toString().slice(-60000)); continue; }
+const FAZE = [['nista', 5, ''], ['bez3d', 3, `P.tri=0;spremiP()`], ['omjer1.5', 3, `P.tri=1;spremiP();S.set('omjer',1.5)`], ['bezkarte', 3, `S.set('omjer',0);P.izvor='telefon';spremiP()`], ['opet', 2, `P.izvor='auto';spremiP()`]]; let k = 0;
+async function veza() { const pid = adb(`shell pidof ${PK}`).toString().trim(); if (!pid) return null; adb(`forward tcp:9333 localabstract:webview_devtools_remote_${pid}`); const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => x.type === 'page'), ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); return ws; }
+for (const [faza, puta, kod] of FAZE) { if (kod) { if (!adb(`shell pidof ${PK}`).toString().trim()) { adb(`shell am start -n ${PK}/.Glavna`); await ceka(6); } try { const ws = await veza(); ws.send(JSON.stringify({ id: 9, method: 'Runtime.evaluate', params: { expression: kod } })); await ceka(2); ws.close(); } catch (e) { console.log('postavka', String(e)); } }
+for (let q = 0; q < puta; q++, k++) {
+  adb(`shell am force-stop ${PK}`); await ceka(4); adb(`logcat -c`); adb(`shell am start -n ${PK}/.Glavna`); for (let i = 0; i < 6; i++) { adb('emu geo fix 19.9994 43.2731'); await ceka(3); }
+  const pid = adb(`shell pidof ${PK}`).toString().trim(); if (!pid) { console.log(G, faza, k, 'UGASENA'); writeFileSync(`${O}/pad_${G}_${k}.txt`, adb('logcat -d').toString()); continue; }
   adb(`forward tcp:9333 localabstract:webview_devtools_remote_${pid}`); let r = 'nema veze';
   try { const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => x.type === 'page'), ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
     const e = `(async()=>{const px=g=>{const p=new Uint8Array(4),o=[];for(let i=1;i<4;i++){g.readPixels(g.drawingBufferWidth*i/4|0,g.drawingBufferHeight/3|0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);o.push([...p].join('.'))}return o.join(' ')};const g=map.painter.context.gl;map.triggerRepaint();const m=await new Promise(r=>{map.once('render',()=>r(px(g)));setTimeout(()=>r('nema rendera'),4000)});const c=document.createElement('canvas');const h=c.getContext('webgl2')||c.getContext('webgl');h.clearColor(1,0,0,1);h.clear(h.COLOR_BUFFER_BIT);const a=px(h);g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.SCISSOR_TEST);g.colorMask(true,true,true,true);g.clearColor(0,1,0,1);g.clear(g.COLOR_BUFFER_BIT);return JSON.stringify({m,cista:a,mapaCisto:px(g),izgubljen:g.isContextLost(),greska:g.getError(),rend:g.getParameter(g.VERSION)})})()`;
     r = await new Promise(z => { ws.onmessage = m => z(m.data); ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); setTimeout(() => z('istek'), 12000); }); ws.close(); try { r = JSON.parse(r).result.result.value; } catch (e) { } } catch (e) { r = String(e); }
-  console.log(G, k, r); writeFileSync(`${O}/${G}_${k}.txt`, adb('logcat -d').toString().split('\n').filter(l => /chromium|libEGL|GLES|gralloc|emugl|EGL|cr_/i.test(l)).slice(-60).join('\n'));
+  console.log(G, faza, k, r); writeFileSync(`${O}/${G}_${k}.txt`, adb('logcat -d').toString().split('\n').filter(l => /chromium|libEGL|GLES|gralloc|emugl|EGL|cr_/i.test(l)).slice(-60).join('\n'));
+}
 }
