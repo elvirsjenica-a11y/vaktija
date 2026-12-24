@@ -11,6 +11,16 @@ android {
         versionCode 2
         versionName '1.1'
     }
+    // Stalni ključ iz koraka "Kljuc za potpis". Putanja mora biti izričita: bez nje Gradle na serveru
+    // traži ključ na drugom mjestu i svaki put pravi novi, pa se nova verzija ne može instalirati preko stare.
+    signingConfigs {
+        debug {
+            storeFile file(System.getProperty('user.home') + '/.android/debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
     packaging { resources { excludes += ['META-INF/**', '*.proto'] } }
     // mapsforge 0.31.0 se gradi iz izvornog koda (preuzima ga .github/workflows/apk-igosjenica.yml)
     sourceSets.main {
