@@ -1,0 +1,41 @@
+12-24 11:40:12.303  5855  5871 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-24 11:40:12.304  5855  5871 I EGL_emulation: Opening libGLESv2_emulation.so
+12-24 11:40:12.456  5855  5871 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 11:40:12.550  5855  5855 I cr_WVCFactoryProvider: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-24 11:40:12.566  5855  5855 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~VLcB2_aRU8oVzSXxRIVtTQ==/com.google.android.webview-eD5-ZjFK0772ZCRU-Pe7Uw==/WebViewGoogle.apk): ok
+12-24 11:40:12.567  5855  5877 E chromium: [1224/114012.567197:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-24 11:40:12.567  5855  5877 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ba.dubnice.igosjenica/app_webview/variations_seed_new"
+12-24 11:40:12.567  5855  5877 I chromium: [1224/114012.567614:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-24 11:40:12.567  5855  5877 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ba.dubnice.igosjenica/app_webview/variations_seed"
+12-24 11:40:12.570  5855  5855 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:40:12.571  5855  5855 I cr_CachingUmaRecorder: Flushed 6 samples from 6 histograms, 0 samples were dropped.
+12-24 11:40:12.572  5855  5855 I cr_CombinedPProvider: #registerProvider() provider:WV.C8@1c5f15c isPolicyCacheEnabled:false policyProvidersSize:0
+12-24 11:40:12.573  5855  5855 I cr_PolicyProvider: #setManagerAndSource() 0
+12-24 11:40:12.580  5855  5855 I cr_CombinedPProvider: #linkNativeInternal() 1
+12-24 11:40:12.580  5855  5855 I cr_AppResProvider: #getApplicationRestrictionsFromUserManager() Bundle[EMPTY_PARCEL]
+12-24 11:40:12.580  5855  5855 I cr_PolicyProvider: #notifySettingsAvailable() 0
+12-24 11:40:12.580  5855  5855 I cr_CombinedPProvider: #onSettingsAvailable() 0
+12-24 11:40:12.580  5855  5855 I cr_CombinedPProvider: #flushPolicies()
+12-24 11:40:12.591   686   704 I ActivityManager: Start proc 5881:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i8 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 11:40:12.602  5881  5881 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 11:40:12.605  5881  5881 I cr_ChildProcessService: Creating new ChildProcessService pid=5881
+12-24 11:40:12.644  5855  5885 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/ba.dubnice.igosjenica/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-24 11:40:12.644  5855  5885 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-24 11:40:12.644  5855  5885 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/ba.dubnice.igosjenica/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-24 11:40:12.645  5855  5885 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-24 11:40:12.709  5855  5898 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-24 11:40:12.709  5855  5898 W cr_media: getBluetoothAdapter() requires BLUETOOTH permission
+12-24 11:40:12.709  5855  5898 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-24 11:40:12.725  5881  5902 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:40:12.725  5881  5902 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms, 0 samples were dropped.
+12-24 11:40:12.737  5881  5902 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-24 11:40:12.737  5881  5902 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-24 11:40:12.737  5881  5902 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-24 11:40:12.860  5855  5914 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-24 11:40:16.821  5855  5855 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/dbc4eb75-bacb-490b-b6eb-0136e1630fb5 (1)
+12-24 11:40:16.821  5855  5855 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/dbc4eb75-bacb-490b-b6eb-0136e1630fb5 (1)
+12-24 11:40:16.821  5855  5855 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/dbc4eb75-bacb-490b-b6eb-0136e1630fb5 (1)
+12-24 11:40:16.821  5855  5855 I chromium: [INFO:CONSOLE(42)] "Image "office" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-24 11:40:16.821  5855  5855 I chromium: [INFO:CONSOLE(42)] "Image "gate" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-24 11:40:17.786  5953  5953 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-24 11:40:19.061  1366  3700 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS

@@ -1,0 +1,10 @@
+200 43311 https://tiles.openfreemap.org/styles/liberty
+200 20960 https://tiles.openfreemap.org/styles/dark
+200 22234 https://tiles.openfreemap.org/styles/fiord
+200 48762 https://tiles.openfreemap.org/styles/bright
+200 25202 https://tiles.openfreemap.org/styles/positron
+200 888 https://photon.komoot.io/api/?limit=2&q=Novi%20Pazar
+200 607 https://routing.openstreetmap.de/routed-car/route/v1/driving/20.0,43.27;20.51,43.14?overview=false
+200 12582 https://download.mapsforge.org/maps/v5/europe/
+200 2603 https://download.mapsforge.org/maps/v5/
+502 534 https://overpass-api.de/api/interpreter?data=%5Bout:json%5D;node(43.27,19.99,43.28,20.01)%5Bhighway%5D;out%201;

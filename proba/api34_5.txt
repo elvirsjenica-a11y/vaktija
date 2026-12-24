@@ -1,0 +1,38 @@
+12-24 11:30:50.612  1176  1887 D EGL_emulation: app_time_stats: avg=670.36ms min=14.11ms max=3696.75ms count=6
+12-24 11:30:50.981  6841  6862 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 11:30:50.988  6841  6862 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 11:30:50.990  6841  6862 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 11:30:51.038  6841  6841 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-24 11:30:51.062  6841  6869 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ba.dubnice.igosjenica/app_webview/variations_seed_new"
+12-24 11:30:51.071  6841  6841 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:30:51.072  6841  6841 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+12-24 11:30:51.077  6841  6841 I cr_VariationsUtils: Loaded seed with age 138s
+12-24 11:30:51.194   545   574 I ActivityManager: Start proc 6873:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 11:30:51.217  6873  6873 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 11:30:51.219  6873  6873 I cr_ChildProcessService: Creating new ChildProcessService pid=6873
+12-24 11:30:51.295  6841  6892 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-24 11:30:51.295  6841  6892 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-24 11:30:51.298  6873  6904 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:30:51.298  6873  6904 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms.
+12-24 11:30:51.347   904   986 D EGL_emulation: app_time_stats: avg=4875.62ms min=4875.62ms max=4875.62ms count=1
+12-24 11:30:51.406  6841  6860 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 11:30:51.476  6841  6860 I Gralloc4: mapper 4.x is not supported
+12-24 11:30:54.767  6841  6860 D EGL_emulation: app_time_stats: avg=209.40ms min=5.60ms max=1365.99ms count=14
+12-24 11:30:55.438  6841  6841 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/a66a1605-db53-4191-95a3-02a93afd3aa1 (1)
+12-24 11:30:55.440  6841  6841 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/a66a1605-db53-4191-95a3-02a93afd3aa1 (1)
+12-24 11:30:55.440  6841  6841 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/a66a1605-db53-4191-95a3-02a93afd3aa1 (1)
+12-24 11:30:55.513  6841  6841 I chromium: [INFO:CONSOLE(42)] "Image "office" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-24 11:30:55.586  6841  6841 I chromium: [INFO:CONSOLE(42)] "Image "gate" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-24 11:30:55.788  6841  6860 D EGL_emulation: app_time_stats: avg=92.74ms min=55.13ms max=204.93ms count=11
+12-24 11:30:57.182  6841  6860 D EGL_emulation: app_time_stats: avg=89.01ms min=38.85ms max=390.13ms count=15
+12-24 11:30:58.857  6841  6860 D EGL_emulation: app_time_stats: avg=837.50ms min=676.15ms max=998.85ms count=2
+12-24 11:30:59.906  6841  6860 D EGL_emulation: app_time_stats: avg=58.98ms min=37.26ms max=82.65ms count=17
+12-24 11:31:00.037   904   986 D EGL_emulation: app_time_stats: avg=719.74ms min=4.17ms max=8282.93ms count=12
+12-24 11:31:00.916  6841  6860 D EGL_emulation: app_time_stats: avg=63.90ms min=39.21ms max=88.72ms count=15
+12-24 11:31:01.926  6841  6860 D EGL_emulation: app_time_stats: avg=71.25ms min=40.87ms max=216.80ms count=14
+12-24 11:31:02.957  6841  6860 D EGL_emulation: app_time_stats: avg=57.54ms min=40.18ms max=82.84ms count=17
+12-24 11:31:03.967  6841  6860 D EGL_emulation: app_time_stats: avg=55.57ms min=36.66ms max=74.07ms count=17
+12-24 11:31:05.045  6841  6860 D EGL_emulation: app_time_stats: avg=52.82ms min=34.14ms max=68.27ms count=19
+12-24 11:31:06.060  6841  6860 D EGL_emulation: app_time_stats: avg=81.26ms min=37.76ms max=378.34ms count=12
+12-24 11:31:07.111  6841  6860 D EGL_emulation: app_time_stats: avg=54.20ms min=34.29ms max=69.90ms count=18
+12-24 11:31:08.161  6841  6860 D EGL_emulation: app_time_stats: avg=53.66ms min=38.20ms max=71.56ms count=18

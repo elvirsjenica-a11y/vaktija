@@ -1,0 +1,60 @@
+12-24 11:37:52.637   686  2339 I ActivityManager: Start proc 4531:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 11:37:52.666  4531  4531 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 11:37:52.680  4531  4531 I cr_ChildProcessService: Creating new ChildProcessService pid=4531
+12-24 11:37:52.754  4491  4533 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-24 11:37:52.758  4491  4549 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-24 11:37:52.902  4491  4553 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-24 11:37:52.938  4531  4552 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:37:52.939  4531  4552 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms, 0 samples were dropped.
+12-24 11:37:52.952  3608  3703 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-24 11:37:52.961  4491  4553 W cr_media: getBluetoothAdapter() requires BLUETOOTH permission
+12-24 11:37:52.961  4491  4553 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-24 11:37:53.015  3608  3703 I BugleSatellite: Processing Phenotype flag changes.
+12-24 11:37:53.017  3608  3723 I BugleSatellite: Reporting to Telephony: SMS supported = false
+12-24 11:37:53.111  4531  4552 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-24 11:37:53.111  4531  4552 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-24 11:37:53.111  4531  4552 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-24 11:37:53.274  4491  4569 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-24 11:38:00.779  3608  3731 W BugleSpam: trimming memory: closing msg model.
+12-24 11:38:01.012  4491  4491 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/9952c191-6dea-4996-9661-459c71f55950 (1)
+12-24 11:38:01.012  4491  4491 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/9952c191-6dea-4996-9661-459c71f55950 (1)
+12-24 11:38:01.013  4491  4491 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/9952c191-6dea-4996-9661-459c71f55950 (1)
+12-24 11:38:01.026  4491  4491 I chromium: [INFO:CONSOLE(42)] "Image "office" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-24 11:38:01.027  4491  4491 I chromium: [INFO:CONSOLE(42)] "Image "gate" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-24 11:38:05.591  4708  4708 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-24 11:38:07.074  4708  4739 I cr_WVCFactoryProvider: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-24 11:38:07.232  4708  4739 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-12 (caller=/data/app/~~VLcB2_aRU8oVzSXxRIVtTQ==/com.google.android.webview-eD5-ZjFK0772ZCRU-Pe7Uw==/WebViewGoogle.apk): ok
+12-24 11:38:07.303  4708  4757 I chromium: [1224/113807.299645:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-24 11:38:07.303  4708  4757 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.google.android.googlequicksearchbox/app_webview_assistant/variations_seed_new"
+12-24 11:38:07.303  4708  4757 I chromium: [1224/113807.303257:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-24 11:38:07.303  4708  4757 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.google.android.googlequicksearchbox/app_webview_assistant/variations_seed"
+12-24 11:38:07.303  4708  4758 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-24 11:38:07.306  4708  4708 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:38:07.309  4708  4708 I cr_CachingUmaRecorder: Flushed 7 samples from 7 histograms, 0 samples were dropped.
+12-24 11:38:07.310  4708  4708 I cr_CombinedPProvider: #registerProvider() provider:WV.C8@b2453b4 isPolicyCacheEnabled:false policyProvidersSize:0
+12-24 11:38:07.319  4708  4708 I cr_PolicyProvider: #setManagerAndSource() 0
+12-24 11:38:07.385   686   720 I ActivityManager: Start proc 4761:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 11:38:07.445  4708  4708 I cr_CombinedPProvider: #linkNativeInternal() 1
+12-24 11:38:07.493  4708  4708 I cr_AppResProvider: #getApplicationRestrictionsFromUserManager() Bundle[EMPTY_PARCEL]
+12-24 11:38:07.493  4708  4708 I cr_PolicyProvider: #notifySettingsAvailable() 0
+12-24 11:38:07.493  4708  4708 I cr_CombinedPProvider: #onSettingsAvailable() 0
+12-24 11:38:07.493  4708  4708 I cr_CombinedPProvider: #flushPolicies()
+12-24 11:38:07.537  4761  4761 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 11:38:07.559  4761  4761 I cr_ChildProcessService: Creating new ChildProcessService pid=4761
+12-24 11:38:07.712  4708  4777 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/webview_assistant/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-24 11:38:07.712  4708  4777 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-24 11:38:07.712  4708  4777 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/webview_assistant/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-24 11:38:07.712  4708  4777 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-24 11:38:07.747  4708  4735 W chbox:googleapp: Long monitor contention with owner main (4708) at void WV.tZ.run()(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:14) waiters=1 in java.lang.reflect.InvocationHandler WV.oS.getStatics() for 436ms
+12-24 11:38:07.987  4761  4785 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:38:07.993  3819  3955 I cr_VariationsUtils: Throttling seed download job
+12-24 11:38:07.993  3819  3955 I cr_VariationsUtils: Writing new seed to app's data directory
+12-24 11:38:08.029  4761  4785 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms, 0 samples were dropped.
+12-24 11:38:08.097  4761  4785 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-24 11:38:08.097  4761  4785 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-24 11:38:08.097  4761  4785 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-24 11:38:08.244  4708  4799 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-24 11:38:08.259  4708  4799 I EGL_emulation: Opening libGLESv2_emulation.so
+12-24 11:38:08.531  4708  4799 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-24 11:38:09.034  4708  4816 W chromium: [1224/113809.034789:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-24 11:38:09.034  4708  4816 W chromium: 

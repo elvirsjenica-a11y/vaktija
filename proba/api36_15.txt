@@ -1,0 +1,35 @@
+12-24 11:43:21.909  6963  6978 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-24 11:43:21.912  6963  6978 I EGL_emulation: Opening libGLESv2_emulation.so
+12-24 11:43:21.955  6963  6963 I cr_WVCFactoryProvider: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-24 11:43:21.972  6963  6963 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~VLcB2_aRU8oVzSXxRIVtTQ==/com.google.android.webview-eD5-ZjFK0772ZCRU-Pe7Uw==/WebViewGoogle.apk): ok
+12-24 11:43:21.975  6963  6984 E chromium: [1224/114321.975340:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-24 11:43:21.975  6963  6984 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ba.dubnice.igosjenica/app_webview/variations_seed_new"
+12-24 11:43:21.975  6963  6984 I chromium: [1224/114321.975777:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-24 11:43:21.975  6963  6984 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ba.dubnice.igosjenica/app_webview/variations_seed"
+12-24 11:43:21.980  6963  6963 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:43:21.981  6963  6963 I cr_CachingUmaRecorder: Flushed 6 samples from 6 histograms, 0 samples were dropped.
+12-24 11:43:21.986  6963  6963 I cr_CombinedPProvider: #registerProvider() provider:WV.C8@1c5f15c isPolicyCacheEnabled:false policyProvidersSize:0
+12-24 11:43:21.997  6963  6963 I cr_PolicyProvider: #setManagerAndSource() 0
+12-24 11:43:22.022  6963  6963 I cr_CombinedPProvider: #linkNativeInternal() 1
+12-24 11:43:22.024  6963  6963 I cr_AppResProvider: #getApplicationRestrictionsFromUserManager() Bundle[EMPTY_PARCEL]
+12-24 11:43:22.025  6963  6963 I cr_PolicyProvider: #notifySettingsAvailable() 0
+12-24 11:43:22.025  6963  6963 I cr_CombinedPProvider: #onSettingsAvailable() 0
+12-24 11:43:22.025  6963  6963 I cr_CombinedPProvider: #flushPolicies()
+12-24 11:43:22.073   686   720 I ActivityManager: Start proc 6987:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i16 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 11:43:22.076  6963  6978 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 11:43:22.122  6987  6987 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 11:43:22.128  6987  6987 I cr_ChildProcessService: Creating new ChildProcessService pid=6987
+12-24 11:43:22.240  6963  7005 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-24 11:43:22.241  6963  7005 W cr_media: getBluetoothAdapter() requires BLUETOOTH permission
+12-24 11:43:22.241  6963  7005 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-24 11:43:22.251  6987  7013 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:43:22.254  6987  7013 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms, 0 samples were dropped.
+12-24 11:43:22.271  6987  7013 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-24 11:43:22.271  6987  7013 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-24 11:43:22.271  6987  7013 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-24 11:43:22.278  6963  7017 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-24 11:43:26.612  6963  6963 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/8ae94c8d-5d4f-481d-837a-fb0711ba3a6a (1)
+12-24 11:43:26.613  6963  6963 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/8ae94c8d-5d4f-481d-837a-fb0711ba3a6a (1)
+12-24 11:43:26.613  6963  6963 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/8ae94c8d-5d4f-481d-837a-fb0711ba3a6a (1)
+12-24 11:43:26.613  6963  6963 I chromium: [INFO:CONSOLE(42)] "Image "office" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-24 11:43:26.613  6963  6963 I chromium: [INFO:CONSOLE(42)] "Image "gate" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)

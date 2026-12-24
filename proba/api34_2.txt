@@ -1,0 +1,46 @@
+12-24 11:29:40.060  1176  1887 D EGL_emulation: app_time_stats: avg=836.65ms min=42.08ms max=3837.10ms count=5
+12-24 11:29:40.394  6224  6245 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 11:29:40.396  6224  6245 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 11:29:40.397  6224  6245 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 11:29:40.556  6224  6224 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-24 11:29:40.596  6224  6252 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ba.dubnice.igosjenica/app_webview/variations_seed_new"
+12-24 11:29:40.605  6224  6224 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:29:40.607  6224  6224 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+12-24 11:29:40.652  6224  6224 I cr_VariationsUtils: Loaded seed with age 68s
+12-24 11:29:40.710   545   574 I ActivityManager: Start proc 6256:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 11:29:40.732  6256  6256 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 11:29:40.746  6256  6256 I cr_ChildProcessService: Creating new ChildProcessService pid=6256
+12-24 11:29:40.759  6224  6274 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-24 11:29:40.760  6224  6270 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-24 11:29:40.838  6224  6277 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-24 11:29:40.844  6256  6285 I cr_LibraryLoader: Successfully loaded native library
+12-24 11:29:40.845  6256  6285 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms.
+12-24 11:29:40.858  6224  6277 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-24 11:29:40.899   904   986 D EGL_emulation: app_time_stats: avg=5055.57ms min=5055.57ms max=5055.57ms count=1
+12-24 11:29:40.990  6224  6243 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 11:29:41.061  6224  6243 I Gralloc4: mapper 4.x is not supported
+12-24 11:29:43.758  6224  6243 D EGL_emulation: app_time_stats: avg=1172.60ms min=412.69ms max=1932.52ms count=2
+12-24 11:29:45.925   904   986 D EGL_emulation: app_time_stats: avg=497.27ms min=3.97ms max=4681.63ms count=10
+12-24 11:29:46.802  6224  6243 D EGL_emulation: app_time_stats: avg=267.81ms min=4.05ms max=2725.70ms count=11
+12-24 11:29:47.283  4423  5196 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-24 11:29:47.434  4423  4554 W BugleAction: Null config in BugleSharedPrefs
+12-24 11:29:47.854  6224  6243 D EGL_emulation: app_time_stats: avg=175.27ms min=66.81ms max=323.94ms count=6
+12-24 11:29:48.031  6224  6224 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/d5a44b9b-c43c-4433-84d0-13f37c7a14e9 (1)
+12-24 11:29:48.057  6224  6224 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/d5a44b9b-c43c-4433-84d0-13f37c7a14e9 (1)
+12-24 11:29:48.118  6224  6224 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/d5a44b9b-c43c-4433-84d0-13f37c7a14e9 (1)
+12-24 11:29:48.152  6224  6224 I chromium: [INFO:CONSOLE(42)] "Image "office" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-24 11:29:48.152  6224  6224 I chromium: [INFO:CONSOLE(42)] "Image "gate" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-24 11:29:48.874  6224  6243 D EGL_emulation: app_time_stats: avg=204.05ms min=67.50ms max=528.97ms count=5
+12-24 11:29:48.972   904   986 D EGL_emulation: app_time_stats: avg=375.58ms min=7.20ms max=2701.93ms count=8
+12-24 11:29:49.504  4423  4554 I BugleRcsProvisioning: BugleSystemBindingManager: onBuglePhenotypeFlagChanged
+12-24 11:29:49.646  4423  5196 W BugleAction: Null config in BugleSharedPrefs
+12-24 11:29:50.020  6224  6243 D EGL_emulation: app_time_stats: avg=114.55ms min=73.06ms max=194.05ms count=10
+12-24 11:29:51.038  6224  6243 D EGL_emulation: app_time_stats: avg=87.30ms min=46.47ms max=124.27ms count=11
+12-24 11:29:52.119  6224  6243 D EGL_emulation: app_time_stats: avg=81.37ms min=48.89ms max=116.06ms count=13
+12-24 11:29:53.163  6224  6243 D EGL_emulation: app_time_stats: avg=79.16ms min=54.29ms max=99.93ms count=13
+12-24 11:29:54.182  6224  6243 D EGL_emulation: app_time_stats: avg=62.93ms min=38.02ms max=95.39ms count=15
+12-24 11:29:54.610   904   986 D EGL_emulation: app_time_stats: avg=5638.12ms min=5638.12ms max=5638.12ms count=1
+12-24 11:29:55.239  6224  6243 D EGL_emulation: app_time_stats: avg=66.58ms min=40.90ms max=88.37ms count=15
+12-24 11:29:56.266  6224  6243 D EGL_emulation: app_time_stats: avg=71.00ms min=46.12ms max=96.30ms count=14
+12-24 11:29:57.290  6224  6243 D EGL_emulation: app_time_stats: avg=68.27ms min=37.26ms max=164.97ms count=14
+12-24 11:29:58.314  6224  6243 D EGL_emulation: app_time_stats: avg=63.33ms min=41.66ms max=80.29ms count=15
