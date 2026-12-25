@@ -11,7 +11,7 @@ def get(u, n=6):
         except Exception as e:
             g = e; time.sleep(2 * (i + 1))
     raise SystemExit('Ne moze %s: %r' % (u, g))
-sure = {}; zvuk = []
+sure = {}; zvuk = []; IZV = {}; RAZ = {}
 for s, n in AJETI.items():
     ay = []; p = 1
     while p:
@@ -20,18 +20,29 @@ for s, n in AJETI.items():
             r = []
             for w in v['words']:
                 if w['char_type_name'] != 'word': continue
-                f = '%03d_%03d_%03d' % (s, v['verse_number'], w['position'])
-                assert w['audio_url'] and w['audio_url'].endswith(f + '.mp3'), (f, w['audio_url'])
+                f = '%03d_%03d_%03d' % (s, v['verse_number'], len(r) + 1)
+                # izvor nekad drugacije broji rijeci; mjerodavna je adresa snimka koju daje uz rijec
+                assert w['audio_url'] and w['audio_url'].startswith('wbw/%03d_%03d_' % (s, v['verse_number'])), (f, w['audio_url'])
+                IZV[f] = w['audio_url']
+                if not w['audio_url'].endswith(f + '.mp3'): RAZ.setdefault((s, v['verse_number']), []).append((f, w['position'], w['audio_url'], w['text_uthmani']))
                 r.append(w['text_uthmani']); zvuk.append(f)
             ay.append(r)
         p = j['pagination']['next_page']
     assert len(ay) == n, (s, len(ay), n)
     sure[s] = ay
 def z(f):
-    a = f'/tmp/q/{f}.mp3'; open(a, 'wb').write(get(f'https://audio.qurancdn.com/wbw/{f}.mp3'))
+    a = f'/tmp/q/{f}.mp3'; open(a, 'wb').write(get('https://audio.qurancdn.com/' + IZV[f]))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-ac', '1', '-ar', '24000', '-b:a', '40k', W + f'q/{f}.mp3'], check=True)
     assert os.path.getsize(W + f'q/{f}.mp3') > 1500, f
 with ThreadPoolExecutor(8) as ex: list(ex.map(z, zvuk))
 open(W + 'amme.js', 'w', encoding='utf-8').write('var AMME=' + json.dumps(sure, ensure_ascii=False, separators=(',', ':')) + ';')
 open(W + 'kuran.ttf', 'wb').write(get('https://raw.githubusercontent.com/google/fonts/main/ofl/amiriquran/AmiriQuran-Regular.ttf'))
 print('ajeta', sum(map(len, sure.values())), 'rijeci', len(zvuk))
+assert len(set(IZV.values())) == len(IZV), 'isti snimak za dvije rijeci'
+def dur(a): return subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', a], capture_output=True, text=True).stdout.strip()
+for (s, a), l in RAZ.items():
+    print('RAZLIKA', s, a, l); q = []
+    for k in range(1, len(sure[s][a - 1]) + 4):
+        try: open('/tmp/x.mp3', 'wb').write(urllib.request.urlopen(urllib.request.Request('https://audio.qurancdn.com/wbw/%03d_%03d_%03d.mp3' % (s, a, k), headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()); q.append((k, dur('/tmp/x.mp3')))
+        except Exception as e: q.append((k, str(e)[:30]))
+    print('   ', sure[s][a - 1], q)
