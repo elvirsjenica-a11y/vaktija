@@ -1,0 +1,8 @@
+<resources>
+    <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#27306E</item>
+        <item name="android:navigationBarColor">#27306E</item>
+        <item name="android:windowBackground">@color/pozadina</item>
+    </style>
+    <color name="pozadina">#E6ECF0</color>
+</resources>

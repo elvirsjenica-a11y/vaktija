@@ -1,0 +1,50 @@
+name: APK Sufara
+
+on:
+  push:
+    paths:
+      - 'sufara/**'
+      - '.github/workflows/apk-sufara.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: sufara
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Amme dzuz, rijec po rijec
+        run: |
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          mkdir -p /tmp/out && python3 alat/amme.py 2>&1 | tee /tmp/out/log.txt; test ${PIPESTATUS[0]} = 0
+      - run: gradle assembleDebug
+      - name: Proba na emulatoru
+        continue-on-error: true
+        timeout-minutes: 12
+        run: bash alat/proba.sh
+      - name: Spremi u granu sufara-apk
+        if: always()
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/Sufara-osnova.apk || true
+          cp $(ls -d $ANDROID_HOME/build-tools/*/lib/apksigner.jar | tail -1) /tmp/out/ || true
+          cd ..; git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan sufara-apk
+          git rm -rf . >/dev/null 2>&1 || true
+          cp -r /tmp/out/. .
+          git add log.txt; git add Sufara-osnova.apk apksigner.jar proba 2>/dev/null || git add Sufara-osnova.apk apksigner.jar || true
+          git commit -m "Sufara osnova"
+          git push -f origin sufara-apk
