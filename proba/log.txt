@@ -1,0 +1,80 @@
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{1fd7fff com.android.systemui.emulation.pixel_4/10049} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{42961cc com.android.systemui.emulation.pixel_5/10046} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{132fc15 com.android.systemui.emulation.pixel_6/10008} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{8c1eb2a com.android.systemui.emulation.pixel_7/10036} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{cb41d1b com.android.systemui.emulation.pixel_8/10043} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{770ceb8 com.android.printspooler/10081} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{4544491 com.android.dreams.basic/10086} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{deb8ff6 com.android.rkpdapp/10138} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{16d6ff7 com.android.internal.emulation.pixel_3/10011} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{3c01e64 com.android.internal.emulation.pixel_4/10022} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{76798cd com.android.internal.emulation.pixel_5/10009} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{338b582 com.android.internal.emulation.pixel_6/10017} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{aff1493 com.android.internal.emulation.pixel_7/10003} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{392bcd0 com.android.internal.emulation.pixel_8/10001} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{3e1f4c9 com.android.musicfx/10075} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{c40a7ce com.android.providers.settings.auto_generated_rro_vendor__/10051} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{1fc66ef com.android.printservice.recommendation/10080} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{baed5fc com.android.dialer/10096} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{b8c1485 com.android.gallery3d/10107} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{cc372da com.android.wifi.resources/10132} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{ad2830b com.android.theme.font.notoserifsource/10034} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{51155e8 com.android.internal.display.cutout.emulation.waterfall/10042} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{9fe7401 com.android.nearby.halfsheet/10123} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{275e2a6 com.android.inputmethod.latin/10109} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{9a444e7 com.android.internal.systemui.navbar.transparent/10033} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{999e894 org.chromium.webview_shell/10100} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{1dd4f3d com.android.systemui.emulation.pixel_3a_xl/10028} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{f8d8332 com.android.systemui.emulation.pixel_6_pro/10050} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{7e64883 com.android.systemui.emulation.pixel_7_pro/10020} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{f76fa00 com.android.systemui.emulation.pixel_8_pro/10023} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{1d4a239 com.android.dreams.phototable/10098} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{20ca07e com.android.providers.partnerbookmarks/10085} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{7bae9df com.android.wallpaper.livepicker/10069} BLOCKED
+12-25 10:22:25.571   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{f51b62c com.android.cellbroadcastreceiver.module/10121} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{d5428f5 com.android.phone.auto_generated_rro_vendor__/10054} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{3ce468a com.android.apps.tag/10073} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{10e44fb com.android.imsserviceentitlement/10094} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{13a0918 com.android.internal.emulation.pixel_2_xl/10041} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{50b5f71 com.android.internal.emulation.pixel_3_xl/10007} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{f524156 com.android.internal.emulation.pixel_4_xl/10002} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{47235d7 com.android.internal.emulation.pixel_fold/10032} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{c529ec4 com.android.bookmarkprovider/10090} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{b2581ad com.android.systemui.emulation.pixel_3a/10024} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{5491ce2 com.android.systemui.emulation.pixel_4a/10021} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{fba5873 com.android.systemui.emulation.pixel_6a/10027} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{53ce330 com.android.systemui.emulation.pixel_7a/10015} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{fbb5351 com.android.cts.ctsshim/10125} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{f458ba9 com.android.connectivity.resources.goldfish.overlay/10055} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{ee0252e com.android.music/10102} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{5808cf com.android.hotspot2.osulogin/10134} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{745025c com.android.internal.systemui.navbar.gestural/10014} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{e423965 com.android.deskclock/10105} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{8cd663a com.android.bluetoothmidiservice/10088} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{f7662eb com.android.wallpaperpicker/10101} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{44de848 com.android.captiveportallogin/10078} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{1a206e1 com.android.internal.systemui.navbar.gestural_narrow_back/10005} BLOCKED
+12-25 10:22:25.572   508   569 I AppsFilter: interaction: PackageSetting{e601e41 ba.dubnice.sufara/10141} -> PackageSetting{31bac06 android.auto_generated_rro_vendor__/10053} BLOCKED
+12-25 10:22:25.614  2311  2311 W .dubnice.sufara: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-25 10:22:25.614  2311  2311 W .dubnice.sufara: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-25 10:22:25.614  2311  2311 W .dubnice.sufara: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-25 10:22:25.614  2311  2311 W .dubnice.sufara: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-25 10:22:25.614  2311  2311 W .dubnice.sufara: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-25 10:22:25.691  2311  2362 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ba.dubnice.sufara/app_webview/variations_seed_new"
+12-25 10:22:25.691  2311  2362 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ba.dubnice.sufara/app_webview/variations_seed"
+12-25 10:22:25.726   508   538 I ActivityManager: Start proc 2363:com.android.webview:webview_service/u0a103 for service {com.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-25 10:22:25.976   508  1637 I ActivityManager: Start proc 2380:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {ba.dubnice.sufara/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 10:22:25.988  2380  2380 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 10:22:26.032  2311  2382 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-25 10:22:26.092   508   538 I ActivityManager: Start proc 2416:com.android.webview:webview_apk/u0a103 for service {com.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-25 10:22:26.183   508  1637 D CoreBackPreview: Window{b66f1c2 u0 ba.dubnice.sufara/ba.dubnice.sufara.Glavna}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@474f71a, mPriority=0, mIsAnimationCallback=false}
+12-25 10:22:26.353  2311  2412 W chromium: [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-25 10:22:26.538   508   527 W ziparchive: Unable to open '/data/app/~~8fls5tbKR5jmRdo9C9_K9g==/ba.dubnice.sufara-g663ZHQf7GkSywu3MnJ4Jw==/base.dm': No such file or directory
+12-25 10:22:26.542   508   527 I ActivityTaskManager: Displayed ba.dubnice.sufara/.Glavna for user 0: +1s473ms
+12-25 10:22:26.634   508  1637 I ImeTracker: ba.dubnice.sufara:834669b4: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 10:22:26.637   508  1637 I ImeTracker: ba.dubnice.sufara:834669b4: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 10:22:27.549   508   908 D CoreBackPreview: Window{4c29f62 u0 Splash Screen ba.dubnice.sufara EXITING}: Setting back callback null
+12-25 10:22:27.550   508  1060 W InputManager-JNI: Input channel object '4c29f62 Splash Screen ba.dubnice.sufara (client)' was disposed without first being removed with the input manager!
+12-25 10:22:40.357  2311  2311 W .dubnice.sufara: Accessing hidden method Landroid/view/MotionEvent;->getEventTimeNano()J (unsupported, reflection, allowed)
+12-25 10:22:46.926  2380  2399 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-25 10:22:46.935  2311  2400 D .dubnice.sufara: PlayerBase::PlayerBase()
