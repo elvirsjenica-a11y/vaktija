@@ -16,7 +16,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #pocetak main{overflow:auto;flex:1;padding:14px 16px 24px}
 .nas{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px;gap:10px}.nas h2{font-size:18px;margin:0}
 .mreza{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:26px}
-.kar{background:var(--l);border-radius:10px;overflow:hidden;text-align:left;position:relative;padding:0;border:1px solid var(--i)}
+.kar{width:100%;background:var(--l);border-radius:10px;overflow:hidden;text-align:left;position:relative;padding:0;border:1px solid var(--i)}
 .kar .sl{height:116px;display:grid;place-items:center;background:#f3f6f6;padding:8px}.kar canvas{max-width:100%;max-height:100px;box-shadow:0 1px 4px #0003}
 .kar .o{padding:7px 40px 9px 10px;line-height:1.25}.kar b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kar small{color:var(--s)}
 .kar .ik{position:absolute;right:0;bottom:3px;color:var(--s)}

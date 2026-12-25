@@ -10,16 +10,12 @@ timeout 300 $A wait-for-device shell 'while [ "$(getprop sys.boot_completed)" !=
 sleep 15; $A install -g app/build/outputs/apk/debug/app-debug.apk; $A logcat -c
 $A shell am start -n ba.dubnice.deklaracije/.Glavna; sleep 15
 snap(){ $A exec-out screencap -p > $O/$1.png; }
-tapt(){ $A shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; $A pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; python3 - "$1" <<'P' >/tmp/xy
-import re,sys
-m=[x for x in re.findall(r'<node[^>]*>',open('/tmp/u.xml').read()) if re.search(sys.argv[1],x)]
-if m:
-    a,b,c,d=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[-1]).groups());print((a+c)//2,(b+d)//2)
-P
-echo "tap $1 -> $(cat /tmp/xy)"; [ -s /tmp/xy ] && $A shell input tap $(cat /tmp/xy); sleep 3; }
-snap 1; tapt 'text="Pita sa'; sleep 2; snap 2; tapt 'text="Pošalji'; tapt 'text="Poređaj na list'; sleep 4; snap 3
-tapt 'text="Pošalji"'; snap 4; tapt 'text="Ostalo'; sleep 5; snap 5; $A shell input keyevent 4; sleep 2
-tapt 'text="Pošalji"'; tapt 'text="Sačuvaj fajl'; sleep 5; snap 6; $A pull /sdcard/Download/Deklaracije $O/preuzeto
-tapt 'text="Pošalji"'; tapt 'text="Štampaj'; sleep 8; snap 7; $A shell input keyevent 4; sleep 3
-tapt 'text="Pošalji"'; tapt 'text="WhatsApp'; sleep 4; snap 8
-$A logcat -d | grep -iE "chromium|AndroidRuntime|deklaracije" | tail -80 > $O/log.txt
+# koordinate za pixel_5 (1080x2340)
+t(){ $A shell input tap $1 $2; sleep ${3:-3}; }
+P="976 208"
+snap 1; t 264 494; snap 2; t $P; t 540 2100 6; snap 3; $A shell input keyevent 4; sleep 2
+t $P; snap 4; t 924 1828 7; snap 5; $A shell input keyevent 4; sleep 3
+t $P; t 517 2076 5; snap 6; $A pull /sdcard/Download/Deklaracije $O/preuzeto
+t $P; t 770 2076 12; snap 7; $A shell input keyevent 4; sleep 4
+t $P; t 157 1828 4; snap 8; $A shell input keyevent 4; sleep 4; t 540 1200; t 540 1200; snap 9
+$A logcat -d | grep -E "AndroidRuntime: (FATAL|java|Caused|.at )|chromium.*(CONSOLE|ERROR)" | tail -60 > $O/log.txt
