@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Deklaracije</title><link rel="stylesheet" href="stil.css"></head>
+<body>
+<div id="pocetak">
+  <header><div class="znak"></div><h1>Deklaracije</h1><button class="ik" id="bMeni" aria-label="Meni"></button></header>
+  <main>
+    <section><div class="nas"><h2>Deklaracije</h2><button class="gl" id="bNova">+ Nova</button></div><div class="mreza" id="gDekl"></div></section>
+    <section><div class="nas"><h2>Listovi za štampu (Word)</h2><button class="gl" id="bList">+ Novi list</button></div><div class="mreza" id="gList"></div></section>
+    <p class="pot">elvirfijuljanin@hotmail.com</p>
+  </main>
+</div>
+<div id="uredi" hidden>
+  <div id="gore"><button class="ik" id="bNazad" aria-label="Nazad"></button><input id="ime" aria-label="Ime" spellcheck="false"><button class="ik" id="bUndo" aria-label="Poništi"></button><button class="ik" id="bRedo" aria-label="Ponovi"></button><button class="gl" id="bPosalji">Pošalji</button></div>
+  <div id="sto"><canvas id="pl"></canvas><div id="vodic"></div><div id="edOkvir" hidden><div id="ed" contenteditable="true" spellcheck="false"></div></div><div id="oznake"></div><div id="mini" hidden></div><div id="strane" hidden></div><button id="uklopi" class="ik" aria-label="Uklopi na ekran"></button></div>
+  <aside id="panel" hidden><div class="ph"><b id="pNas"></b><button class="ik" id="pX" aria-label="Zatvori"></button></div><div id="pTel"></div></aside>
+  <nav id="traka"><div id="jez"></div><div id="alat"></div></nav>
+</div>
+<div id="dij" hidden><div class="dk"><div class="ph"><b id="dNas"></b><button class="ik" id="dX" aria-label="Zatvori"></button></div><div id="dTel"></div></div></div>
+<div id="por" role="status"></div>
+<input type="file" id="fSlika" accept="image/*" hidden><input type="file" id="fSve" hidden>
+<div id="stampa"></div>
+<script src="jezgro.js"></script><script src="izvoz.js"></script><script src="moje.js"></script><script src="sabloni.js"></script><script src="app.js"></script>
+</body></html>

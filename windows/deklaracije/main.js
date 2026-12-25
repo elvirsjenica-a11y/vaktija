@@ -1,0 +1,42 @@
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
+const path = require('path'), fs = require('fs'), { execFile } = require('child_process');
+const PROBA = process.env.DEKL_PROBA; // samo za proveru pri gradnji
+let w;
+function create() {
+  Menu.setApplicationMenu(null);
+  w = new BrowserWindow({ width: 1280, height: 820, minWidth: 420, minHeight: 560, title: 'Deklaracije', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, backgroundColor: '#e8edee', webPreferences: { preload: path.join(__dirname, 'preload.js') } });
+  w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', e => e.preventDefault());
+  if (!PROBA) w.maximize();
+  w.loadFile(path.join(__dirname, 'www', 'index.html'));
+  if (PROBA) w.webContents.once('did-finish-load', proba);
+}
+/* fajl na ostavu (clipboard), da se u razgovoru samo nalepi sa Ctrl+V */
+const naOstavu = f => new Promise(ok => execFile('powershell.exe', ['-NoProfile', '-STA', '-Command', "Add-Type -AssemblyName System.Windows.Forms; $l = New-Object System.Collections.Specialized.StringCollection; [void]$l.Add($env:DEKL_F); [System.Windows.Forms.Clipboard]::SetFileDropList($l)"], { env: { ...process.env, DEKL_F: f }, windowsHide: true, timeout: 20000 }, e => ok(!e)));
+const ime = s => path.basename(String(s)).replace(/[<>:"/\\|?*]/g, '');
+ipcMain.handle('radi', async (e, x) => {
+  const b = Buffer.from(x.b), n = ime(x.ime);
+  if (x.akcija === 'sacuvaj') { const r = await dialog.showSaveDialog(w, { defaultPath: path.join(app.getPath('documents'), n) }); if (r.canceled) return ''; fs.writeFileSync(r.filePath, b); return 'Sačuvano: ' + r.filePath; }
+  const d = path.join(app.getPath('documents'), 'Deklaracije'); fs.mkdirSync(d, { recursive: true }); let f = path.join(d, n);
+  try { fs.writeFileSync(f, b); } catch (_) { f = path.join(d, n.replace(/(\.[^.]+)$/, ' ' + Date.now() + '$1')); fs.writeFileSync(f, b); } // fajl je otvoren u Wordu
+  if (x.akcija === 'otvori') { const g = await shell.openPath(f); return g ? 'Nema programa za ovaj fajl. Sačuvan je u Dokumenti \\ Deklaracije' : ''; }
+  const ok = await naOstavu(f); if (!ok || x.cilj === 'ostalo') shell.showItemInFolder(f);
+  const adr = { whatsapp: 'whatsapp://send', viber: 'viber://chats', mejl: 'mailto:?subject=' + encodeURIComponent(n.replace(/\.[^.]+$/, '')) }[x.cilj];
+  if (adr) { try { await shell.openExternal(adr); } catch (_) { if (x.cilj === 'whatsapp') await shell.openExternal('https://web.whatsapp.com'); else shell.showItemInFolder(f); } }
+  return ok ? 'Fajl je kopiran. Otvori razgovor ili mejl i pritisni Ctrl+V. (Sačuvan je i u Dokumenti \\ Deklaracije)' : 'Fajl je u Dokumenti \\ Deklaracije. Prevuci ga u razgovor ili mejl.';
+});
+async function proba() {
+  const cek = ms => new Promise(r => setTimeout(r, ms)), js = s => w.webContents.executeJavaScript(s), log = [];
+  const slika = async n => fs.writeFileSync(path.join(PROBA, n), (await w.webContents.capturePage()).toPNG());
+  try {
+    for (let i = 0; i < 60 && !await js('!!window.SPREMNO'); i++) await cek(500);
+    await cek(4000); log.push('fontova ' + await js('FL.length')); await slika('pc1.png');
+    await js('otvori(deklSve[0].id)'); await cek(1500); await slika('pc2.png');
+    await js('listOd(D.id)'); await cek(2000); await slika('pc3.png');
+    const u = await js("docx(D,'tekst').then(b=>b.arrayBuffer()).then(a=>Array.from(new Uint8Array(a)))"); fs.writeFileSync(path.join(PROBA, 'pc.docx'), Buffer.from(u));
+    const f = path.join(PROBA, 'pc.docx'); log.push('ostava ' + await naOstavu(f));
+    log.push(await new Promise(ok => execFile('powershell.exe', ['-NoProfile', '-STA', '-Command', 'Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Clipboard]::GetFileDropList()'], (e, o) => ok('u ostavi: ' + o))));
+  } catch (e) { log.push('GRESKA ' + e.stack); }
+  fs.writeFileSync(path.join(PROBA, 'pc.txt'), log.join('\n')); app.exit(0);
+}
+if (!PROBA && !app.requestSingleInstanceLock()) app.quit(); else { app.on('second-instance', () => { if (w) { if (w.isMinimized()) w.restore(); w.focus(); } }); app.whenReady().then(create); }
+app.on('window-all-closed', () => app.quit());

@@ -1,0 +1,9 @@
+<resources>
+    <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/glavna</item>
+        <item name="android:navigationBarColor">#0d3942</item>
+        <item name="android:windowBackground">@color/podloga</item>
+    </style>
+    <color name="glavna">#14505c</color>
+    <color name="podloga">#e8edee</color>
+</resources>

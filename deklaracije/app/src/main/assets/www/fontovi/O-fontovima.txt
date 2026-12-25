@@ -1,0 +1,2 @@
+Svi fontovi su slobodni za koriscenje i u prodaji: SIL Open Font License (Carlito, Caladea/Apache, Liberation, Anton, Archivo Black, Comic Relief,
+Montserrat, Bitter, Roboto, Lora, Gelasio, Poppins i dodatni sa Google Fonts), GUST Font License (TeX Gyre: Chorus, Adventor, Bonum), DejaVu (Bitstream Vera).

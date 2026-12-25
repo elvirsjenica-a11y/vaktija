@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+    <queries>
+        <package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><package android:name="com.viber.voip"/>
+        <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>
+    </queries>
+    <application android:label="Deklaracije" android:icon="@mipmap/ikona" android:theme="@style/Tema" android:allowBackup="true" android:largeHeap="true">
+        <activity android:name=".Glavna" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboard|keyboardHidden|density|navigation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <provider android:name=".Fajlovi" android:authorities="ba.dubnice.deklaracije.fajlovi" android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>

@@ -1,0 +1,110 @@
+name: Deklaracije (Android + Windows)
+
+on:
+  push:
+    paths:
+      - 'deklaracije/**'
+      - 'windows/deklaracije/**'
+      - '.github/workflows/deklaracije.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: deklaracije
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Dodatni fontovi
+        run: pip install --break-system-packages -q fonttools && python3 alat/fontovi.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: www
+          path: deklaracije/app/src/main/assets/www
+      - run: gradle assembleDebug
+      - name: Proba na emulatoru
+        continue-on-error: true
+        timeout-minutes: 14
+        run: bash alat/proba.sh
+      - run: |
+          mkdir -p /tmp/out; cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/Deklaracije.apk
+          cp $(ls -d $ANDROID_HOME/build-tools/*/lib/apksigner.jar | tail -1) /tmp/out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: /tmp/out
+
+  windows:
+    needs: android
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: windows/deklaracije
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: www
+          path: windows/deklaracije/www
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install
+      - run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Proba programa
+        continue-on-error: true
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          mkdir -p proba; export DEKL_PROBA="$(cygpath -w "$PWD/proba")"
+          ./dist/win-ia32-unpacked/Deklaracije.exe || true; ls -la proba; cat proba/pc.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            windows/deklaracije/dist/*.exe
+            windows/deklaracije/proba
+
+  objava:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/a
+      - run: ls -lR /tmp/a/android /tmp/a/windows
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: deklaracije
+          name: Deklaracije
+          body: |
+            Deklaracije za proizvode – Elvir Fijuljanin
+            • Deklaracije.apk – Android telefon
+            • Deklaracije-instalacija.exe – Windows 7, 8, 10, 11 (instalacija)
+            • Deklaracije-prenosni.exe – Windows 7, 8, 10, 11 (bez instalacije)
+          files: |
+            /tmp/a/android/Deklaracije.apk
+            /tmp/a/windows/dist/*.exe
+          make_latest: false
+      - name: Grana deklaracije-apk (APK i slike probe)
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout --orphan deklaracije-apk; git rm -rfq . || true
+          cp -r /tmp/a/android/. .; cp -r /tmp/a/windows/proba pc || true
+          git add -A; git commit -qm "Deklaracije APK"; git push -f origin deklaracije-apk
