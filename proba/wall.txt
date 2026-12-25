@@ -1,0 +1,78 @@
+mDefaultWallpaperComponent=null
+mImageWallpaper=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+System wallpaper state:
+ User 0: id=2: mWhich=3: mSystemWasBoth=false
+ Display state:
+  displayId=0
+  mWidth=4680  mHeight=2340
+  mPadding=Rect(0, 0 - 0, 0)
+  mCropHint=Rect(0, 0 - 0, 0)
+  mName=
+  mAllowBackup=true
+  mWallpaperComponent=ComponentInfo{com.elvir.morskedubine/com.elvir.morskedubine.Pozadina}
+  mWallpaperDimAmount=0.0
+  isColorExtracted=false
+  mUidToDimAmount:
+  Wallpaper connection com.android.server.wallpaper.WallpaperManagerService$WallpaperConnection@889f703:
+    mInfo.component=ComponentInfo{com.elvir.morskedubine/com.elvir.morskedubine.Pozadina}
+     mDisplayId=0
+     mToken=android.os.Binder@9142f0a
+     mEngine=android.service.wallpaper.IWallpaperEngine$Stub$Proxy@409c739
+    mService=android.service.wallpaper.IWallpaperService$Stub$Proxy@1f3617e
+    mLastDiedTime=-158345
+Lock wallpaper state:
+Fallback wallpaper state:
+ User 0: id=1: mWhich=1: mSystemWasBoth=false
+ Display state:
+  displayId=0
+  mWidth=4680  mHeight=2340
+  mPadding=Rect(0, 0 - 0, 0)
+  mCropHint=Rect(0, 0 - 0, 0)
+  mName=
+  mAllowBackup=false
+  mWallpaperComponent=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+  mWallpaperDimAmount=0.0
+  isColorExtracted=false
+  mUidToDimAmount:
+  Wallpaper connection com.android.server.wallpaper.WallpaperManagerService$WallpaperConnection@7d48180:
+    mService=android.service.wallpaper.IWallpaperService$Stub$Proxy@1c916df
+    mLastDiedTime=-158345
+mIsLockscreenLiveWallpaperEnabled=false
+  2264  10141  com.elvir.morskedubine
+      201    1    2264  10141  com.elvir.morskedubine
+      225    1    2264  10141  com.elvir.morskedubine
+      233    1    2264  10141  com.elvir.morskedubine
+      241    1    2264  10141  com.elvir.morskedubine
+  5 Tracks of which 2 are active
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
+-   No active record clients
+-   No active record clients
+-   No active record clients
+        TOTAL    62440    50304     2248        0   181992    51627    41431     6163
+            Graphics:        0                              0
+           TOTAL PSS:    62440            TOTAL RSS:   181992      TOTAL SWAP (KB):        0
+  players:
+(not logged)  AudioPlaybackConfiguration piid:79 deviceId:0 type:android.media.SoundPool u/pid:1000/502 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:87 deviceId:0 type:android.media.SoundPool u/pid:10118/784 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:111 deviceId:0 type:android.media.SoundPool u/pid:10141/2264 state:idle attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:119 deviceId:0 type:android.media.SoundPool u/pid:10141/2264 state:idle attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+
+  ducked players piids:
+
+  faded out players piids:
+
+  muted player piids due to call/ring:
+
+  banned uids:
+Tasks: 282 total,   1 running, 281 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2708956K used,   341692K free,   246628K buffers
+ Swap:  2287980K total,    70144K used,  2217836K free,  1489616K cached
+200%cpu   7%user   0%nice  96%sys  33%idle   0%iow   0%irq   0%sirq  63%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2264 u0_a141      20   0  13G 174M  93M S 77.7   5.8   1:15.08 com.elvir.morskedubine
+  377 system       -3 -10  11G  29M  15M S 22.2   0.9   0:44.01 android.hardware.graphics.composer3-service.ranchu
+ 2948 shell        20   0  10G 5.0M 4.2M R  3.7   0.1   0:00.01 top -n 1 -b
+  384 audioserver  20   0  11G  28M  23M S  3.7   0.9   0:01.04 audioserver
+  242 root         20   0    0    0    0 I  3.7   0.0   0:00.20 [kworker/u4:3-phy1]
+   36 root         20   0    0    0    0 I  3.7   0.0   0:00.01 [kworker/1:1-events]
+ 2637 u0_a68       20   0  13G 123M  79M S  0.0   4.1   0:03.21 com.android.wallpaper.livepicker

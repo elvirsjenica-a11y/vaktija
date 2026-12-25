@@ -1,0 +1,9 @@
+tap text="[^"]*Ribe" -> 129 1221
+tap text="[^"]*Iz telefona" -> 793 1383
+tap content-desc="[^"]*(Photo|taken|moja)[^"]*"[^>]*clickable="true" -> 177 1517
+tap text="(Add|Done)[^"]*" -> 
+tap Izreži -> 540 1036
+2264
+tap Postavi kao pozadinu -> 540 2114
+tap text="Set wallpaper"|content-desc="Set wallpaper"|resource-id="[^"]*set_wallpaper|text="Apply" -> 540 2115
+tap Home screen and lock|Home and lock|text="Home screen" -> 540 1168
