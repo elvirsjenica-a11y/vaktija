@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, clipboard } = require('electron');
 const path = require('path'), fs = require('fs'), { execFile } = require('child_process');
 const PROBA = process.env.DEKL_PROBA; // samo za proveru pri gradnji
 let w;
@@ -24,6 +24,7 @@ ipcMain.handle('radi', async (e, x) => {
   if (adr) { try { await shell.openExternal(adr); } catch (_) { if (x.cilj === 'whatsapp') await shell.openExternal('https://web.whatsapp.com'); else shell.showItemInFolder(f); } }
   return ok ? 'Fajl je kopiran. Otvori razgovor ili mejl i pritisni Ctrl+V. (Sačuvan je i u Dokumenti \\ Deklaracije)' : 'Fajl je u Dokumenti \\ Deklaracije. Prevuci ga u razgovor ili mejl.';
 });
+ipcMain.handle('claude', () => shell.openExternal('https://claude.ai/new')); ipcMain.handle('ostava', () => clipboard.readText());
 async function proba() {
   const cek = ms => new Promise(r => setTimeout(r, ms)), js = s => w.webContents.executeJavaScript(s), log = [];
   const slika = async n => fs.writeFileSync(path.join(PROBA, n), (await w.webContents.capturePage()).toPNG());
@@ -31,7 +32,7 @@ async function proba() {
     for (let i = 0; i < 60 && !await js('!!window.SPREMNO'); i++) await cek(500);
     await cek(4000); log.push('fontova ' + await js('FL.length')); await slika('pc1.png');
     await js('otvori(deklSve[0].id)'); await cek(1500); await slika('pc2.png');
-    await js('listOd(D.id)'); await cek(2000); await slika('pc3.png');
+    await js("tab='sabloni';panel('Šabloni',pSabloni,{pred:false});osvezi()"); await cek(3500); await slika('pc4.png'); await js('zatvoriPanel()'); await js('listOd(D.id)'); await cek(2000); await slika('pc3.png');
     const u = await js("docx(D,'tekst').then(b=>b.arrayBuffer()).then(a=>Array.from(new Uint8Array(a)))"); fs.writeFileSync(path.join(PROBA, 'pc.docx'), Buffer.from(u));
     const f = path.join(PROBA, 'pc.docx'); log.push('ostava ' + await naOstavu(f));
     log.push(await new Promise(ok => execFile('powershell.exe', ['-NoProfile', '-STA', '-Command', 'Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Clipboard]::GetFileDropList()'], (e, o) => ok('u ostavi: ' + o))));

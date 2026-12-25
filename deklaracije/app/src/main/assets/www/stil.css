@@ -77,3 +77,4 @@ textarea.in{resize:vertical;min-height:64px}
 @media print{html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!important}body>#stampa{display:block!important}#stampa img{display:block;width:100%;page-break-after:always;break-after:page}#stampa img:last-child{page-break-after:auto;break-after:auto}}
 @media (max-width:899px){.sp #uklopi{display:none}}
 .dug{display:flex;gap:8px}.dug .obi{min-height:40px;padding:4px 14px}.pre canvas{max-width:100%;border:1px solid var(--i)}
+.sabl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.sab{border:1px solid var(--i);border-radius:8px;background:#f3f6f6;padding:7px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.sab canvas{background:#fff;box-shadow:0 1px 3px #0003;max-width:100%}.sab small{color:var(--s);font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sab:active{border-color:var(--n)}

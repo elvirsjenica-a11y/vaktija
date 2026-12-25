@@ -135,6 +135,15 @@ public class Glavna extends Activity {
         }
         @JavascriptInterface public String stiglo() { String s = ulazIme; ulazIme = ""; return s; }
         @JavascriptInterface public void kopiraj(String t) { runOnUiThread(() -> ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Deklaracija", t))); }
+        @JavascriptInterface public String ostava() {
+            try { ClipData c = ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).getPrimaryClip(); CharSequence t = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).coerceToText(Glavna.this); return t == null ? "" : t.toString(); } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public void claude(String t) {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t).setPackage("com.anthropic.claude")); }
+                catch (Exception e) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://claude.ai/new"))); } catch (ActivityNotFoundException x) { poruka("Otvori Claude i nalepi tekst"); } }
+            });
+        }
         @JavascriptInterface public void dio(String b) throws Exception { o.write(Base64.decode(b, Base64.DEFAULT)); }
         @JavascriptInterface public void kraj(String akcija, String cilj) throws Exception {
             o.close(); final File g = f; final String m = mime;
