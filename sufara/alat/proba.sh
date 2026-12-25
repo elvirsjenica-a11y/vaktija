@@ -17,6 +17,7 @@ if m:
     a,b,c,d=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[-1]).groups());print((a+c)//2,(b+d)//2)
 P
 echo "tap $1 -> $(cat /tmp/xy)"; [ -s /tmp/xy ] && $A shell input tap $(cat /tmp/xy); sleep 3; }
-snap 1; tapt 'Amme d'; snap 2; tapt 'En-Nebe'; snap 3; $A shell input tap 800 1000; sleep 1; snap 4
+snap 1; $A shell input tap 540 455; sleep 3; snap 2; $A shell input tap 400 780; sleep 3; snap 3; $A shell input tap 830 860; sleep 3; snap 4
+$A shell dumpsys media.audio_flinger | grep -iE "frames written|Standby" | head -4 > $O/zvuk.txt
 $A shell input keyevent 4; sleep 2; snap 5
 $A logcat -d | grep -iE "chromium|AndroidRuntime|sufara" | tail -80 > $O/log.txt

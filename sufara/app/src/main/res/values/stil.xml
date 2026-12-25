@@ -5,4 +5,5 @@
         <item name="android:windowBackground">@color/pozadina</item>
     </style>
     <color name="pozadina">#E6ECF0</color>
+    <color name="plava">#27306E</color>
 </resources>
