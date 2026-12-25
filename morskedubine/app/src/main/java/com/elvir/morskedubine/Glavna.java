@@ -24,7 +24,7 @@ public class Glavna extends Activity {
     interface F { void d(float x); } interface S { void d(String s); } interface B { void d(boolean b); } interface I { void d(int i); }
     static final int TAMNA = 0xff04162c, PLOCA = 0xff0b2a4a, SVIJETLA = 0xff16b8d8, TEKST = 0xffeaf8ff, SIVA = 0xff9cc4d8;
     Model m; Nit nit; LinearLayout korijen, donji, kart, sad; FrameLayout gornji; ScrollView skrol; int jez = 0; boolean puni, vidi; Button bPuni;
-    static final String[] KART = {"🐠 Ribe", "🪼 Meduze", "🔵 Kružići", "🧰 Sanduk", "🕰 Sat", "🏝 Dno", "🌊 Pozadina", "🪸 Biljke", "🐋 Kit", "🔊 Zvuk", "⚙ Ostalo"};
+    static final String[] KART = {"🐠 Ribe", "🎐 Meduze", "🔵 Kružići", "💰 Sanduk", "🕰 Sat", "🏝 Dno", "🌊 Pozadina", "🌿 Biljke", "🐋 Kit", "🔊 Zvuk", "⚙ Ostalo"};
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); m = Spremi.citaj(this); setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
@@ -65,7 +65,7 @@ public class Glavna extends Activity {
 
     // -------------------------------------------------- stranice
     void prikazi() {
-        for (int i = 0; i < kart.getChildCount(); i++) kart.getChildAt(i).setBackground(obl(i == jez ? 0xff0e86a8 : PLOCA, 21)); sad.removeAllViews();
+        for (int i = 0; i < kart.getChildCount(); i++) kart.getChildAt(i).setBackground(obl(i == jez ? 0xff0e86a8 : PLOCA, 21)); View iz = kart.getChildAt(jez); kart.post(() -> ((HorizontalScrollView) kart.getParent()).smoothScrollTo(Math.max(0, iz.getLeft() - dp(110)), 0)); sad.removeAllViews();
         switch (jez) {
             case 0: popis(m.ribe, "ribu", ribeLista(), "Dodirni broj da upišeš koliko god hoćeš riba. Kada dodirneš ribu u moru, ona pobjegne."); break;
             case 1: popis(m.meduze, "meduzu", Katalog.MEDUZE, "Meduzama možeš mijenjati boju i staviti sliku u njih (tri tačke)."); break;

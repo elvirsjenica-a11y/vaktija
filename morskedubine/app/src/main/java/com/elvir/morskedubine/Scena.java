@@ -41,7 +41,7 @@ public class Scena {
     float rr(float a, float b) { return a + (b - a) * R.nextFloat(); }
 
     // ------------------------------------------------------------ postavljanje
-    public void velicina(int W, int H) { boolean prvi = w <= 1; float ow = w, oh = h; w = Math.max(2, W); h = Math.max(2, H); U = Math.min(w, h) * (w > h ? 1.15f : 1f); mjere(); if (m != null) { sx = m.sandukX * w; } if (!prvi) for (Plivac p : svi()) { p.x *= w / ow; p.y *= h / oh; } if (m != null) postavi(m); }
+    public void velicina(int W, int H) { boolean prvi = w <= 1; float ow = w, oh = h; w = Math.max(2, W); h = Math.max(2, H); U = Math.min(w, h * .84f); mjere(); if (m != null) { sx = m.sandukX * w; } if (!prvi) for (Plivac p : svi()) { p.x *= w / ow; p.y *= h / oh; } if (m != null) postavi(m); }
     List<Plivac> svi() { List<Plivac> l = new ArrayList<>(); l.addAll(ribe); l.addAll(meduze); l.addAll(krugovi); return l; }
     void mjere() {
         float dv = m == null ? 1 : m.dnoVel;
@@ -229,9 +229,9 @@ public class Scena {
         void uplasi(float X, float Y) { float dx = x - X, dy = y - Y, r = (float) Math.hypot(dx, dy); if (r < .15f * U + S * .5f) { vx += dx / (r + 1) * .5f * U; vy += dy / (r + 1) * .5f * U; } }
         void korak() { vr -= dt; if (vr < 0) { vr = rr(6, 14); tx = rr(.1f, .9f) * w; ty = rr(.08f, .62f) * h; } vx += (cl((tx - x) * .08f, -.035f * U, .035f * U) * s.brz - vx) * dt * .8f; vy += (cl((ty - y) * .08f, -.035f * U, .035f * U) * s.brz - vy) * dt * .8f; x += vx * dt; y += vy * dt + sin(t * .8f + f) * .012f * U * dt; }
         void crtaj(Platno p) {
-            tint(s.boja == 0 ? 0xff9fe8ff : s.boja, 1); float cr = tr, cg = tg, cb = tb, q = S * (1 + .03f * sin(t * 1.6f + f)), px = x + (pomak - .5f) * -w * .1f * z; sjaj(p, px, y, q * 1.7f, cr, cg, cb, .30f + .10f * sin(t * 1.1f + f));
+            tint(s.boja == 0 ? 0xff9fe8ff : s.boja, 1); float cr = tr, cg = tg, cb = tb, q = S * (1 + .03f * sin(t * 1.6f + f)), px = x + (pomak - .5f) * -w * .1f * z; sjaj(p, px, y, q * 1.6f, cr, cg, cb, .13f + .05f * sin(t * 1.1f + f));
             if (!s.slika.isEmpty()) { int T = p.tex(s.slika, WH); if (T != 0) kvad(p, T, px, y, q * .78f, q * .78f, .05f * sin(t * .6f + f), 1, 1, 1, .92f, 0, false); }
-            int T = p.tex(s.v, WH); if (T != 0) { boolean sl = s.v.startsWith("file:"); kvad(p, T, px, y, q, q, sl ? 0 : t * .12f + f, sl ? 1 : cr, sl ? 1 : cg, sl ? 1 : cb, 1, 0, !sl); if (!sl) kvad(p, T, px, y, q, q, -t * .09f + f, cr, cg, cb, .45f, 0, true); }
+            int T = p.tex(s.v, WH); if (T != 0) { boolean sl = s.v.startsWith("file:"); kvad(p, T, px, y, q, q, sl ? 0 : t * .12f + f, sl ? 1 : cr, sl ? 1 : cg, sl ? 1 : cb, sl ? 1 : .85f, 0, false); if (!sl) kvad(p, T, px, y, q, q, -t * .09f + f, cr, cg, cb, .16f, 0, true); }
             if (!s.tekst.isEmpty()) { T = p.tex("tekst:" + s.boja + ":" + s.tekst, WH); if (T != 0) kvad(p, T, px, y, q * .86f, q * .86f * WH[1] / Math.max(1, WH[0]), .04f * sin(t * .8f + f), 1, 1, 1, 1, 0, false); }
         }
     }
