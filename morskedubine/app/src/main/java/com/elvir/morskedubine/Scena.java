@@ -137,7 +137,7 @@ public class Scena {
     // ------------------------------------------------------------ bica
     static class Mjehur { float x, y, r, vy, st, f; }
     static class Predmet { char k; Model.Stavka s; float x, d, faza; boolean zrcalo; }
-    class Jato { float x = rr(.1f, .9f), y = rr(.12f, .55f), cx = x, cy = y, vr = rr(3, 8); void korak() { vr -= dt; if (vr < 0) { vr = rr(6, 13); cx = R.nextBoolean() ? rr(-.35f, .3f) : rr(.7f, 1.35f); cy = rr(.10f, .60f); } x += (cx - x) * dt * .16f; y += (cy - y) * dt * .15f; } }
+    class Jato { float x = rr(.1f, .9f), y = rr(.12f, .55f), cx = x, cy = y, vr = rr(3, 8); void korak() { vr -= dt; if (vr < 0) { vr = rr(6, 13); cx = R.nextBoolean() ? rr(-.35f, .3f) : rr(.7f, 1.35f); cy = rr(.12f, .70f); } x += (cx - x) * dt * .16f; y += (cy - y) * dt * .15f; } }
 
     abstract class Plivac { float x, y, z, S, strah; Model.Stavka s; abstract void korak(); abstract void crtaj(Platno p); abstract String kljuc(); }
 
@@ -149,7 +149,7 @@ public class Scena {
             if (prvi) { z = R.nextFloat(); if (o.vel > .8f) z = rr(.05f, .55f); x = rr(-.05f, 1.05f) * w; y = rr(.08f, .72f) * h; yaw = cYaw = R.nextBoolean() ? 0 : PI; faza = R.nextFloat() * TP; ox = rr(-.17f, .17f); oy = rr(-.09f, .09f); okr = rr(.85f, 1.15f); cilj(); }
             S = o.vel * U * s.vel * (.50f + .62f * z) * okr * .98f;
         }
-        void cilj() { vr = rr(5, 14); tx = rr(-.25f, 1.25f) * w; float g = .07f * h, d = Math.min(h * .90f, dnoG + (h - dnoG) * .35f); float q = cl(o.dolje + rr(-.33f, .33f), 0, 1); ty = g + (d - g) * q; }
+        void cilj() { vr = rr(5, 14); tx = rr(-.25f, 1.25f) * w; float g = .07f * h, d = Math.min(h * .90f, dnoG + (h - dnoG) * .35f); float q = cl(o.dolje + rr(-.38f, .55f), 0, 1); ty = g + (d - g) * q; }
         void uplasi(float X, float Y) { float dx = x - X, dy = y - Y, r = (float) Math.hypot(dx, dy), D = .30f * U + S * .42f; if (r < D && strah < 1.6f) { strah = rr(1.7f, 2.6f); cYaw = dx >= 0 ? 0 : PI; if (Math.abs(dx) < S * .12f) cYaw = Math.abs(yaw) < 1.5f ? 0 : PI; vy = dy / (r + 1) * .55f * U; tx = x + (cYaw == 0 ? 1 : -1) * w * .7f; ty = cl(y + dy * 1.6f, .06f * h, .9f * h); vr = 4; } }
         void korak() {
             vr -= dt; strah = Math.max(0, strah - dt); float bj = Math.min(1, strah);
