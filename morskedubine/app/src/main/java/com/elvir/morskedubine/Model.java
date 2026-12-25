@@ -26,12 +26,12 @@ public class Model {
 
     public boolean sanduk = true;
     public String sandukStil = "sanduk/drveni";
-    public float sandukX = .27f, sandukY = .62f, sandukVel = 1;
+    public float sandukX = .27f, sandukY = .44f, sandukVel = 1;
     public int sandukRazmak = 12;
 
     public boolean sat = true, satSekunde = true;
     public String satStil = "satovi/mesing", satKazaljke = "satovi/mesing";
-    public float satX = .70f, satY = .42f, satVel = 1;
+    public float satX = .70f, satY = .30f, satVel = 1;
 
     public boolean kit = true;
     public String kitVrsta = "riba/kit";

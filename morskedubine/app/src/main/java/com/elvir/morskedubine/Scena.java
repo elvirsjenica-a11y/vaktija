@@ -249,8 +249,9 @@ public class Scena {
     void sjaj(Platno p, float x, float y, float s, float r, float g, float b, float a) { kvad(p, p.tex("razno/sjaj", WH), x, y, s, s, 0, r, g, b, a, 0, true); }
     void sjena(Platno p, float x, float y, float sw, float sh, float a) { kvad(p, p.tex("razno/sjaj", WH), x, y, sw, sh, 0, 0, 0, 0, a, 0, false); }
 
-    float dnoLijevo() { return (w - dnoS) * .5f + (.5f - pomak) * (dnoS - w) * .85f; }
-    float px(float x) { return x * w + (.5f - pomak) * (dnoS - w) * .85f * 1f; }
+    float pomakDna() { return (.5f - pomak) * Math.min((dnoS - w) * .85f, .10f * w); }
+    float dnoLijevo() { return (w - dnoS) * .5f + pomakDna(); }
+    float px(float x) { return x * w + pomakDna(); }
     float zemlja(float d) { return dnoG + (h - dnoG) * (.40f + .56f * d); }
 
     public void crtaj(Platno p) {
