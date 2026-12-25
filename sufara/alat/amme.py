@@ -1,5 +1,5 @@
 # Preuzima tekst i izgovor svake rijeci: El-Fatiha i sure 78-114 (Amme dzuz).
-import json, os, subprocess, sys, time, urllib.request
+import json, os, subprocess, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 W = 'app/src/main/assets/www/'
 os.makedirs(W + 'q', exist_ok=True); os.makedirs('/tmp/q', exist_ok=True)
@@ -21,15 +21,29 @@ for s, n in AJETI.items():
             for w in v['words']:
                 if w['char_type_name'] != 'word': continue
                 f = '%03d_%03d_%03d' % (s, v['verse_number'], len(r) + 1)
-                # izvor nekad drugacije broji rijeci; mjerodavna je adresa snimka koju daje uz rijec
                 assert w['audio_url'] and w['audio_url'].startswith('wbw/%03d_%03d_' % (s, v['verse_number'])), (f, w['audio_url'])
-                IZV[f] = w['audio_url']
+                IZV[f] = 'wbw/' + f + '.mp3'
                 if not w['audio_url'].endswith(f + '.mp3'): RAZ.setdefault((s, v['verse_number']), []).append((f, w['position'], w['audio_url'], w['text_uthmani']))
                 r.append(w['text_uthmani']); zvuk.append(f)
             ay.append(r)
         p = j['pagination']['next_page']
     assert len(ay) == n, (s, len(ay), n)
     sure[s] = ay
+# Snimaka u ajetu mora biti tacno koliko i rijeci: sljedeci broj ne smije postojati.
+VISAK = []
+def kraj(x):
+    s, a = x; u = 'https://audio.qurancdn.com/wbw/%03d_%03d_%03d.mp3' % (s, a, len(sure[s][a - 1]) + 1)
+    for i in range(5):
+        try:
+            urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read(); VISAK.append(x); return
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404): return
+        except Exception: pass
+        time.sleep(2)
+    raise SystemExit('Ne mogu provjeriti ' + u)
+with ThreadPoolExecutor(8) as ex: list(ex.map(kraj, [(s, a) for s in sure for a in range(1, len(sure[s]) + 1)]))
+print('VISAK', [(x, sure[x[0]][x[1] - 1]) for x in VISAK])
+print('RAZLIKE', {k: len(v) for k, v in RAZ.items()})
 def z(f):
     a = f'/tmp/q/{f}.mp3'; open(a, 'wb').write(get('https://audio.qurancdn.com/' + IZV[f]))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-ac', '1', '-ar', '24000', '-b:a', '40k', W + f'q/{f}.mp3'], check=True)

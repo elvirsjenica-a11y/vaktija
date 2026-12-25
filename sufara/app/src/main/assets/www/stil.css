@@ -43,7 +43,7 @@ p{margin:0 auto 12px}
 .vj{background:var(--list);border-radius:12px;padding:6px;margin-bottom:10px;display:flex;flex-wrap:wrap;justify-content:center;direction:rtl;gap:2px 4px}
 .vj button{padding:4px 9px;border-radius:9px;min-width:54px;min-height:54px;display:flex;align-items:center;justify-content:center}
 .vj svg{display:block;overflow:visible}
-.on{background:var(--izbor)!important}
+.slova .on,.vj .on,.kur .on{background:var(--izbor)}
 .kur{background:var(--list);border-radius:12px;padding:6px 10px 14px;font-size:calc(34px*var(--k));line-height:2.35;text-align:center;word-spacing:0}
 .kur button{font-family:Kuran,serif;border-radius:9px;padding:0 .2em;margin:0 .04em;line-height:2.1}
 .kur .aj{color:var(--zelena);font-size:.8em;min-width:48px}

@@ -44,7 +44,7 @@ $('kol').onclick=function(){P.n={1:2,2:3,3:5,5:1}[P.n]||1;kol();pamti()};
 /* ---------- crtanje rijeci iz Sufare ---------- */
 function crtez(w,b,h){
   b=b||w.b;var x=b[0]-40,y=b[1]-40,s=b[2]-b[0]+80,v=b[3]-b[1]+80;
-  return '<svg viewBox="'+[x,y,s,v].join(' ')+'"'+(h?' width="'+(s*h).toFixed(1)+'" height="'+(v*h).toFixed(1)+'"':'')+' aria-hidden="true"><path d="'+(w.d||'')+'" fill="#101833" fill-rule="evenodd"/>'+
+  return '<svg viewBox="'+[x,y,s,v].join(' ')+'"'+(h?' width="'+(s*h).toFixed(1)+'" height="'+(v*h).toFixed(1)+'"':'')+' aria-hidden="true">'+(w.d||[]).map(function(d){return '<path d="'+d+'" fill="#101833" fill-rule="evenodd"/>'}).join('')+
     (w.s||[]).map(function(q){return '<path d="'+q[0]+'" fill="none" stroke="#101833" stroke-linecap="round" stroke-width="'+q[1]+'"/>'}).join('')+'</svg>'}
 
 /* ---------- stranice ---------- */
