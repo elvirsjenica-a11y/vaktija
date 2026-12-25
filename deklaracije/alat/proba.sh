@@ -5,8 +5,9 @@ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sud
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
 yes | $B/sdkmanager --install emulator platform-tools "system-images;android-34;default;x86_64" >/dev/null
 echo no | $B/avdmanager create avd -n t -k "system-images;android-34;default;x86_64" -d pixel_5 --force
-$S/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 >/tmp/emu.log 2>&1 &
-timeout 300 $A wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+pali(){ $S/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >/tmp/emu.log 2>&1 &
+timeout 200 $A wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; }
+pali || { tail -5 /tmp/emu.log; pkill -f qemu; sleep 3; pali; } || { echo "emulator nije krenuo"; exit 1; }
 sleep 15; $A install -g app/build/outputs/apk/debug/app-debug.apk; $A logcat -c
 $A shell am start -n ba.dubnice.deklaracije/.Glavna; sleep 15
 snap(){ $A exec-out screencap -p > $O/$1.png; }
@@ -15,7 +16,10 @@ t(){ $A shell input tap $1 $2; sleep ${3:-3}; }
 P="976 208"
 snap 1; t 264 494; snap 2; t $P; t 540 2100 6; snap 3; $A shell input keyevent 4; sleep 2
 t $P; snap 4; t 924 1828 7; snap 5; $A shell input keyevent 4; sleep 3
-t $P; t 517 2076 5; snap 6; $A pull /sdcard/Download/Deklaracije $O/preuzeto
+t $P; t 517 2076 5; snap 6; timeout 30 $A pull /sdcard/Download/Deklaracije $O/preuzeto
 t $P; t 770 2076 12; snap 7; $A shell input keyevent 4; sleep 4
 t $P; t 157 1828 4; snap 8; $A shell input keyevent 4; sleep 4; t 540 1200; t 540 1200; snap 9
+$A shell am start -a android.intent.action.SEND -t text/plain -n ba.dubnice.deklaracije/.Glavna --es android.intent.extra.TEXT "'Sirnica
+Sastojci: brasno, sir
+Neto 500 g'"; sleep 6; snap 91
 $A logcat -d | grep -E "AndroidRuntime: (FATAL|java|Caused|.at )|chromium.*(CONSOLE|ERROR)" | tail -60 > $O/log.txt

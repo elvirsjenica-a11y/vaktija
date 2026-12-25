@@ -42,6 +42,8 @@ public class Glavna extends Activity {
     WebView w;
     ValueCallback<Uri[]> izbor;
     File ceka;
+    volatile String ulazIme = "";
+    volatile byte[] ulaz;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -69,6 +71,7 @@ public class Glavna extends Activity {
                 if (!r.getUrl().toString().startsWith(DOM)) return null;
                 String p = r.getUrl().getPath();
                 if (p == null || p.equals("/")) p = "/index.html";
+                if (p.startsWith("/ulaz/")) { byte[] u = ulaz; ulaz = null; return new WebResourceResponse("application/octet-stream", null, new ByteArrayInputStream(u == null ? new byte[0] : u)); }
                 try {
                     InputStream in = getAssets().open("www" + p);
                     return new WebResourceResponse(tip(p), p.startsWith("/fontovi") ? null : "utf-8", in);
@@ -79,6 +82,34 @@ public class Glavna extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !r.getUrl().toString().startsWith(DOM); }
         });
         w.loadUrl(DOM + "index.html");
+        if (b == null) primi(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); primi(i); }
+
+    /** Fajl ili tekst poslat iz druge aplikacije. */
+    void primi(Intent i) {
+        String a = i == null ? null : i.getAction();
+        if (!Intent.ACTION_SEND.equals(a) && !Intent.ACTION_VIEW.equals(a)) return;
+        final Uri u = Intent.ACTION_VIEW.equals(a) ? i.getData() : (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM);
+        final String t = i.getStringExtra(Intent.EXTRA_TEXT);
+        new Thread(() -> {
+            try {
+                String ime = "tekst.txt"; byte[] p;
+                if (u != null) {
+                    if (!"content".equals(u.getScheme()) || "ba.dubnice.deklaracije.fajlovi".equals(u.getAuthority())) return;
+                    ime = "fajl";
+                    try (android.database.Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) { if (c != null && c.moveToFirst() && c.getString(0) != null) ime = c.getString(0); }
+                    String m = getContentResolver().getType(u);
+                    if (m != null && m.startsWith("image/") && !ime.contains(".")) ime += "." + m.substring(6);
+                    java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                    try (InputStream in = getContentResolver().openInputStream(u)) { byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) { o.write(b, 0, n); if (o.size() > 80000000) throw new Exception("fajl je prevelik"); } }
+                    p = o.toByteArray();
+                } else if (t != null) p = t.getBytes("UTF-8"); else return;
+                ulaz = p; ulazIme = ime;
+                runOnUiThread(() -> w.evaluateJavascript("window.stigao&&stigao()", null));
+            } catch (Exception e) { poruka("Fajl nije otvoren: " + e.getMessage()); }
+        }).start();
     }
 
     static String tip(String p) {
@@ -102,6 +133,8 @@ public class Glavna extends Activity {
             if (stari != null) for (File x : stari) if (System.currentTimeMillis() - x.lastModified() > 3600000L) x.delete();
             f = new File(Fajlovi.mapa(Glavna.this), new File(ime).getName()); mime = m; o = new FileOutputStream(f);
         }
+        @JavascriptInterface public String stiglo() { String s = ulazIme; ulazIme = ""; return s; }
+        @JavascriptInterface public void kopiraj(String t) { runOnUiThread(() -> ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Deklaracija", t))); }
         @JavascriptInterface public void dio(String b) throws Exception { o.write(Base64.decode(b, Base64.DEFAULT)); }
         @JavascriptInterface public void kraj(String akcija, String cilj) throws Exception {
             o.close(); final File g = f; final String m = mime;

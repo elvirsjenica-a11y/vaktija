@@ -67,7 +67,7 @@ textarea.in{resize:vertical;min-height:64px}
 .pos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pos button{border-radius:10px;padding:10px 2px;color:#fff;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}
 #dij{position:fixed;inset:0;background:#0d394299;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .dk{background:var(--l);width:100%;max-width:560px;max-height:90%;border-radius:14px 14px 0 0;display:flex;flex-direction:column;padding-top:6px}
-#por{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--m2);color:#fff;padding:10px 16px;border-radius:8px;z-index:40;max-width:88%;opacity:0;pointer-events:none;transition:opacity .2s}#por.on{opacity:1}
+#por{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--m2);color:#fff;padding:10px 16px;border-radius:8px;z-index:40;max-width:88%;width:max-content;opacity:0;pointer-events:none;transition:opacity .2s}#por.on{opacity:1}
 @media (min-width:900px){
  #traka{order:1;border-top:0;border-bottom:1px solid var(--i)}#jez{padding-left:8px}#jez button{flex:none}#gore{order:0}#sto{order:2}#sto{margin-right:0}
  #uredi.sp #sto{margin-right:330px}#panel{position:absolute;right:0;top:var(--pt,160px);bottom:0;width:330px;max-height:none;border-top:0;border-left:1px solid var(--i);box-shadow:none}
@@ -76,3 +76,4 @@ textarea.in{resize:vertical;min-height:64px}
 #stampa{display:none}
 @media print{html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!important}body>#stampa{display:block!important}#stampa img{display:block;width:100%;page-break-after:always;break-after:page}#stampa img:last-child{page-break-after:auto;break-after:auto}}
 @media (max-width:899px){.sp #uklopi{display:none}}
+.dug{display:flex;gap:8px}.dug .obi{min-height:40px;padding:4px 14px}.pre canvas{max-width:100%;border:1px solid var(--i)}
