@@ -37,6 +37,8 @@ jobs:
           cp tesseract.js-core*.d/package/tesseract-core-lstm.wasm.js tesseract.js-core*.d/package/tesseract-core-simd-lstm.wasm.js $O/
           cp tesseract.js-core*.d/package/LICENSE $O/LICENSE.txt || true
           curl -fsSL -o $O/srp_latn.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/srp_latn.traineddata
+          npm pack pdfjs-dist@3.11.174 >/dev/null; mkdir -p pj; tar xzf pdfjs-dist-3.11.174.tgz -C pj
+          B=$(dirname $O)/pdfjs; mkdir -p $B; cp pj/package/legacy/build/pdf.min.js pj/package/legacy/build/pdf.worker.min.js pj/package/LICENSE $B/; ls -la $B
           ls -la $O
       - uses: actions/upload-artifact@v4
         with:
