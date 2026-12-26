@@ -188,7 +188,7 @@ function waCSS(q,solid){const g=WG[q.wa%20],v=Math.floor(q.wa/20),dk=g[g.length-
   const mid=st[Math.floor(st.length/2)];
   if(solid){let ts=[];for(let k=1;k<=dp;k++)ts.push(`${(k*.6).toFixed(1)}px ${(k*.8).toFixed(1)}px 0 ${dk}`);if(sn>0)ts.push(`0 ${dp*.8+2}px ${sn}px #0009`);
     return `color:${mid}!important;text-shadow:${ts.join(',')||'none'}!important`}
-  let f=[];for(let k=1;k<=dp;k++)f.push(`drop-shadow(${(k*.6).toFixed(1)}px ${(k*.8).toFixed(1)}px 0 ${dk})`);if(sn>0)f.push(`drop-shadow(0 ${(dp*.4).toFixed(1)}px ${sn}px #0008)`);
+  let f=[];const nn=Math.min(dp,5),sc=nn?dp/nn:0;for(let k=1;k<=nn;k++)f.push(`drop-shadow(${(k*.6*sc).toFixed(1)}px ${(k*.8*sc).toFixed(1)}px 0 ${dk})`);if(sn>0)f.push(`drop-shadow(0 ${(dp*.4).toFixed(1)}px ${sn}px #0008)`);
   return `background-image:${grad}!important;background-color:transparent!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;text-shadow:none!important;${f.length?'filter:'+f.join(' ')+'!important':''}`}
 function styCSS(){let css='';const S=cfg.sty||{};
   const keys=Object.keys(SSEL).concat(Object.keys(S).filter(x=>x.startsWith('row:')||x.startsWith('stk:')));
@@ -240,7 +240,7 @@ function fstBuild(){const S=(cfg.sty=cfg.sty||{}),kk=skey();if(!kk)return;const 
     if(stTab==='fc'){b.style.background=sBoja(i)}
     else if(stTab==='bc'){b.style.background=sBoja(i)}
     else if(stTab==='ff'){b.textContent=SFONTS[i][0]+' 12:34';b.style.fontFamily=SFONTS[i][1]}
-    else if(stTab==='wa'){b.textContent='Abc';b.style.cssText+=';font-weight:800;font-size:22px;border:none;'+waCSS({wa:i},false).replace(/!important/g,'')}
+    else if(stTab==='wa'){b.textContent='Abc';b.style.cssText+=';font-weight:800;font-size:22px;border:none;'+waCSS({wa:i,dp:Math.min(WV[Math.floor(i/20)][0],5)},true).replace(/!important/g,'')}
     else if(stTab==='sv'){b.textContent=i?'Abc':'Bez';b.style.display='inline-block';if(i)b.style.transform=SAVIJ[i];b.style.color='#fff'}
     else if(stTab==='fv'){b.textContent='Aa 12:34';b.style.cssText+=';'+sfv(i).replace(/!important/g,'')}
     else if(stTab==='e3'){b.textContent='Aa 5';b.style.textShadow=s3t(i);b.style.color='#fff'}
