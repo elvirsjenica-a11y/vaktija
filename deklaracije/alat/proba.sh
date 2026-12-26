@@ -10,7 +10,7 @@ timeout 200 $A wait-for-device shell 'while [ "$(getprop sys.boot_completed)" !=
 pali || { tail -5 /tmp/emu.log; pkill -f qemu; sleep 3; pali; } || { echo "emulator nije krenuo"; exit 1; }
 sleep 15; $A install -g app/build/outputs/apk/debug/app-debug.apk; $A logcat -c
 $A shell settings put secure immersive_mode_confirmations confirmed
-$A shell am start -n ba.dubnice.deklaracije/.Glavna; sleep 15
+$A shell am start -n ba.dubnice.deklaracije/.Glavna; sleep 30
 snap(){ $A exec-out screencap -p > $O/$1.png; }
 # koordinate za pixel_5 (1080x2340)
 t(){ $A shell input tap $1 $2; sleep ${3:-3}; }
@@ -27,7 +27,7 @@ K="$A shell input keyevent 4"
 for i in 1 2 3; do $K; sleep 2; done; $A shell am force-stop ba.dubnice.deklaracije; sleep 2; $A shell am start -n ba.dubnice.deklaracije/.Glavna; sleep 10
 D=2208; echo "dno $D" > $O/dno.txt
 t 507 218; snap w1; t 938 411; snap w2; t 284 $((D-440)) 5; snap w3; t 500 700 4; $A shell input text "Proba%sWorda"; sleep 3; snap w4; $K; sleep 2; snap w5
-t 958 207; snap w6; $K; sleep 2; $K; sleep 3; t 738 218; snap r1; t 933 411 4; snap r2; t 792 $((D-840)) 6; snap r3; t 96 $((D-93)) 6; snap r4; $A shell input tap 1200 500; sleep 4; snap r5; $K; sleep 4; snap r6
+t 958 207; snap w6; $K; sleep 2; $K; sleep 3; t 738 218; snap r1; t 933 411 4; snap r2; t 792 $((D-840)) 6; snap r3; t 300 $((D-93)) 6; snap r4; $A shell input tap 1200 500; sleep 4; snap r5; $K; sleep 4; snap r6
 $A shell am force-stop ba.dubnice.deklaracije; sleep 2; pip install --break-system-packages -q pillow; python3 alat/slikaproba.py $O/2.png /tmp/c.sh
 $A push /tmp/c.sh /data/local/tmp/c.sh; $A shell sh /data/local/tmp/c.sh; sleep 25; snap c1; t 540 1000 3; snap c2; t 538 $((D-115)) 40; snap c3
 $A shell am force-stop ba.dubnice.deklaracije; $A push alat/proba.pdf /sdcard/Download/proba.pdf; $A shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 3
@@ -39,5 +39,5 @@ s=open('/tmp/u.xml',encoding='utf-8').read()
 for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',s):
     if re.search('napravi (slajdove|prezentaciju)|napravi',m[1],re.I): print((int(m[2])+int(m[4]))//2,(int(m[3])+int(m[5]))//2); break
 Q
-cat /tmp/xy; [ -s /tmp/xy ] && t $(cat /tmp/xy) 15; snap p2
+cat /tmp/xy; t 540 1965 15; snap p2
 $A logcat -d | grep -E "AndroidRuntime: (FATAL|java|Caused|.at )|chromium.*(CONSOLE|ERROR)" | tail -60 > $O/log.txt
