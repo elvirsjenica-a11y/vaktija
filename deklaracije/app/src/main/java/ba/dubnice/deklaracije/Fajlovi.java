@@ -25,6 +25,7 @@ public class Fajlovi extends ContentProvider {
     @Override public String getType(Uri u) { return tip(String.valueOf(u.getLastPathSegment())); }
     static String tip(String n) {
         if (n.endsWith(".docx")) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        if (n.endsWith(".pptx")) return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
         if (n.endsWith(".pdf")) return "application/pdf";
         if (n.endsWith(".png")) return "image/png";
         if (n.endsWith(".json")) return "application/json";

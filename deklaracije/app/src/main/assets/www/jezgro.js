@@ -194,6 +194,9 @@ function crtajTekst(c, o) {
   c.restore();
 }
 
+/* isti niz slucajnih brojeva svaki put, da slika uvek bude ista */
+const sluc = s => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
+
 /* ---------- 3D slova (WordArt) ---------- */
 const OBLICI = [['', 'Ravno'], ['lukG', 'Luk gore'], ['lukD', 'Luk dole'], ['talas', 'Talas'], ['talas2', 'Dupli talas'], ['kosoG', 'Koso gore'], ['kosoD', 'Koso dole'],
   ['naduv', 'Naduveno'], ['usko', 'Suženo'], ['desno', 'Bledi desno'], ['levo', 'Bledi levo'], ['trG', 'Krov'], ['trD', 'Dolina'], ['stomak', 'Stomak dole'], ['kapa', 'Stomak gore'], ['zastava', 'Zastava'], ['krug', 'U krug'], ['polukrug', 'Polukrug']];
@@ -253,7 +256,7 @@ const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 &
 const hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const mesaj = (a, b, t) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => v + (q[i] - v) * t)); };
 const RAZMAK = o => { // koliko crtez izlazi van okvira (mm)
-  const d = (o.du || 0), s = o.sen ? (o.sen === 'meka' ? 2 + (o.sd || 1.5) : o.h * .7) : 0; return d + s + (o.lw || 0) + .5; };
+  const d = (o.du || 0), s = o.sen ? (o.sen === 'meka' ? 2 + (o.sd || 1.5) : o.h * .7) : 0; return d + s + (o.lw || 0) + (o.l2 || 0) + (o.gl ? o.gl * 1.8 : 0) + .5; };
 
 function napraviArt(o, S) {
   S = Math.min(S, 2600 / Math.max(o.w, o.h));
@@ -273,6 +276,8 @@ function napraviArt(o, S) {
     }
     c.restore();
   }
+  if (o.gl) { c.save(); const f = C.width * 2; c.shadowColor = o.gb || '#ffd54f'; c.shadowOffsetX = f; for (const k of [1, .55, .3]) { c.shadowBlur = o.gl * S * k * 1.5; c.drawImage(baza, -f, 0); c.drawImage(baza, -f, 0); } c.restore(); }
+  if (o.l2) { const r = (o.l2) * S, d = oboji(baza, o.c2 || '#000000'); for (let i = 0; i < 28; i++) { const a = 2 * Math.PI * i / 28; c.drawImage(d, Math.cos(a) * r, Math.sin(a) * r); } }
   // dubina
   if (o.du) {
     const n = Math.min(90, Math.max(2, Math.ceil(o.du * S))), a = (o.dk ?? 45) * Math.PI / 180, dx = Math.cos(a) * o.du * S, dy = Math.sin(a) * o.du * S;
@@ -289,6 +294,11 @@ function napraviArt(o, S) {
 function platnoOkreni(M, P, H) { const c = platno(M.width, M.height), x = c.getContext('2d'); x.setTransform(1, 0, 0, -.7, 0, (P + H) * 1.7); x.drawImage(M, 0, 0); return c; }
 function bojeno(o, M, P, W, H, S) { // prednja strana slova
   const F = oboji(M, x => ispuna(x, o.fi || '#1f4fd8', P, P, W, H)), x = F.getContext('2d');
+  if (o.tk) { x.save(); x.globalCompositeOperation = 'source-atop'; x.translate(P, P); x.scale(S, S); sara(x, o.tk, W / S, H / S); x.restore(); }
+  if (o.sl3) { // sljokice
+    const R = sluc(7), n = Math.min(9000, Math.round(W * H / S / S * 9 * o.sl3)); x.save(); x.globalCompositeOperation = 'source-atop'; for (let i = 0; i < n; i++) { const q = R(), a = (.06 + R() * .13) * S; x.globalAlpha = .35 + R() * .65; x.fillStyle = q < .45 ? '#ffffff' : q < .75 ? '#ffe9a8' : '#00000055'; x.fillRect(P + R() * W, P + R() * H, a, a); } x.restore(); }
+  if (o.un) { // senka unutra
+    const n = platno(M.width, M.height), y = n.getContext('2d'); y.fillStyle = '#000'; y.fillRect(0, 0, n.width, n.height); y.globalCompositeOperation = 'destination-out'; y.drawImage(M, 0, 0); x.save(); x.globalCompositeOperation = 'source-atop'; const f = n.width * 2; x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowOffsetX = f + o.un * S * .35; x.shadowOffsetY = o.un * S * .35; x.shadowBlur = o.un * S; x.drawImage(n, -f, 0); x.restore(); }
   if (o.iv) { // iskosena ivica (svetlo/tamno)
     const b = o.iv * S, ivica = (s, boja, al) => { const t = platno(M.width, M.height), y = t.getContext('2d'); y.drawImage(M, 0, 0); y.globalCompositeOperation = 'destination-out'; y.drawImage(M, s * b, s * b); const q = oboji(t, boja); x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = al / 3; for (const d of [0, .35, .7]) x.drawImage(q, -s * b * d * .4, -s * b * d * .4); x.restore(); };
     ivica(1, '#ffffff', 1.7); ivica(-1, '#000000', 1.2);
@@ -340,7 +350,7 @@ function crtajBar(c, o) {
 }
 
 /* ---------- Oblici ---------- */
-const OBL = [['prav', 'Pravougaonik'], ['zaob', 'Zaobljen'], ['elipsa', 'Elipsa'], ['linija', 'Linija'], ['strel', 'Strelica'], ['trougao', 'Trougao'], ['romb', 'Romb'], ['sest', 'Šestougao'], ['osmo', 'Osmougao'], ['zvezda', 'Zvezda'], ['pecat', 'Pečat'], ['srce', 'Srce'], ['traka', 'Traka'], ['oblak', 'Balončić'], ['tepsija', 'Tepsija mantija']];
+const OBL = [['prav', 'Pravougaonik'], ['zaob', 'Zaobljen'], ['elipsa', 'Elipsa'], ['linija', 'Linija'], ['strel', 'Strelica'], ['trougao', 'Trougao'], ['romb', 'Romb'], ['sest', 'Šestougao'], ['osmo', 'Osmougao'], ['zvezda', 'Zvezda'], ['pecat', 'Pečat'], ['srce', 'Srce'], ['traka', 'Traka'], ['oblak', 'Balončić'], ['tepsija', 'Tepsija mantija'], ['val', 'Talas'], ['kosa', 'Kosa traka'], ['cosak', 'Ćošak'], ['sunce', 'Sunce'], ['cvet', 'Cvet'], ['list', 'List'], ['stit', 'Štit'], ['tag', 'Privezak'], ['petougao', 'Petougao'], ['trapez', 'Trapez'], ['paralel', 'Paralelogram'], ['polukrug', 'Polukrug'], ['mesec', 'Polumesec'], ['munja', 'Munja'], ['strel2', 'Dupla strelica'], ['plus', 'Plus'], ['prsten', 'Prsten'], ['kapsula', 'Kapsula']];
 function put(c, v, w, h, r) {
   const pol = a => a.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * w, y * h)), krug = (n, u, r2) => { for (let i = 0; i < n * (r2 ? 2 : 1); i++) { const m = r2 ? n * 2 : n, a = u + 2 * Math.PI * i / m, q = r2 && i % 2 ? r2 : 1; c[i ? 'lineTo' : 'moveTo'](w / 2 + Math.cos(a) * q * w / 2, h / 2 + Math.sin(a) * q * h / 2); } c.closePath(); };
   c.beginPath();
@@ -358,6 +368,24 @@ function put(c, v, w, h, r) {
     case 'srce': c.moveTo(w / 2, h); c.bezierCurveTo(-w * .35, h * .45, w * .12, -h * .28, w / 2, h * .22); c.bezierCurveTo(w * .88, -h * .28, w * 1.35, h * .45, w / 2, h); c.closePath(); break;
     case 'traka': pol([[0, 0], [1, 0], [.93, .5], [1, 1], [0, 1], [.07, .5]]); c.closePath(); break;
     case 'oblak': { const q = Math.min(w, h) * .15, d = h * .8; c.moveTo(q, 0); c.arcTo(w, 0, w, d, q); c.arcTo(w, d, 0, d, q); c.lineTo(w * .42, d); c.lineTo(w * .2, h); c.lineTo(w * .24, d); c.arcTo(0, d, 0, 0, q); c.arcTo(0, 0, w, 0, q); c.closePath(); break; }
+    case 'val': c.moveTo(0, 0); c.lineTo(w, 0); c.lineTo(w, h * .74); c.bezierCurveTo(w * .78, h * .5, w * .55, h * 1.06, w * .3, h * .9); c.bezierCurveTo(w * .16, h * .8, w * .08, h * .84, 0, h * .97); c.closePath(); break;
+    case 'kosa': pol([[0, 0], [1, 0], [1, .5], [0, 1]]); c.closePath(); break;
+    case 'cosak': pol([[0, 0], [1, 0], [0, 1]]); c.closePath(); break;
+    case 'sunce': krug(24, 0, .55); break;
+    case 'cvet': for (let i = 0; i <= 96; i++) { const a = 2 * Math.PI * i / 96, q = .74 + .26 * Math.cos(8 * a); c[i ? 'lineTo' : 'moveTo'](w / 2 + Math.cos(a) * q * w / 2, h / 2 + Math.sin(a) * q * h / 2); } c.closePath(); break;
+    case 'list': c.moveTo(0, h); c.bezierCurveTo(-w * .05, h * .3, w * .4, 0, w, 0); c.bezierCurveTo(w, h * .6, w * .7, h * 1.05, 0, h); c.closePath(); break;
+    case 'stit': c.moveTo(0, h * .1); c.quadraticCurveTo(w * .28, h * .12, w / 2, 0); c.quadraticCurveTo(w * .72, h * .12, w, h * .1); c.bezierCurveTo(w, h * .62, w * .82, h * .86, w / 2, h); c.bezierCurveTo(w * .18, h * .86, 0, h * .62, 0, h * .1); c.closePath(); break;
+    case 'tag': pol([[.18, 0], [1, 0], [1, 1], [.18, 1], [0, .5]]); c.closePath(); break;
+    case 'petougao': krug(5, -Math.PI / 2); break;
+    case 'trapez': pol([[.2, 0], [.8, 0], [1, 1], [0, 1]]); c.closePath(); break;
+    case 'paralel': pol([[.22, 0], [1, 0], [.78, 1], [0, 1]]); c.closePath(); break;
+    case 'polukrug': c.ellipse(w / 2, h, w / 2, h, 0, Math.PI, 0); c.closePath(); break;
+    case 'mesec': c.ellipse(w / 2, h / 2, w / 2, h / 2, 0, -Math.PI * .32, Math.PI * .32, true); c.ellipse(w * .66, h / 2, w * .36, h * .39, 0, Math.PI * .34, -Math.PI * .34); c.closePath(); break;
+    case 'munja': pol([[.55, 0], [.1, .56], [.44, .56], [.3, 1], [.9, .38], [.54, .38], [.78, 0]]); c.closePath(); break;
+    case 'strel2': pol([[0, .5], [.25, 0], [.25, .3], [.75, .3], [.75, 0], [1, .5], [.75, 1], [.75, .7], [.25, .7], [.25, 1]]); c.closePath(); break;
+    case 'plus': pol([[.33, 0], [.67, 0], [.67, .33], [1, .33], [1, .67], [.67, .67], [.67, 1], [.33, 1], [.33, .67], [0, .67], [0, .33], [.33, .33]]); c.closePath(); break;
+    case 'prsten': c.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, 2 * Math.PI); c.closePath(); c.moveTo(w * .8, h / 2); c.ellipse(w / 2, h / 2, w * .3, h * .3, 0, 0, -2 * Math.PI, true); c.closePath(); break;
+    case 'kapsula': { const q = Math.min(w, h) / 2 - .001; c.moveTo(q, 0); c.arcTo(w, 0, w, h, q); c.arcTo(w, h, 0, h, q); c.arcTo(0, h, 0, 0, q); c.arcTo(0, 0, w, 0, q); c.closePath(); break; }
     default: c.rect(0, 0, w, h);
   }
 }
@@ -380,18 +408,22 @@ function tepsija(c, w, h) { // crtez tepsije sa mantijama
 }
 
 /* ---------- Slika, tabela ---------- */
+const FILTERI = { sepija: ['Sepija', 'sepia(.85)'], topla: ['Topla', 'sepia(.3) saturate(1.45) brightness(1.04)'], hladna: ['Hladna', 'hue-rotate(-14deg) saturate(.9) brightness(1.05)'], stara: ['Stara slika', 'sepia(.55) contrast(.85) brightness(1.1) saturate(.75)'], ukusno: ['Ukusno (hrana)', 'saturate(1.55) contrast(1.1) brightness(1.06)'], ostro: ['Jak kontrast', 'contrast(1.45) saturate(1.15)'], pastel: ['Pastel', 'saturate(.65) brightness(1.18) contrast(.88)'], noir: ['Crno-beli film', 'grayscale(1) contrast(1.4)'], sanjivo: ['Meko', 'blur(2px) brightness(1.08) saturate(1.15)'], jarko: ['Jarko', 'saturate(2.1)'], zalazak: ['Zalazak', 'sepia(.4) saturate(1.9) hue-rotate(-18deg)'], ljub: ['Ljubičasta', 'sepia(.5) hue-rotate(220deg) saturate(1.7)'], zelen: ['Zelenkasta', 'sepia(.45) hue-rotate(55deg) saturate(1.4)'], negativ: ['Negativ', 'invert(1)'] };
 function crtajSliku(c, o) {
   const im = SLIKE[o.sl]; if (!im) { c.fillStyle = '#eee'; c.fillRect(0, 0, o.w, o.h); return; }
   let iz = im; const f = [];
-  if (o.sv) f.push(`brightness(${100 + o.sv}%)`); if (o.ko) f.push(`contrast(${100 + o.ko}%)`); if (o.za2) f.push(`saturate(${100 + o.za2}%)`); if (o.cb) f.push('grayscale(1)');
-  if (o.bp || f.length) iz = kes('sl' + o.sl + [o.bp, o.sv, o.ko, o.za2, o.cb], () => {
+  if (o.sv) f.push(`brightness(${100 + o.sv}%)`); if (o.ko) f.push(`contrast(${100 + o.ko}%)`); if (o.za2) f.push(`saturate(${100 + o.za2}%)`); if (o.cb) f.push('grayscale(1)'); if (o.fl && FILTERI[o.fl]) f.push(FILTERI[o.fl][1]);
+  if (o.bp || f.length) iz = kes('sl' + o.sl + [o.bp, o.sv, o.ko, o.za2, o.cb, o.fl], () => {
     const k = platno(im.naturalWidth, im.naturalHeight), x = k.getContext('2d'); if (f.length) x.filter = f.join(' '); x.drawImage(im, 0, 0);
     if (o.bp) bezPozadine(x, k.width, k.height, o.bp); return { c: k };
   }).c;
   const W = im.naturalWidth, H = im.naturalHeight, [l, t, r, b] = o.ob || [0, 0, 0, 0], sw = W * (1 - (l + r) / 100), sh = H * (1 - (t + b) / 100);
+  if (o.sn || o.gl) { const S = Math.hypot(c.getTransform().a, c.getTransform().b); c.save(); if (o.gl) { c.shadowColor = o.gb || '#ffd54f'; c.shadowBlur = o.gl * 2 * S; } else { c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 1.6 * S; c.shadowOffsetX = c.shadowOffsetY = 1 * S; } if (o.bp) c.drawImage(iz, W * l / 100, H * t / 100, Math.max(1, sw), Math.max(1, sh), 0, 0, o.w, o.h); else { put(c, o.mk || 'prav', o.w, o.h, o.rr); c.fillStyle = '#fff'; c.fill(); if (o.gl) c.fill(); } c.restore(); }
   c.save(); if (o.mk) { put(c, o.mk, o.w, o.h, o.rr); c.clip(); }
   if (o.ox || o.oy) { c.translate(o.ox ? o.w : 0, o.oy ? o.h : 0); c.scale(o.ox ? -1 : 1, o.oy ? -1 : 1); }
-  c.imageSmoothingQuality = 'high'; c.drawImage(iz, W * l / 100, H * t / 100, Math.max(1, sw), Math.max(1, sh), 0, 0, o.w, o.h); c.restore();
+  c.imageSmoothingQuality = 'high'; c.drawImage(iz, W * l / 100, H * t / 100, Math.max(1, sw), Math.max(1, sh), 0, 0, o.w, o.h);
+  if (o.vin) { const g = c.createRadialGradient(o.w / 2, o.h / 2, Math.min(o.w, o.h) * .3, o.w / 2, o.h / 2, Math.hypot(o.w, o.h) / 2); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${o.vin})`); c.fillStyle = g; c.fillRect(0, 0, o.w, o.h); }
+  c.restore();
   if (o.lw) { put(c, o.mk || 'prav', o.w, o.h, o.rr); crtice(c, o); c.lineWidth = o.lw; c.strokeStyle = o.lc || '#000'; c.stroke(); c.setLineDash([]); }
 }
 function bezPozadine(x, w, h, tol) { // uklanja boju pozadine od ivica ka unutra
@@ -439,6 +471,7 @@ function crtajPozadinu(c, s, W, H) {
   if (p.fi) { c.fillStyle = ispuna(c, p.fi, 0, 0, W, H); c.fillRect(0, 0, W, H); }
   if (p.sara) sara(c, p.sara, W, H);
   if (p.sl && SLIKE[p.sl]) { const i = SLIKE[p.sl], z = Math.max(W / i.naturalWidth, H / i.naturalHeight), w = W / z, h = H / z; c.save(); c.globalAlpha = p.op ?? 1; c.imageSmoothingQuality = 'high'; c.drawImage(i, (i.naturalWidth - w) / 2, (i.naturalHeight - h) / 2, w, h, 0, 0, W, H); c.restore(); }
+  crtajEfekat(c, s.ef, W, H);
 }
 function crtajOkvir(c, s, W, H) {
   const k = s.okv; if (!k || !k.lw) return; const u = (k.uv || 0) + k.lw / 2;
@@ -467,3 +500,30 @@ function crtajStranu(c, d, i, S, bezId) {
   const s = d.strane[i]; crtajPozadinu(c, s, d.w, d.h); for (const o of s.p) if (o.id !== bezId) crtaj(c, o, S, d); crtajOkvir(c, s, d.w, d.h);
 }
 function slikaStrane(d, i, S) { const c = platno(d.w * S, d.h * S), x = c.getContext('2d'); x.scale(c.width / d.w, c.height / d.h); crtajStranu(x, d, i, S); return c; }
+
+/* ---------- Efekti pozadine strane ---------- */
+const EFEKTI = [['', 'Bez'], ['papir', 'Papir'], ['stari', 'Stari papir'], ['vinjeta', 'Tamne ivice'], ['svetlo', 'Svetla sredina'], ['zraci', 'Sunčevi zraci'], ['sjaj', 'Sjajna traka'], ['konfete', 'Konfete'], ['zvezdice', 'Zvezdice'], ['pahulje', 'Pahulje'], ['srca', 'Srca'], ['mehur', 'Mehurići'], ['listovi', 'Lišće'], ['platno', 'Platno'], ['zlprah', 'Zlatni prah'], ['uglovi', 'Ukrasni uglovi'], ['talas', 'Talasi dole'], ['bokeh', 'Svetlosni krugovi']];
+function crtajEfekat(c, e, W, H) {
+  if (!e || !e.n) return; const R = sluc(31), j = e.j ?? .6, b = e.b || '#d4a640', D = Math.min(W, H), pov = W * H / D / D; c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+  const rad = (a, z) => { const g = c.createRadialGradient(W / 2, H / 2, D * .2, W / 2, H / 2, Math.hypot(W, H) / 2); g.addColorStop(0, a); g.addColorStop(1, z); c.fillStyle = g; c.fillRect(0, 0, W, H); }, al = v => Math.round(Math.min(1, v) * 255).toString(16).padStart(2, '0');
+  const pros = (n, f) => { for (let i = 0; i < n * pov; i++) { c.save(); c.translate(R() * W, R() * H); f(i); c.restore(); } };
+  switch (e.n) {
+    case 'papir': case 'stari': for (let i = 0; i < 1500 * Math.min(3, pov); i++) { c.fillStyle = R() < .5 ? `rgba(90,60,20,${.1 * j})` : `rgba(255,255,255,${.35 * j})`; const a = D * (.002 + R() * .006); c.fillRect(R() * W, R() * H, a * (1 + R() * 4), a); } if (e.n === 'stari') { rad('rgba(214,170,90,' + .1 * j + ')', 'rgba(120,70,15,' + .62 * j + ')'); pros(7, () => { c.fillStyle = `rgba(120,75,20,${.07 * j})`; c.beginPath(); c.ellipse(0, 0, D * R() * .2, D * R() * .14, R() * 3, 0, 7); c.fill(); }); } break;
+    case 'vinjeta': rad('rgba(0,0,0,0)', `rgba(0,0,0,${.75 * j})`); break;
+    case 'svetlo': rad(`rgba(255,255,255,${j})`, 'rgba(255,255,255,0)'); break;
+    case 'zraci': c.translate(W / 2, H * .3); c.fillStyle = b + al(.3 * j); for (let i = 0; i < 20; i++) { c.beginPath(); c.moveTo(0, 0); const a = i * Math.PI / 10, L = W + H; c.lineTo(Math.cos(a) * L, Math.sin(a) * L); c.lineTo(Math.cos(a + .157) * L, Math.sin(a + .157) * L); c.fill(); } break;
+    case 'sjaj': { const g = c.createLinearGradient(0, 0, W, H * .6); [[0, 0], [.32, 0], [.42, .75 * j], [.47, .15 * j], [.52, .55 * j], [.6, 0], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(255,255,255,${a})`)); c.fillStyle = g; c.fillRect(0, 0, W, H); break; }
+    case 'konfete': pros(70, i => { c.rotate(R() * 6); c.globalAlpha = j; c.fillStyle = ['#e53935', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#fb8c00'][i % 6]; c.fillRect(0, 0, D * .025, D * .011); }); break;
+    case 'zvezdice': pros(34, () => { const a = D * (.015 + R() * .045); c.globalAlpha = j * (.4 + R() * .6); c.fillStyle = b; put(c, 'zvezda', a, a); c.fill(); }); break;
+    case 'srca': pros(26, () => { const a = D * (.02 + R() * .05); c.rotate(R() - .5); c.globalAlpha = j * (.3 + R() * .6); c.fillStyle = e.b || '#e53935'; put(c, 'srce', a, a); c.fill(); }); break;
+    case 'pahulje': pros(40, () => { const a = D * (.01 + R() * .022); c.globalAlpha = j; c.strokeStyle = e.b || '#9cc8ea'; c.lineWidth = a * .16; c.beginPath(); for (let i = 0; i < 6; i++) { const q = i * Math.PI / 3; c.moveTo(0, 0); c.lineTo(Math.cos(q) * a, Math.sin(q) * a); for (const s of [-.5, .5]) { c.moveTo(Math.cos(q) * a * .6, Math.sin(q) * a * .6); c.lineTo(Math.cos(q + s) * a * .95, Math.sin(q + s) * a * .95); } } c.stroke(); }); break;
+    case 'mehur': pros(24, () => { const a = D * (.015 + R() * .06); c.globalAlpha = j * .7; c.strokeStyle = b; c.lineWidth = D * .003; c.beginPath(); c.arc(0, 0, a, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, a * .7, 3.6, 4.5); c.stroke(); }); break;
+    case 'bokeh': pros(22, () => { const a = D * (.03 + R() * .11); c.globalAlpha = j * (.12 + R() * .28); c.fillStyle = b; c.beginPath(); c.arc(0, 0, a, 0, 7); c.fill(); }); break;
+    case 'listovi': pros(26, () => { const a = D * (.03 + R() * .05); c.rotate(R() * 6); c.globalAlpha = j * (.3 + R() * .5); c.fillStyle = e.b || (R() < .5 ? '#5a9a3c' : '#8fb84a'); put(c, 'list', a, a * .8); c.fill(); }); break;
+    case 'platno': c.globalAlpha = .22 * j; c.lineWidth = D * .003; for (const s of [0, 1]) { c.strokeStyle = s ? '#ffffff' : '#6b5a3a'; c.beginPath(); for (let x = s * D * .005; x < W; x += D * .012) { c.moveTo(x, 0); c.lineTo(x, H); } for (let y = s * D * .005; y < H; y += D * .012) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke(); } break;
+    case 'zlprah': pros(420, () => { const a = D * (.002 + R() * .006); c.globalAlpha = j * (.3 + R() * .7); c.fillStyle = R() < .5 ? b : mesaj(b, '#ffffff', .5); c.beginPath(); c.arc(0, 0, a, 0, 7); c.fill(); }); break;
+    case 'uglovi': c.strokeStyle = b; c.globalAlpha = Math.min(1, j + .3); c.lineWidth = D * .008; for (const [x, y, sx, sy] of [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]]) { c.save(); c.translate(x, y); c.scale(sx, sy); const a = D * .16, m = D * .02; c.beginPath(); c.moveTo(m, a); c.lineTo(m, m); c.lineTo(a, m); c.moveTo(m * 1.8, a * .7); c.quadraticCurveTo(m * 1.8, m * 1.8, a * .7, m * 1.8); c.stroke(); c.beginPath(); c.arc(m * 2.6, m * 2.6, m * .55, 0, 7); c.fillStyle = b; c.fill(); c.restore(); } break;
+    case 'talas': for (const [k, a] of [[.2, .3], [.13, .5], [.07, .9]]) { c.globalAlpha = a * j; c.fillStyle = b; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 1; x += W / 60) c.lineTo(x, H - H * k * (.75 + .35 * Math.sin(x / W * 6.3 * 1.5 + k * 30))); c.lineTo(W, H); c.fill(); } break;
+  }
+  c.restore();
+}

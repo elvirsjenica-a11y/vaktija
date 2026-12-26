@@ -36,6 +36,9 @@ async function proba() {
     const u = await js("docx(D,'tekst').then(b=>b.arrayBuffer()).then(a=>Array.from(new Uint8Array(a)))"); fs.writeFileSync(path.join(PROBA, 'pc.docx'), Buffer.from(u));
     const f = path.join(PROBA, 'pc.docx'); log.push('ostava ' + await naOstavu(f));
     log.push(await new Promise(ok => execFile('powershell.exe', ['-NoProfile', '-STA', '-Command', 'Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Clipboard]::GetFileDropList()'], (e, o) => ok('u ostavi: ' + o))));
+    await js("(async()=>{await zatvori();const d=noviWord('Proba','<h1>Naslov</h1>'+'<p>Porodična radionica iz Sjenice pravi domaće pite.</p>'.repeat(40));await upisiWord(d);await otvoriWord(d.id);novaTabela(3,3);return 1})()"); await cek(2000); await slika('pc5.png');
+    log.push('word strana ' + await js('wBr')); await js("zatvoriWord().then(()=>modul('prez')).then(()=>novaPrezDij()).then(()=>1)"); await cek(1500); await slika('pc6.png');
+    await js("[...document.querySelectorAll('#dij button')].find(b=>b.textContent.includes('Moji proizvodi')).click();1"); await cek(2000); await slika('pc7.png'); await js('pusti(0);1'); await cek(2500); await slika('pc8.png');
   } catch (e) { log.push('GRESKA ' + e.stack); }
   fs.writeFileSync(path.join(PROBA, 'pc.txt'), log.join('\n')); app.exit(0);
 }

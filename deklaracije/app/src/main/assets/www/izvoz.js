@@ -19,8 +19,9 @@ const uBajte = (c, tip, q) => new Promise((ok, ne) => c.toBlob(b => b ? b.arrayB
 const esc = s => String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const EMU = mm => Math.round(mm * 36000);
 
+const dodatakSenke = o => (o.sn ? 3 : 0) + (o.k === 'slika' && o.gl ? o.gl * 3 : 0);
 function slikaPredmeta(o, S, dok) { // predmet sam, bez okretanja; vraca {c, p}
-  const p = o.k === 'art' ? RAZMAK(o) : (o.lw || 0) / 2 + (o.sn ? 3 : 0), q = Math.min(S, 3500 / Math.max(o.w + 2 * p, o.h + 2 * p)), c = platno((o.w + 2 * p) * q, (o.h + 2 * p) * q), x = c.getContext('2d');
+  const p = o.k === 'art' ? RAZMAK(o) : (o.lw || 0) / 2 + dodatakSenke(o), q = Math.min(S, 3500 / Math.max(o.w + 2 * p, o.h + 2 * p)), c = platno((o.w + 2 * p) * q, (o.h + 2 * p) * q), x = c.getContext('2d');
   x.scale(q, q); crtaj(x, { ...o, x: p, y: p, ro: 0 }, q, dok); return { c, p };
 }
 
@@ -48,7 +49,7 @@ async function docx(d, nacin, napredak) { // nacin: 'slika' | 'tekst'
     napredak && napredak(si, d.strane.length); await new Promise(r => setTimeout(r));
     const s = d.strane[si]; let x = '';
     const poz = s.poz || {};
-    if (poz.fi || poz.sara || poz.sl || (s.okv && s.okv.lw)) { const r = await dodajSliku('', () => slikaStrane({ ...d, strane: [{ ...s, p: [] }] }, 0, 8)); x += sidro(0, 0, d.w, d.h, 'pic', pic(r, 0, 0, d.w, d.h, ''), 1, 'Pozadina'); }
+    if (poz.fi || poz.sara || poz.sl || (s.ef && s.ef.n) || (s.okv && s.okv.lw)) { const r = await dodajSliku('', () => slikaStrane({ ...d, strane: [{ ...s, p: [] }] }, 0, 8)); x += sidro(0, 0, d.w, d.h, 'pic', pic(r, 0, 0, d.w, d.h, ''), 1, 'Pozadina'); }
     for (const o of s.p) {
       if (o.k === 'dekl' && d.dekl[o.d]) {
         const e = d.dekl[o.d], z = o.w / e.w;
@@ -56,8 +57,8 @@ async function docx(d, nacin, napredak) { // nacin: 'slika' | 'tekst'
         const es = e.strane[0]; const r0 = await dodajSliku('p' + o.d, () => slikaStrane({ ...e, strane: [{ ...es, p: [] }] }, 0, Math.min(8, 2000 / Math.max(e.w, e.h))));
         let g = pic(r0, 0, 0, o.w, o.h, '', o.rez), k = 0;
         for (const q of es.p) { k++; if (mozeTekst(q)) g += tekst(q, z)(q.x * z, q.y * z); else { // ono sto viri preko ivice etikete sece se, inace bi u Wordu pokrilo susednu
-          const vi = q.k === 'art' ? RAZMAK(q) : (q.lw || 0) / 2 + (q.sn ? 3 : 0), bb = okvirSvih([{ ...q, x: q.x - vi, y: q.y - vi, w: q.w + 2 * vi, h: q.h + 2 * vi }]); if (bb.x0 < 0 || bb.y0 < 0 || bb.x1 > e.w || bb.y1 > e.h) { const x0 = Math.max(0, bb.x0), y0 = Math.max(0, bb.y0), sw = Math.min(e.w, bb.x1) - x0, sh = Math.min(e.h, bb.y1) - y0; if (sw <= .05 || sh <= .05) continue; const r = await dodajSliku('o' + o.d + '_' + k, () => { const S = Math.min(RES, 3500 / Math.max(sw, sh)), c = platno(sw * S, sh * S), t = c.getContext('2d'); t.scale(S, S); t.translate(-x0, -y0); crtaj(t, q, S, e); return c; }); g += pic(r, x0 * z, y0 * z, sw * z, sh * z, ''); continue; }
-          let pd = 0; const kl = 'o' + o.d + '_' + k; const f = () => { const v = slikaPredmeta(q, RES, e); return v.c; }; pd = q.k === 'art' ? RAZMAK(q) : (q.lw || 0) / 2 + (q.sn ? 3 : 0); const r = await dodajSliku(kl, f); g += pic(r, (q.x - pd) * z, (q.y - pd) * z, (q.w + 2 * pd) * z, (q.h + 2 * pd) * z, rot(q)); } }
+          const vi = q.k === 'art' ? RAZMAK(q) : (q.lw || 0) / 2 + dodatakSenke(q), bb = okvirSvih([{ ...q, x: q.x - vi, y: q.y - vi, w: q.w + 2 * vi, h: q.h + 2 * vi }]); if (bb.x0 < 0 || bb.y0 < 0 || bb.x1 > e.w || bb.y1 > e.h) { const x0 = Math.max(0, bb.x0), y0 = Math.max(0, bb.y0), sw = Math.min(e.w, bb.x1) - x0, sh = Math.min(e.h, bb.y1) - y0; if (sw <= .05 || sh <= .05) continue; const r = await dodajSliku('o' + o.d + '_' + k, () => { const S = Math.min(RES, 3500 / Math.max(sw, sh)), c = platno(sw * S, sh * S), t = c.getContext('2d'); t.scale(S, S); t.translate(-x0, -y0); crtaj(t, q, S, e); return c; }); g += pic(r, x0 * z, y0 * z, sw * z, sh * z, ''); continue; }
+          let pd = 0; const kl = 'o' + o.d + '_' + k; const f = () => { const v = slikaPredmeta(q, RES, e); return v.c; }; pd = q.k === 'art' ? RAZMAK(q) : (q.lw || 0) / 2 + dodatakSenke(q); const r = await dodajSliku(kl, f); g += pic(r, (q.x - pd) * z, (q.y - pd) * z, (q.w + 2 * pd) * z, (q.h + 2 * pd) * z, rot(q)); } }
         const W = EMU(o.w), H = EMU(o.h); x += sidro(o.x, o.y, o.w, o.h, 'wpg', `<wpg:wgp><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm${rot(o)}><a:off x="0" y="0"/><a:ext cx="${W}" cy="${H}"/><a:chOff x="0" y="0"/><a:chExt cx="${W}" cy="${H}"/></a:xfrm></wpg:grpSpPr>${g}</wpg:wgp>`, 0, 'Deklaracija');
       } else if (mozeTekst(o)) x += sidro(o.x, o.y, o.w, o.h, 'wps', tekst(o, 1)(0, 0).replace(/ ?<wps:cNvPr[^>]*>/, ''), 0, 'Tekst');
       else { const v = slikaPredmeta(o, RES, d), r = await dodajSliku('', () => v.c); x += sidro(o.x - v.p, o.y - v.p, o.w + 2 * v.p, o.h + 2 * v.p, 'pic', pic(r, 0, 0, o.w + 2 * v.p, o.h + 2 * v.p, rot(o)), 0, 'Slika'); }
@@ -83,7 +84,7 @@ async function pdf(d, napredak) {
   obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, `<</Type/Pages/Count ${N}/Kids[${d.strane.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}]>>`);
   for (let i = 0; i < N; i++) {
     napredak && napredak(i, N); await new Promise(r => setTimeout(r));
-    const c = slikaStrane(d, i, Math.min(300 / 25.4, 4200 / Math.max(d.w, d.h))), b = await uBajte(c, 'image/jpeg', .95), k = 3 + i * 3, s = `q ${W} 0 0 ${H} 0 0 cm /S Do Q`;
+    const Sp = Math.min(300 / 25.4, 4200 / Math.max(d.w, d.h)), c = d.crtez ? d.crtez(i, Sp) : slikaStrane(d, i, Sp), b = await uBajte(c, 'image/jpeg', .95), k = 3 + i * 3, s = `q ${W} 0 0 ${H} 0 0 cm /S Do Q`;
     obj(k, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</S ${k + 1} 0 R>>>>/Contents ${k + 2} 0 R>>`);
     obj(k + 1, `<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`, b, '\nendstream');
     obj(k + 2, `<</Length ${s.length}>>stream\n${s}\nendstream`); c.width = c.height = 1;

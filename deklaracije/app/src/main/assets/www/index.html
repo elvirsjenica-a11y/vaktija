@@ -4,23 +4,26 @@
 <title>Deklaracije</title><link rel="stylesheet" href="stil.css"></head>
 <body>
 <div id="pocetak">
-  <header><div class="znak"></div><h1>Deklaracije</h1><button class="ik" id="bMeni" aria-label="Meni"></button></header>
+  <header><div class="znak"></div><nav id="moduli" aria-label="Programi"><button data-m="dekl">Deklaracije</button><button data-m="word">Word</button><button data-m="prez">PowerPoint</button></nav><button class="ik" id="bMeni" aria-label="Meni"></button></header>
   <main>
-    <section><div class="nas"><h2>Deklaracije</h2><span class="dug"><button class="obi" id="bUvezi">Uvezi</button><button class="gl" id="bNova">+ Nova</button></span></div><div class="mreza" id="gDekl"></div></section>
-    <section id="sSab" hidden><div class="nas"><h2>Moji šabloni</h2></div><div class="mreza" id="gSab"></div></section>
-    <section><div class="nas"><h2>Listovi za štampu (Word)</h2><button class="gl" id="bList">+ Novi list</button></div><div class="mreza" id="gList"></div></section>
+    <section data-m="dekl"><div class="nas"><h2>Deklaracije</h2><span class="dug"><button class="obi" id="bUvezi">Uvezi</button><button class="gl" id="bNova">+ Nova</button></span></div><div class="mreza" id="gDekl"></div></section>
+    <section id="sSab" data-m="dekl" hidden><div class="nas"><h2>Moji šabloni</h2></div><div class="mreza" id="gSab"></div></section>
+    <section data-m="dekl"><div class="nas"><h2>Listovi za štampu</h2><button class="gl" id="bList">+ Novi list</button></div><div class="mreza" id="gList"></div></section>
+    <section data-m="word"><div class="nas"><h2>Word dokumenti</h2><span class="dug"><button class="obi" id="bUveziW">Otvori</button><button class="gl" id="bNoviW">+ Novi</button></span></div><div class="mreza" id="gWord"></div></section>
+    <section data-m="prez"><div class="nas"><h2>Prezentacije</h2><span class="dug"><button class="obi" id="bUveziP">Otvori</button><button class="gl" id="bNovaP">+ Nova</button></span></div><div class="mreza" id="gPrez"></div></section>
     <p class="pot">elvirfijuljanin@hotmail.com</p>
   </main>
 </div>
 <div id="uredi" hidden>
   <div id="gore"><button class="ik" id="bNazad" aria-label="Nazad"></button><input id="ime" aria-label="Ime" spellcheck="false"><button class="ik" id="bUndo" aria-label="Poništi"></button><button class="ik" id="bRedo" aria-label="Ponovi"></button><button class="gl" id="bPosalji">Pošalji</button></div>
   <div id="sto"><canvas id="pl"></canvas><div id="vodic"></div><div id="edOkvir" hidden><div id="ed" contenteditable="true" spellcheck="false"></div></div><div id="oznake"></div><div id="mini" hidden></div><div id="strane" hidden></div><button id="uklopi" class="ik" aria-label="Uklopi na ekran"></button></div>
+  <div id="film" hidden></div>
   <aside id="panel" hidden><div class="ph"><b id="pNas"></b><button class="ik" id="pX" aria-label="Zatvori"></button></div><div id="pTel"></div></aside>
   <nav id="traka"><div id="jez"></div><div id="alat"></div></nav>
 </div>
 <div id="dij" hidden><div class="dk"><div class="ph"><b id="dNas"></b><button class="ik" id="dX" aria-label="Zatvori"></button></div><div id="dTel"></div></div></div>
 <div id="por" role="status"></div>
-<input type="file" id="fSlika" accept="image/*" hidden><input type="file" id="fSve" hidden>
+<input type="file" id="fSlika" accept="image/*" hidden><input type="file" id="fSve" hidden><input type="file" id="fZvuk" accept="audio/*" multiple hidden><input type="file" id="fVise" accept="image/*" multiple hidden>
 <div id="stampa"></div>
-<script src="jezgro.js"></script><script src="izvoz.js"></script><script src="uvoz.js"></script><script src="pametno.js"></script><script src="moje.js"></script><script src="sabloni.js"></script><script src="app.js"></script>
+<script src="jezgro.js"></script><script src="izvoz.js"></script><script src="uvoz.js"></script><script src="pametno.js"></script><script src="prez.js"></script><script src="moje.js"></script><script src="sabloni.js"></script><script src="app.js"></script><script src="dodatno.js"></script><script src="rec.js"></script><script src="recdocx.js"></script>
 </body></html>

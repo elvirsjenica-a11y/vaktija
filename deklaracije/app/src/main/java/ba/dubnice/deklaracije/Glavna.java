@@ -54,6 +54,7 @@ public class Glavna extends Activity {
         s.setDomStorageEnabled(true);
         s.setTextZoom(100);
         s.setAllowFileAccess(false);
+        s.setMediaPlaybackRequiresUserGesture(false);
         w.addJavascriptInterface(new Most(), "Most");
         w.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
@@ -61,7 +62,8 @@ public class Glavna extends Activity {
                 izbor = c;
                 String[] t = p.getAcceptTypes();
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType(t != null && t.length > 0 && t[0].startsWith("image/") ? "image/*" : "*/*");
+                        .setType(t != null && t.length > 0 && t[0].startsWith("image/") ? "image/*" : t != null && t.length > 0 && t[0].startsWith("audio/") ? "audio/*" : "*/*");
+                if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 try { startActivityForResult(i, 1); } catch (ActivityNotFoundException e) { izbor = null; return false; }
                 return true;
             }
@@ -121,7 +123,14 @@ public class Glavna extends Activity {
     }
 
     @Override protected void onActivityResult(int k, int r, Intent d) {
-        if (k == 1 && izbor != null) { izbor.onReceiveValue(r == RESULT_OK && d != null && d.getData() != null ? new Uri[]{d.getData()} : null); izbor = null; }
+        if (k == 1 && izbor != null) {
+            Uri[] u = null;
+            if (r == RESULT_OK && d != null) {
+                if (d.getClipData() != null && d.getClipData().getItemCount() > 0) { u = new Uri[d.getClipData().getItemCount()]; for (int i = 0; i < u.length; i++) u[i] = d.getClipData().getItemAt(i).getUri(); }
+                else if (d.getData() != null) u = new Uri[]{d.getData()};
+            }
+            izbor.onReceiveValue(u); izbor = null;
+        }
     }
 
     void poruka(String t) { runOnUiThread(() -> w.evaluateJavascript("izMosta(" + JSONObject.quote(t) + ")", null)); }
@@ -135,6 +144,15 @@ public class Glavna extends Activity {
         }
         @JavascriptInterface public String stiglo() { String s = ulazIme; ulazIme = ""; return s; }
         @JavascriptInterface public void kopiraj(String t) { runOnUiThread(() -> ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Deklaracija", t))); }
+        /** Prezentacija preko celog ekrana, polozeno, bez gasenja ekrana. */
+        @JavascriptInterface public void emisija(boolean da) {
+            runOnUiThread(() -> {
+                int f = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+                if (da) getWindow().addFlags(f); else getWindow().clearFlags(f);
+                getWindow().getDecorView().setSystemUiVisibility(da ? 0x1706 : 0);
+                setRequestedOrientation(da ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            });
+        }
         @JavascriptInterface public String ostava() {
             try { ClipData c = ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).getPrimaryClip(); CharSequence t = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).coerceToText(Glavna.this); return t == null ? "" : t.toString(); } catch (Exception e) { return ""; }
         }
