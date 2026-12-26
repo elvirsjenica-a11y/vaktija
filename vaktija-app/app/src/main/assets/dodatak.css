@@ -224,3 +224,4 @@ body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
 #addpan .stt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #addpan .stt button{border:1px solid var(--acc);background:transparent;color:#fff;border-radius:14px;padding:10px 14px;font-size:15px}
 #addpan .rlh{font-size:12px;opacity:.75}
+#radbar{position:fixed;left:8px;right:8px;top:8px;z-index:95;background:#0b1a14f2;color:#fff;border:1px solid var(--acc);border-radius:14px;padding:6px 10px;align-items:center;justify-content:space-between;font-size:14px}#radbar button{background:var(--acc);color:#000;border:0;border-radius:10px;padding:6px 12px;font-size:14px}

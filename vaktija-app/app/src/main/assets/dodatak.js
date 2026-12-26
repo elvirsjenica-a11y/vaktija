@@ -326,6 +326,16 @@ function addBuild(){adp.innerHTML='';const hd=el('div','sth');hd.appendChild(el(
   adp.style.display='block'}
 $('eadd').onclick=()=>addBuild();
 {const rb=el('button','','📻 Ref Ref radio (slušaj uživo)');rb.id='mref';rb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');const u='https://www.radioexpert.net/refref-radio-uzivo-novi-pazar/';try{window.AndroidIkona.otvori(u)}catch(x){window.open(u,'_blank')}};$('mnu').insertBefore(rb,$('mnu').firstChild)}
+{const au=new Audio();au.preload='none';const bar=el('div');bar.id='radbar';bar.style.display='none';
+  const bl=el('span','','📻 BIR radio');const bs=el('button','','⏹ Stop');bar.appendChild(bl);bar.appendChild(bs);document.body.appendChild(bar);
+  const stop=()=>{au.pause();au.removeAttribute('src');au.load();bar.style.display='none'};
+  bs.onclick=ev=>{ev.stopPropagation();stop()};
+  au.onerror=()=>{if(au.getAttribute('src')){bl.textContent='📻 Radio se ne može učitati';setTimeout(stop,3000)}};
+  au.onplaying=()=>{bl.textContent='📻 BIR radio — svira'};
+  const bb=el('button','','📻 BIR radio (Sarajevo) — slušaj');bb.id='mbir';
+  bb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');if(bar.style.display!=='none'){stop();return}
+    bl.textContent='📻 BIR radio — učitavam…';bar.style.display='flex';au.src='https://stream.bir.ba/radio-stream';au.play().catch(()=>{})};
+  $('mnu').insertBefore(bb,$('mref').nextSibling)}
 {const mb=el('button','','➕ Plus na satu (slika / riječ)');mb.id='mplus';mb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');addBuild()};$('mnu').insertBefore(mb,$('mnu').firstChild)}
 stkLoad();
 
