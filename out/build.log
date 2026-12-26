@@ -5,7 +5,6 @@ SAMPLE 67 تَبَ[n[ـٰ]رَكَ [h:9556[ٱ]لَّذِى بِيَدِهِ [h:1
 SAMPLE 95 وَ[h:9999[ٱ][l[ل]تِّينِ وَ[h:14553[ٱ][l[ل]زَّيْت[p[ُو]نِ | Tako mi smokve i masline,
 SAMPLE 114 قُلْ أَعُوذُ بِرَبِّ [h:14683[ٱ][l[ل][g[نّ][p[َا]سِ | Reci: "Tražim zaštitu Gospodar
 FONT ok Sehereza
-retry https://raw.githubusercontent.com/google/fonts/main/ofl/lateef/Lateef-Regular.ttf HTTP Error 503: Backend.max_conn reached
 FONT ok Latif
 FONT ok Nash
 quran ok 6236
@@ -27,7 +26,6 @@ SAMPLE 67 تَبَ[n[ـٰ]رَكَ [h:9556[ٱ]لَّذِى بِيَدِهِ [h:1
 SAMPLE 95 وَ[h:9999[ٱ][l[ل]تِّينِ وَ[h:14553[ٱ][l[ل]زَّيْت[p[ُو]نِ | Tako mi smokve i masline,
 SAMPLE 114 قُلْ أَعُوذُ بِرَبِّ [h:14683[ٱ][l[ل][g[نّ][p[َا]سِ | Reci: "Tražim zaštitu Gospodar
 FONT ok Sehereza
-retry https://raw.githubusercontent.com/google/fonts/main/ofl/lateef/Lateef-Regular.ttf HTTP Error 503: Backend.max_conn reached
 FONT ok Latif
 FONT ok Nash
 quran ok 6236
@@ -59,16 +57,16 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:packageReleaseResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
-> Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
+> Task :app:parseReleaseLocalResources
 > Task :app:mergeReleaseResources
 > Task :app:processReleaseManifest
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
-> Task :app:mergeReleaseArtProfile
-> Task :app:mergeExtDexRelease
 > Task :app:processReleaseManifestForPackage
+> Task :app:mergeExtDexRelease
 > Task :app:mergeReleaseShaders
+> Task :app:mergeReleaseArtProfile
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
@@ -94,7 +92,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798292617408.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798296320535.json
 
-BUILD SUCCESSFUL in 15s
+BUILD SUCCESSFUL in 21s
 37 actionable tasks: 37 executed
