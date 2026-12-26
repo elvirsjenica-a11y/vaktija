@@ -100,3 +100,5 @@ input[type=range]{accent-color:var(--n)}
 .gmr{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.gmr button{aspect-ratio:1.3;border:1px solid var(--i);border-radius:4px;background:#fff;color:var(--s);font-size:13px}.gmr button:hover{background:var(--o)}
 @media (min-width:900px){#wgore{order:0}#wsto{order:2}#word.sp #wsto{margin-right:330px}#wnav{bottom:12px;right:24px}#word.sp #wnav{display:flex;right:350px}}
 #wt.mob img{float:none!important;display:block!important;margin:2mm auto!important}#wt.mob .kol{column-count:1!important}
+
+.uredu .cip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.uredu .cip::-webkit-scrollbar{display:none}.uredu .cip button{flex:none}.uredu .red{margin-bottom:8px}

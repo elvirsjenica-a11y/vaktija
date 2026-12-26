@@ -24,6 +24,7 @@ ipcMain.handle('radi', async (e, x) => {
   if (adr) { try { await shell.openExternal(adr); } catch (_) { if (x.cilj === 'whatsapp') await shell.openExternal('https://web.whatsapp.com'); else shell.showItemInFolder(f); } }
   return ok ? 'Fajl je kopiran. Otvori razgovor ili mejl i pritisni Ctrl+V. (Sačuvan je i u Dokumenti \\ Deklaracije)' : 'Fajl je u Dokumenti \\ Deklaracije. Prevuci ga u razgovor ili mejl.';
 });
+ipcMain.handle('fajl', (e, n) => { if (!/^ocr\/[\w.-]+$/.test(n)) throw new Error('fajl'); return fs.readFileSync(path.join(__dirname, 'www', n)); });
 ipcMain.handle('claude', () => shell.openExternal('https://claude.ai/new')); ipcMain.handle('ostava', () => clipboard.readText());
 async function proba() {
   const cek = ms => new Promise(r => setTimeout(r, ms)), js = s => w.webContents.executeJavaScript(s), log = [];
@@ -39,6 +40,8 @@ async function proba() {
     await js("(async()=>{await zatvori();const d=noviWord('Proba','<h1>Naslov</h1>'+'<p>Porodična radionica iz Sjenice pravi domaće pite.</p>'.repeat(40));await upisiWord(d);await otvoriWord(d.id);novaTabela(3,3);return 1})()"); await cek(2000); await slika('pc5.png');
     log.push('word strana ' + await js('wBr')); await js("zatvoriWord().then(()=>modul('prez')).then(()=>novaPrezDij()).then(()=>1)"); await cek(1500); await slika('pc6.png');
     await js("[...document.querySelectorAll('#dij button')].find(b=>b.textContent.includes('Moji proizvodi')).click();1"); await cek(2000); await slika('pc7.png'); await js('pusti(0);1'); await cek(2500); await slika('pc8.png');
+    await js('krajEmisije();1'); await cek(800); await js("(async()=>{await zatvori();await modul('dekl');const d=SABLONI[2][1]();await upisi(d);await otvori(d.id);tab='sabloni';panel('1000 etiketa',pE1000,{pred:false});osvezi();return 1})()"); await cek(5000); await slika('pc9.png');
+    log.push('citac ' + await js("(async()=>{const a=Date.now(),c=slikaStrane(SABLONI[0][1](),0,10),r=await razdvoji(c,100);return JSON.stringify([Date.now()-a,r.broj,r.imaCit,r.p.map(o=>o.p?o.p[0].r[0].t:o.t||'').filter(Boolean)])})()"));
   } catch (e) { log.push('GRESKA ' + e.stack); }
   fs.writeFileSync(path.join(PROBA, 'pc.txt'), log.join('\n')); app.exit(0);
 }

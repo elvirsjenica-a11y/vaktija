@@ -6,7 +6,7 @@ const PRELIVI = [DUGA, ['#ffef9f', '#e0a100', '#8a5a00', '#ffe27a'], ['#ffffff',
   ['#d31027', '#5a0010'], ['#0f9b0f', '#003300'], ['#b06ab3', '#4568dc'], ['#ff0000', '#ffffff', '#0033a0'], ['#fdfbfb', '#dfe6ec'], ['#fff8e1', '#ffe0a3'], ['#e3f6ec', '#a9dcc0'], ['#e4f0ff', '#a8cdf5']];
 const F3 = [ // [font, bold, kurziv]
   ['LiberationSans', 1, 0], ['ArchivoBlack', 0, 0], ['Anton', 0, 0], ['Caladea', 1, 1], ['ComicRelief', 1, 0], ['LiberationSerif', 1, 1], ['Montserrat', 1, 0], ['Chorus', 0, 0], ['Carlito', 1, 1], ['Bonum', 0, 0]];
-function sviStilovi() {
+var sviStilovi = function () {
   const S = []; let n = 0; const g = (i, u = 90) => ({ g: PRELIVI[i], u });
   const d = (o, f) => { const [ff, b, i] = F3[(f ?? n) % F3.length]; S.push({ f: ff, b, i, lw: 0, du: 0, sen: '', iv: 0, sj: 0, ob: '', dp: 0, ...o }); n++; };
   // kao na etiketama
@@ -24,7 +24,7 @@ function sviStilovi() {
   // jednostavna
   ['#000000', '#c62828', '#0d47a1', '#1b5e20'].forEach(a => d({ fi: a })); ['#c62828', '#0d47a1', '#1b5e20'].forEach(a => d({ fi: '#ffffff', lw: .4, lc: a }));
   return S;
-}
+};
 const rn = (t, x = {}) => ({ f: 'Carlito', s: 9, c: '#000000', b: 1, t, ...x }), ps = (r, x = {}) => ({ al: 'l', r: Array.isArray(r) ? r : [r], ...x });
 const T = (x, y, w, h, p, z = {}) => ({ id: nid(), k: 'tekst', x, y, w, h, ru: .5, p, ...z });
 const A = (x, y, w, h, t, st, z = {}) => ({ id: nid(), k: 'art', x, y, w, h, t, f: 'LiberationSans', ...st, ...z });
@@ -64,5 +64,7 @@ const OPSTI = { naslov: 'Domaće pite i mantije', naslov1: 'DOMAĆE', naslov2: '
 const SABLONI = [
   ['Naslov i 3D ime', () => sablonSirok({ ...OPSTI, ime: 'Pita sa spanaćem', proizvod: 'PITA SA SPANAĆEM', sastojci: 'pšenično brašno T-400, voda, spanać, pavlaka, crni luk, maslac, so.', neto: '640 g' })],
   ['Sa slikom proizvoda', () => sablonSlika({ ...OPSTI, ime: 'Mantije sa mesom', proizvod: 'MANTIJE SA MESOM', sastojci: 'pšenično brašno T-400, voda, juneće meso, crni luk, ulje, maslac, so.', neto: '700 g' })],
+  ['Plavo-zlatna', () => sablonZlatni({ ...OPSTI, ime: 'Dudovi', naslov1: 'DOMAĆE', naslov2: 'PITE I KOLAČI', marka2: 'Ime', proizvod: 'DUDOVI', sastojci: ['jaja, maslac, brašno.', 'fil: šećer i voda.'], neto: '750 g', rok: 'Čuvati na hladnom mestu' })],
 ];
-const POCETNE = () => (window.MOJE.length ? window.MOJE.map(z => (z.vrsta === 'slika' ? sablonSlika : sablonSirok)(z)) : SABLONI.map(s => s[1]()));
+const napraviMoj = z => ({ slika: sablonSlika, zlatni: sablonZlatni, klasik: sablonKlasik }[z.vrsta] || sablonSirok)(z);
+const POCETNE = () => (window.MOJE.length ? window.MOJE.map(napraviMoj) : SABLONI.map(s => s[1]()));

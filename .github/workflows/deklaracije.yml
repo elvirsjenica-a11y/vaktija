@@ -45,7 +45,7 @@ jobs:
       - run: gradle assembleDebug
       - name: Proba na emulatoru
         continue-on-error: true
-        timeout-minutes: 14
+        timeout-minutes: 17
         run: bash alat/proba.sh
       - run: |
           mkdir -p /tmp/out; cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/Deklaracije.apk

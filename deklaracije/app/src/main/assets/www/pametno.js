@@ -11,10 +11,11 @@ const LICI = /\b(sa|od|s)\b|mes|sir|spana|zelj|krompir|jabu|vi[sš]nj|pita|burek
 function sadrzaj(d) {
   const P = d.strane[0].p, C = { naslov: [], marka: '', marka2: '', proizvod: '', blok: { sastojci: [], neto: [], rok: [], priprema: [], ostalo: [], firma: [] }, slike: [], tabele: [], bar: [] };
   const red = [...P].sort((a, b) => Math.abs(a.y - b.y) > 2 ? a.y - b.y : a.x - b.x), arts = red.filter(o => o.k === 'art' && (o.t || '').trim()), ime = (d.ime || '').trim().toLowerCase(), cist = t => t.replace(/\s*\n\s*/g, ' ').trim();
-  for (const o of red) { if (o.k === 'slika') C.slike.push(o); else if (o.k === 'oblik' && o.v === 'tepsija') C.slike.push(o); else if (o.k === 'tabela') C.tabele.push(o); else if (o.k === 'bar') C.bar.push(o); }
+  for (const o of red) { if (o.ul === 'ukras') continue; if (o.k === 'slika') C.slike.push(o); else if (o.k === 'oblik' && o.v === 'tepsija') C.slike.push(o); else if (o.k === 'tabela') C.tabele.push(o); else if (o.k === 'bar') C.bar.push(o); }
   const ostali = []; for (const o of arts) { const t = cist(o.t); if (o.ul === 'proizvod' && !C.proizvod) C.proizvod = t; else if (o.ul === 'marka' && !C.marka) C.marka = t; else if (o.ul === 'marka2') C.marka2 = t; else if (o.ul === 'naslov') C.naslov.push(t); else ostali.push(o); }
   if (!C.proizvod) { const i = ostali.findIndex(o => cist(o.t).toLowerCase() === ime && ime); if (i >= 0) C.proizvod = cist(ostali.splice(i, 1)[0].t); }
   if (!C.marka) { const j = ostali.filter(o => !/\s/.test(cist(o.t)) && !OPSTE.test(o.t)).sort((a, b) => b.w * b.h - a.w * a.h)[0]; if (j) { C.marka = cist(j.t); ostali.splice(ostali.indexOf(j), 1); } }
+  for (const o of red) if (o.k === 'tekst' && o.ul && !C.blok[o.ul] && !['proizvod', 'marka', 'marka2', 'naslov'].includes(o.ul)) o.ul = undefined;
   const vel = []; for (const o of red) if (o.k === 'tekst') for (const p of o.p) { const n = tekstP(p).trim().length; if (n) vel.push(...Array(Math.min(20, n)).fill(Math.max(...p.r.map(r => r.s)))); } vel.sort((a, b) => a - b); const med = vel[vel.length >> 1] || 8;
   for (const o of red) { if (o.k !== 'tekst') continue; let u = o.ul && C.blok[o.ul] ? o.ul : '';
     if (['proizvod', 'marka', 'marka2', 'naslov'].includes(o.ul)) { const t = o.p.map(tekstP).join(' ').trim(); if (o.ul === 'naslov') C.naslov.push(t); else C[o.ul] = t; continue; }
@@ -25,7 +26,7 @@ function sadrzaj(d) {
   for (const o of ostali) { const t = cist(o.t); if (!C.marka2 && !/\s/.test(t) && !OPSTE.test(t) && C.marka) C.marka2 = t; else C.naslov.push(t); }
   if (!C.proizvod && !C.marka && C.naslov.length) C.proizvod = C.naslov.pop();
   if (!C.proizvod && C.naslov.length > 1) C.proizvod = C.naslov.pop();
-  return C;
+  C.slike.sort((a, b) => b.w * b.h - a.w * a.h); return C;
 }
 
 /* ---------- Teme, slova, stilovi ---------- */
