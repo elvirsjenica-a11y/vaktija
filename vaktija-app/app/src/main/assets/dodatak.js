@@ -339,7 +339,7 @@ function radMenu(mv){let box=$('mradl');if(!box){box=el('div');box.id='mradl';$(
     const start=()=>{held=false;t=setTimeout(()=>{held=true;radMenu(s.id)},600)},end=()=>{clearTimeout(t)};
     b.addEventListener('pointerdown',start);b.addEventListener('pointerup',end);b.addEventListener('pointerleave',end);b.addEventListener('pointercancel',end);b.addEventListener('contextmenu',e=>e.preventDefault());
     b.onclick=ev=>{ev.stopPropagation();if(held){held=false;return}
-      if(!s.u){bl.textContent='📻 '+s.n.replace(/ \(.*\)/,'')+': radio stanica nije dostupna';bar.style.display='flex';setTimeout(()=>{if(!cur_)bar.style.display='none'},4000);$('mnu').classList.remove('on');return}
+      if(!s.u){$('mnu').classList.remove('on');const u=s.page||'https://www.radioexpert.net/refref-radio-uzivo-novi-pazar/';try{window.AndroidIkona.otvori(u)}catch(x){window.open(u,'_blank')}return}
       $('mnu').classList.remove('on');on?radStop():radPlay(s)};
     r.appendChild(b);
     if(mv===s.id){const u=el('button','mrm','▲'),dn=el('button','mrm','▼'),ok=el('button','mrm','✓');u.onclick=e=>{e.stopPropagation();radMove(s.id,-1)};dn.onclick=e=>{e.stopPropagation();radMove(s.id,1)};ok.onclick=e=>{e.stopPropagation();radMenu()};r.appendChild(u);r.appendChild(dn);r.appendChild(ok)}
