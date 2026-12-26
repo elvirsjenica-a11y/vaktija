@@ -39,5 +39,5 @@ s=open('/tmp/u.xml',encoding='utf-8').read()
 for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',s):
     if re.search('napravi (slajdove|prezentaciju)|napravi',m[1],re.I): print((int(m[2])+int(m[4]))//2,(int(m[3])+int(m[5]))//2); break
 Q
-cat /tmp/xy; t 540 1965 15; snap p2
+cat /tmp/xy; t 540 1965 5; for i in 1 2 3; do $A shell input swipe 1060 1900 1060 500 300; sleep 1; done; snap p2; t 540 2110 25; snap p3
 $A logcat -d | grep -E "AndroidRuntime: (FATAL|java|Caused|.at )|chromium.*(CONSOLE|ERROR)" | tail -60 > $O/log.txt
