@@ -29,6 +29,15 @@ jobs:
           gradle-version: '8.7'
       - name: Dodatni fontovi
         run: pip install --break-system-packages -q fonttools && python3 alat/fontovi.py
+      - name: Citac teksta sa slike (Tesseract, radi bez interneta)
+        run: |
+          O=$PWD/app/src/main/assets/www/ocr; mkdir -p $O /tmp/n; cd /tmp/n
+          npm pack tesseract.js@5.1.1 tesseract.js-core@5.1.1 >/dev/null; for f in *.tgz; do mkdir -p $f.d; tar xzf $f -C $f.d; done
+          cp tesseract.js-5*.d/package/dist/tesseract.min.js tesseract.js-5*.d/package/dist/worker.min.js $O/
+          cp tesseract.js-core*.d/package/tesseract-core-lstm.wasm.js tesseract.js-core*.d/package/tesseract-core-simd-lstm.wasm.js $O/
+          cp tesseract.js-core*.d/package/LICENSE $O/LICENSE.txt || true
+          curl -fsSL -o $O/srp_latn.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/srp_latn.traineddata
+          ls -la $O
       - uses: actions/upload-artifact@v4
         with:
           name: www

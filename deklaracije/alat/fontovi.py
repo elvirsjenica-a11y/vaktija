@@ -13,4 +13,4 @@ for n in imena:
         if nema: print('bez nasih slova:', n, ''.join(nema)); continue
         open(O + n.replace(' ', '') + '.ttf', 'wb').write(b); ok += 1
     except Exception as e: print('nije skinut:', n, e)
-print('fontova:', ok); sys.exit(0 if ok > 15 else 1)
+print('fontova:', ok); sys.exit(0 if ok > 60 else 1)
