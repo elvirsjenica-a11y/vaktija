@@ -8,10 +8,11 @@ function modul(m) {
 document.querySelectorAll('#moduli button').forEach(b => b.onclick = () => modul(b.dataset.m));
 function novaPrezDij() {
   const pravi = async d => { zatvoriDij(); d.id = nid(); d.izm = Date.now(); await upisi(d); await otvori(d.id); };
-  dijalog('Nova prezentacija', el('div', { kl: 'st3', st: 'grid-template-columns:repeat(auto-fill,minmax(130px,1fr))' }, PSAB.map(([n, f]) => el('button', { kl: 'vis', st: 'height:106px', onclick: () => pravi(f()) }, (() => { const c = slikaMala(f(), 250); c.style.cssText = 'max-width:100%;height:auto;max-height:74px'; return c; })(), el('small', {}, n)))));
+  dijalog('Nova prezentacija', el('button', { kl: 'gl vel', st: 'margin-bottom:4px', onclick: () => { zatvoriDij(); AU = null; autoDij(); } }, 'Sam napravi od slika, teksta ili PDF-a'), el('p', { kl: 'siv', st: 'margin:0 0 10px' }, 'Ili kreni od šablona:'), el('div', { kl: 'st3', st: 'grid-template-columns:repeat(auto-fill,minmax(130px,1fr))' }, PSAB.map(([n, f]) => el('button', { kl: 'vis', st: 'height:106px', onclick: () => pravi(f()) }, (() => { const c = slikaMala(f(), 250); c.style.cssText = 'max-width:100%;height:auto;max-height:74px'; return c; })(), el('small', {}, n)))));
 }
 $('#bNovaP').onclick = novaPrezDij;
-$('#bUveziP').onclick = () => izFajla('.pptx,.json', f => uvezi(f));
+$('#bUveziP').onclick = () => izFajla('.pptx,.pdf,.json', f => uvezi(f));
+$('#bAuto').onclick = () => { AU = null; autoDij(); };
 $('#fZvuk').onchange = async e => { poruka('Dodajem muziku…', 60000); for (const f of [...e.target.files]) await dodajMuziku(f); if (panelFn) crtajPanel(); };
 $('#fVise').onchange = e => album([...e.target.files]);
 

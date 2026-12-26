@@ -6,7 +6,7 @@ const pE1000 = () => { pripremi(); if (prazna()) return PRAZNO(); const g = E100
 
 /* jos stilova 3D slova: 12 vrsta x boje x fontovi */
 const STIL3 = () => { const v = []; for (let i = 0; i < 252; i++) { const P = EPAL[(i * 37 + Math.floor(i / 12) * 5) % EPAL.length], S = ESLO[(i * 11 + Math.floor(i / 32)) % ESLO.length], f = eF(S[i % 3 === 2 ? 3 : i % 2], i % 2), b = Math.floor(i / 12) % 3 === 1 ? P.c : P.a === '#1b1b1f' || osv(P.a) > .004 ? P.a : P.a2, o = OBLICI[[0, 0, 1, 0, 3, 0, 7, 0, 5, 0, 9, 10, 0, 11, 0, 2][i % 16]][0]; v.push({ ...f, lw: 0, du: 0, sen: '', iv: 0, sj: 0, ob: o, sav: 28, dp: 0, ...e3(i, b, P, 13, false) }); } return v; };
-const sviStilovi0 = sviStilovi; sviStilovi = () => [...sviStilovi0(), ...STIL3()]; // eslint-disable-line
+const sviStilovi0 = sviStilovi; sviStilovi = () => [...WGAL(), ...sviStilovi0(), ...STIL3()]; // eslint-disable-line
 
 /* ---------- Dizajn Word dokumenta ---------- */
 const WDIZ = Array.from({ length: 1000 }, (_, i) => ({ T: (i * 7 + Math.floor(i / 500) * 3) % 500, v: (i + Math.floor(i / 500) * 2) % 5, S: (i * 3 + Math.floor(i / 7)) % SLOVA.length }));

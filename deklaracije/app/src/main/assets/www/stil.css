@@ -102,3 +102,5 @@ input[type=range]{accent-color:var(--n)}
 #wt.mob img{float:none!important;display:block!important;margin:2mm auto!important}#wt.mob .kol{column-count:1!important}
 
 .uredu .cip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.uredu .cip::-webkit-scrollbar{display:none}.uredu .cip button{flex:none}.uredu .red{margin-bottom:8px}
+
+.st3.bst .vis{height:74px}.st3.bst .vis span{white-space:nowrap}#moduli+*{min-width:0}

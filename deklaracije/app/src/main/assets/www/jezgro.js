@@ -267,6 +267,26 @@ const mesaj = (a, b, t) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, 
 const RAZMAK = o => { // koliko crtez izlazi van okvira (mm)
   const d = (o.du || 0), s = o.sen ? (o.sen === 'meka' ? 2 + (o.sd || 1.5) : o.h * .7) : 0; return d + s + (o.lw || 0) + (o.l2 || 0) + (o.gl ? o.gl * 1.8 : 0) + .5; };
 
+/* 3D format kao u Wordu: zakosenje (visina po rastojanju od ivice), materijal i svetlo */
+const ZAKOS = [['', 'Bez'], ['krug', 'Oblo'], ['mek', 'Meko oblo'], ['koso', 'Koso'], ['ugao', 'Ugao'], ['krst', 'Krst'], ['kosina', 'Blaga kosina'], ['konveks', 'Ispupčeno'], ['hladno', 'Hladna kosina'], ['udub', 'Udubljenje'], ['rebra', 'Rebra'], ['tvrdo', 'Tvrda ivica'], ['deko', 'Art deko']];
+const MATER = { mat: ['Mat', .45, .55, .06, 8, 0], topla: ['Topla mat', .5, .5, .16, 6, 0], plast: ['Plastika', .4, .6, .75, 38, 0], metal: ['Metal', .22, .78, .8, 16, .42], puder: ['Puder', .62, .38, .02, 4, 0], tamna: ['Tamna ivica', .12, .88, .2, 12, 0], staklo: ['Staklo', .5, .5, 1, 60, .22], sjajna: ['Mokri sjaj', .35, .65, 1.3, 80, .1] };
+const PROFIL = { krug: t => Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t))), mek: t => t * t * (3 - 2 * t), koso: t => t, ugao: t => t < .5 ? t * 1.6 : .8 + (t - .5) * .4, krst: t => t < .4 ? t * 1.5 : t < .6 ? .6 : .6 + (t - .6), kosina: t => t * .5, konveks: t => 1 - (1 - t) ** 3, hladno: t => t < .3 ? 0 : (t - .3) / .7, udub: t => t < .5 ? 1 - Math.sin(Math.PI * t) * .8 : .2 + (t - .5) * 1.6, rebra: t => t * .55 + .22 * Math.sin(t * Math.PI * 5), tvrdo: t => Math.min(1, t * 2.4), deko: t => (Math.floor(t * 3.999) + Math.min(1, (t * 3.999 % 1) * 3)) / 4 };
+function zakosi(F, M, o, S) {
+  const w = F.width, h = F.height, m = M.getContext('2d').getImageData(0, 0, w, h).data, x = F.getContext('2d'), I = x.getImageData(0, 0, w, h), D = I.data, bw = Math.max(1.5, (o.zw || .8) * S), d = new Float32Array(w * h), Q = PROFIL[o.zk] || PROFIL.krug, [, am, di, sp, sh, en] = MATER[o.mt] || MATER.plast;
+  for (let i = 0; i < d.length; i++) d[i] = m[i * 4 + 3] > 127 ? 1e6 : m[i * 4 + 3] / 255 - .5; const mi = (i, j, k) => { const v = d[j] + k; if (v < d[i]) d[i] = v; };
+  for (let y = 1; y < h - 1; y++) for (let q = 1; q < w - 1; q++) { const i = y * w + q; if (d[i] <= .5) continue; mi(i, i - 1, 1); mi(i, i - w, 1); mi(i, i - w - 1, 1.414); mi(i, i - w + 1, 1.414); } for (let y = h - 2; y > 0; y--) for (let q = w - 2; q > 0; q--) { const i = y * w + q; if (d[i] <= .5) continue; mi(i, i + 1, 1); mi(i, i + w, 1); mi(i, i + w + 1, 1.414); mi(i, i + w - 1, 1.414); }
+  let H = new Float32Array(w * h); for (let i = 0; i < d.length; i++) H[i] = d[i] > 0 ? Q(Math.min(1, d[i] / bw)) * bw : 0; for (let k = 0; k < 2; k++) { const G = new Float32Array(w * h); for (let y = 1; y < h - 1; y++) for (let q = 1; q < w - 1; q++) { const i = y * w + q; if (d[i] > 0) G[i] = (H[i] * 4 + (H[i - 1] + H[i + 1] + H[i - w] + H[i + w]) * 2 + H[i - w - 1] + H[i - w + 1] + H[i + w - 1] + H[i + w + 1]) / 16; } H = G; }
+  const a = (o.sk3 ?? 225) * Math.PI / 180, lx = Math.cos(a) * .66, ly = Math.sin(a) * .66, lz = .75, hz = Math.hypot(lx, ly, lz + 1), hx = lx / hz, hy = ly / hz, hh = (lz + 1) / hz, ravno = am + di * lz, sp0 = Math.pow(hh, sh) * sp;
+  for (let y = 1; y < h - 1; y++) for (let q = 1; q < w - 1; q++) { const i = y * w + q, j = i * 4; if (!D[j + 3]) continue; let nx = (H[i - 1] - H[i + 1]) * .75, ny = (H[i - w] - H[i + w]) * .75; const n = 1 / Math.sqrt(nx * nx + ny * ny + 1); nx *= n; ny *= n; const f = (am + di * Math.max(0, nx * lx + ny * ly + n * lz)) / ravno; let s = Math.pow(Math.max(0, nx * hx + ny * hy + n * hh), sh) * sp - sp0 * .75; let e = 1; if (en) { const v = (y / h * 2.2 + ny * 1.4 + nx * .5); e = 1 + en * Math.sin(v * 5.2) * (n < .97 ? 1 : .55); } s = Math.max(-.12, s) * 255; const u = f * e; D[j] = D[j] * u + s; D[j + 1] = D[j + 1] * u + s; D[j + 2] = D[j + 2] * u + s; if (o.mt === 'staklo') D[j + 3] *= n > .985 ? .62 : .9; }
+  x.putImageData(I, 0, 0); return F;
+}
+/* okretanje u prostoru: rx, ry stepeni, pz perspektiva 0-100 */
+function prostor(o, P, W, H) {
+  const rx = (o.rx || 0) * Math.PI / 180, ry = (o.ry || 0) * Math.PI / 180, D = o.pz ? Math.max(W, H) * 90 / o.pz : 1e9, t = (X, Y) => { const x1 = X * Math.cos(ry), z1 = -X * Math.sin(ry), y2 = Y * Math.cos(rx) - z1 * Math.sin(rx), z2 = Y * Math.sin(rx) + z1 * Math.cos(rx), s = D / Math.max(D * .2, D + z2); return [x1 * s, y2 * s]; }, a = W / 2, b = H / 2, U = [[-a, -b], [a, -b], [a, b], [-a, b]].map(q => t(...q)), x0 = Math.min(...U.map(q => q[0])), x1 = Math.max(...U.map(q => q[0])), y0 = Math.min(...U.map(q => q[1])), y1 = Math.max(...U.map(q => q[1])), k = Math.min(W / (x1 - x0), H / (y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const V = U.map(([x, y]) => [P + W / 2 + (x - cx) * k, P + H / 2 + (y - cy) * k]), Z = [[P, P], [P + W, P], [P + W, P + H], [P, P + H]], A = []; for (let i = 0; i < 4; i++) { const [u, v] = V[i], [x, y] = Z[i]; A.push([u, v, 1, 0, 0, 0, -x * u, -x * v, x], [0, 0, 0, u, v, 1, -y * u, -y * v, y]); } for (let i = 0; i < 8; i++) { let m = i; for (let j = i + 1; j < 8; j++) if (Math.abs(A[j][i]) > Math.abs(A[m][i])) m = j; [A[i], A[m]] = [A[m], A[i]]; const p = A[i][i] || 1e-12; for (let j = i; j < 9; j++) A[i][j] /= p; for (let q = 0; q < 8; q++) if (q !== i) { const f = A[q][i]; if (f) for (let j = i; j < 9; j++) A[q][j] -= f * A[i][j]; } } const G = A.map(q => q[8]), dir = [Math.sin(ry), -Math.cos(ry) * Math.sin(rx)];
+  return { dir, k, kroz: C => { const w = C.width, h = C.height, s = C.getContext('2d').getImageData(0, 0, w, h).data, van = platno(w, h), x = van.getContext('2d'), I = x.createImageData(w, h), d = I.data, zn = Math.sign(G[6] * w / 2 + G[7] * h / 2 + 1); for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) { const z = G[6] * q + G[7] * y + 1; if (z * zn <= 0) continue; const u = (G[0] * q + G[1] * y + G[2]) / z, v = (G[3] * q + G[4] * y + G[5]) / z; if (u < 0 || v < 0 || u >= w - 1 || v >= h - 1) continue; const a = u | 0, b = v | 0, f = u - a, g = v - b, i = (b * w + a) * 4, j = (y * w + q) * 4, p0 = (1 - f) * (1 - g) * s[i + 3], p1 = f * (1 - g) * s[i + 7], p2 = (1 - f) * g * s[i + w * 4 + 3], p3 = f * g * s[i + w * 4 + 7], A_ = p0 + p1 + p2 + p3; if (A_ < 1) continue; for (let c = 0; c < 3; c++) d[j + c] = (s[i + c] * p0 + s[i + 4 + c] * p1 + s[i + w * 4 + c] * p2 + s[i + w * 4 + 4 + c] * p3) / A_; d[j + 3] = A_; } x.putImageData(I, 0, 0); return van; } };
+}
+const CIST3 = { lw: 0, du: 0, sen: '', iv: 0, sj: 0, ob: '', dp: 0, l2: 0, gl: 0, un: 0, sl3: 0, zk: '', mt: '', rx: 0, ry: 0, pz: 0 };
 function napraviArt(o, S) {
   S = Math.min(S, 2600 / Math.max(o.w, o.h));
   const P = Math.ceil(RAZMAK(o) * S), W = Math.max(2, Math.round(o.w * S)), H = Math.max(2, Math.round(o.h * S));
@@ -274,12 +294,13 @@ function napraviArt(o, S) {
   const M = platno(C.width, C.height); M.getContext('2d').drawImage(maskaSlova(o, W, H), P, P);
   let baza = M; // silueta sa konturom
   if (o.lw) { const r = o.lw * S; baza = platno(C.width, C.height); const x = baza.getContext('2d'); x.drawImage(M, 0, 0); const n = Math.max(12, Math.min(40, Math.round(r * 5))); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; x.drawImage(M, Math.cos(a) * r, Math.sin(a) * r); } }
+  let F = bojeno(o, M, P, W, H, S), K = o.lw ? oboji(baza, o.lc || '#ffffff') : null, sm = null; if (o.rx || o.ry) { const q = prostor(o, P, W, H); F = q.kroz(F); if (K) K = q.kroz(K); baza = q.kroz(baza); sm = q.dir; }
   // senka
   if (o.sen) {
     c.save(); const bs = o.sb || '#808080';
     if (o.sen === 'meka') { const f = C.width * 2; c.shadowColor = bs; c.shadowBlur = 1.2 * S; c.shadowOffsetX = f + (o.sd || 1.5) * S * .7; c.shadowOffsetY = (o.sd || 1.5) * S * .7; c.globalAlpha = .75; c.drawImage(baza, -f, 0); }
     else if (o.sen === 'odsjaj') { const x = oboji(platnoOkreni(baza, P, H), q => { const g = q.createLinearGradient(0, P + H, 0, P + H * 1.7); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); return g; });
-      const y = platnoOkreni(bojeno(o, M, P, W, H, S), P, H).getContext('2d'); y.globalCompositeOperation = 'destination-in'; y.drawImage(x, 0, 0); c.drawImage(y.canvas, 0, 0); }
+      const y = platnoOkreni(F, P, H).getContext('2d'); y.globalCompositeOperation = 'destination-in'; y.drawImage(x, 0, 0); c.drawImage(y.canvas, 0, 0); }
     else { // kosa senka na podu
       const k = o.sen === 'kosaL' ? 1 : -1, dno = P + H; c.globalAlpha = .7; c.setTransform(1, 0, k * .75, .42, -k * .75 * dno, dno * .58); c.drawImage(oboji(baza, bs), 0, 0);
     }
@@ -289,15 +310,15 @@ function napraviArt(o, S) {
   if (o.l2) { const r = (o.l2) * S, d = oboji(baza, o.c2 || '#000000'); for (let i = 0; i < 28; i++) { const a = 2 * Math.PI * i / 28; c.drawImage(d, Math.cos(a) * r, Math.sin(a) * r); } }
   // dubina
   if (o.du) {
-    const n = Math.min(90, Math.max(2, Math.ceil(o.du * S))), a = (o.dk ?? 45) * Math.PI / 180, dx = Math.cos(a) * o.du * S, dy = Math.sin(a) * o.du * S;
+    const n = Math.min(90, Math.max(2, Math.ceil(o.du * S))), a = (o.dk ?? 45) * Math.PI / 180, dx = (sm ? sm[0] * 1.25 : Math.cos(a)) * o.du * S, dy = (sm ? sm[1] * 1.25 : Math.sin(a)) * o.du * S;
     const b1 = o.d1 || '#666666', b2 = o.d2 || b1, tz = 10, T = [];
     for (let i = 0; i <= tz; i++) T.push(oboji(baza, x => { const t = i / tz, g = x.createLinearGradient(P, P, P + W * .25, P + H); g.addColorStop(0, mesaj(mesaj(b1, b2, t), '#ffffff', .12)); g.addColorStop(1, mesaj(mesaj(b1, b2, Math.min(1, t + .35)), '#000000', .3)); return g; }));
     const px = (o.dp || 0) / 100, cx = P + W / 2, cy = P + H / 2;
     for (let i = n; i >= 1; i--) { const t = i / n, s = 1 - px * t; c.setTransform(s, 0, 0, s, cx - cx * s + dx * t, cy - cy * s + dy * t); c.drawImage(T[Math.round((1 - t) * tz)], 0, 0); }
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
-  if (o.lw) c.drawImage(oboji(baza, o.lc || '#ffffff'), 0, 0);
-  c.drawImage(bojeno(o, M, P, W, H, S), 0, 0);
+  if (K) c.drawImage(K, 0, 0);
+  c.drawImage(F, 0, 0);
   return { c: C, p: P / S, S };
 }
 function platnoOkreni(M, P, H) { const c = platno(M.width, M.height), x = c.getContext('2d'); x.setTransform(1, 0, 0, -.7, 0, (P + H) * 1.7); x.drawImage(M, 0, 0); return c; }
@@ -312,6 +333,7 @@ function bojeno(o, M, P, W, H, S) { // prednja strana slova
     const b = o.iv * S, ivica = (s, boja, al) => { const t = platno(M.width, M.height), y = t.getContext('2d'); y.drawImage(M, 0, 0); y.globalCompositeOperation = 'destination-out'; y.drawImage(M, s * b, s * b); const q = oboji(t, boja); x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = al / 3; for (const d of [0, .35, .7]) x.drawImage(q, -s * b * d * .4, -s * b * d * .4); x.restore(); };
     ivica(1, '#ffffff', 1.7); ivica(-1, '#000000', 1.2);
   }
+  if (o.zk) zakosi(F, M, o, S);
   if (o.sj) { x.globalCompositeOperation = 'source-atop'; const g = x.createLinearGradient(0, P, 0, P + H); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.48, 'rgba(255,255,255,.12)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, F.width, F.height); }
   return F;
 }
@@ -359,7 +381,7 @@ function crtajBar(c, o) {
 }
 
 /* ---------- Oblici ---------- */
-const OBL = [['prav', 'Pravougaonik'], ['zaob', 'Zaobljen'], ['elipsa', 'Elipsa'], ['linija', 'Linija'], ['strel', 'Strelica'], ['trougao', 'Trougao'], ['romb', 'Romb'], ['sest', 'Šestougao'], ['osmo', 'Osmougao'], ['zvezda', 'Zvezda'], ['pecat', 'Pečat'], ['srce', 'Srce'], ['traka', 'Traka'], ['oblak', 'Balončić'], ['tepsija', 'Tepsija mantija'], ['val', 'Talas'], ['kosa', 'Kosa traka'], ['cosak', 'Ćošak'], ['sunce', 'Sunce'], ['cvet', 'Cvet'], ['list', 'List'], ['stit', 'Štit'], ['tag', 'Privezak'], ['petougao', 'Petougao'], ['trapez', 'Trapez'], ['paralel', 'Paralelogram'], ['polukrug', 'Polukrug'], ['mesec', 'Polumesec'], ['munja', 'Munja'], ['strel2', 'Dupla strelica'], ['plus', 'Plus'], ['prsten', 'Prsten'], ['kapsula', 'Kapsula'], ['ugaoluk', 'Ugao sa lukom'], ['zdela', 'Luk dole'], ['bres', 'Breg'], ['lenta', 'Lenta talas'], ['lenta2', 'Lenta luk'], ['lenta3', 'Lenta presavijena'], ['siljak', 'Šiljata linija'], ['pahulja', 'Pahulja'], ['telefon', 'Telefon'], ['klas', 'Klas žita'], ['grana', 'Grančica'], ['ruza', 'Ruža'], ['tanjir', 'Tanjir']];
+const OBL = [['prav', 'Pravougaonik'], ['zaob', 'Zaobljen'], ['elipsa', 'Elipsa'], ['linija', 'Linija'], ['strel', 'Strelica'], ['trougao', 'Trougao'], ['romb', 'Romb'], ['sest', 'Šestougao'], ['osmo', 'Osmougao'], ['zvezda', 'Zvezda'], ['pecat', 'Pečat'], ['srce', 'Srce'], ['traka', 'Traka'], ['oblak', 'Balončić'], ['tepsija', 'Tepsija mantija'], ['val', 'Talas'], ['kosa', 'Kosa traka'], ['cosak', 'Ćošak'], ['sunce', 'Sunce'], ['cvet', 'Cvet'], ['list', 'List'], ['stit', 'Štit'], ['tag', 'Privezak'], ['petougao', 'Petougao'], ['trapez', 'Trapez'], ['paralel', 'Paralelogram'], ['polukrug', 'Polukrug'], ['mesec', 'Polumesec'], ['munja', 'Munja'], ['strel2', 'Dupla strelica'], ['plus', 'Plus'], ['prsten', 'Prsten'], ['kapsula', 'Kapsula'], ['sevron', 'Ševron'], ['pstrel', 'Korak'], ['ugaoluk', 'Ugao sa lukom'], ['zdela', 'Luk dole'], ['bres', 'Breg'], ['lenta', 'Lenta talas'], ['lenta2', 'Lenta luk'], ['lenta3', 'Lenta presavijena'], ['siljak', 'Šiljata linija'], ['pahulja', 'Pahulja'], ['telefon', 'Telefon'], ['klas', 'Klas žita'], ['grana', 'Grančica'], ['ruza', 'Ruža'], ['tanjir', 'Tanjir']];
 const CRTEZ = { tepsija: (c, w, h) => tepsija(c, w, h), ruza: (c, w, h) => ruza(c, w, h), tanjir: (c, w, h) => tanjir(c, w, h) }; // crtezi sa svojim bojama
 function put(c, v, w, h, r) {
   const pol = a => a.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * w, y * h)), krug = (n, u, r2) => { for (let i = 0; i < n * (r2 ? 2 : 1); i++) { const m = r2 ? n * 2 : n, a = u + 2 * Math.PI * i / m, q = r2 && i % 2 ? r2 : 1; c[i ? 'lineTo' : 'moveTo'](w / 2 + Math.cos(a) * q * w / 2, h / 2 + Math.sin(a) * q * h / 2); } c.closePath(); };
@@ -368,6 +390,8 @@ function put(c, v, w, h, r) {
     case 'zaob': { const q = Math.min(r ?? Math.min(w, h) * .18, w / 2, h / 2); c.moveTo(q, 0); c.arcTo(w, 0, w, h, q); c.arcTo(w, h, 0, h, q); c.arcTo(0, h, 0, 0, q); c.arcTo(0, 0, w, 0, q); c.closePath(); break; }
     case 'elipsa': c.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, 7); c.closePath(); break;
     case 'linija': c.moveTo(0, h / 2); c.lineTo(w, h / 2); break;
+    case 'sevron': pol([[0, 0], [.8, 0], [1, .5], [.8, 1], [0, 1], [.2, .5]]); c.closePath(); break;
+    case 'pstrel': pol([[0, 0], [.8, 0], [1, .5], [.8, 1], [0, 1]]); c.closePath(); break;
     case 'strel': pol([[0, .3], [.62, .3], [.62, 0], [1, .5], [.62, 1], [.62, .7], [0, .7]]); c.closePath(); break;
     case 'trougao': pol([[.5, 0], [1, 1], [0, 1]]); c.closePath(); break;
     case 'romb': pol([[.5, 0], [1, .5], [.5, 1], [0, .5]]); c.closePath(); break;
@@ -387,7 +411,7 @@ function put(c, v, w, h, r) {
     case 'stit': c.moveTo(0, h * .1); c.quadraticCurveTo(w * .28, h * .12, w / 2, 0); c.quadraticCurveTo(w * .72, h * .12, w, h * .1); c.bezierCurveTo(w, h * .62, w * .82, h * .86, w / 2, h); c.bezierCurveTo(w * .18, h * .86, 0, h * .62, 0, h * .1); c.closePath(); break;
     case 'tag': pol([[.18, 0], [1, 0], [1, 1], [.18, 1], [0, .5]]); c.closePath(); break;
     case 'petougao': krug(5, -Math.PI / 2); break;
-    case 'trapez': pol([[.2, 0], [.8, 0], [1, 1], [0, 1]]); c.closePath(); break;
+    case 'trapez': { const q = r > 0 && r < .5 ? r : .2; pol([[q, 0], [1 - q, 0], [1, 1], [0, 1]]); } c.closePath(); break;
     case 'paralel': pol([[.22, 0], [1, 0], [.78, 1], [0, 1]]); c.closePath(); break;
     case 'polukrug': c.ellipse(w / 2, h, w / 2, h, 0, Math.PI, 0); c.closePath(); break;
     case 'mesec': c.ellipse(w / 2, h / 2, w / 2, h / 2, 0, -Math.PI * .32, Math.PI * .32, true); c.ellipse(w * .66, h / 2, w * .36, h * .39, 0, Math.PI * .34, -Math.PI * .34); c.closePath(); break;
@@ -412,7 +436,7 @@ function put(c, v, w, h, r) {
 function crtice(c, o) { const w = o.lw || 0; c.setLineDash(o.ld === 'c' ? [w * 4, w * 2.5] : o.ld === 't' ? [0.001, w * 2.2] : []); c.lineCap = o.ld === 't' ? 'round' : 'butt'; }
 function okvirIspuna(c, o, v) {
   if (o.k === 'oblik' && (o.ox || o.oy)) { c.translate(o.ox ? o.w : 0, o.oy ? o.h : 0); c.scale(o.ox ? -1 : 1, o.oy ? -1 : 1); }
-  put(c, v, o.w, o.h, o.rr); const S = Math.hypot(c.getTransform().a, c.getTransform().b);
+  put(c, v, o.w, o.h, v === 'trapez' ? o.ad : o.rr); const S = Math.hypot(c.getTransform().a, c.getTransform().b);
   if (o.fi && v !== 'linija') { c.save(); if (o.sn) { c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 1.2 * S; c.shadowOffsetX = c.shadowOffsetY = .8 * S; } c.fillStyle = ispuna(c, o.fi, 0, 0, o.w, o.h); c.fill(); c.restore(); }
   if (o.lw) { crtice(c, o); c.lineWidth = o.lw; c.strokeStyle = o.lc || '#000'; c.lineJoin = 'miter'; c.stroke(); c.setLineDash([]); }
 }

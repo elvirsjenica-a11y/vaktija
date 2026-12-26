@@ -82,7 +82,7 @@ jobs:
         timeout-minutes: 4
         shell: bash
         run: |
-          mkdir -p proba; export DEKL_PROBA="$(cygpath -w "$PWD/proba")"
+          mkdir -p proba; export DEKL_PROBA="$(cygpath -w "$PWD/proba")"; export PDFPROBA="$(cygpath -w "$PWD")"
           ./dist/win-ia32-unpacked/Deklaracije.exe || true; ls -la proba; cat proba/pc.txt || true
       - uses: actions/upload-artifact@v4
         with:
