@@ -9,6 +9,7 @@ pali(){ $S/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snaps
 timeout 200 $A wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; }
 pali || { tail -5 /tmp/emu.log; pkill -f qemu; sleep 3; pali; } || { echo "emulator nije krenuo"; exit 1; }
 sleep 15; $A install -g app/build/outputs/apk/debug/app-debug.apk; $A logcat -c
+$A shell settings put secure immersive_mode_confirmations confirmed
 $A shell am start -n ba.dubnice.deklaracije/.Glavna; sleep 15
 snap(){ $A exec-out screencap -p > $O/$1.png; }
 # koordinate za pixel_5 (1080x2340)
@@ -27,7 +28,7 @@ for i in 1 2 3; do $K; sleep 2; done; $A shell am force-stop ba.dubnice.deklarac
 D=2208; echo "dno $D" > $O/dno.txt
 t 507 218; snap w1; t 938 411; snap w2; t 284 $((D-440)) 5; snap w3; t 500 700 4; $A shell input text "Proba%sWorda"; sleep 3; snap w4; $K; sleep 2; snap w5
 t 958 207; snap w6; $K; sleep 2; $K; sleep 3; t 738 218; snap r1; t 933 411 4; snap r2; t 792 $((D-840)) 6; snap r3; t 96 $((D-93)) 6; snap r4; $A shell input tap 1200 500; sleep 4; snap r5; $K; sleep 4; snap r6
-for i in 1 2 3; do $K; sleep 2; done; $A push $O/2.png /sdcard/Pictures/etiketa.png; $A shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/etiketa.png; sleep 4
+$A shell am force-stop ba.dubnice.deklaracije; sleep 2; $A push $O/2.png /sdcard/Pictures/etiketa.png; $A shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/etiketa.png; sleep 4
 ID=$($A shell content query --uri content://media/external/images/media --projection _id:_display_name | grep etiketa | sed 's/.*_id=\([0-9]*\).*/\1/' | tail -1); echo "slika $ID" >> $O/dno.txt
 $A shell am start -a android.intent.action.SEND -t image/png -n ba.dubnice.deklaracije/.Glavna --grant-read-uri-permission --eu android.intent.extra.STREAM content://media/external/images/media/$ID; sleep 6; snap c1
 t 540 $((D-390)) 45; snap c2; sleep 20; snap c3
