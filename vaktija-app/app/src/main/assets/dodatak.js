@@ -325,6 +325,7 @@ function addBuild(){adp.innerHTML='';const hd=el('div','sth');hd.appendChild(el(
   adp.appendChild(el('div','rlh','Dodatak možeš povući prstom kamo hoćeš, povećati ili smanjiti sa svih strana, zarotirati i podesiti mu font, boju, 3D i prozirnost.'));
   adp.style.display='block'}
 $('eadd').onclick=()=>addBuild();
+{const rb=el('button','','📻 Ref Ref radio (slušaj uživo)');rb.id='mref';rb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');const u='https://www.radioexpert.net/refref-radio-uzivo-novi-pazar/';try{window.AndroidIkona.otvori(u)}catch(x){window.open(u,'_blank')}};$('mnu').insertBefore(rb,$('mnu').firstChild)}
 {const mb=el('button','','➕ Plus na satu (slika / riječ)');mb.id='mplus';mb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');addBuild()};$('mnu').insertBefore(mb,$('mnu').firstChild)}
 stkLoad();
 

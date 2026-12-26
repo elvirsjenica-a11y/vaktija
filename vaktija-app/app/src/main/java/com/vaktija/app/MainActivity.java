@@ -228,6 +228,17 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     /** Launcher icon: one activity-alias per style and colour, or a pinned shortcut with any name. */
     class Ikona {
+        @JavascriptInterface
+        public void otvori(String url) {
+            try {
+                if (url == null || !url.startsWith("https://")) return;
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                MainActivity.this.startActivity(i);
+            } catch (Exception e) {
+            }
+        }
+
         /** Background, shape and style of the home screen widgets. */
         @JavascriptInterface
         public boolean ezanSvira() {
