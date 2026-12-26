@@ -299,9 +299,11 @@ function addBuild(){adp.innerHTML='';const hd=el('div','sth');hd.appendChild(el(
   const bt=el('button','','🔤 Riječ ili rečenica');bt.onclick=()=>{adp.style.display='none';editOff();stkAdd('txt',null,'Tekst')};row.appendChild(bt);adp.appendChild(row);
   if(cfg.stk.length){adp.appendChild(el('div','rlh','Postavljeni dodaci (dodirni za uređivanje):'));const l=el('div','stt');
     cfg.stk.forEach((s,i)=>{const b=el('button','',(s.t==='img'?'🖼 ':'🔤 ')+(s.t==='txt'?(s.text||'').slice(0,14):'Slika '+(i+1)));b.onclick=()=>{adp.style.display='none';editOff();stkSel(s.id)};l.appendChild(b)});adp.appendChild(l)}
+  if(cfg.stk.length){const ra=el('button','','🗑 Ukloni sve dodatke sa ekrana');ra.style.cssText='border:1px solid #e55;background:transparent;color:#fff;border-radius:14px;padding:8px 12px;margin:6px 0';ra.onclick=()=>{if(!confirm('Ukloniti sve dodatke (plus) sa ekrana?'))return;cfg.stk.forEach(s=>{db('readwrite',st=>st.delete('stk_'+s.id)).catch(()=>{});if(cfg.sty)delete cfg.sty['stk:'+s.id]});cfg.stk=[];save();stkDesel();stkRender();addBuild()};adp.appendChild(ra)}
   adp.appendChild(el('div','rlh','Dodatak možeš povući prstom kamo hoćeš, povećati ili smanjiti sa svih strana, zarotirati i podesiti mu font, boju, 3D i prozirnost.'));
   adp.style.display='block'}
 $('eadd').onclick=()=>addBuild();
+{const mb=el('button','','➕ Plus na satu (slika / riječ)');mb.id='mplus';mb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');addBuild()};$('mnu').insertBefore(mb,$('mnu').firstChild)}
 stkLoad();
 
 /* ================= TRAKA HADISA: postavke (tap na traku) ================= */
