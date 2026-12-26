@@ -181,8 +181,8 @@ body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
 #ezpan .ezc{display:block;margin:8px 0;font-size:15px}
 #ezpan .rlh{font-size:12px;opacity:.75}
 
-#bpan{position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;z-index:93;background:#0b1a14f8;color:#fff;border-top:2px solid var(--acc);padding:10px}
-#bpan .sth{display:flex;justify-content:space-between;align-items:center}
+#bpan,#wbpan{position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;z-index:93;background:#0b1a14f8;color:#fff;border-top:2px solid var(--acc);padding:10px}
+#bpan .sth,#wbpan .sth{display:flex;justify-content:space-between;align-items:center}
 #bpan .stx{border:0;background:transparent;color:#fff;font-size:20px}
 #bpan .stt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 #bpan .stt button{border:1px solid var(--acc);background:transparent;color:#fff;border-radius:14px;padding:7px 11px;font-size:13px}
@@ -194,3 +194,14 @@ body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
 #bpan .rlh{font-size:12px;opacity:.75}
 
 .ezstop{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:200;padding:14px 22px;border-radius:30px;border:3px solid #fff;background:#c62828;color:#fff;font-size:18px;font-weight:700;box-shadow:0 4px 14px #000a}
+
+#wbpan{position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;z-index:93;background:#0b1a14f8;color:#fff;border-top:2px solid var(--acc);padding:10px}
+#wbpan .stx{border:0;background:transparent;color:#fff;font-size:20px}
+#wbpan .stg{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+#wbpan .stg.ff,#bpan .stg.ff{grid-template-columns:repeat(2,1fr)}
+#wbpan .stg .sti,#wbpan .stg .stn,#bpan .stg.ff .sti{min-height:30px;border:2px solid #fff3;border-radius:6px;padding:2px;color:#fff;background:#0000;font-size:13px}
+#wbpan .stg .sti.on,#wbpan .stg .stn.on{border-color:#fff;outline:2px solid var(--acc)}
+#wbpan .stg .stn{grid-column:span 10;color:#fff;background:#0000;min-height:34px;font-size:13px}
+#bpan .stg.ff .stn{grid-column:span 2}
+#wbpan .rlh{font-size:12px}
+#wbpan .sth{display:flex;justify-content:space-between;align-items:center}

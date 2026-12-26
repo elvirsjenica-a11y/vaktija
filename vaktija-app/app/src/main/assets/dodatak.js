@@ -249,6 +249,7 @@ function bandBuild(){bpn.innerHTML='';
   bpn.appendChild(g);
   sec('Boja se sama mijenja (prelazi iz boje u boju)');const cg=el('div','stt');
   [[0,'Isključeno'],[1,'Sporo'],[2,'Srednje'],[3,'Brzo']].forEach(o=>{const b=el('button',(+cfg.bandcyc||0)===o[0]?'on':'',o[1]);b.onclick=()=>{cfg.bandcyc=o[0];save();bandApply();bandBuild()};cg.appendChild(b)});bpn.appendChild(cg);
+  tkSection(bpn,'band',false);
   sec('Hadisi na traci');
   const ta=el('textarea');ta.rows=5;ta.value=cfg.had||'';ta.style.cssText='width:100%;background:#fff1;color:#fff;border:1px solid #fff4;border-radius:8px;padding:6px';ta.onchange=()=>{cfg.had=ta.value;save();startTicker()};bpn.appendChild(ta);
   const bt=el('div','stt');
@@ -260,6 +261,33 @@ function bandBuild(){bpn.innerHTML='';
   bpn.appendChild(el('div','rlh','U fajlu svaki hadis ide u svoj red.'));
   bpn.style.display='block'}
 $('band').addEventListener('click',()=>{if(!document.body.classList.contains('edit'))bandBuild()});
+
+
+/* ================= FONT I BOJA SLOVA TRAKA (hadisi, temperatura) ================= */
+const tkEl=el('style');document.head.appendChild(tkEl);
+function tkApply(){const T=cfg.tk||{};let c='';
+  const f=(sel,q)=>{if(!q)return;const r=[];if(q.fc!=null)r.push(`color:${sBoja(q.fc)}!important`);if(q.ff!=null)r.push(`font-family:${SFONTS[q.ff][1]}!important`);if(r.length)c+=`${sel}{${r.join(';')}}\n`};
+  f('#bt,#bt i',T.band);f('#wt,#wt b,#wt u',T.wband);
+  if(T.wband&&T.wband.bg!=null)c+=`#wband{background:${bandCol(T.wband.bg)}!important}\n`;
+  tkEl.textContent=c}
+tkApply();
+function tkSection(box,key,withBg){cfg.tk=cfg.tk||{};const q=cfg.tk[key]=cfg.tk[key]||{};
+  const sec=t=>{const h=el('div','rlh',t);h.style.fontWeight='700';h.style.opacity='1';h.style.marginTop='10px';box.appendChild(h)};
+  const chg=()=>{save();tkApply()};
+  if(withBg){sec('Boja pozadine trake (100 boja)');const g=el('div','stg b100');
+    const no=el('button','stn'+(q.bg==null?' on':''),'Početna');no.onclick=()=>{delete q.bg;chg();tkRedo(box,key,withBg)};g.appendChild(no);
+    for(let i=0;i<100;i++){const b=el('button','sti'+(q.bg===i?' on':''));b.style.background=bandCol(i);b.onclick=()=>{q.bg=i;chg();tkRedo(box,key,withBg)};g.appendChild(b)}box.appendChild(g)}
+  sec('Boja slova (200 boja)');const g2=el('div','stg b100');
+  const n2=el('button','stn'+(q.fc==null?' on':''),'Početna');n2.onclick=()=>{delete q.fc;chg();tkRedo(box,key,withBg)};g2.appendChild(n2);
+  for(let i=0;i<200;i++){const b=el('button','sti'+(q.fc===i?' on':''));b.style.background=sBoja(i);b.onclick=()=>{q.fc=i;chg();tkRedo(box,key,withBg)};g2.appendChild(b)}box.appendChild(g2);
+  sec('Font');const g3=el('div','stg ff');
+  const n3=el('button','stn'+(q.ff==null?' on':''),'Početni');n3.onclick=()=>{delete q.ff;chg();tkRedo(box,key,withBg)};g3.appendChild(n3);
+  SFONTS.forEach((o,i)=>{const b=el('button','sti'+(q.ff===i?' on':''),o[0]);b.style.fontFamily=o[1];b.onclick=()=>{q.ff=i;chg();tkRedo(box,key,withBg)};g3.appendChild(b)});box.appendChild(g3)}
+function tkRedo(box,key,withBg){const y=box.scrollTop;if(box.id==='bpan'){bandBuild()}else{wbBuild()}box.scrollTop=y}
+const wbp=el('div');wbp.id='wbpan';wbp.className='';wbp.style.display='none';document.body.appendChild(wbp);
+function wbBuild(){wbp.innerHTML='';const hd=el('div','sth');hd.appendChild(el('b','','Traka temperature'));const x=el('button','stx','✕');x.onclick=()=>{wbp.style.display='none'};hd.appendChild(x);wbp.appendChild(hd);
+  tkSection(wbp,'wband',true);wbp.style.display='block'}
+$('wband').addEventListener('click',()=>{if(!document.body.classList.contains('edit'))wbBuild()});
 
 /* ================= EZAN PO NAMAZU (red namaza → zadrži → 🔔 Ezan) ================= */
 const ezp=el('div');ezp.id='ezpan';ezp.style.display='none';document.body.appendChild(ezp);
