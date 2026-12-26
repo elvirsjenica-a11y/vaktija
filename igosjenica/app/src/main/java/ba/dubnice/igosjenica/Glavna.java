@@ -26,7 +26,7 @@ public class Glavna extends Activity implements LocationListener {
     WebView w; Kes kes; LocationManager lm; TextToSpeech tts; AudioManager am; AudioFocusRequest fokus;
     boolean glasOk, spremna; long zadnjiGps; String cekaGeo;
     Offline off; final ExecutorService kesPosao = Executors.newSingleThreadExecutor();
-    volatile ExecutorService preuzimanje; final Handler h = new Handler(Looper.getMainLooper());
+    volatile byte[] uvoz; volatile ExecutorService preuzimanje; final Handler h = new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -77,6 +77,10 @@ public class Glavna extends Activity implements LocationListener {
             if (url == null || !url.startsWith("https://")) return odg(400, "text/plain", new byte[0]);
             Kes.Odg o = kes.uzmi(url, ttl);
             return odg(o.kod < 200 || (o.kod >= 300 && o.kod < 400) ? 502 : o.kod, o.tip, o.tijelo);
+        }
+        if ("/uvoz".equals(p)) { byte[] t = uvoz; uvoz = null; return t == null ? odg(404, "text/plain", new byte[0]) : odg(200, "application/octet-stream", t); }
+        if ("/kamere".equals(p)) {
+            try { return odg(200, "application/json", Kes.sve(new FileInputStream(new File(getFilesDir(), "kamere.json")))); } catch (IOException e) { return odg(404, "text/plain", new byte[0]); }
         }
         if (p.startsWith("/mf/")) {
             String[] a = p.split("/"); byte[] t = null;
@@ -176,6 +180,7 @@ public class Glavna extends Activity implements LocationListener {
             spremna = true; js("glasSpreman", glasOk);
             if (dozvola()) { zadnjiGps = 0; gps(); if (!lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) js("gpsUgasen", true); }
             if (cekaGeo != null) { js("otvoriGeo", cekaGeo); cekaGeo = null; }
+            if (uvoz != null) js("uvezeno", "");
             off.posao.execute(off::stanje); off.provjeriNove(false);
         }); }
         @JavascriptInterface public void spisak(String put) { off.spisak(put); }
@@ -237,6 +242,20 @@ public class Glavna extends Activity implements LocationListener {
                 ex.shutdown();
             } catch (JSONException e) { /* prazna lista */ }
         }
+        @JavascriptInterface public void izaberiFajl() { h.post(() -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            try { startActivityForResult(i, 3); } catch (Exception e) {
+                try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 3); }
+                catch (Exception x) { js("uvezeno", "Telefon nema program za izbor fajlova"); }
+            }
+        }); }
+        /** Prazan tekst briše uvezene kamere. Piše se u pomoćni fajl, da prekid ne pokvari stari spisak. */
+        @JavascriptInterface public boolean spremiKamere(String t) {
+            File f = new File(getFilesDir(), "kamere.json"), n = new File(getFilesDir(), "kamere.novo");
+            if (t.isEmpty()) return !f.exists() || f.delete();
+            try (FileOutputStream o = new FileOutputStream(n)) { o.write(t.getBytes("UTF-8")); o.getFD().sync(); } catch (IOException e) { n.delete(); return false; }
+            return n.renameTo(f);
+        }
         @JavascriptInterface public void stani() { ExecutorService e = preuzimanje; preuzimanje = null; if (e != null) e.shutdownNow(); }
         @JavascriptInterface public int kartaMB() { return (int) (kes.velicina() / 1048576); }
         @JavascriptInterface public void izadji() { h.post(() -> moveTaskToBack(true)); }
@@ -244,9 +263,21 @@ public class Glavna extends Activity implements LocationListener {
 
     @Override protected void onActivityResult(int c, int r, Intent d) {
         super.onActivityResult(c, r, d);
-        if (c != 2 || r != RESULT_OK || d == null) return;
+        if (r != RESULT_OK || d == null) return;
+        if (c == 3) { if (d.getData() != null) citajFajl(d.getData()); return; }
+        if (c != 2) return;
         ArrayList<String> a = d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
         if (a != null && !a.isEmpty()) js("izgovoreno", a.get(0));
+    }
+    void citajFajl(Uri u) {
+        kesPosao.execute(() -> {
+            try (InputStream in = getContentResolver().openInputStream(u)) {
+                if (in == null) throw new IOException();
+                ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[65536]; int n;
+                while ((n = in.read(b)) > 0) { o.write(b, 0, n); if (o.size() > 30000000) { js("uvezeno", "Fajl je prevelik. Najviše 30 MB."); return; } }
+                uvoz = o.toByteArray(); js("uvezeno", "");
+            } catch (Exception e) { js("uvezeno", "Fajl se ne može otvoriti."); }
+        });
     }
     void geo(Intent i) {
         if (i == null || i.getData() == null || !"geo".equals(i.getData().getScheme())) return;

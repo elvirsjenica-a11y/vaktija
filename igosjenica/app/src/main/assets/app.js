@@ -205,18 +205,18 @@ function ograniceno(p, br, v) {
 /* ---------- upozorenja ---------- */
 const V = { kamera: { n: 'Kamera za brzinu', g: 'kamera za brzinu', k: 'gKam', boja: '#e5233c' }, policija: { n: 'Policija', g: 'policija', k: 'gPol', boja: '#1859d8' }, radovi: { n: 'Radovi na putu', g: 'radovi na putu', k: 'gRad', boja: '#f28a00' }, auto: { n: 'Auto stoji na putu', g: 'auto stoji na putu', k: 'gRad', boja: '#f28a00' }, nesreca: { n: 'Nesreća', g: 'nesreća na putu', k: 'gRad', boja: '#e5233c' }, semafor: { n: 'Semafor', g: 'semafor', k: 'gSem', boja: '#3aa655' } };
 let oznake = S.get('oznake', []), promet = [], receno = {}, upSad = null;
-function sve() { const r = oznake.slice(); for (const c of cel.values()) r.push(...c.o); if (N && N.r.sem) r.push(...N.r.sem); return r.concat(promet); }
-function crtajTacke() { izvor('tacke', sve().map(o => ({ type: 'Feature', properties: { boja: V[o.vrsta].boja }, geometry: { type: 'Point', coordinates: o.p } }))); }
+function sve(gdje, r0) { const r = oznake.slice(); for (const c of cel.values()) r.push(...c.o); const k = r.filter(o => o.vrsta === 'kamera'); for (const u of uvezeneBlizu(gdje, r0)) if (!k.some(o => Math.abs(o.p[1] - u.p[1]) < .001 && dist(o.p, u.p) < 60)) r.push(u); if (N && N.r.sem) r.push(...N.r.sem); return r.concat(promet); }
+function crtajTacke() { const z = map ? map.getZoom() : 0; izvor('tacke', sve(map && z >= 9 ? map.getCenter().toArray() : null, z < 11 ? 8 : 3).map(o => ({ type: 'Feature', properties: { boja: V[o.vrsta].boja }, geometry: { type: 'Point', coordinates: o.p } }))); }
 function ispred(o, p, br, dom) {
-  if (o.br != null && ugao(o.br, br) > 70) return null; const d = dist(p, o.p); if (d > dom * 1.3) return null;
+  if (o.br != null && ugao(o.br, br) > 70 || o.os != null && Math.min(ugao(o.os, br), ugao((o.os + 180) % 360, br)) > 60) return null; const d = dist(p, o.p); if (d > dom * 1.3) return null;
   if (N && !N.van) { const q = projekcija(o.p, N.r, N.s - 5, N.s + dom); return q && q.d < 28 && q.s > N.s ? q.s - N.s : null; }
   const u = ugao(br, smjer(p, o.p)); return u < 80 && d * Math.sin(u * RAD) < Math.max(25, d * .3) ? d : null;
 }
 function upozori(p, br, v) {
   let u = null, s = null; const dom = Math.max(500, Math.min(1200, v * 32));
-  for (const o of sve()) { const sem = o.vrsta === 'semafor', d = ispred(o, p, br, sem ? 300 : dom); if (d == null || d > (sem ? 300 : dom)) continue; if (sem) { if (!s || d < s.d) s = { o, d }; } else if (!u || d < u.d) u = { o, d }; }
+  for (const o of sve(p, 1)) { const sem = o.vrsta === 'semafor', d = ispred(o, p, br, sem ? 300 : dom); if (d == null || d > (sem ? 300 : dom)) continue; if (sem) { if (!s || d < s.d) s = { o, d }; } else if (!u || d < u.d) u = { o, d }; }
   const vozi = v > 1.5 || N; if (!vozi) u = s = null; upSad = u && u.o; $('upoz').hidden = !u; $('semafor').hidden = !s;
-  if (u) { const t = V[u.o.vrsta]; $('upoz').className = 'v-' + u.o.vrsta; $('upIkona').innerHTML = I[u.o.vrsta]; $('upDalj').textContent = zaokr(u.d) + ' m'; $('upTekst').textContent = t.n; javi(u, t); }
+  if (u) { const t = V[u.o.vrsta]; $('upoz').className = 'v-' + u.o.vrsta; $('upIkona').innerHTML = I[u.o.vrsta]; $('upDalj').textContent = zaokr(u.d) + ' m'; $('upTekst').textContent = (u.o.n || t.n) + (u.o.vrsta === 'kamera' && u.o.ogr ? ' · ' + u.o.ogr : ''); javi(u, t); }
   if (s) { $('semDalj').textContent = 'za ' + zaokr(s.d) + ' m'; javi(s, V.semafor); }
 }
 function javi(u, t) { const k = u.o.id, z = receno[k]; if (z && Date.now() - z < 300000) return; receno[k] = Date.now(); if (P[t.k]) reci(`Za ${rijeci(u.d)} ${t.g}`, true); }
@@ -228,6 +228,51 @@ async function tomtomPromet() { // živi radovi, kvarovi i nesreće, samo uz vla
     promet = j.incidents.filter(i => V2[i.properties.iconCategory]).map(i => ({ id: 't' + i.properties.id, vrsta: V2[i.properties.iconCategory], p: i.geometry.type === 'Point' ? i.geometry.coordinates : i.geometry.coordinates[0] })); crtajTacke(); } catch (e) { /* bez živih podataka */ }
 }
 setInterval(tomtomPromet, 180000);
+
+/* ---------- uvoz kamera (speedcam.txt) i mjesta (.kml, .gpx) ---------- */
+/* Kamera je [dužina, širina, vrsta, brzina, smjer ili -1]. Čuva ih telefon u svom fajlu, jer ih zna biti previše za pamćenje stranice. */
+const KN = { 2: 'Kamera na semaforu', 3: 'Kamera na semaforu', 4: 'Mjerenje prosječne brzine', 5: 'Mobilna kamera', 11: 'Kamera na semaforu' }, KC = .1;
+let kamere = [], kamMreza = new Map(), kamVidi = '';
+const kamK = (x, y) => Math.floor(x / KC) + ',' + Math.floor(y / KC);
+function sloziKamere() { kamMreza = new Map(); kamVidi = ''; for (const k of kamere) { const c = kamK(k[0], k[1]); let l = kamMreza.get(c); if (!l) kamMreza.set(c, l = []); l.push({ id: 'u' + k[0] + ',' + k[1], vrsta: 'kamera', p: [k[0], k[1]], ogr: k[3], os: k[4] < 0 ? null : k[4], n: KN[k[2]] }); } }
+function uvezeneBlizu(p, r) { const o = []; if (!kamere.length || !p) return o; const x = Math.floor(p[0] / KC), y = Math.floor(p[1] / KC); for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const l = kamMreza.get((x + i) + ',' + (y + j)); if (l) o.push(...l); } return o; }
+/* iGO i slični programi: X,Y,TYPE,SPEED,DIRTYPE,DIRECTION, sa ili bez zaglavlja i rednog broja */
+function citajKamere(t) {
+  const red = t.split(/\r?\n/).map(r => r.trim()).filter(r => r && !/^[#;]|^\/\//.test(r)), o = []; let preskoceno = 0, i = { x: 0, y: 1, v: 2, b: 3, t: 4, s: 5 };
+  const dijeli = r => r.split(/\t|;/.test(r) ? /\t|;/ : /,/).map(q => q.trim().replace(/^"|"$/g, '')), z = red.length ? dijeli(red[0]).map(q => q.toUpperCase()) : [];
+  if (z.length && !/^[-+\d.]/.test(z[0])) { const g = (...n) => z.findIndex(q => n.includes(q)); i = { x: g('X', 'LON', 'LONG', 'LONGITUDE', 'LNG'), y: g('Y', 'LAT', 'LATITUDE'), v: g('TYPE'), b: g('SPEED'), t: g('DIRTYPE'), s: g('DIRECTION') }; if (i.x < 0 || i.y < 0) return { o, preskoceno }; red.shift(); }
+  else if (z.length >= 7) for (const k in i) i[k]++;
+  for (const r of red) { const d = dijeli(r), n = k => i[k] < 0 ? NaN : parseFloat((d[i[k]] || '').replace(',', '.')), x = n('x'), y = n('y'), v = n('v') || 1;
+    if (!(Math.abs(x) <= 180 && Math.abs(y) <= 85) || !x && !y || v > 5 && v !== 11) { preskoceno++; continue; }
+    const s = n('s'); o.push([+x.toFixed(5), +y.toFixed(5), v, Math.round(n('b')) || 0, n('t') > 0 && s >= 0 && s <= 360 ? Math.round(s) % 360 : -1]); }
+  return { o, preskoceno };
+}
+function citajMjesta(t) {
+  const x = new DOMParser().parseFromString(t, 'text/xml'), o = []; if (x.getElementsByTagName('parsererror').length) return o;
+  const tekst = (e, n) => { const q = e.getElementsByTagNameNS('*', n)[0]; return q ? q.textContent.trim() : ''; }, dodaj = (e, a, b, d) => { if (a !== '' && b !== '' && Math.abs(a) <= 180 && Math.abs(b) <= 85 && (+a || +b)) o.push({ t: '', n: tekst(e, 'name').slice(0, 80) || 'Uvezeno mjesto', a: d.slice(0, 120), p: [+a, +b] }); };
+  for (const e of x.getElementsByTagNameNS('*', 'Placemark')) { const q = e.getElementsByTagNameNS('*', 'Point')[0]; if (!q) continue; const c = tekst(q, 'coordinates').split(','); if (c.length > 1) dodaj(e, c[0].trim(), c[1].trim(), tekst(e, 'address')); }
+  for (const e of x.getElementsByTagNameNS('*', 'wpt')) dodaj(e, e.getAttribute('lon') || '', e.getAttribute('lat') || '', '');
+  return o;
+}
+function dekodiraj(b) { const u = new Uint8Array(b); if (u[0] === 255 && u[1] === 254) return new TextDecoder('utf-16le').decode(b); if (u[0] === 254 && u[1] === 255) return new TextDecoder('utf-16be').decode(b); if (u.subarray(0, 4000).includes(0)) return null; try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1250').decode(b); } }
+const jos = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 0 : a > 1 && a < 5 && (b < 12 || b > 14) ? 1 : 2; }, kamT = n => n + ' ' + ['kamera', 'kamere', 'kamera'][jos(n)], mjeT = n => n + ' ' + ['mjesto', 'mjesta', 'mjesta'][jos(n)];
+function uvezi(b) {
+  const t = dekodiraj(b); if (t == null) return 'Ovaj fajl nije običan tekst, pa se ne može uvesti. Treba speedcam.txt, .kml ili .gpx.';
+  if (/^\s*</.test(t.replace(/^\uFEFF/, ''))) {
+    const l = citajMjesta(t.replace(/^\uFEFF/, '')), prije = mjesta; if (!l.length) return 'U ovom fajlu nema mjesta.';
+    const ima = new Set(mjesta.map(m => m.n + m.p.map(q => q.toFixed(4)))), nova = l.filter(m => { const k = m.n + m.p.map(q => q.toFixed(4)); return !ima.has(k) && ima.add(k); }), staju = nova.slice(0, 1000);
+    if (!nova.length) return 'Ova mjesta su već u aplikaciji.'; mjesta = mjesta.concat(staju); if (!S.set('mjesta', mjesta)) { mjesta = prije; return 'Nema dovoljno prostora za ova mjesta.'; }
+    return 'Uvezeno: ' + mjeT(staju.length) + '. Naći ćete ih u pretrazi.' + (nova.length > 1000 ? ' Preostala ' + (nova.length - 1000) + ' nisu stala.' : '');
+  }
+  const r = citajKamere(t.replace(/^\uFEFF/, '')); if (!r.o.length) return 'U ovom fajlu nema kamera koje mogu pročitati.';
+  const m = new Map(kamere.map(k => [k[0] + ',' + k[1], k])), prije = m.size; for (const k of r.o) m.set(k[0] + ',' + k[1], k); const sve2 = [...m.values()];
+  if (Tel && !Tel.spremiKamere(JSON.stringify(sve2))) return 'Kamere se ne mogu sačuvati. Provjerite slobodan prostor.';
+  kamere = sve2; sloziKamere(); crtajTacke(); const n = kamere.length - prije; return (n ? 'Uvezeno: ' + kamT(n) + '.' : 'Ove kamere su već u aplikaciji.') + (r.preskoceno ? ' Preskočeno redova: ' + r.preskoceno + '.' : '');
+}
+window.uvezeno = async g => { let t = g; if (!g) try { const r = await fetch('/uvoz', { cache: 'no-store' }); if (!r.ok) throw 0; t = uvezi(await r.arrayBuffer()); } catch (e) { t = 'Fajl se ne može otvoriti.'; } if ($('uvStanje')) { crtajUvoz(); $('uvStanje').textContent = t; } else poruka(t, 7000); };
+async function ucitajKamere() { if (Tel) try { const r = await fetch('/kamere', { cache: 'no-store' }); if (r.ok) { kamere = await r.json(); sloziKamere(); crtajTacke(); } } catch (e) { /* još ništa nije uvezeno */ } }
+function crtajUvoz() { $('uvKam').innerHTML = kamere.length ? `<div class="kart"><b>${kamT(kamere.length)}</b><small>Glas javlja kad se približite.</small><div><button class="bris" id="uvB">Izbriši uvezene kamere</button></div></div>` : ''; if (kamere.length) $('uvB').onclick = () => dvaput($('uvB'), () => { if (Tel && !Tel.spremiKamere('')) return poruka('Kamere se ne mogu izbrisati'); kamere = []; sloziKamere(); crtajTacke(); crtajUvoz(); $('uvStanje').textContent = 'Uvezene kamere su izbrisane.'; }); }
+function plocaUvoz() { otvoriP('Uvezi kamere i mjesta', '<button class="veliko" id="uvF">Izaberi fajl</button><p class="nap" id="uvStanje" role="status"></p><div id="uvKam"></div><p class="nap"><b>speedcam.txt</b> dodaje kamere.<br><b>.kml</b> i <b>.gpx</b> dodaju sačuvana mjesta.</p><p class="nap mali">Mape iz drugih navigacija ne mogu se uvesti. Karte država skinite pod „Karte za vožnju bez interneta“.</p>', plocaPodesavanja); crtajUvoz(); $('uvF').onclick = () => { $('uvStanje').textContent = ''; if (Tel) Tel.izaberiFajl(); }; }
 
 /* ---------- glas ---------- */
 const GLASOVI = []; for (const [k, n] of [['bs', 'Bosanski'], ['sr', 'Srpski'], ['hr', 'Hrvatski']]) [1, 1.14, .9].forEach((v, i) => GLASOVI.push({ id: k + (i + 1), j: k, v, r: i, n: `${n}, ženski ${i + 1}` })); GLASOVI.push({ id: 'bsM', j: 'bs', v: .62, r: 0, n: 'Muški glas' });
@@ -416,11 +461,11 @@ function plocaPrijavi() { otvoriP('Šta je na putu?', '<div class="mreza">' + ['
 const izbor = (k, l) => `<div class="izbor" data-k="${k}">${l.map(([v, n]) => `<button data-v='${JSON.stringify(v)}' class="${P[k] === v ? 'da' : ''}">${n}</button>`).join('')}</div>`;
 const prek = (k, n, o) => `<label class="prek"><span>${n}${o ? `<small>${o}</small>` : ''}</span><input type="checkbox" data-p="${k}" ${P[k] ? 'checked' : ''}><i></i></label>`;
 function plocaPodesavanja() {
-  otvoriP('Podešavanja', `<button class="veliko" id="pK">Karte za vožnju bez interneta</button><button class="veliko" id="pG">Glas</button><h2>Ruta</h2>${prek('bezAutoputa', 'Izbjegavaj autoput')}${prek('bezPutarine', 'Izbjegavaj naplatne rampe')}
+  otvoriP('Podešavanja', `<button class="veliko" id="pK">Karte za vožnju bez interneta</button><button class="veliko" id="pU">Uvezi kamere i mjesta</button><button class="veliko" id="pG">Glas</button><h2>Ruta</h2>${prek('bezAutoputa', 'Izbjegavaj autoput')}${prek('bezPutarine', 'Izbjegavaj naplatne rampe')}
   <h2>Izgled mape</h2>${izbor('izgled', [['auto', 'Sam mijenja'], ['dan', 'Dnevni'], ['noc', 'Noćni']])}<h2>Pozadina</h2>${izbor('pozadina', [['liberty', 'Šarena'], ['bright', 'Vedra'], ['positron', 'Svijetla'], ['fiord', 'Plava']])}<h2>Prikaz</h2>${izbor('tri', [[0, '2D'], [1, '3D'], [2, '4D']])}<h2>Slova na mapi</h2>${izbor('slova', [[.85, 'Mala'], [1, 'Srednja'], [1.3, 'Velika']])}
-  <h2>Izvor mape</h2>${izbor('izvor', [['auto', 'Internet'], ['telefon', 'S telefona'], ['tomtom', 'TomTom'], ['here', 'HERE']])}<div id="klj"></div><p class="nap mali">Karta © OpenStreetMap. Mapa: OpenFreeMap, mapsforge. Rute: OSRM, Valhalla (FOSSGIS), BRouter. Pretraga: Photon. Gradovi: GeoNames.<br>Igo Sjenica 1.1</p>`);
+  <h2>Izvor mape</h2>${izbor('izvor', [['auto', 'Internet'], ['telefon', 'S telefona'], ['tomtom', 'TomTom'], ['here', 'HERE']])}<div id="klj"></div><p class="nap mali">Karta © OpenStreetMap. Mapa: OpenFreeMap, mapsforge. Rute: OSRM, Valhalla (FOSSGIS), BRouter. Pretraga: Photon. Gradovi: GeoNames.<br>Igo Sjenica 1.2</p>`);
   const klj = () => { const k = P.izvor === 'tomtom' ? 'kljucTT' : P.izvor === 'here' ? 'kljucHere' : null; $('klj').innerHTML = !k ? '' : `<input id="kljI" placeholder="Upišite svoj ${k === 'kljucTT' ? 'TomTom' : 'HERE'} ključ" autocomplete="off"><p class="nap">Ključ se otvara na stranici za programere kod ${k === 'kljucTT' ? 'TomTom-a. S njim dobijate i žive radove, kvarove i nesreće' : 'HERE-a'}.</p>`; if (k) { $('kljI').value = P[k]; $('kljI').onchange = () => { P[k] = $('kljI').value.trim(); spremiP(); primijeniStil(); tomtomPromet(); }; } }; klj();
-  veziP(k => { if (k === 'izvor') klj(); if (k === 'telefon' || k === 'izvor' && P.izvor === 'telefon' && !OFF.karta) poruka('Prvo skinite kartu države'); if (k === 'tri') b3d(); if (/izgled|pozadina|tri|slova|izvor/.test(k)) { if (k !== 'izgled' && k !== 'izvor') stil = ''; primijeniStil(); } }); $('pK').onclick = plocaKarte; $('pG').onclick = plocaGlas;
+  veziP(k => { if (k === 'izvor') klj(); if (k === 'telefon' || k === 'izvor' && P.izvor === 'telefon' && !OFF.karta) poruka('Prvo skinite kartu države'); if (k === 'tri') b3d(); if (/izgled|pozadina|tri|slova|izvor/.test(k)) { if (k !== 'izgled' && k !== 'izvor') stil = ''; primijeniStil(); } }); $('pK').onclick = plocaKarte; $('pU').onclick = plocaUvoz; $('pG').onclick = plocaGlas;
 }
 function veziP(f) { const T = $('pTijelo'); T.querySelectorAll('.izbor').forEach(d => d.querySelectorAll('button').forEach(b => b.onclick = () => { P[d.dataset.k] = JSON.parse(b.dataset.v); spremiP(); d.querySelectorAll('button').forEach(x => x.classList.toggle('da', x === b)); f(d.dataset.k); })); T.querySelectorAll('[data-p]').forEach(c => { if (c.type === 'checkbox') c.onchange = () => { P[c.dataset.p] = c.checked; spremiP(); f(c.dataset.p); }; }); }
 function plocaGlas() {
@@ -450,7 +495,7 @@ function plocaSpis(p) { putSada = p; otvoriP(p ? ime(p) : 'Cijeli svijet', '<div
 function plocaKarte() { putSada = '*'; otvoriP('Karte bez interneta', `<div id="moje"></div><button class="veliko" id="kP">Provjeri ažuriranje</button><label class="prek"><span>Skidaj samo preko Wi-Fi mreže</span><input type="checkbox" id="kW" ${OFF.wifi ? 'checked' : ''}><i></i></label><h2>Skini kartu</h2><div id="spis"></div><button class="veliko" id="kS">Cijeli svijet, sve države</button>`, plocaPodesavanja); crtajMoje(); crtajSpis(); $('kP').onclick = () => { poruka('Provjeravam…'); if (Tel) Tel.provjeriNove(); }; $('kW').onchange = e => Tel && Tel.samoWifi(e.target.checked); $('kS').onclick = () => plocaSpis(''); }
 let novo = '[]'; window.azuriranje = (l, m, r) => { const a = JSON.parse(l); if (!a.length) { if (r) poruka('Sve karte su najnovije'); return; } novo = l; const k = a.filter(x => !x.startsWith('rd:')).map(ime), pt = a.some(x => x.startsWith('rd:')); $('novaTekst').textContent = [k.join(', '), pt && 'novi putevi'].filter(Boolean).join(' i ') + ` (${m} MB)`; if (!novaApp) { $('nova').firstElementChild.textContent = 'Ima nova karta'; $('nova').hidden = false; } };
 /* nova verzija aplikacije: izgled, podešavanja i opcije */
-const VERZIJA = 2, GRANA = 'https://raw.githubusercontent.com/elvirsjenica-a11y/vaktija/igo-sjenica-apk/'; let novaApp = '';
+const VERZIJA = 3, GRANA = 'https://raw.githubusercontent.com/elvirsjenica-a11y/vaktija/igo-sjenica-apk/'; let novaApp = '';
 async function provjeriApp() { try { const v = await json(GRANA + 'verzija.json', 0); if (v.verzija > VERZIJA) { novaApp = GRANA + 'IgoSjenica.apk'; $('nova').firstElementChild.textContent = 'Ima nova verzija aplikacije'; $('novaTekst').textContent = 'Igo Sjenica ' + v.ime; $('nova').hidden = false; } } catch (e) { /* nema interneta */ } }
 
 /* ---------- početak ---------- */
@@ -458,7 +503,7 @@ function b3d() { $('b3d').textContent = ['2D', '3D', '4D'][P.tri]; }
 function pocni() {
   $('bGlasnije').innerHTML = I.glasnije; $('bTise').innerHTML = I.tise; $('bPrijavi').innerHTML = I.prijavi; $('bZupcanik').innerHTML = I.zupcanik; $('bMik').innerHTML = I.mik; $('bZatvori').innerHTML = I.nazad; b3d();
   const z = S.get('gdje', { c: [20, 43.273], z: 12 }); map = new maplibregl.Map({ container: 'karta', style: PRAZAN, center: z.c, zoom: z.z, pitch: P.tri ? 45 : 0, maxPitch: 70, preserveDrawingBuffer: S.get('cuvajSliku', false), attributionControl: { compact: true }, fadeDuration: 150, transformRequest: u => ({ url: /^https:\/\/(tiles\.openfreemap\.org)/.test(u) ? 'kes://' + u : u }) }); window.karta = map;
-  map.on('style.load', () => { if (stil) dodajSlojeve(); }); map.on('error', e => console.log('karta:', e.error && e.error.message)); map.on('moveend', () => S.set('gdje', { c: map.getCenter().toArray(), z: Math.min(15, map.getZoom()) }));
+  map.on('style.load', () => { if (stil) dodajSlojeve(); }); map.on('error', e => console.log('karta:', e.error && e.error.message)); map.on('moveend', () => { const c = map.getCenter().toArray(), z = map.getZoom(); S.set('gdje', { c, z: Math.min(15, z) }); if (kamere.length) { const k = kamK(...c) + (z < 9 ? 'a' : z < 11 ? 'b' : 'c'); if (k !== kamVidi) { kamVidi = k; crtajTacke(); } } });
   const rucno = e => { if (!e.originalEvent) return; prati = false; rucnoKad = Date.now(); if (!pregledR) $('bCentar').hidden = false; }; ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart'].forEach(d => map.on(d, rucno)); setInterval(() => { if (N && !prati && !otvorena && Date.now() - rucnoKad > 15000) centriraj(); }, 2000);
   let dugo; const dodir = async p => { const c = { n: 'Mjesto na mapi', a: '', p }; try { const a = await adresa(p); if (a) { c.n = a.n || a.pun; c.a = a.a; } } catch (e) { /* bez adrese */ } if (!N) traziRute(c); };
   map.on('touchstart', e => { clearTimeout(dugo); if (e.points.length === 1) dugo = setTimeout(() => dodir([e.lngLat.lng, e.lngLat.lat]), 650); }); ['touchend', 'touchmove', 'touchcancel', 'dragstart'].forEach(d => map.on(d, () => clearTimeout(dugo))); map.on('contextmenu', e => { if (!('ontouchstart' in window)) dodir([e.lngLat.lng, e.lngLat.lat]); });
@@ -470,7 +515,7 @@ function pocni() {
   na('bKraj', () => kraj('Navigacija je prekinuta')); na('bCijela', () => { if (!N) return; prati = false; rucnoKad = Date.now(); $('bCentar').hidden = false; const b = new maplibregl.LngLatBounds(); uzorak(N.r, N.r.m / 80).concat([N.cilj.p]).forEach(p => b.extend(p)); map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 0 }); map.fitBounds(b, { padding: { top: 170, bottom: 130, left: 80, right: 80 }, pitch: 0, bearing: 0 }); });
   na('upoz', () => { if (!upSad) return; const o = oznake.findIndex(x => x.id === upSad.id); if (o >= 0) dvaput($('upTekst'), () => { oznake.splice(o, 1); S.set('oznake', oznake); crtajTacke(); $('upoz').hidden = true; poruka('Oznaka je izbrisana'); }); }); na('bNovaDa', () => { $('nova').hidden = true; if (novaApp) { location.href = novaApp; novaApp = ''; return; } if (Tel) Tel.azuriraj(novo); poruka('Skidam novu kartu'); }); na('bNovaNe', () => { $('nova').hidden = true; novaApp = ''; });
   window.addEventListener('online', () => primijeniStil()); window.addEventListener('offline', () => primijeniStil()); setInterval(primijeniStil, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden && cil) pokaziVozaca(cil.p, cil.br, 0); });
-  const pr = S.get('snima', null); if (pr && pr.p && pr.p.length > 1) { SN = pr; zavrsiS(); } prikS(); postaviGlas(); if (Tel) { glasnocaSad(Tel.glasnoca(0)); Tel.spremno(); setTimeout(provjeriApp, 6000); } primijeniStil();
+  const pr = S.get('snima', null); if (pr && pr.p && pr.p.length > 1) { SN = pr; zavrsiS(); } prikS(); ucitajKamere(); postaviGlas(); if (Tel) { glasnocaSad(Tel.glasnoca(0)); Tel.spremno(); setTimeout(provjeriApp, 6000); } primijeniStil();
 }
 /* Stari WebView (npr. 113) ponekad ne nacrta ništa: provjeri sliku i ponovo pokreni mapu, najviše tri puta. */
 function provjeriSliku() {

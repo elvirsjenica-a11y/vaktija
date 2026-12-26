@@ -8,8 +8,8 @@ android {
         minSdk 21
         multiDexEnabled true
         targetSdk 34
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
     // Stalni ključ iz koraka "Kljuc za potpis". Putanja mora biti izričita: bez nje Gradle na serveru
     // traži ključ na drugom mjestu i svaki put pravi novi, pa se nova verzija ne može instalirati preko stare.

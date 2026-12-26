@@ -16,6 +16,9 @@ await otvori(5, 'obicno');
 writeFileSync(`${O}/pad.txt`, adb('logcat -b crash -d').toString().slice(-9000)); adb(`shell am force-stop ${PK}`); await ceka(1); adb(`shell am start -n ${PK}/.Glavna`); await ceka(12); if (!(await vezi())) { console.log('nema veze'); process.exit(); }
 for (let i = 0; i < 6; i++) { fix(19.9994, 43.2731); await ceka(2); } await ceka(8); slika('01_pocetak'); console.log('mapa:', await js(pix));
 const s = await cdp('Page.captureScreenshot', { format: 'png' }); if (s.result) writeFileSync(`${O}/01b_iz_preglednika.png`, Buffer.from(s.result.data, 'base64'));
+writeFileSync('/tmp/speedcam.txt', 'X,Y,TYPE,SPEED,DIRTYPE,DIRECTION\n20.0000,43.2800,1,50,0,0\n'); adb('push /tmp/speedcam.txt /sdcard/Download/speedcam.txt'); await js(`plocaUvoz();$('uvF').click()`); await ceka(5); slika('01c_izbor_fajla');
+const naEkranu = t => { adb('shell uiautomator dump /sdcard/u.xml'); const x = adb('shell cat /sdcard/u.xml').toString().match(new RegExp('text="' + t + '"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"')); if (x) adb(`shell input tap ${(+x[1] + +x[3]) >> 1} ${(+x[2] + +x[4]) >> 1}`); return !!x; };
+console.log('izbor fajla:', naEkranu('speedcam.txt')); await ceka(4); slika('01d_uvezeno'); console.log('uvoz:', await js(`$('uvStanje').textContent+' | '+kamere.length`), await js(`fetch('/kamere').then(r=>r.text())`)); await js(`zatvori()`);
 await js(`traziRute({n:'Čačak',a:'Srbija',p:[20.3497,43.8914]})`); await ceka(25); slika('02_rute'); console.log('rute:', await js(`JSON.stringify(pregledR.R.map(r=>[Math.round(r.m/1000),Math.round(r.s/60),r.preko]))`));
 await js(`$('prP').click()`); await ceka(14); slika('03_voznja'); await ceka(20); slika('04_voznja'); await js(`kraj()`); fix(19.9994, 43.2731); await ceka(3);
 await js(`P.izgled='noc';P.tri=2;b3d();primijeniStil()`); await ceka(10); slika('05_noc'); await js(`P.izgled='dan';P.tri=1;b3d();primijeniStil()`);
