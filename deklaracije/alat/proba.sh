@@ -28,8 +28,6 @@ for i in 1 2 3; do $K; sleep 2; done; $A shell am force-stop ba.dubnice.deklarac
 D=2208; echo "dno $D" > $O/dno.txt
 t 507 218; snap w1; t 938 411; snap w2; t 284 $((D-440)) 5; snap w3; t 500 700 4; $A shell input text "Proba%sWorda"; sleep 3; snap w4; $K; sleep 2; snap w5
 t 958 207; snap w6; $K; sleep 2; $K; sleep 3; t 738 218; snap r1; t 933 411 4; snap r2; t 792 $((D-840)) 6; snap r3; t 96 $((D-93)) 6; snap r4; $A shell input tap 1200 500; sleep 4; snap r5; $K; sleep 4; snap r6
-$A shell am force-stop ba.dubnice.deklaracije; sleep 2; $A push $O/2.png /sdcard/Pictures/etiketa.png; $A shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/etiketa.png; sleep 4
-ID=$($A shell content query --uri content://media/external/images/media --projection _id:_display_name | grep etiketa | sed 's/.*_id=\([0-9]*\).*/\1/' | tail -1); echo "slika $ID" >> $O/dno.txt
-$A shell am start -a android.intent.action.SEND -t image/png -n ba.dubnice.deklaracije/.Glavna --grant-read-uri-permission --eu android.intent.extra.STREAM content://media/external/images/media/$ID; sleep 6; snap c1
-t 540 $((D-390)) 45; snap c2; sleep 20; snap c3
+$A shell am force-stop ba.dubnice.deklaracije; sleep 2; pip install --break-system-packages -q pillow; python3 alat/slikaproba.py $O/2.png /tmp/c.sh
+$A push /tmp/c.sh /data/local/tmp/c.sh; $A shell sh /data/local/tmp/c.sh; sleep 25; snap c1; t 540 1000 3; snap c2; t 538 $((D-115)) 40; snap c3
 $A logcat -d | grep -E "AndroidRuntime: (FATAL|java|Caused|.at )|chromium.*(CONSOLE|ERROR)" | tail -60 > $O/log.txt

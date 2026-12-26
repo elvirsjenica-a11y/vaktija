@@ -45,7 +45,7 @@ function najFont(t, M, w, h, mali) { // M: maska slova w x h; vraca font koji na
   const S = 36, W = Math.max(8, Math.min(420, Math.round(S * w / h))), A = platno(W, S), x = A.getContext('2d', { willReadFrequently: true }); x.drawImage(M, 0, 0, W, S); const a = x.getImageData(0, 0, W, S).data; let n = null; const sve = {};
   for (const [f, b] of DPF) { if (!poF[f] || (mali && DPV.test(f))) continue; const o = { t, f, b, i: 0 }, m = artMera(o), B = maskaSlova(o, W, S).getContext('2d').getImageData(0, 0, W, S).data; let p = 0, u = 0; for (let i = 3; i < a.length; i += 4) { const q = a[i], r = B[i]; p += Math.min(q, r); u += Math.max(q, r); } const oc = p / Math.max(1, u) - Math.min(.6, Math.abs(Math.log(m.W / m.H / (w / h)))) * .55; sve[f + '|' + b] = [oc, m]; if (!n || oc > n[0]) n = [oc, f, b, m]; } if (n) n.sve = sve; return n;
 }
-const cistT = t => t.replace(/(^|\s)[+£t](\d+\s?%)/g, '$1±$2').replace(/(\d)\s?[*'"º%]\s?C\b/g, '$1°C').replace(/[|¦_~`^\\{}<>]+/g, '').replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}(„"-]+|[^\p{L}\p{N}).!?:;%"“,-]+$/gu, '').trim();
+const cistT = t => t.replace(/(^|\s)[+£t](\d+\s?%)/g, '$1±$2').replace(/(\d)\s?[*'"º°%”“]{1,3}\s?C\b/g, '$1°C').replace(/(-\s?\d+)\s?%/g, '$1°C').replace(/[|¦_~`^\\{}<>]+/g, '').replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}(„"-]+|[^\p{L}\p{N}).!?:;%"“,-]+$/gu, '').trim();
 const medijana = a => { a.sort((p, q) => p - q); return a[a.length >> 1] || 0; };
 /* iz linije na slici napravi pravi tekst iste velicine, boje i slicnog fonta */
 function slovaSaSlike(img, W, H, t, b, mm, M) {

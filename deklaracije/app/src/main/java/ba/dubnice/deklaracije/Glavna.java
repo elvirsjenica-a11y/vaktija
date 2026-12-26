@@ -133,7 +133,7 @@ public class Glavna extends Activity {
         }
     }
 
-    void poruka(String t) { runOnUiThread(() -> w.evaluateJavascript("izMosta(" + JSONObject.quote(t) + ")", null)); }
+    void poruka(String t) { runOnUiThread(() -> w.evaluateJavascript("(function f(){window.SPREMNO?izMosta(" + JSONObject.quote(t) + "):setTimeout(f,300)})()", null)); }
 
     class Most {
         File f; OutputStream o; String mime;
