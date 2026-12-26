@@ -180,3 +180,15 @@ body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
 #ezpan .ezo.on{border:3px solid var(--acc);font-weight:700}
 #ezpan .ezc{display:block;margin:8px 0;font-size:15px}
 #ezpan .rlh{font-size:12px;opacity:.75}
+
+#bpan{position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;z-index:93;background:#0b1a14f8;color:#fff;border-top:2px solid var(--acc);padding:10px}
+#bpan .sth{display:flex;justify-content:space-between;align-items:center}
+#bpan .stx{border:0;background:transparent;color:#fff;font-size:20px}
+#bpan .stt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+#bpan .stt button{border:1px solid var(--acc);background:transparent;color:#fff;border-radius:14px;padding:7px 11px;font-size:13px}
+#bpan .stt button.on{background:var(--acc);color:#000}
+#bpan .stg{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+#bpan .stg .sti,#bpan .stg .stn{min-height:30px;border:2px solid #fff3;border-radius:6px;padding:0}
+#bpan .stg .sti.on,#bpan .stg .stn.on{border-color:#fff;outline:2px solid var(--acc)}
+#bpan .stg .stn{grid-column:span 10;color:#fff;background:#0000;min-height:34px;font-size:13px}
+#bpan .rlh{font-size:12px;opacity:.75}

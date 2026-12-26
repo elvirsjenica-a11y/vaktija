@@ -225,6 +225,42 @@ window.fstBuild=fstBuild;
 
 
 
+
+/* ================= TRAKA HADISA: postavke (tap na traku) ================= */
+const HAD_NOVI='\"Djela se cijene prema namjerama, a svako će dobiti ono što je naumio.\" (Buharija i Muslim)\n\"Musliman je onaj od čijeg jezika i ruke su sigurni drugi muslimani.\" (Buharija i Muslim)\n\"Niko od vas neće vjerovati dok ne poželi svome bratu ono što želi sebi.\" (Buharija i Muslim)\n\"Ko vjeruje u Allaha i Sudnji dan neka govori dobro ili neka šuti.\" (Buharija i Muslim)\n\"Ko vjeruje u Allaha i Sudnji dan neka čini dobro svome komšiji.\" (Buharija i Muslim)\n\"Ko vjeruje u Allaha i Sudnji dan neka počasti svoga gosta.\" (Buharija i Muslim)\n\"Najbolji među vama je onaj ko nauči Kur\'an i druge ga pouči.\" (Buharija)\n\"Ko krene putem tražeći znanje, Allah mu olakšava put u džennet.\" (Muslim)\n\"Traženje znanja je dužnost svakog muslimana.\" (Ibn Madže)\n\"Osmijeh u lice brata tvoga je sadaka.\" (Tirmizi)\n\"Lijepa riječ je sadaka.\" (Buharija i Muslim)\n\"Čistoća je polovina vjere.\" (Muslim)\n\"Neće ući u džennet onaj ko u srcu ima trun oholosti.\" (Muslim)\n\"Allah ne gleda u vaše likove ni u vaše imetke, nego gleda u vaša srca i vaša djela.\" (Muslim)\n\"Najbolji među vama su oni koji su najljepšeg ahlaka.\" (Buharija i Muslim)\n\"Ko nema milosti prema ljudima, nema je ni Allah prema njemu.\" (Buharija i Muslim)\n\"Ko ne zahvaljuje ljudima, ne zahvaljuje ni Allahu.\" (Ebu Davud i Tirmizi)\n\"Dova je suština ibadeta.\" (Tirmizi)\n\"Pet dnevnih namaza je kao rijeka pred vratima koja se pet puta dnevno okupa: zar bi na njemu ostalo prljavštine?\" (Buharija i Muslim)\n\"Dvije su blagodati u kojima su mnogi ljudi na gubitku: zdravlje i slobodno vrijeme.\" (Buharija)\n\"Najdraža djela Allahu su ona koja su stalna, makar bila mala.\" (Buharija i Muslim)\n\"Snažan nije onaj ko obara druge, nego onaj ko se savlada u srdžbi.\" (Buharija i Muslim)\n\"Primjer onoga ko spominje svoga Gospodara i onoga ko ga ne spominje je kao primjer živog i mrtvog.\" (Buharija)\n\"Ko pokrije grijeh muslimanu, Allah će mu pokriti grijehe na dunjaluku i ahiretu.\" (Muslim)\n\"Allah pomaže robu dokle god rob pomaže svome bratu.\" (Muslim)\n\"Čuvaj Allaha, i On će čuvati tebe.\" (Tirmizi)\n\"Najbolji dan na koji sunce izlazi je petak.\" (Muslim)\n\"Dvije riječi lahke na jeziku, teške na vagi, drage Milostivom: Subhanallahi ve bihamdihi, Subhanallahil-azim.\" (Buharija i Muslim)\n\"Vjera je lahka.\" (Buharija)';
+const BSP=[[1,'1 – vrlo sporo',45],[2,'2 – sporo',75],[3,'3 – srednje',100],[4,'4 – brzo',140],[5,'5 – vrlo brzo',190]];
+const bandCol=i=>{const h=(i%20)*18,t=Math.floor(i/20);return hsl(h,t===0?25:70,[16,24,32,42,56][t])};
+let bandCyc=0,bandIdx=0;
+function bandApply(){const b=$('band');if(!b)return;clearInterval(bandCyc);
+  const sp=+cfg.bandcyc||0;
+  if(sp){const dur=[0,10,5,2][sp];b.style.transition=`background-color ${dur}s linear`;
+    const step=()=>{bandIdx=(bandIdx+1+Math.floor(Math.random()*30))%100;b.style.setProperty('background-color',bandCol(bandIdx),'important')};step();bandCyc=setInterval(step,dur*1000)}
+  else{b.style.transition='';if(cfg.bandc!=null)b.style.setProperty('background-color',bandCol(cfg.bandc),'important');else b.style.removeProperty('background-color')}}
+bandApply();
+const bpn=el('div');bpn.id='bpan';bpn.style.display='none';document.body.appendChild(bpn);
+function bandBuild(){bpn.innerHTML='';
+  const hd=el('div','sth');hd.appendChild(el('b','','Traka hadisa'));const x=el('button','stx','✕');x.onclick=()=>{bpn.style.display='none'};hd.appendChild(x);bpn.appendChild(hd);
+  const sec=t=>{const h=el('div','rlh',t);h.style.fontWeight='700';h.style.opacity='1';h.style.marginTop='10px';bpn.appendChild(h)};
+  sec('Brzina kretanja (1 – 5)');const sg=el('div','stt');
+  BSP.forEach(o=>{const b=el('button',(+cfg.spd===o[2]?'on':''),o[1]);b.onclick=()=>{cfg.spd=o[2];save();startTicker();bandBuild()};sg.appendChild(b)});bpn.appendChild(sg);
+  sec('Boja pozadine trake (100 boja)');const g=el('div','stg b100');
+  const no=el('button','stn'+(cfg.bandc==null&&!cfg.bandcyc?' on':''),'Početna');no.onclick=()=>{delete cfg.bandc;cfg.bandcyc=0;save();bandApply();bandBuild()};g.appendChild(no);
+  for(let i=0;i<100;i++){const b=el('button','sti'+(cfg.bandc===i&&!cfg.bandcyc?' on':''));b.style.background=bandCol(i);b.onclick=()=>{cfg.bandc=i;cfg.bandcyc=0;save();bandApply();bandBuild()};g.appendChild(b)}
+  bpn.appendChild(g);
+  sec('Boja se sama mijenja (prelazi iz boje u boju)');const cg=el('div','stt');
+  [[0,'Isključeno'],[1,'Sporo'],[2,'Srednje'],[3,'Brzo']].forEach(o=>{const b=el('button',(+cfg.bandcyc||0)===o[0]?'on':'',o[1]);b.onclick=()=>{cfg.bandcyc=o[0];save();bandApply();bandBuild()};cg.appendChild(b)});bpn.appendChild(cg);
+  sec('Hadisi na traci');
+  const ta=el('textarea');ta.rows=5;ta.value=cfg.had||'';ta.style.cssText='width:100%;background:#fff1;color:#fff;border:1px solid #fff4;border-radius:8px;padding:6px';ta.onchange=()=>{cfg.had=ta.value;save();startTicker()};bpn.appendChild(ta);
+  const bt=el('div','stt');
+  const n1=el('button','','📖 Novi fajl s hadisima (zamijeni)');n1.onclick=()=>{if(confirm('Zamijeniti postojeće hadise novim fajlom ('+HAD_NOVI.split('\n').length+' hadisa)?')){cfg.had=HAD_NOVI;save();startTicker();bandBuild()}};bt.appendChild(n1);
+  const n2=el('button','','➕ Dodaj novi fajl postojećim');n2.onclick=()=>{cfg.had=(cfg.had||'').trim()+'\n'+HAD_NOVI;save();startTicker();bandBuild()};bt.appendChild(n2);
+  const n3=el('button','','📂 Učitaj svoj .txt fajl');const fi=el('input');fi.type='file';fi.accept='.txt,text/plain';fi.style.display='none';
+  fi.onchange=()=>{const f=fi.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{cfg.had=String(r.result||'').replace(/\r/g,'');save();startTicker();bandBuild()};r.readAsText(f)};
+  n3.onclick=()=>fi.click();bt.appendChild(n3);bt.appendChild(fi);bpn.appendChild(bt);
+  bpn.appendChild(el('div','rlh','U fajlu svaki hadis ide u svoj red.'));
+  bpn.style.display='block'}
+$('band').addEventListener('click',()=>{if(!document.body.classList.contains('edit'))bandBuild()});
+
 /* ================= EZAN PO NAMAZU (red namaza → zadrži → 🔔 Ezan) ================= */
 const ezp=el('div');ezp.id='ezpan';ezp.style.display='none';document.body.appendChild(ezp);
 function ezBuild(){const r=cfg.rows.find(x=>x.id===window.selRid);if(!r)return;ezp.innerHTML='';
