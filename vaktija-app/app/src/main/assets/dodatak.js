@@ -223,6 +223,53 @@ function fstBuild(){const S=(cfg.sty=cfg.sty||{}),kk=skey();if(!kk)return;const 
   stp.appendChild(g);stp.style.display='block'}
 window.fstBuild=fstBuild;
 
+
+/* ================= PRAVILA: boje/treperenje po vremenu namaza (po polju) ================= */
+const RLDEF=k=>{if(k.startsWith('row:'))return{on:1,it:[{a:-15,b:0,col:'#1e9e4a',bl:0,tg:'bg'},{a:0,b:10,col:'#d32020',bl:0,tg:'bg'}]};
+  if(k==='cd')return{on:1,it:[{a:-5,b:0,col:'#ff8c00',bl:0,tg:'bg'},{a:0,b:1,col:'#e01010',bl:2,tg:'bg'}]};
+  return{on:0,it:[{a:-5,b:0,col:'#ff8c00',bl:0,tg:'bg'}]}};
+const rlGet=k=>{cfg.rl=cfg.rl||{};return cfg.rl[k]||RLDEF(k)};
+const rlSet=(k,v)=>{cfg.rl=cfg.rl||{};cfg.rl[k]=v;save()};
+const rlEl=k=>k.startsWith('row:')?document.querySelector(`.rw[data-rid="${k.slice(4)}"]`):document.querySelector(SSEL[k]);
+function rlTimes(k){const ts=[];if(typeof rows==='undefined'||!rows)return ts;
+  if(k.startsWith('row:')){const x=rows.find(r=>String(r.r.id)===k.slice(4));if(x)ts.push(x.t-1440,x.t,x.t+1440)}
+  else{rows.forEach(x=>ts.push(x.t-1440,x.t));(rows.tom||[]).forEach(x=>ts.push(x.t+1440))}
+  return ts}
+function rlKeys(){const ks=Object.keys(SSEL);if(typeof rows!=='undefined'&&rows)rows.forEach(x=>ks.push('row:'+x.r.id));return ks}
+function rlRun(){let n;try{const t=nowD();n=t.getHours()*60+t.getMinutes()+t.getSeconds()/60}catch(e){return}
+  const S=cfg.rl||{},ks=rlKeys();
+  const seen=new Set(Object.keys(S).concat(ks.filter(k=>k.startsWith('row:')||k==='cd')));
+  seen.forEach(k=>{const e=rlEl(k);if(!e)return;const r=rlGet(k);let hit=null;
+    if(r.on){const ts=rlTimes(k);for(const it of r.it)if(ts.some(t=>n>=t+it.a&&n<t+it.b))hit=it}
+    if(hit){const vis=!hit.bl||Math.floor(Date.now()/(500/hit.bl))%2===0;
+      if(vis){if(hit.tg==='txt'){e.style.setProperty('color',hit.col,'important');e.style.removeProperty('background-color')}
+        else{e.style.setProperty('background-color',hit.col,'important');e.style.removeProperty('color')}
+        e.dataset.rlc=1}
+      else{e.style.removeProperty('background-color');e.style.removeProperty('color')}}
+    else if(e.dataset.rlc){e.style.removeProperty('background-color');e.style.removeProperty('color');delete e.dataset.rlc}})}
+setInterval(rlRun,250);
+const rlp=el('div');rlp.id='rlpan';rlp.style.display='none';document.body.appendChild(rlp);
+function rlBuild(){const k=skey();if(!k)return;const r=JSON.parse(JSON.stringify(rlGet(k)));const sv=()=>{rlSet(k,r);rlRun()};
+  rlp.innerHTML='';const hd=el('div','sth');hd.appendChild(el('b','',(cur==='row'?(window.selRname||'Namaz'):EN[cur]||'')+' — pravila boje'));
+  const x=el('button','stx','✕');x.onclick=()=>{rlp.style.display='none'};hd.appendChild(x);rlp.appendChild(hd);
+  const on=el('label','rlon');const cb=el('input');cb.type='checkbox';cb.checked=!!r.on;cb.onchange=()=>{r.on=cb.checked?1:0;sv()};on.appendChild(cb);on.appendChild(document.createTextNode(' Pravila uključena'));rlp.appendChild(on);
+  rlp.appendChild(el('div','rlh','Vrijeme se računa od početka namaza: minus = prije namaza, plus = poslije. Npr. od −15 do 0 = 15 minuta prije; od 0 do 10 = 10 minuta nakon početka.'));
+  r.it.forEach((it,i)=>{const row=el('div','rlr');
+    const num=(lab,key)=>{const w=el('label','',lab);const n=el('input');n.type='number';n.step=1;n.value=it[key];n.onchange=()=>{it[key]=parseFloat(n.value)||0;sv()};w.appendChild(n);return w};
+    row.appendChild(num('od (min)','a'));row.appendChild(num('do (min)','b'));
+    const sw=el('button','rlc');sw.style.background=it.col;sw.onclick=()=>rlPick(c=>{it.col=c;sw.style.background=c;sv()});row.appendChild(sw);
+    const tg=el('select');[['bg','pozadina'],['txt','slova']].forEach(o=>{const op=el('option','',o[1]);op.value=o[0];tg.appendChild(op)});tg.value=it.tg||'bg';tg.onchange=()=>{it.tg=tg.value;sv()};row.appendChild(tg);
+    const bl=el('select');[[0,'bez treperenja'],[1,'treperi sporo'],[2,'treperi'],[4,'treperi brzo']].forEach(o=>{const op=el('option','',o[1]);op.value=o[0];bl.appendChild(op)});bl.value=it.bl||0;bl.onchange=()=>{it.bl=+bl.value;sv()};row.appendChild(bl);
+    const del=el('button','rld','🗑');del.onclick=()=>{r.it.splice(i,1);sv();rlBuild()};row.appendChild(del);rlp.appendChild(row)});
+  const add=el('button','rla','+ Dodaj pravilo');add.onclick=()=>{r.it.push({a:-5,b:0,col:'#ff8c00',bl:0,tg:'bg'});sv();rlBuild()};rlp.appendChild(add);
+  const rs=el('button','rla','↺ Početna pravila');rs.onclick=()=>{cfg.rl=cfg.rl||{};delete cfg.rl[k];save();rlRun();rlBuild()};rlp.appendChild(rs);
+  if(k.startsWith('row:')){const all=el('button','rla','Primijeni na sve namaze');all.onclick=()=>{rows.forEach(q=>{cfg.rl['row:'+q.r.id]=JSON.parse(JSON.stringify(r))});save();rlRun()};rlp.appendChild(all)}
+  rlp.style.display='block'}
+function rlPick(cb){const pk=el('div');pk.id='rlpick';const g=el('div','rlpg');
+  for(let i=0;i<200;i++){const b=el('button');b.style.background=sBoja(i);b.onclick=()=>{cb(sBoja(i));pk.remove()};g.appendChild(b)}
+  const c=el('button','rla','Zatvori');c.onclick=()=>pk.remove();pk.appendChild(g);pk.appendChild(c);document.body.appendChild(pk)}
+window.rlBuild=rlBuild;
+
 /* ================= RUČKE ZA VELIČINU SA SVIH STRANA (tap i drži na polje) ================= */
 const RH=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];let rsD=null;
 const rsBox=el('div');rsBox.id='rsBox';document.body.appendChild(rsBox);
@@ -239,10 +286,11 @@ RH.forEach(h=>{const d=el('div','rh');rsBox.appendChild(d);
     else{q.x=Math.round(t.q0.x+cx);q.y=Math.round(t.q0.y+cy);applyPos()}});
   const end=()=>{if(rsD){rsD=null;save()}};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)});
 const rowEl=()=>window.selRid!=null?document.querySelector(`.rw[data-rid="${window.selRid}"]`):null;
-function rsPlace(){const ok=document.body.classList.contains('edit')&&(EL[cur]||(cur==='row'&&rowEl()));rsBox.style.display=ok?'block':'none';$('eset').style.display=((EL[cur]&&cur[0]!=='h')||cur==='row')?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit'))stp.style.display='none';
+function rsPlace(){const ok=document.body.classList.contains('edit')&&(EL[cur]||(cur==='row'&&rowEl()));rsBox.style.display=ok?'block':'none';$('eset').style.display=((EL[cur]&&cur[0]!=='h')||cur==='row')?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';$('eru').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit')){stp.style.display='none';rlp.style.display='none'}
   if(ok){const r=(cur==='row'?rowEl():EL[cur]()).getBoundingClientRect();RH.forEach((h,i)=>{const d=rsBox.children[i];d.style.left=Math.max(18,Math.min(innerWidth-18,r.left+r.width*(h[0]+1)/2))+'px';d.style.top=Math.max(18,Math.min(innerHeight-18,r.top+r.height*(h[1]+1)/2))+'px'})}
   requestAnimationFrame(rsPlace)}
 rsPlace();
+$('eru').onclick=()=>{if(EL[cur]||cur==='row')rlBuild()};
 $('est').onclick=()=>{if(EL[cur]||cur==='row')fstBuild()};
 $('eset').onclick=()=>{let b;if(cur==='row')b=document.querySelector(`.rw[data-rid="${window.selRid}"] .kg`);else{const id={clock:'cg',date:'dg',cd:'kg',zikr:'xBism'}[cur];if(!id)return;b=$(id)}editOff();setTimeout(()=>b&&b.click(),60)};
 
