@@ -14,6 +14,7 @@ import android.os.PowerManager;
 /** Plays the adhan and then (if wanted) the dua after the adhan, from the app's own files. */
 public class EzanSvirac extends Service {
     static final String STOP = "com.vaktija.app.EZAN_STOP";
+    static volatile boolean playing;
     private MediaPlayer player;
     private boolean dova;
 
@@ -36,6 +37,7 @@ public class EzanSvirac extends Service {
                 .setContentText("Dodirni Stop da ušutkaš").setContentIntent(Tick.open(this)).setOngoing(true)
                 .addAction(0, "Stop", st).build();
         startForeground(5999, n);
+        playing = true;
         play(i.getBooleanExtra("zora", false) ? "ezan_zora.mp3" : "ezan.mp3", true);
         return START_NOT_STICKY;
     }
@@ -73,6 +75,7 @@ public class EzanSvirac extends Service {
     }
 
     private void stop() {
+        playing = false;
         release();
         stopForeground(true);
         stopSelf();
@@ -80,6 +83,7 @@ public class EzanSvirac extends Service {
 
     @Override
     public void onDestroy() {
+        playing = false;
         release();
         super.onDestroy();
     }

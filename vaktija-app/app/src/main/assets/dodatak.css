@@ -192,3 +192,5 @@ body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
 #bpan .stg .sti.on,#bpan .stg .stn.on{border-color:#fff;outline:2px solid var(--acc)}
 #bpan .stg .stn{grid-column:span 10;color:#fff;background:#0000;min-height:34px;font-size:13px}
 #bpan .rlh{font-size:12px;opacity:.75}
+
+.ezstop{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:200;padding:14px 22px;border-radius:30px;border:3px solid #fff;background:#c62828;color:#fff;font-size:18px;font-weight:700;box-shadow:0 4px 14px #000a}
