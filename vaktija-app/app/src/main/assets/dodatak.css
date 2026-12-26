@@ -225,3 +225,10 @@ body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
 #addpan .stt button{border:1px solid var(--acc);background:transparent;color:#fff;border-radius:14px;padding:10px 14px;font-size:15px}
 #addpan .rlh{font-size:12px;opacity:.75}
 #radbar{position:fixed;left:8px;right:8px;top:8px;z-index:95;background:#0b1a14f2;color:#fff;border:1px solid var(--acc);border-radius:14px;padding:6px 10px;align-items:center;justify-content:space-between;font-size:14px}#radbar button{background:var(--acc);color:#000;border:0;border-radius:10px;padding:6px 12px;font-size:14px}
+#radpan{position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;z-index:94;background:#0b1a14f8;color:#fff;border-top:2px solid var(--acc);padding:10px}
+#radpan .sth{display:flex;justify-content:space-between;align-items:center}#radpan .stx{border:0;background:transparent;color:#fff;font-size:20px}
+#radpan .radrow{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:16px}#radpan .radrow span{flex:1}
+#radpan .radrow button{width:56px;height:56px;border-radius:50%;border:2px solid var(--acc);background:transparent;color:#fff;font-size:24px}#radpan .radrow button.on{background:var(--acc);color:#000}
+#radpan input{display:block;width:100%;box-sizing:border-box;margin:4px 0;padding:8px;border-radius:8px;border:1px solid #fff4;background:#fff1;color:#fff;font-size:15px}
+#radpan .stt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#radpan .stt button{border:1px solid var(--acc);background:transparent;color:#fff;border-radius:14px;padding:8px 12px}
+#radpan .rlh{font-size:12px;opacity:.75}#radfr{width:100%;height:240px;border:0;border-radius:10px;background:#fff}

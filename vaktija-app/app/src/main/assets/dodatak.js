@@ -325,17 +325,28 @@ function addBuild(){adp.innerHTML='';const hd=el('div','sth');hd.appendChild(el(
   adp.appendChild(el('div','rlh','Dodatak možeš povući prstom kamo hoćeš, povećati ili smanjiti sa svih strana, zarotirati i podesiti mu font, boju, 3D i prozirnost.'));
   adp.style.display='block'}
 $('eadd').onclick=()=>addBuild();
-{const rb=el('button','','📻 Ref Ref radio (slušaj uživo)');rb.id='mref';rb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');const u='https://www.radioexpert.net/refref-radio-uzivo-novi-pazar/';try{window.AndroidIkona.otvori(u)}catch(x){window.open(u,'_blank')}};$('mnu').insertBefore(rb,$('mnu').firstChild)}
-{const au=new Audio();au.preload='none';const bar=el('div');bar.id='radbar';bar.style.display='none';
-  const bl=el('span','','📻 BIR radio');const bs=el('button','','⏹ Stop');bar.appendChild(bl);bar.appendChild(bs);document.body.appendChild(bar);
-  const stop=()=>{au.pause();au.removeAttribute('src');au.load();bar.style.display='none'};
-  bs.onclick=ev=>{ev.stopPropagation();stop()};
-  au.onerror=()=>{if(au.getAttribute('src')){bl.textContent='📻 Radio se ne može učitati';setTimeout(stop,3000)}};
-  au.onplaying=()=>{bl.textContent='📻 BIR radio — svira'};
-  const bb=el('button','','📻 BIR radio (Sarajevo) — slušaj');bb.id='mbir';
-  bb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');if(bar.style.display!=='none'){stop();return}
-    bl.textContent='📻 BIR radio — učitavam…';bar.style.display='flex';au.src='https://stream.bir.ba/radio-stream';au.play().catch(()=>{})};
-  $('mnu').insertBefore(bb,$('mref').nextSibling)}
+{/* RADIO */
+const au=new Audio();au.preload='none';let cur_=null;
+const bar=el('div');bar.id='radbar';bar.style.display='none';const bl=el('span','','');const bs=el('button','','⏹ Stop');bar.appendChild(bl);bar.appendChild(bs);document.body.appendChild(bar);
+const rp=el('div');rp.id='radpan';rp.style.display='none';document.body.appendChild(rp);
+const ST=()=>[{id:'bir',n:'BIR radio (Sarajevo)',u:'https://stream.bir.ba/radio-stream'},{id:'ref',n:'Ref Ref radio (Novi Pazar)',u:(cfg.radRef||''),page:'https://www.radioexpert.net/refref-radio-uzivo-novi-pazar/'}].concat((cfg.radX||[]).map((x,i)=>({id:'x'+i,n:x.n,u:x.u,x:i})));
+function radStop(){au.pause();au.removeAttribute('src');au.load();cur_=null;bar.style.display='none';if(rp.style.display!=='none')radBuild()}
+bs.onclick=ev=>{ev.stopPropagation();radStop()};
+au.onerror=()=>{if(au.getAttribute('src')){bl.textContent='📻 Radio se ne može učitati (provjeri internet)';setTimeout(radStop,3500)}};
+au.onplaying=()=>{bl.textContent='📻 '+(cur_?cur_.n:'')+' — svira'};
+function radPlay(s){cur_=s;bl.textContent='📻 '+s.n+' — učitavam…';bar.style.display='flex';au.src=s.u;au.play().catch(()=>{});radBuild()}
+function radBuild(){rp.innerHTML='';const hd=el('div','sth');hd.appendChild(el('b','','📻 Radio'));const x=el('button','stx','✕');x.onclick=()=>{rp.style.display='none'};hd.appendChild(x);rp.appendChild(hd);
+  ST().forEach(s=>{const r=el('div','radrow');r.appendChild(el('span','',s.n));
+    if(s.u){const on=cur_&&cur_.id===s.id;const b=el('button',on?'on':'',on?'⏹':'🔊');b.onclick=()=>{on?radStop():radPlay(s)};r.appendChild(b)}
+    else{const b=el('button','','🔊');b.onclick=()=>{const f=rp.querySelector('#radfr');if(f){f.remove();return}const fr=el('iframe');fr.id='radfr';fr.src=s.page;fr.allow='autoplay';rp.appendChild(fr)};r.appendChild(b)}
+    if(s.x!=null){const dl=el('button','','🗑');dl.onclick=()=>{cfg.radX.splice(s.x,1);save();radBuild()};r.appendChild(dl)}
+    rp.appendChild(r)});
+  rp.appendChild(el('div','rlh','Ref Ref: dok nema direktne adrese streama, 🔊 otvara njihov plejer ovdje (dodirni Play u njemu). Kad nalijepiš adresu streama dolje, svirat će odmah jednim dodirom.'));
+  const u=el('input');u.placeholder='Adresa streama (https://...mp3)';u.id='radurl';const nm=el('input');nm.placeholder='Naziv radija';nm.id='radnm';rp.appendChild(nm);rp.appendChild(u);
+  const a1=el('button','','➕ Dodaj kao novi radio');a1.onclick=()=>{if(!/^https:\/\//.test(u.value))return alert('Adresa mora počinjati sa https://');(cfg.radX=cfg.radX||[]).push({n:nm.value||'Radio',u:u.value});save();radBuild()};
+  const a2=el('button','','✔ Ovo je stream za Ref Ref');a2.onclick=()=>{if(!/^https:\/\//.test(u.value))return alert('Adresa mora počinjati sa https://');cfg.radRef=u.value;save();radBuild()};
+  const rw=el('div','stt');rw.appendChild(a1);rw.appendChild(a2);rp.appendChild(rw);rp.style.display='block'}
+const rb=el('button','','📻 Radio (BIR, Ref Ref…)');rb.id='mrad';rb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');radBuild()};$('mnu').insertBefore(rb,$('mnu').firstChild)}
 {const mb=el('button','','➕ Plus na satu (slika / riječ)');mb.id='mplus';mb.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');addBuild()};$('mnu').insertBefore(mb,$('mnu').firstChild)}
 stkLoad();
 

@@ -7,8 +7,8 @@ android {
         applicationId 'com.vaktija.app'
         minSdk 24
         targetSdk 33
-        versionCode 46
-        versionName '13.6'
+        versionCode 47
+        versionName '13.7'
     }
     lint { checkReleaseBuilds false }
     compileOptions {
