@@ -230,6 +230,11 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     class Ikona {
         /** Background, shape and style of the home screen widgets. */
         @JavascriptInterface
+        public void ezan(String json) {
+            Ezan.set(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
         public void notifikacije() {
             runOnUiThread(() -> startActivity(new Intent(MainActivity.this, NotifPostavke.class)));
         }

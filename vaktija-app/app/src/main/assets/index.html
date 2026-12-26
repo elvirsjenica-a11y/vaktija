@@ -371,7 +371,7 @@ body.st-mihrab .cd{border-radius:50% 50% calc(var(--u)*2) calc(var(--u)*2)/calc(
 </div></div>
 <audio id="au" src="hadisi.m4a" loop preload="auto"></audio>
 <div id="eb"><div class="t" id="et">Prstom povucite sat, datum, odbrojavanje ili namaz</div>
-  <div class="r"><button class="b s" id="em">−</button><span id="ez" style="min-width:56px;text-align:center"></span><button class="b s" id="ep">+</button><button class="b s" id="er">Poništi</button><button class="b s" id="est">🎨 Stil</button><button class="b s" id="eru">⏱ Pravila</button><button class="b s" id="eset">⚙ Podesi</button><button class="b" id="edone">Gotovo</button></div></div>
+  <div class="r"><button class="b s" id="em">−</button><span id="ez" style="min-width:56px;text-align:center"></span><button class="b s" id="ep">+</button><button class="b s" id="er">Poništi</button><button class="b s" id="est">🎨 Stil</button><button class="b s" id="eru">⏱ Pravila</button><button class="b s" id="eza">🔔 Ezan</button><button class="b s" id="eset">⚙ Podesi</button><button class="b" id="edone">Gotovo</button></div></div>
 <div id="night"><div class="sh2"><div class="gp"></div><div class="nt" id="ntt"></div>
   <div class="nr"><span>Pola noći<small>sredina između akšama i zore</small></span><b id="nhalf"></b></div>
   <div class="nr"><span>Zadnja trećina noći<small>počinje u</small></span><b id="nthird"></b></div>
@@ -440,16 +440,16 @@ const defaults=()=>({title:'',theme:'light',acc:'#c0714b',ikh:'Ikamet',hadj:0,bi
  vid:116,src:'vaktija',city:'Sjenica',lat:43.2736,lng:20.0006,fa:18,ia:17,asr:1,
  band:true,spd:100,had:HADISI,pal:0,stil:'meki',sara:'none',sop:18,snd:true,pos:{},rowy:{},cbg:{t:'none',v:''},cimg:'',cop:70,ckind:'dig',astyl:'klasik',cshape:'zaobljeno',kfont:'obicni',kcol:'',kz:100,kbg:{t:'none',v:''},kimg:'',kop:80,kshape:'zaobljeno',kw:100,kpt:100,kpb:100,csize:100,cfont:'obicni',ccol:'',notif:true,mel:'',svol:80,aje:'Zato se Mene sjećajte, i Ja ću se vas sjećati. (El-Bekare, 152)',bgimg:'',bgo:55,wx:true,wcities:'Sjenica\nNovi Pazar\nTutin\nPrijepolje\nBeograd\nSarajevo',wspd:70,voice:false,vlang:'hr',vrate:0.9,vvol:100,
  rows:[
- {id:'zora',warn:'',atTime:false,label:'Zora',show:true,src:'auto',key:'fajr',off:0,man:'05:00',ik:'none',ikOff:10,ikMan:'',minor:true},
- {id:'sabah',warn:'15,5',atTime:true,label:'Sabah',show:true,src:'auto',key:'sunrise',off:-49,man:'06:00',ik:'off',ikOff:10,ikMan:''},
- {id:'izl',warn:'',atTime:false,label:'Izl. sunca',show:true,src:'auto',key:'sunrise',off:0,man:'07:00',ik:'none',ikOff:10,ikMan:'',minor:true},
- {id:'podne',floor:'12:00',warn:'15,5',atTime:true,label:'Podne',show:true,src:'auto',key:'dhuhr',off:0,man:'12:00',ik:'off',ikOff:10,ikMan:''},
- {id:'ikindija',warn:'15,5',atTime:true,label:'Ikindija',show:true,src:'auto',key:'asr',off:0,man:'14:00',ik:'off',ikOff:10,ikMan:''},
- {id:'aksam',warn:'15,5',atTime:true,label:'Akšam',show:true,src:'auto',key:'maghrib',off:0,man:'16:00',ik:'none',ikOff:0,ikMan:''},
- {id:'jacija',warn:'15,5',atTime:true,label:'Jacija',show:true,src:'auto',key:'isha',off:0,man:'18:00',ik:'off',ikOff:10,ikMan:''}]});
+ {id:'zora',ezan:'ezan',dova:true,warn:'',atTime:false,label:'Zora',show:true,src:'auto',key:'fajr',off:0,man:'05:00',ik:'none',ikOff:10,ikMan:'',minor:true},
+ {id:'sabah',ezan:'off',dova:false,warn:'15,5',atTime:true,label:'Sabah',show:true,src:'auto',key:'sunrise',off:-49,man:'06:00',ik:'off',ikOff:10,ikMan:''},
+ {id:'izl',ezan:'off',dova:false,warn:'',atTime:false,label:'Izl. sunca',show:true,src:'auto',key:'sunrise',off:0,man:'07:00',ik:'none',ikOff:10,ikMan:'',minor:true},
+ {id:'podne',floor:'12:00',ezan:'ezan',dova:true,warn:'15,5',atTime:true,label:'Podne',show:true,src:'auto',key:'dhuhr',off:0,man:'12:00',ik:'off',ikOff:10,ikMan:''},
+ {id:'ikindija',ezan:'ezan',dova:true,warn:'15,5',atTime:true,label:'Ikindija',show:true,src:'auto',key:'asr',off:0,man:'14:00',ik:'off',ikOff:10,ikMan:''},
+ {id:'aksam',ezan:'ezan',dova:true,warn:'15,5',atTime:true,label:'Akšam',show:true,src:'auto',key:'maghrib',off:0,man:'16:00',ik:'none',ikOff:0,ikMan:''},
+ {id:'jacija',ezan:'ezan',dova:true,warn:'15,5',atTime:true,label:'Jacija',show:true,src:'auto',key:'isha',off:0,man:'18:00',ik:'off',ikOff:10,ikMan:''}]});
 let cfg;try{cfg=Object.assign(defaults(),JSON.parse(LS.getItem('v2')||'{}'))}catch(e){cfg=defaults()}
 if((cfg.ver||0)<8){cfg.sec=true;cfg.tsync=true;cfg.tz='Europe/Belgrade';cfg.rows=defaults().rows;cfg.ver=8}
-cfg.rows.forEach(r=>{const d=defaults().rows.find(x=>x.id===r.id);if(d){if(r.warn===undefined)r.warn=d.warn;if(r.atTime===undefined)r.atTime=d.atTime}});
+cfg.rows.forEach(r=>{const d=defaults().rows.find(x=>x.id===r.id);if(d){if(r.warn===undefined)r.warn=d.warn;if(r.atTime===undefined)r.atTime=d.atTime;if(r.ezan===undefined){r.ezan=d.ezan||'off';r.dova=!!d.dova}}});
 if(cfg.had===OLDHAD)cfg.had=HADISI;
 if(cfg.theme==='dark'&&cfg.pal===0)cfg.pal=10;
 const save=()=>LS.setItem('v2',JSON.stringify(cfg));
@@ -510,8 +510,13 @@ let rows=[],rowDay=-1,rowKey='';
 function build(now){
   rows=dayRows(now);rowDay=now.getDate();rowKey=JSON.stringify(cfg.rows)+cfg.lat+cfg.lng+cfg.fa+cfg.ia+cfg.asr+cfg.src+cfg.vid;
   rows.sort((a,b)=>a.t-b.t);
-  const tm=dayRows(new Date(now.getTime()+864e5));tm.sort((a,b)=>a.t-b.t);rows.tom=tm;pushNative();
+  const tm=dayRows(new Date(now.getTime()+864e5));tm.sort((a,b)=>a.t-b.t);rows.tom=tm;pushNative();pushEzan(now);
 }
+function pushEzan(now){try{if(!window.AndroidIkona||!AndroidIkona.ezan)return;const ns=now.getHours()*3600+now.getMinutes()*60+now.getSeconds(),base=Date.now()-ns*1000,out=[];
+  rows.forEach(x=>{const r=x.r;if((r.ezan||'off')==='off')return;let at=base+x.t*60000;
+    if(at<Date.now()){const y=(rows.tom||[]).find(q=>q.r.id===r.id);at=y?base+864e5+y.t*60000:at+864e5}
+    out.push({id:r.id,label:r.label,at:Math.round(at),mode:r.ezan,dova:!!r.dova,zora:r.id==='zora'})});
+  AndroidIkona.ezan(JSON.stringify(out))}catch(e){}}
 
 function plural(n){const a=n%100,b=n%10;return (a>10&&a<15)?'minuta':b===1?'minut':(b>=2&&b<=4)?'minute':'minuta'}
 function speak(t){
@@ -690,6 +695,8 @@ function buildSettings(){
     <div class="a"><div class="g2"><div><label>Pomak u minutama (+/−)</label><input data-f="off" type="number" inputmode="numeric" value="${+r.off||0}"></div><div><label>Ne ranije od (HH:MM)</label><input data-f="floor" placeholder="npr. 12:00" value="${esc(r.floor||'')}"></div></div></div>
     <label>Glasovno upozorenje: minuta prije (npr. 15,5)</label><input data-f="warn" inputmode="numeric" placeholder="15,5" value="${esc(r.warn||'')}">
     <div class="chk" style="margin-top:8px"><input type="checkbox" data-f="atTime" ${r.atTime?'checked':''}><label>Najavi i u vrijeme namaza</label></div>
+    <label>Ezan kad nastupi namaz</label><select data-f="ezan"><option value="ezan">Pusti ezan (Mišari Rašid)</option><option value="obavijest">Samo obavijesti (bez ezana)</option><option value="off">Ništa</option></select>
+    <div class="chk" style="margin-top:8px"><input type="checkbox" data-f="dova" ${r.dova?'checked':''}><label>Uči dovu poslije ezana</label></div>
     <div class="g2"><div><label>Ikamet</label><select data-f="ik"><option value="none">Bez ikameta</option><option value="off">Minuta poslije vremena</option><option value="man">Ručno vrijeme</option></select></div>
     <div class="io"><label>Minuta poslije</label><input data-f="ikOff" type="number" inputmode="numeric" value="${+r.ikOff||0}"></div>
     <div class="im"><label>Ikamet (HH:MM)</label><input data-f="ikMan" placeholder="12:10" value="${esc(r.ikMan)}"></div></div></div>`).join('');

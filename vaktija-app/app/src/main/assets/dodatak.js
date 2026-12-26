@@ -224,6 +224,16 @@ function fstBuild(){const S=(cfg.sty=cfg.sty||{}),kk=skey();if(!kk)return;const 
 window.fstBuild=fstBuild;
 
 
+
+/* ================= EZAN PO NAMAZU (red namaza → zadrži → 🔔 Ezan) ================= */
+const ezp=el('div');ezp.id='ezpan';ezp.style.display='none';document.body.appendChild(ezp);
+function ezBuild(){const r=cfg.rows.find(x=>x.id===window.selRid);if(!r)return;ezp.innerHTML='';
+  const hd=el('div','sth');hd.appendChild(el('b','',r.label+' — ezan'));const x=el('button','stx','✕');x.onclick=()=>{ezp.style.display='none'};hd.appendChild(x);ezp.appendChild(hd);
+  [['ezan','🔊 Pusti ezan (Mišari Rašid)'],['obavijest','🔔 Samo obavijesti da je namaz'],['off','🔇 Ništa (bez ezana i obavijesti)']].forEach(o=>{const b=el('button','ezo'+((r.ezan||'off')===o[0]?' on':''),o[1]);b.onclick=()=>{r.ezan=o[0];save();ezBuild()};ezp.appendChild(b)});
+  const l=el('label','ezc');const c=el('input');c.type='checkbox';c.checked=!!r.dova;c.onchange=()=>{r.dova=c.checked;save()};l.appendChild(c);l.appendChild(document.createTextNode(' Uči dovu poslije ezana'));ezp.appendChild(l);
+  ezp.appendChild(el('div','rlh','Ezan i dova se uče i kad je aplikacija zatvorena. Dugme Stop u obavijesti ušutkava ezan.'));
+  ezp.style.display='block'}
+
 /* ================= PRAVILA: boje/treperenje po vremenu namaza (po polju) ================= */
 const RLDEF=k=>{if(k.startsWith('row:'))return{on:1,it:[{a:-15,b:0,col:'#1e9e4a',bl:0,tg:'bg'},{a:0,b:10,col:'#d32020',bl:0,tg:'bg'}]};
   if(k==='cd')return{on:1,it:[{a:-5,b:0,col:'#ff8c00',bl:0,tg:'bg'},{a:0,b:1,col:'#e01010',bl:2,tg:'bg'}]};
@@ -286,10 +296,11 @@ RH.forEach(h=>{const d=el('div','rh');rsBox.appendChild(d);
     else{q.x=Math.round(t.q0.x+cx);q.y=Math.round(t.q0.y+cy);applyPos()}});
   const end=()=>{if(rsD){rsD=null;save()}};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)});
 const rowEl=()=>window.selRid!=null?document.querySelector(`.rw[data-rid="${window.selRid}"]`):null;
-function rsPlace(){const ok=document.body.classList.contains('edit')&&(EL[cur]||(cur==='row'&&rowEl()));rsBox.style.display=ok?'block':'none';$('eset').style.display=((EL[cur]&&cur[0]!=='h')||cur==='row')?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';$('eru').style.display=(EL[cur]||cur==='row')?'':'none';if(!document.body.classList.contains('edit')){stp.style.display='none';rlp.style.display='none'}
+function rsPlace(){const ok=document.body.classList.contains('edit')&&(EL[cur]||(cur==='row'&&rowEl()));rsBox.style.display=ok?'block':'none';$('eset').style.display=((EL[cur]&&cur[0]!=='h')||cur==='row')?'':'none';$('est').style.display=(EL[cur]||cur==='row')?'':'none';$('eru').style.display=(EL[cur]||cur==='row')?'':'none';$('eza').style.display=cur==='row'?'':'none';if(!document.body.classList.contains('edit')){stp.style.display='none';rlp.style.display='none';ezp.style.display='none'}
   if(ok){const r=(cur==='row'?rowEl():EL[cur]()).getBoundingClientRect();RH.forEach((h,i)=>{const d=rsBox.children[i];d.style.left=Math.max(18,Math.min(innerWidth-18,r.left+r.width*(h[0]+1)/2))+'px';d.style.top=Math.max(18,Math.min(innerHeight-18,r.top+r.height*(h[1]+1)/2))+'px'})}
   requestAnimationFrame(rsPlace)}
 rsPlace();
+$('eza').onclick=()=>{if(cur==='row')ezBuild()};
 $('eru').onclick=()=>{if(EL[cur]||cur==='row')rlBuild()};
 $('est').onclick=()=>{if(EL[cur]||cur==='row')fstBuild()};
 $('eset').onclick=()=>{let b;if(cur==='row')b=document.querySelector(`.rw[data-rid="${window.selRid}"] .kg`);else{const id={clock:'cg',date:'dg',cd:'kg',zikr:'xBism'}[cur];if(!id)return;b=$(id)}editOff();setTimeout(()=>b&&b.click(),60)};

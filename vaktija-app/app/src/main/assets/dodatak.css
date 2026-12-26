@@ -172,3 +172,11 @@ body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
 #rlpick{position:fixed;left:6px;right:6px;top:12vh;z-index:99;background:#0b1a14;border:2px solid var(--acc);border-radius:10px;padding:8px}
 #rlpick .rlpg{display:grid;grid-template-columns:repeat(20,1fr);gap:2px}
 #rlpick .rlpg button{aspect-ratio:1;border:1px solid #0006;padding:0}
+
+#ezpan{position:fixed;left:0;right:0;bottom:0;z-index:92;background:#0b1a14f6;color:#fff;border-top:2px solid var(--acc);padding:10px}
+#ezpan .sth{display:flex;justify-content:space-between;align-items:center}
+#ezpan .stx{border:0;background:transparent;color:#fff;font-size:20px}
+#ezpan .ezo{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border:1px solid #fff4;border-radius:10px;background:transparent;color:#fff;font-size:15px}
+#ezpan .ezo.on{border:3px solid var(--acc);font-weight:700}
+#ezpan .ezc{display:block;margin:8px 0;font-size:15px}
+#ezpan .rlh{font-size:12px;opacity:.75}
