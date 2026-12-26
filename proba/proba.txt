@@ -1,0 +1,18 @@
+otvaranja obicno 5/5
+mapa: 1080 | 2018 | Chrome/133 | Android Emulator OpenGL ES Translator (Google SwiftShader) | 12.12.12.255 127.132.142.255 12.12.12.255 66.81.110.255 12.12.12.255 | ucitana true | slojeva 59 | gl greska 0
+izbor fajla: true,true true
+uvoz: Uvezeno: 1 kamera. | 1 [[20,43.28,1,50,-1]]
+rute: [[112,136,""],[127,145,"Arilje"],[154,194,"Užice"]]
+beograd: [[266,242,"Obrenovac, Surčin"],[268,243,"Obrenovac, Surčin"],[308,305,"Čačak, Kragujevac"],[297,281,"Kraljevo, Obrenovac"],[295,292,"Užice, Obrenovac"],[328,312,"Novi Pazar, Kraljevo"]]
+bez autoputa: [[265,310,"Valjevo, Lazarevac",false,false],[263,322,"Lazarevac, Sremčica",false,false],[262,321,"Čačak, Gornji Milanovac",false,false],[288,376,"Čačak, Kragujevac",false,false],[301,367,"Kraljevo, Gornji Milanovac",false,false],[270,329,"Užice, Valjevo",false,false]]
+svijet: Afrika otvori Australija i Okeanija otvori Azija otvori Cijeli svijet, gruba karta otvori Evropa otvori Južna Amerika otvori Rusija otvori Sjeverna Amerika otvori Srednja Amerika otvori
+evropa: Albanija Skini · 44MB i putevi Andorra Skini · 2.4MB i putevi Austrija Skini · 528MB i putevi Azores Skini · 24MB i putevi Belgija Skini · 499MB i putevi Bjelorusija Skini · 316MB i putevi Bosna i Hercegovina Skini · 154MB i putevi Bugarska Skini · 154MB i putevi Češka Skini · 578MB i putevi Crna Gora Skini · 27MB i putevi Danska Skini · 324MB i putevi Estonia Skini · 107MB i putevi Faroe Islands 
+skinuto: [{"europe/montenegro":{"datum":1789085475000,"rd":["E15_N40","E20_N40"]}},143]
+azuriranje: [] 0
+mapa bez neta: 1080 | 2018 | Chrome/133 | Android Emulator OpenGL ES Translator (Google SwiftShader) | 255.255.255.255 239.235.230.255 72.60.95.255 255.255.255.255 255.255.255.255 | ucitana true | slojeva 10 | gl greska 0 false 289false11https://igosjenica.a
+trazi grad: [{"n":"Mužice","a":"mjesto","p":[19.72818,42.8682]}]
+trazi: [{"n":"Nikšić","a":"grad","p":[18.94881,42.77394]},{"n":"Broćanac Nikšićki","a":"selo","p":[18.84982,42.72879]}]
+bez neta: [["tel",51,61,"",19]] [{"s":256.340337723758,"v":"desno","izl":0,"ime":""},{"s":7133.868066536215,"v":"kruzni","izl":2,"ime":""},{"s":7408.886033960426,"v":"kruzni","izl":1,"ime":""},{"s":9131.650924893118,"v":"desno","izl":0,"ime":""},{"s":11108.154200313014,"v":"kruzni","izl":2,"ime":""},{"s":12727.733754220015,"v":"kruzni","izl":2,"ime":""}]
+servis: true
+snimljeno: [["Ruta 26.12. u 21:29",533,2]]
+glas: true bs

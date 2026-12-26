@@ -1,0 +1,131 @@
+12-26 21:20:33.651  3600  3600 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~ptT4159roQrHp010i5c48A==/com.google.android.webview-fw6HDwRBVx8dgXkWoNHkjQ==/WebViewGoogle.apk): ok
+12-26 21:20:33.675  3600  3687 I chromium: [1226/212033.667489:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 21:20:33.679  3600  3687 I chromium: [1226/212033.679372:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 21:20:33.717   676   710 I ActivityManager: Start proc 3691:com.google.android.webview:webview_service/u0a166 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-26 21:20:33.919   676  2232 I ActivityManager: Start proc 3698:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:20:33.944  3698  3698 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:20:34.453   676   710 I ActivityManager: Start proc 3754:com.google.android.webview:webview_apk/u0a166 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-26 21:20:34.851  3698  3727 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 21:20:34.851  3698  3727 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 21:20:34.851  3698  3727 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 21:20:34.988  3600  3779 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 21:20:35.608  3754  3815 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:58)
+12-26 21:20:35.822  3754  3754 E chromium: [1226/212035.822216:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-26 21:20:43.773  3600  3600 I chromium: [INFO:CONSOLE(42)] "Image "wood-pattern" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-26 21:20:43.828  1483  2798 I cn_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@4cd6daa
+12-26 21:20:51.215  3698  3698 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 21:20:51.221   676  2251 I ActivityManager: Killing 3698:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i0 (adj 0): isolated not needed
+12-26 21:20:55.368  4333  4333 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~ptT4159roQrHp010i5c48A==/com.google.android.webview-fw6HDwRBVx8dgXkWoNHkjQ==/WebViewGoogle.apk): ok
+12-26 21:20:55.390  4333  4394 E chromium: [1226/212055.376116:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-26 21:20:55.390  4333  4394 I chromium: [INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 21:20:55.457   676   710 I ActivityManager: Start proc 4408:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:20:55.483  3855  4381 I cn_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@65fdc3f
+12-26 21:20:55.516  4333  4402 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/ba.dubnice.igosjenica/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 21:20:55.516  4333  4402 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-26 21:20:55.516  4333  4402 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/ba.dubnice.igosjenica/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 21:20:55.516  4333  4402 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-26 21:20:55.634  4408  4408 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:20:56.157  4333  4446 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 21:20:56.171  4408  4437 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 21:20:56.171  4408  4437 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 21:20:56.171  4408  4437 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 21:20:57.895  3855  4381 I cn_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@7e98aa8
+12-26 21:20:58.805  1919  4552 W chromium: [1226/212058.805513:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-26 21:20:58.805  1919  4552 W chromium: 
+12-26 21:21:01.342  1683  4360 I cn_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@281ba7d
+12-26 21:21:03.190  4333  4333 I chromium: [INFO:CONSOLE(42)] "Image "wood-pattern" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-26 21:21:12.829  4408  4408 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 21:21:12.831   676  2255 I ActivityManager: Killing 4408:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i1 (adj 0): isolated not needed
+12-26 21:21:13.110  4754  4841 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-12 (caller=/data/app/~~ptT4159roQrHp010i5c48A==/com.google.android.webview-fw6HDwRBVx8dgXkWoNHkjQ==/WebViewGoogle.apk): ok
+12-26 21:21:13.125  4754  4846 I chromium: [1226/212113.124860:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 21:21:13.125  4754  4846 I chromium: [1226/212113.125759:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 21:21:13.261   676   710 I ActivityManager: Start proc 4851:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:21:13.289  4851  4851 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:21:13.610  4851  4868 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 21:21:13.613  4851  4868 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 21:21:13.613  4851  4868 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 21:21:14.620  4754  4887 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 21:21:15.422  4754  4802 W chbox:googleapp: Verification of byte[] org.chromium.net.impl.CronetLibraryLoader.getBaseFeatureOverrides() took 117.707ms (3848.53 bytecodes/s) (0B arena alloc)
+12-26 21:21:15.570  4754  4926 W chromium: [1226/212115.570847:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-26 21:21:15.570  4754  4926 W chromium: 
+12-26 21:21:15.736  4754  4802 W chbox:googleapp: Verification of void org.chromium.net.impl.CronetUrlRequest.a() took 158.338ms (138.94 bytecodes/s) (0B arena alloc)
+12-26 21:21:15.898  4909  4909 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~ptT4159roQrHp010i5c48A==/com.google.android.webview-fw6HDwRBVx8dgXkWoNHkjQ==/WebViewGoogle.apk): ok
+12-26 21:21:15.900  4909  4937 E chromium: [1226/212115.900376:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-26 21:21:15.901  4909  4937 I chromium: [1226/212115.901327:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 21:21:15.973   676  1209 I ActivityManager: Start proc 4947:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:21:16.002  4909  4945 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-26 21:21:16.002  4909  4958 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-26 21:21:16.023  4947  4947 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:21:16.280  4947  4970 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 21:21:16.280  4947  4970 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 21:21:16.280  4947  4970 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 21:21:16.471  4909  4972 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 21:21:22.882  4909  4909 I chromium: [INFO:CONSOLE(42)] "Image "wood-pattern" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-26 21:21:34.195   676  1883 I ActivityManager: Killing 4947:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i3 (adj 0): isolated not needed
+12-26 21:21:36.961  5130  5130 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~ptT4159roQrHp010i5c48A==/com.google.android.webview-fw6HDwRBVx8dgXkWoNHkjQ==/WebViewGoogle.apk): ok
+12-26 21:21:36.965  5130  5151 E chromium: [1226/212136.963147:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-26 21:21:36.966  5130  5151 I chromium: [INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 21:21:36.987   676  1210 I ActivityManager: Start proc 5155:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:21:37.011  5155  5155 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:21:37.107  5155  5181 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 21:21:37.107  5155  5181 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 21:21:37.107  5155  5181 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 21:21:37.179  5130  5186 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 21:21:41.077  5130  5130 I chromium: [INFO:CONSOLE(42)] "Image "wood-pattern" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-26 21:21:54.522   676  2217 I ActivityManager: Killing 5155:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i4 (adj 0): isolated not needed
+12-26 21:21:57.294  5277  5277 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~ptT4159roQrHp010i5c48A==/com.google.android.webview-fw6HDwRBVx8dgXkWoNHkjQ==/WebViewGoogle.apk): ok
+12-26 21:21:57.295  5277  5298 E chromium: [1226/212157.295679:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-26 21:21:57.296  5277  5298 I chromium: [1226/212157.295994:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 21:21:57.320   676  1839 I ActivityManager: Start proc 5310:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:21:57.339  5310  5310 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:21:57.348  5277  5306 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-26 21:21:57.351  5277  5325 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-26 21:21:57.431  5310  5328 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 21:21:57.431  5310  5328 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 21:21:57.431  5310  5328 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 21:21:57.638  5277  5334 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 21:22:01.575  5277  5277 I chromium: [INFO:CONSOLE(42)] "Image "wood-pattern" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-26 21:22:07.252   676   788 D ActivityManager: freezing 4851 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:22:14.777   676  1150 I ActivityManager: Killing 5310:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i5 (adj 0): isolated not needed
+12-26 21:22:16.452  5713  5713 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~ptT4159roQrHp010i5c48A==/com.google.android.webview-fw6HDwRBVx8dgXkWoNHkjQ==/WebViewGoogle.apk): ok
+12-26 21:22:16.535  5713  5734 E chromium: [ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-26 21:22:16.535  5713  5734 I chromium: [INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 21:22:16.781   676   710 I ActivityManager: Start proc 5752:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {ba.dubnice.igosjenica/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:22:16.795  5713  5739 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/ba.dubnice.igosjenica/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 21:22:16.795  5713  5739 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-26 21:22:16.795  5713  5739 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/ba.dubnice.igosjenica/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 21:22:16.795  5713  5739 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-26 21:22:16.825  5752  5752 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:22:16.901  5752  5768 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 21:22:16.901  5752  5768 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 21:22:16.902  5752  5768 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 21:22:17.030  5713  5769 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 21:22:21.415  5713  5713 I chromium: [INFO:CONSOLE(42)] "Image "wood-pattern" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-26 21:22:55.611  5952  5952 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:22:55.625  5952  5952 I AndroidRuntime: Using default boot image
+12-26 21:22:55.625  5952  5952 I AndroidRuntime: Leaving lock profiling enabled
+12-26 21:22:55.703  5952  5952 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:22:55.740  5952  5952 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:22:55.898  5436  5975 W chromium: [1226/212255.897805:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-26 21:22:55.898  5436  5975 W chromium: 
+12-26 21:22:56.791  5952  5952 D AndroidRuntime: Shutting down VM
+12-26 21:23:00.723  6014  6014 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:23:00.726  6014  6014 I AndroidRuntime: Using default boot image
+12-26 21:23:00.726  6014  6014 I AndroidRuntime: Leaving lock profiling enabled
+12-26 21:23:00.789  6014  6014 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:23:00.814  6014  6014 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:23:01.858  6014  6014 D AndroidRuntime: Shutting down VM
+12-26 21:23:07.005  6040  6040 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 21:23:07.008  6040  6040 I AndroidRuntime: Using default boot image
+12-26 21:23:07.008  6040  6040 I AndroidRuntime: Leaving lock profiling enabled
+12-26 21:23:07.073  6040  6040 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:23:07.099  6040  6040 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 21:23:08.126  6040  6040 D AndroidRuntime: Shutting down VM
+12-26 21:23:17.483  5713  5713 I chromium: [INFO:CONSOLE(42)] "Image "circle-11" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-26 21:24:33.714  5713  5713 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/5d950485-b0a4-45c1-baa0-a1a0ab143e67 (1)
+12-26 21:24:33.715  5713  5713 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/5d950485-b0a4-45c1-baa0-a1a0ab143e67 (1)
+12-26 21:24:33.715  5713  5713 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://igosjenica.app/5d950485-b0a4-45c1-baa0-a1a0ab143e67 (1)
+12-26 21:24:33.715  5713  5713 I chromium: [INFO:CONSOLE(42)] "Image "office" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-26 21:24:33.715  5713  5713 I chromium: [INFO:CONSOLE(42)] "Image "gate" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://igosjenica.app/maplibre-gl.js (42)
+12-26 21:25:21.566   676   695 D ActivityManager: sync unfroze 4851 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-26 21:25:31.710   676   788 D ActivityManager: freezing 4851 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
