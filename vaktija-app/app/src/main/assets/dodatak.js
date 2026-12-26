@@ -343,7 +343,8 @@ function radMenu(mv){let box=$('mradl');if(!box){box=el('div');box.id='mradl';$(
       $('mnu').classList.remove('on');on?radStop():radPlay(s)};
     r.appendChild(b);
     if(mv===s.id){const u=el('button','mrm','▲'),dn=el('button','mrm','▼'),ok=el('button','mrm','✓');u.onclick=e=>{e.stopPropagation();radMove(s.id,-1)};dn.onclick=e=>{e.stopPropagation();radMove(s.id,1)};ok.onclick=e=>{e.stopPropagation();radMenu()};r.appendChild(u);r.appendChild(dn);r.appendChild(ok)}
-    box.appendChild(r)})}
+    box.appendChild(r)});
+  const lk=el('button','','🌐 Ref Ref radio — otvori u Chromeu');lk.onclick=ev=>{ev.stopPropagation();$('mnu').classList.remove('on');const u='https://www.radioexpert.net/refref-radio-uzivo-novi-pazar/';try{window.AndroidIkona.otvori(u)}catch(x){window.open(u,'_blank')}};box.appendChild(lk)}
 function radStop(){au.pause();au.removeAttribute('src');au.load();cur_=null;bar.style.display='none';if(rp.style.display!=='none')radBuild()}
 bs.onclick=ev=>{ev.stopPropagation();radStop()};
 au.onerror=()=>{if(au.getAttribute('src')){bl.textContent='📻 Radio se ne može učitati (provjeri internet)';setTimeout(radStop,3500)}};

@@ -234,6 +234,13 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 if (url == null || !url.startsWith("https://")) return;
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    Intent c = new Intent(i);
+                    c.setPackage("com.android.chrome");
+                    MainActivity.this.startActivity(c);
+                    return;
+                } catch (Exception e2) {
+                }
                 MainActivity.this.startActivity(i);
             } catch (Exception e) {
             }
