@@ -232,6 +232,8 @@ function ezBuild(){const r=cfg.rows.find(x=>x.id===window.selRid);if(!r)return;e
   [['ezan','🔊 Pusti ezan (Mišari Rašid)'],['obavijest','🔔 Samo obavijesti da je namaz'],['off','🔇 Ništa (bez ezana i obavijesti)']].forEach(o=>{const b=el('button','ezo'+((r.ezan||'off')===o[0]?' on':''),o[1]);b.onclick=()=>{r.ezan=o[0];save();ezBuild()};ezp.appendChild(b)});
   const l=el('label','ezc');const c=el('input');c.type='checkbox';c.checked=!!r.dova;c.onchange=()=>{r.dova=c.checked;save()};l.appendChild(c);l.appendChild(document.createTextNode(' Uči dovu poslije ezana'));ezp.appendChild(l);
   ezp.appendChild(el('div','rlh','Ezan i dova se uče i kad je aplikacija zatvorena. Dugme Stop u obavijesti ušutkava ezan.'));
+  const t=el('button','ezo','▶ Isprobaj ezan sada');t.onclick=()=>{try{AndroidIkona.ezanTest(!!r.dova,r.id==='zora')}catch(e){alert('Nije dostupno u ovoj verziji')}};ezp.appendChild(t);
+  const inf=el('div','rlh');try{inf.style.whiteSpace='pre-line';inf.textContent='Zakazano:\n'+AndroidIkona.ezanInfo()}catch(e){}ezp.appendChild(inf);
   ezp.style.display='block'}
 
 /* ================= PRAVILA: boje/treperenje po vremenu namaza (po polju) ================= */

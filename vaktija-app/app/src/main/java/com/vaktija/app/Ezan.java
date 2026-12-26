@@ -83,6 +83,14 @@ public class Ezan extends BroadcastReceiver {
     }
 
     static synchronized void fire(Context c, String id) {
+        try {
+            fire2(c, id);
+        } catch (RuntimeException e) {
+            notice(c, "Greška ezana: " + e, false);
+        }
+    }
+
+    private static void fire2(Context c, String id) {
         JSONArray a = list(c);
         JSONObject o = null;
         for (int n = 0; n < a.length(); n++) {
@@ -109,6 +117,29 @@ public class Ezan extends BroadcastReceiver {
             }
         }
         if (!"off".equals(mode)) notice(c, o.optString("label"), true);
+    }
+
+    static String info(Context c) {
+        JSONArray a = list(c);
+        StringBuilder sb = new StringBuilder();
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd.MM. HH:mm", java.util.Locale.getDefault());
+        for (int n = 0; n < a.length(); n++) {
+            JSONObject o = a.optJSONObject(n);
+            if (o != null) sb.append(o.optString("label")).append(": ").append(f.format(new java.util.Date(o.optLong("at")))).append(" (").append(o.optString("mode")).append(")\n");
+        }
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            sb.append("Obavijesti nisu dozvoljene za aplikaciju!\n");
+        return sb.length() == 0 ? "Nema zakazanih ezana." : sb.toString();
+    }
+
+    static void test(Context c, boolean dova, boolean zora) {
+        Intent s = new Intent(c, EzanSvirac.class).putExtra("label", "proba").putExtra("dova", dova).putExtra("zora", zora);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s);
+            else c.startService(s);
+        } catch (RuntimeException e) {
+            android.widget.Toast.makeText(c, "Ezan nije mogao krenuti: " + e, android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     static void channel(Context c, String id, String name, int imp) {

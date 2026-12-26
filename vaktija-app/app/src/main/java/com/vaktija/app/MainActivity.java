@@ -230,6 +230,16 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     class Ikona {
         /** Background, shape and style of the home screen widgets. */
         @JavascriptInterface
+        public String ezanInfo() {
+            return Ezan.info(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void ezanTest(boolean dova, boolean zora) {
+            Ezan.test(MainActivity.this, dova, zora);
+        }
+
+        @JavascriptInterface
         public void ezan(String json) {
             Ezan.set(MainActivity.this, json);
         }

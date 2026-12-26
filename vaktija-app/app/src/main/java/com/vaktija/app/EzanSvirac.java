@@ -56,6 +56,8 @@ public class EzanSvirac extends Service {
             player.prepare();
             player.start();
         } catch (Exception e) {
+            android.widget.Toast.makeText(this, "Ezan: " + e, android.widget.Toast.LENGTH_LONG).show();
+            Ezan.notice(this, "Greška ezana: " + e, false);
             stop();
         }
     }
