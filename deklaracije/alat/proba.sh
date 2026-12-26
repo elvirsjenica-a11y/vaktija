@@ -24,7 +24,7 @@ Sastojci: brasno, sir
 Neto 500 g'"; sleep 6; snap 91
 K="$A shell input keyevent 4"
 for i in 1 2 3; do $K; sleep 2; done; $A shell am force-stop ba.dubnice.deklaracije; sleep 2; $A shell am start -n ba.dubnice.deklaracije/.Glavna; sleep 10
-D=$($A shell dumpsys window displays | grep -oE "app=[0-9]+x[0-9]+" | head -1 | sed 's/.*x//'); D=${D:-2208}; [ $D -gt 2274 ] && D=2274; echo "dno $D" > $O/dno.txt
+D=2208; echo "dno $D" > $O/dno.txt
 t 507 218; snap w1; t 938 411; snap w2; t 284 $((D-440)) 5; snap w3; t 500 700 4; $A shell input text "Proba%sWorda"; sleep 3; snap w4; $K; sleep 2; snap w5
 t 958 207; snap w6; $K; sleep 2; $K; sleep 3; t 738 218; snap r1; t 933 411 4; snap r2; t 792 $((D-840)) 6; snap r3; t 96 $((D-93)) 6; snap r4; $A shell input tap 1200 500; sleep 4; snap r5; $K; sleep 4; snap r6
 $A logcat -d | grep -E "AndroidRuntime: (FATAL|java|Caused|.at )|chromium.*(CONSOLE|ERROR)" | tail -60 > $O/log.txt
