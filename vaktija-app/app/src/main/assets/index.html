@@ -329,6 +329,7 @@ body.st-mihrab .cd{border-radius:50% 50% calc(var(--u)*2) calc(var(--u)*2)/calc(
     <div class="g2"><div><label>Jezik glasa</label><select id="s_vlang"><option value="hr">Hrvatski</option><option value="bs">Bosanski</option><option value="sr">Srpski</option></select></div>
     <div><label>Brzina govora</label><select id="s_vrate"><option value="0.7">Sporo</option><option value="0.9">Normalno</option><option value="1.1">Brzo</option></select></div></div>
     <label>Jačina glasa</label><input type="range" id="s_vvol" min="20" max="100" step="10">
+    <div class="chk"><input type="checkbox" id="s_vrec"><label for="s_vrec">Snimljeni glas ("15 minuta do ikindije") umjesto računarskog, gdje postoji</label></div>
     <button class="b s" id="s_vtest" style="margin-top:10px;width:100%">Probaj glas</button>
     <small class="h">Za svaki namaz niže upišite koliko minuta prije da upozori (npr. 15,5). Za glas je potreban uključen Text-to-speech na uređaju (Android postavke → Jezik i unos).</small>
   </div>
@@ -453,6 +454,7 @@ const defaults=()=>({title:'',theme:'light',acc:'#c0714b',ikh:'Ikamet',hadj:0,bi
  {id:'jacija',ezan:'ezan',dova:true,warn:'15,5',atTime:true,label:'Jacija',show:true,src:'auto',key:'isha',off:0,man:'18:00',ik:'off',ikOff:10,ikMan:''}]});
 let cfg;try{cfg=Object.assign(defaults(),JSON.parse(LS.getItem('v2')||'{}'))}catch(e){cfg=defaults()}
 if((cfg.ver||0)<8){cfg.sec=true;cfg.tsync=true;cfg.tz='Europe/Belgrade';cfg.rows=defaults().rows;cfg.ver=8}
+if(cfg.vrec===undefined)cfg.vrec=true;
 cfg.rows.forEach(r=>{const d=defaults().rows.find(x=>x.id===r.id);if(d){if(r.warn===undefined)r.warn=d.warn;if(r.atTime===undefined)r.atTime=d.atTime;if(r.ezan===undefined){r.ezan=d.ezan||'off';r.dova=!!d.dova}}});
 if(cfg.had===OLDHAD)cfg.had=HADISI;
 if(cfg.theme==='dark'&&cfg.pal===0)cfg.pal=10;
@@ -529,12 +531,17 @@ function speak(t){
   try{const u=new SpeechSynthesisUtterance(t);u.lang=cfg.vlang==='sr'?'sr-RS':cfg.vlang==='bs'?'bs-BA':'hr-HR';u.rate=+cfg.vrate||.9;u.volume=(+cfg.vvol||100)/100;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 const fired={};
+const GCLIP={zora:'zora',izl:'izlazak',podne:'podne',ikindija:'ikindija',aksam:'aksam',jacija:'jacija'};
+function warnVoice(r,w,now){const cl=(r.id==='podne'&&now&&now.getDay()===5)?'dzuma':GCLIP[r.id];
+  if(cfg.vrec===false||!cl||!Number.isInteger(w)||w<1||w>45)return false;
+  try{duck();const a=new Audio('glas/'+w+'.mp3'),b=new Audio('glas/'+cl+'.mp3');a.volume=b.volume=Math.min(1,Math.max(0,(+cfg.vvol||100)/100));
+    a.onended=()=>{b.play().catch(()=>{})};a.onerror=()=>{speak(`${r.label} počinje za ${w} ${plural(w)}.`)};a.play().catch(()=>speak(`${r.label} počinje za ${w} ${plural(w)}.`));return true}catch(e){return false}}
 function voiceCheck(now,ns){
   if(!cfg.voice)return;const day=now.getFullYear()+'-'+now.getMonth()+'-'+now.getDate();
   rows.forEach(x=>{const r=x.r,base=x.t*60;
     String(r.warn||'').split(/[ ,;]+/).map(Number).filter(n=>n>0).forEach(w=>{
       const at=base-w*60,k=day+r.id+'w'+w;
-      if(!fired[k]&&ns>=at&&ns<at+20){fired[k]=1;speak(`${r.label} počinje za ${w} ${plural(w)}.`)}});
+      if(!fired[k]&&ns>=at&&ns<at+20){fired[k]=1;if(!warnVoice(r,w,now))speak(`${r.label} počinje za ${w} ${plural(w)}.`)}});
     const k=day+r.id+'t';
     if(r.atTime&&!fired[k]&&ns>=base&&ns<base+20){fired[k]=1;speak(`Nastupilo je vrijeme: ${r.label}.`)}});
 }
@@ -689,7 +696,7 @@ function buildSettings(){
   $('s_vref').onclick=()=>{refreshYear(cfg.vid,new Date().getFullYear(),true);$('s_vref').textContent='Osvježavam...';setTimeout(()=>$('s_vref').textContent='Osvježi vremena',2500)};
   bind('s_lat','lat',1);bind('s_lng','lng',1);bind('s_fa','fa',1);bind('s_ia','ia',1);bind('s_asr','asr',1);
   $('s_lat').addEventListener('input',()=>{cfg.city='';sc.value=''});$('s_lng').addEventListener('input',()=>{cfg.city='';sc.value=''});
-  bind('s_voice','voice');bind('s_vlang','vlang');bind('s_vrate','vrate',1);bind('s_vvol','vvol',1);$('s_vtest').onclick=()=>speak('Ikindija počinje za 15 minuta.');bind('s_wx','wx');bind('s_wc','wcities');bind('s_wspd','wspd',1);bind('s_band','band');bind('s_had','had');bind('s_aje','aje');bind('s_bgo','bgo',1);bind('s_sop','sop',1);bind('s_notif','notif');$('s_edit').onclick=()=>{closeSet();editOn()};$('s_editr').onclick=()=>{cfg.pos={};cfg.rowy={};save();applyPos();lastKey=''};clockUI();melName();izgledUI();bind('s_snd','snd');bind('s_svol','svol',1);for(const i of['s_snd','s_svol'])$(i).addEventListener('input',sndApply);$('s_snd').addEventListener('change',sndApply);bind('s_spd','spd',1);
+  bind('s_voice','voice');bind('s_vlang','vlang');bind('s_vrate','vrate',1);bind('s_vvol','vvol',1);bind('s_vrec','vrec');$('s_vtest').onclick=()=>{if(!warnVoice({id:'ikindija',label:'Ikindija'},15,null))speak('Ikindija počinje za 15 minuta.')};bind('s_wx','wx');bind('s_wc','wcities');bind('s_wspd','wspd',1);bind('s_band','band');bind('s_had','had');bind('s_aje','aje');bind('s_bgo','bgo',1);bind('s_sop','sop',1);bind('s_notif','notif');$('s_edit').onclick=()=>{closeSet();editOn()};$('s_editr').onclick=()=>{cfg.pos={};cfg.rowy={};save();applyPos();lastKey=''};clockUI();melName();izgledUI();bind('s_snd','snd');bind('s_svol','svol',1);for(const i of['s_snd','s_svol'])$(i).addEventListener('input',sndApply);$('s_snd').addEventListener('change',sndApply);bind('s_spd','spd',1);
   $('prayers').innerHTML=cfg.rows.map((r,i)=>`<div class="card" data-i="${i}">
     <div class="pn"><span>${esc(r.label)}</span><span class="chk"><input type="checkbox" data-f="show" ${r.show?'checked':''}><label>Prikaži</label></span></div>
     <label>Naziv</label><input data-f="label" value="${esc(r.label)}">
