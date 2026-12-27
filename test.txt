@@ -1,0 +1,64 @@
+OK Server operatera nije podešen. Dodirni i podesi jednom.
+OK Server operatera
+OK Pogrešno korisničko ime ili lozinka.
+OK Sportski
+OK Proba 1 HD
+OK DANAS
+OK Unazad do 3 dana. Dodirnite emisiju da je pustite.
+jucer [('240', '2026-12-26:12-10', '1'), ('240', '2026-12-26:12-10', '1'), ('240', '2026-12-26:12-10', '1')]
+/home/runner/work/vaktija/vaktija/elvirtv/proba/test.py:53: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  tok=lambda: dt.datetime.utcnow()+dt.timedelta(hours=9)
+meni {'⏮ Od početka': (341, 735), '⏪ 10 min': (678, 734), '⏪ 1 min': (970, 734), '⏸ Pauza': (1257, 734), '● Uživo': (2115, 735)}
+od pocetka [('40', '2026-12-27:21-10', '1'), ('40', '2026-12-27:21-10', '1'), ('40', '2026-12-27:21-10', '1')]
+/home/runner/work/vaktija/vaktija/elvirtv/proba/test.py:53: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  tok=lambda: dt.datetime.utcnow()+dt.timedelta(hours=9)
+10 min [('51', '2026-12-27:21-00', '1'), ('51', '2026-12-27:21-00', '1'), ('51', '2026-12-27:21-00', '1')]
+OK DANAS
+OK DANAS
+OK Vijesti
+OK Ukloni iz omiljenih
+OK ★ Test Sport 1
+OK Lista ne čuva prošle emisije za ovaj kanal.
+OK Pauziraj snimanje
+total 1508
+-rw-rw---- 1 u0_a192 ext_data_rw 1538592 2026-12-27 12:52 Test_Sport_2_2026-12-27_12-52.ts
+
+OK Izaberi kanal za snimanje
+OK Pauziraj snimanje
+OK Nastavi snimanje
+pauza, velicina 1985092 1985092
+OK Pauziraj snimanje
+OK Izaberi kanal za snimanje
+OK Snimanje
+SNIMAK sekundi 39.6 najveci skok 0.1 najmanji 0.04
+OK Kanal Čaršija
+OK Probni film broj 100
+OK Epizoda 1
+OK Omiljeni
+OK Prijavljeni nalog: proba
+OK Snimaka: 2
+OK Server: 10.0.2.2:8099
+OK PRIJAVI SE
+OK Sportski
+OK Sportski
+OK Test Sport 1
+OK Film iz liste
+OK Sportski
+OK ISKLJUČI
+8090
+OK tv: pogresan kod odbijen
+OK tv: kanali iz telefona
+OK tv: program
+OK tv: slika
+OK tv: sljedeci kanal strelicom
+OK tv: izlaz
+OK tv: pogresna lozinka
+OK tv: prijava imenom i lozinkom
+OK tv: slika sa naloga
+OK tv: server zapamcen
+OK tv: M3U na televizoru
+OK tv: pamti prijavu
+TV OK
+ 
+OK UKLJUČI
+REZULTAT SVE OK
