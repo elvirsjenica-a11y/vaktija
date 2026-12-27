@@ -55,7 +55,7 @@ public class LoginActivity extends Activity {
         ImageView m = new ImageView(this);
         m.setImageResource(R.drawable.mark);
         c.addView(m, new LinearLayout.LayoutParams(W.dp(this, 105), W.dp(this, 90)));
-        TextView name = W.text(this, "Elvir TV", 26, 0xFFFFFFFF, true);
+        TextView name = W.text(this, "Sjenica TV", 26, 0xFFFFFFFF, true);
         name.setGravity(Gravity.CENTER);
         c.addView(name, top(4));
 

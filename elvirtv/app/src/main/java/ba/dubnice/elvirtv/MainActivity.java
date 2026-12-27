@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
         h.removeCallbacks(minute);
         h.postDelayed(minute, 60000);
         // poslije gledanja osvježi red „Zadnje gledano” i omiljene
-        if (seen && !Repo.all.isEmpty()) { if (tab == 0) show(0); else if (tab == 3) show(3); else refreshNow(); }
+        if (seen && !Repo.all.isEmpty()) { if (tab == 0) show(0); else if (tab == 3) show(3); else if (tab == 1 && channelList != null) channelList.getAdapter().notifyDataSetChanged(); else refreshNow(); }
         seen = true;
     }
 
@@ -199,7 +199,7 @@ public class MainActivity extends Activity {
             ((ImageView) nav[i].getChildAt(0)).setImageTintList(ColorStateList.valueOf(c));
             ((TextView) nav[i].getChildAt(1)).setTextColor(c);
         }
-        headTitle.setText(tab == 0 ? "Elvir TV" : TABS[tab]);
+        headTitle.setText(tab == 0 ? "Sjenica TV" : TABS[tab]);
         bSearch.setVisibility(tab == 3 ? View.GONE : View.VISIBLE);
     }
 
@@ -342,7 +342,7 @@ public class MainActivity extends Activity {
             x.a.setText(ch.name);
             epg(x, ch);
             x.itemView.setOnClickListener(v -> Play.channel(MainActivity.this, ch, full, -1));
-            x.itemView.setOnLongClickListener(v -> { Play.options(MainActivity.this, ch, () -> show(0)); return true; });
+            x.itemView.setOnLongClickListener(v -> { Play.guide(MainActivity.this, ch); return true; });
         }
 
         @Override public void onBindViewHolder(Holder x, int i, List<Object> pl) {
@@ -425,7 +425,7 @@ public class MainActivity extends Activity {
         channelList.getAdapter().notifyDataSetChanged();
         channelList.scrollToPosition(0);
         empty.setText(!l.isEmpty() ? "" : !q.isEmpty() ? "Nema kanala sa tim imenom."
-                : group.equals("Omiljeni") ? "Još nema omiljenih. Držite prst na kanalu i izaberite „Dodaj u omiljene”." : "Nema kanala.");
+                : group.equals("Omiljeni") ? "Još nema omiljenih. Držite prst na kanalu, pa dodirnite zvjezdicu gore desno." : "Nema kanala.");
     }
 
     private class Rows extends RecyclerView.Adapter<Holder> {
@@ -465,7 +465,7 @@ public class MainActivity extends Activity {
             x.a.setText((store.isFavorite(ch.url) ? "★ " : "") + ch.name);
             epg(x, ch);
             x.itemView.setOnClickListener(v -> Play.channel(MainActivity.this, ch, shown, -1));
-            x.itemView.setOnLongClickListener(v -> { Play.options(MainActivity.this, ch, MainActivity.this::fillChannels); return true; });
+            x.itemView.setOnLongClickListener(v -> { Play.guide(MainActivity.this, ch); return true; });
             x.extra.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, GuideActivity.class).putExtra("url", ch.url)));
         }
 
@@ -599,13 +599,18 @@ public class MainActivity extends Activity {
         item(c, "Gledaj na televizoru: " + (WebService.on() ? "uključeno" : "isključeno"), "Otvori kanale u pretraživaču televizora", () -> startActivity(new Intent(this, TvActivity.class)));
         item(c, "Moji snimci", "Snimljeni kanali", () -> startActivity(new Intent(this, RecordingsActivity.class)));
         item(c, "Zakazana snimanja", "Snimanje u određeno vrijeme", () -> startActivity(new Intent(this, ScheduleActivity.class)));
+        item(c, "Unazad na svim kanalima: " + (store.archiveAll() ? "uključeno" : "isključeno"), "Probaj i kada lista ne javlja da čuva emisije", () -> {
+            store.putBool("archiveAll", !store.archiveAll());
+            message("Podešavam kanale…");
+            Repo.loadCacheAsync(this, () -> { if (!isDestroyed()) show(3); });
+        });
         item(c, "Samo preko Wi‑Fi: " + (store.wifiOnly() ? "uključeno" : "isključeno"), "Upozori prije trošenja mobilnog interneta", () -> { store.putBool("wifiOnly", !store.wifiOnly()); show(3); });
         item(c, "Pri otvaranju pusti zadnji kanal: " + (store.autoplay() ? "uključeno" : "isključeno"), "", () -> { store.putBool("autoplay", !store.autoplay()); show(3); });
         item(c, "Odjavi se", "Briše nalog i listu iz ovog uređaja", () -> new AlertDialog.Builder(this).setTitle("Odjaviti se?")
                 .setMessage("Nalog i lista kanala se brišu iz aplikacije. Snimci ostaju.")
                 .setPositiveButton("Odjavi se", (d, w) -> { Repo.logout(this); startActivity(new Intent(this, LoginActivity.class)); finish(); })
                 .setNegativeButton("Odustani", null).show());
-        TextView f = W.text(this, "Elvir TV 1.2 · Elvir Fijuljanin\n" + Ui.EMAIL + "\n\nAplikacija ne sadrži kanale. Prikazuje samo ono što je u vašem nalogu ili listi.", 13, Ui.DIM, false);
+        TextView f = W.text(this, "Sjenica TV 1.3 · Elvir Fijuljanin\n" + Ui.EMAIL + "\n\nAplikacija ne sadrži kanale. Prikazuje samo ono što je u vašem nalogu ili listi.", 13, Ui.DIM, false);
         f.setGravity(Gravity.CENTER);
         f.setPadding(0, W.dp(this, 18), 0, 0);
         c.addView(f);

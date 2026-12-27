@@ -110,7 +110,9 @@ public class Epg {
         }
         Map<String, List<Prog>> m = new HashMap<>();
         Map<String, String> al = new HashMap<>();
-        long now = System.currentTimeMillis() / 1000, lo = now - 8 * 86400, hi = now + 3 * 86400;
+        int back = 7;
+        for (Channel c : chans) if (c.hasArchive()) back = Math.max(back, Math.min(31, c.catchupDays));
+        long now = System.currentTimeMillis() / 1000, lo = now - (back + 1) * 86400L, hi = now + 3 * 86400;
         try (BufferedInputStream raw = new BufferedInputStream(new FileInputStream(f), 65536)) {
             raw.mark(4);
             boolean gz = raw.read() == 0x1f && raw.read() == 0x8b;
@@ -202,8 +204,9 @@ public class Epg {
         return l == null ? Collections.<Prog>emptyList() : l;
     }
 
-    public static Prog now(Channel c) {
-        long t = System.currentTimeMillis() / 1000;
+    public static Prog now(Channel c) { return at(c, System.currentTimeMillis() / 1000); }
+
+    public static Prog at(Channel c, long t) {
         for (Prog p : all(c)) if (p.start <= t && p.end > t) return p;
         return null;
     }
@@ -232,7 +235,13 @@ public class Epg {
                     if (p.start > 0) l.add(p);
                 }
                 tidy(l);
-                if (!l.isEmpty()) single.put(ch.url, l);
+                if (!l.isEmpty()) {
+                    // dopuni onim što već imamo iz zajedničkog programa
+                    long a0 = l.get(0).start, z0 = l.get(l.size() - 1).end;
+                    for (Prog p : all(ch)) if (p.end <= a0 || p.start >= z0) l.add(p);
+                    tidy(l);
+                    single.put(ch.url, l);
+                }
             } catch (Exception ignored) { }
             main.post(done);
         }).start();

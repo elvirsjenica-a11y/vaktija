@@ -5,7 +5,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
-import android.widget.Toast;
 
 import java.util.List;
 
@@ -42,18 +41,8 @@ public class Play {
         } else go.run();
     }
 
-    /** Meni kad se kanal drži prstom. */
-    public static void options(Activity a, Channel c, Runnable changed) {
-        Store s = new Store(a);
-        boolean fav = s.isFavorite(c.url), rec = RecordService.isRecording(c.url);
-        String[] o = {fav ? "Ukloni iz omiljenih" : "Dodaj u omiljene", "TV program", rec ? "Zaustavi snimanje" : "Snimaj odmah", "Zakaži snimanje"};
-        new AlertDialog.Builder(a).setTitle(c.name).setItems(o, (d, w) -> {
-            if (w == 0) { s.toggleFavorite(c.url); if (changed != null) changed.run(); }
-            else if (w == 1) a.startActivity(new Intent(a, GuideActivity.class).putExtra("url", c.url));
-            else if (w == 2) {
-                if (rec) RecordService.stop(a, c.url); else RecordService.start(a, c, 0);
-                Toast.makeText(a, rec ? "Snimanje zaustavljeno" : "Snimanje počelo: " + c.name, Toast.LENGTH_LONG).show();
-            } else a.startActivity(new Intent(a, ScheduleActivity.class).putExtra("url", c.url));
-        }).show();
+    /** Dug pritisak na kanal: današnji program i prošli dani. */
+    public static void guide(Activity a, Channel c) {
+        a.startActivity(new Intent(a, GuideActivity.class).putExtra("url", c.url));
     }
 }

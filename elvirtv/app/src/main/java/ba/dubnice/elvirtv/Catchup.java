@@ -25,6 +25,7 @@ public class Catchup {
                 String ext = m.group(5) == null ? ".ts" : m.group(5);
                 if (!ext.equals(".m3u8")) ext = ".ts";
                 SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd:HH-mm", Locale.ROOT);
+                f.setTimeZone(Repo.serverTz);
                 return m.group(1) + "/timeshift/" + m.group(2) + "/" + m.group(3) + "/" + (durSec / 60)
                         + "/" + f.format(new Date(start * 1000)) + "/" + m.group(4) + ext;
             }

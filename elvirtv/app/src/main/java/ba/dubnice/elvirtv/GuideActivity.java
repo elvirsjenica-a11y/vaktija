@@ -7,6 +7,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -21,14 +22,17 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-/** Program jednog kanala po danima; prošle emisije se puštaju unazad ako server čuva arhivu. */
+/** Program jednog kanala: današnji dan i onoliko prošlih dana koliko lista dozvoljava. */
 public class GuideActivity extends Activity {
 
     private Channel ch;
     private int day = 0;
     private List<Epg.Prog> items = new ArrayList<>();
     private RecyclerView list;
-    private TextView bDay, empty;
+    private TextView empty, note;
+    private LinearLayout chips;
+    private android.widget.ImageView star;
+    private int back;
     private boolean slots;
 
     @Override
@@ -40,13 +44,34 @@ public class GuideActivity extends Activity {
         LinearLayout root = W.col(this);
         root.setBackgroundColor(Ui.BG1);
         LinearLayout head = W.header(this, ch.name);
-        head.addView(W.iconButton(this, R.drawable.ic_back, "Prethodni dan", Ui.ACCENT, v -> move(-1)));
-        bDay = W.pillText(this, "");
-        bDay.setMinWidth(W.dp(this, 96));
-        bDay.setOnClickListener(v -> { day = 0; fill(); });
-        head.addView(bDay);
-        head.addView(W.iconButton(this, R.drawable.ic_next, "Sljedeći dan", Ui.ACCENT, v -> move(1)));
+        head.addView(W.iconButton(this, R.drawable.ic_play, "Gledaj uživo", 0xFFFFFFFF, v -> Play.channel(this, ch, null, -1)));
+        star = W.iconButton(this, R.drawable.ic_star, "", 0xFFFFFFFF, v -> { new Store(this).toggleFavorite(ch.url); star(); });
+        head.addView(star);
+        head.addView(W.iconButton(this, R.drawable.ic_rec, "Snimaj kanal", RecordMenu.RED, v -> RecordMenu.show(this, ch)));
         root.addView(head);
+        star();
+
+        back = ch.hasArchive() ? Math.min(31, ch.catchupDays) : 0;
+        chips = W.row(this);
+        chips.setPadding(W.dp(this, 8), W.dp(this, 8), W.dp(this, 8), W.dp(this, 4));
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.addView(chips);
+        root.addView(hs);
+        for (int d = -back; d <= 2; d++) {
+            final int k = d;
+            TextView t = W.pillText(this, label(d));
+            t.setTag(d);
+            t.setOnClickListener(v -> { day = k; fill(); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.rightMargin = W.dp(this, 8);
+            chips.addView(t, lp);
+        }
+        if (day < -back) day = 0;
+        hs.post(() -> { View v = chips.findViewWithTag(day); if (v != null) hs.scrollTo(Math.max(0, v.getLeft() - (hs.getWidth() - v.getWidth()) / 2), 0); });
+        note = W.text(this, back > 0 ? "Unazad do " + PlayerActivity.days(back) + ". Dodirnite emisiju da je pustite." : "Lista ne čuva prošle emisije za ovaj kanal.", 14, 0xFFB4C4CE, false);
+        note.setPadding(W.dp(this, 14), W.dp(this, 2), W.dp(this, 14), W.dp(this, 2));
+        root.addView(note);
 
         FrameLayout f = new FrameLayout(this);
         list = new RecyclerView(this);
@@ -62,20 +87,26 @@ public class GuideActivity extends Activity {
         root.addView(f, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
 
-        if (Epg.all(ch).isEmpty()) {
-            empty.setText("Učitavam program…");
-            bDay.setText("DANAS");
-            Epg.loadOne(this, ch, () -> { if (!isDestroyed()) fill(); });
-        } else fill();
+        List<Epg.Prog> have = Epg.all(ch);
+        fill();
+        // kanal nema program, ili nema program za sve dane koje lista čuva: pitaj server za taj kanal
+        if (have.isEmpty() || (back > 0 && have.get(0).start > midnight(1 - back))) {
+            if (items.isEmpty()) empty.setText("Učitavam program…");
+            Epg.loadOne(this, ch, () -> { if (!isDestroyed() && (Epg.all(ch).size() != have.size() || items.isEmpty())) fill(); });
+        }
+    }
+
+    private void star() {
+        boolean f = new Store(this).isFavorite(ch.url);
+        star.setImageTintList(android.content.res.ColorStateList.valueOf(f ? 0xFFFFC73A : 0xFFFFFFFF));
+        star.setContentDescription(f ? "Ukloni iz omiljenih" : "Dodaj u omiljene");
     }
 
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); o.putInt("day", day); }
 
-    private void move(int d) {
-        int n = day + d;
-        if (n < -7 || n > 2) { Toast.makeText(this, "Nema programa za taj dan.", Toast.LENGTH_SHORT).show(); return; }
-        day = n;
-        fill();
+    private static String label(int d) {
+        return d == 0 ? "DANAS" : d == -1 ? "JUČER" : d == 1 ? "SUTRA"
+                : new SimpleDateFormat("EEE dd.MM.", new Locale("bs")).format(new java.util.Date(midnight(d) * 1000 + 43200000L)).toUpperCase();
     }
 
     private static long midnight(int offset) {
@@ -93,15 +124,14 @@ public class GuideActivity extends Activity {
     }
 
     private void fill() {
-        bDay.setText(day == 0 ? "DANAS" : day == -1 ? "JUČER" : day == 1 ? "SUTRA"
-                : new SimpleDateFormat("EEE dd.MM.", new Locale("bs")).format(new java.util.Date(midnight(day) * 1000 + 43200000L)).toUpperCase());
+        for (int i = 0; i < chips.getChildCount(); i++) chips.getChildAt(i).setActivated(((Integer) chips.getChildAt(i).getTag()) == day);
         long a = midnight(day), z = midnight(day + 1), now = System.currentTimeMillis() / 1000;
         List<Epg.Prog> all = Epg.all(ch);
         items = new ArrayList<>();
         for (Epg.Prog p : all) if (p.end > a && p.start < z) items.add(p);
-        slots = all.isEmpty() && ch.hasArchive();
+        slots = items.isEmpty() && ch.hasArchive() && day <= 0;
         if (slots) {
-            // nema programa, ali server čuva snimke: ponudi po pola sata
+            // za ovaj dan nema programa, ali server čuva snimke: ponudi po pola sata
             for (long t = a; t < z && t < now; t += 1800) {
                 Epg.Prog p = new Epg.Prog();
                 p.start = t; p.end = t + 1800; p.title = "Gledaj od " + Epg.hm(t);
@@ -135,7 +165,7 @@ public class GuideActivity extends Activity {
         } else if (canWatch(p)) {
             Play.channel(this, ch, null, p.start);
         } else {
-            Toast.makeText(this, "Ovaj kanal nema gledanje unazad za to vrijeme.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Lista ne čuva ovu emisiju, pa se ne može pustiti unazad.", Toast.LENGTH_LONG).show();
         }
     }
 

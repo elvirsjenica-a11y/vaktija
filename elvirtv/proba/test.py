@@ -45,14 +45,41 @@ tap('Prikaži lozinku'); tap('kriva'); [sh('input','keyevent','67') for _ in ran
 sh('input','text','tajna%s1'); sh('input','keyevent','66'); time.sleep(8); have('Sportski'); shot('pocetna')
 tap('Kanali'); have('Proba 1 HD'); shot('kanali')
 tap('TV program'); have('DANAS'); shot('program')
-tap('Prethodni dan'); have('JUČER'); shot('jucer')
-x=dump(); sh('input','tap','400','900'); time.sleep(7); shot('unazad'); back(); back()
-if find('DANAS') or find('JUČER'): back()
-tap('Proba 1 HD'); time.sleep(6); shot('plejer'); sz=sh('wm','size'); sh('input','tap','900','500'); time.sleep(1.5); shot('plejer_meni')
+have('Unazad do 3 dana. Dodirnite emisiju da je pustite.')
+tap('JUČER'); shot('jucer')
+def log(): return open('/tmp/out/server.txt',errors='replace').read()
+def shifts(): return re.findall(r'GET /timeshift/proba/tajna%201/(\d+)/([\d:-]+)/(\d+)\.ts',log())
+import datetime as dt
+tok=lambda: dt.datetime.utcnow()+dt.timedelta(hours=9)
+sh('input','tap','500','1300'); time.sleep(8); shot('emisija_jucer')
+q=shifts(); print('jucer',q,flush=True)
+if not q or not (3<(tok()-dt.datetime.strptime(q[-1][1],'%Y-%m-%d:%H-%M')).total_seconds()/3600<48): bad.append('emisija od jucer')
 back(); back()
+if find('DANAS') or find('JUČER'): back()
+tap('Proba 1 HD'); time.sleep(6); shot('plejer')
+P={}
+def panel(t):
+    """Otvori meni u plejeru i dodirni dugme; pozicija se zapamti jer se meni brzo sakrije."""
+    for _ in range(5):
+        if t in P: break
+        sh('input','tap','1100','200'); time.sleep(1); x=dump()
+        for k in ('⏮ Od početka','⏪ 10 min','⏪ 1 min','⏸ Pauza','● Uživo'):
+            p=find(k,x) if x else None
+            if p: P[k]=p
+        if t in P: print('meni',P,flush=True)
+        time.sleep(11)
+    if t not in P: bad.append('nema dugmeta '+t); print('NEMA',t,flush=True); shot('nema_dugmeta'); return
+    sh('input','tap','1100','200'); time.sleep(1); shot('plejer_meni'); sh('input','tap',*map(str,P[t])); time.sleep(7)
+n0=len(shifts()); panel('⏮ Od početka'); q=shifts(); print('od pocetka',q[n0:],flush=True)
+if len(q)<=n0 or not q[-1][1].endswith('-10') or not (0<=(tok()-dt.datetime.strptime(q[-1][1],'%Y-%m-%d:%H-%M')).total_seconds()<=3700): bad.append('od pocetka emisije')
+time.sleep(5); n0=len(shifts()); panel('⏪ 10 min'); q=shifts(); print('10 min',q[n0:],flush=True)
+if len(q)<=n0: bad.append('10 min unazad')
+shot('unazad'); time.sleep(5); n0=log().count('GET /live/'); panel('● Uživo')
+if log().count('GET /live/')<=n0: bad.append('nazad na uzivo')
+time.sleep(12); sh('input','swipe','1100','300','1100','300','1000'); time.sleep(3); have('DANAS'); shot('drzi_u_plejeru'); back(); back()
 if not find('Kanali'): back()
-tap('Test Sport 1',long=True); have('Dodaj u omiljene'); shot('drzi_prst'); tap('Dodaj u omiljene')
-tap('Test Sport 2',long=True); tap('Snimaj odmah'); time.sleep(3); tap('Test Sport 2',long=True); have('Zaustavi snimanje'); shot('snima'); tap('Zaustavi snimanje'); time.sleep(3)
+tap('Test Sport 1',long=True); have('DANAS'); have('Vijesti'); shot('drzi_prst'); tap('Dodaj u omiljene'); have('Ukloni iz omiljenih'); back(); have('★ Test Sport 1')
+tap('Test Sport 2',long=True); have('Lista ne čuva prošle emisije za ovaj kanal.'); tap('Snimaj kanal'); tap('●  Snimaj: Test Sport 2'); time.sleep(3); have('Pauziraj snimanje'); shot('snima'); tap('Prekini snimanje'); time.sleep(3); tap('Zatvori'); back()
 print(sh('ls','-l','/sdcard/Android/data/ba.dubnice.elvirtv/files/Snimci'),flush=True)
 # crveni kruzic: pocni, pauza, nastavi, prekini
 tap('Početna'); shot('kruzic'); tap('Snimanje'); have('Izaberi kanal za snimanje'); shot('kruzic_prozor')

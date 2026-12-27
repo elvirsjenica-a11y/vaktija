@@ -26,9 +26,9 @@ class H(BaseHTTPRequestHandler):
         print(s.path,flush=True)
         if u.path=='/player_api.php':
             if not ok: return s.out(json.dumps({'user_info':{'auth':0}}))
-            if not a: return s.out(json.dumps({'user_info':{'auth':1,'status':'Active','exp_date':'1830000000'}}))
+            if not a: return s.out(json.dumps({'user_info':{'auth':1,'status':'Active','exp_date':'1830000000'},'server_info':{'timezone':'Asia/Tokyo'}}))
             if a=='get_live_categories': return s.out(json.dumps([{'category_id':str(i),'category_name':g} for i,g in enumerate(G)]))
-            if a=='get_live_streams': return s.out(json.dumps([{'stream_id':i,'name':n,'category_id':str(g),'stream_icon':f'{B}/logo.png' if i%3==0 else None,'epg_channel_id':f'k{i}.ba' if i<12 else None,'tv_archive':1 if i<4 else 0,'tv_archive_duration':'7'} for i,n,g in CH]))
+            if a=='get_live_streams': return s.out(json.dumps([{'stream_id':i,'name':n,'category_id':str(g),'stream_icon':f'{B}/logo.png' if i%3==0 else None,'epg_channel_id':f'k{i}.ba' if i<12 else None,'tv_archive':1 if i<4 else 0,'tv_archive_duration':'3' if i==1 else '7'} for i,n,g in CH]))
             if a=='get_vod_categories': return s.out(json.dumps([{'category_id':'1','category_name':'Akcija'},{'category_id':'2','category_name':'Komedija'}]))
             if a=='get_vod_streams': return s.out(json.dumps([{'stream_id':i,'name':f'Probni film broj {i}','category_id':str(i%2+1),'stream_icon':f'{B}/logo.png' if i%2 else '','container_extension':'ts'} for i in range(100,112)]))
             if a=='get_series_categories': return s.out(json.dumps([{'category_id':'1','category_name':'Domaće'}]))

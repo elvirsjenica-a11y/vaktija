@@ -73,7 +73,7 @@ public class Store {
     /** Odjava: briše nalog, listu i zapamćeni kanal; omiljeni i snimci ostaju. */
     public void clearSource() {
         p.edit().remove("m3u").remove("m3uFile").remove("xServer").remove("xUser").remove("xPass")
-                .remove("xArchive").remove("epg").remove("last").remove("acc").apply();
+                .remove("xArchive").remove("epg").remove("last").remove("acc").remove("srvTz").apply();
     }
 
     public String lastChannel() { return get("last", ""); }

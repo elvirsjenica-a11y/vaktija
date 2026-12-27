@@ -101,7 +101,10 @@ public class Repo {
         String[] c = s.creds();
         if (c == null) return null;
         try {
-            JSONObject u = new JSONObject(Http.text(apiUrl(c), s.userAgent(), null)).optJSONObject("user_info");
+            JSONObject all = new JSONObject(Http.text(apiUrl(c), s.userAgent(), null));
+            JSONObject si = all.optJSONObject("server_info");
+            s.put("srvTz", si == null ? "" : si.optString("timezone", ""));
+            JSONObject u = all.optJSONObject("user_info");
             if (u == null) return null;
             if (u.optInt("auth", 1) == 0) return false;
             String st = u.optString("status", "");
@@ -200,7 +203,12 @@ public class Repo {
         } catch (Exception ignored) { }
     }
 
+    /** Vremenska zona servera: po njoj se traže prošle emisije. */
+    static volatile java.util.TimeZone serverTz = java.util.TimeZone.getDefault();
+
     private static void applyArchive(Context c, List<Channel> l) {
+        String z = new Store(c).get("srvTz", "");
+        serverTz = z.isEmpty() ? java.util.TimeZone.getDefault() : java.util.TimeZone.getTimeZone(z);
         Store s = new Store(c);
         Map<String, Integer> days = new HashMap<>();
         try {

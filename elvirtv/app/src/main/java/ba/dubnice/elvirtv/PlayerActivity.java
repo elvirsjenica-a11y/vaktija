@@ -63,12 +63,20 @@ public class PlayerActivity extends Activity {
     private TextView bPause;
     private int retries = 0;
     private int zoom = 0;
+    // gledanje unazad
+    private LinearLayout panel, panelBtns;
+    private TextView panelText, bHold;
+    private android.widget.SeekBar bar;
+    private long barFrom, barTo, pending = -1, pausedAt = 0;
+    private boolean dragging;
+    private final Runnable applyShift = () -> { long t = pending; pending = -1; if (t > 0) goTo(t); };
 
     private final Runnable hideInfo = () -> info.setVisibility(View.GONE);
     private final Runnable hideMenu = this::closeMenu;
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             updateRecBadge();
+            updatePanel();
             if (vodUrl != null && ++saveCount % 10 == 0) savePos();
             h.postDelayed(this, 1000);
         }
@@ -141,6 +149,9 @@ public class PlayerActivity extends Activity {
                 if (menu.getVisibility() == View.VISIBLE || vodMenu.getVisibility() == View.VISIBLE) closeMenu(); else openMenu();
                 return true;
             }
+            @Override public void onLongPress(android.view.MotionEvent e) {
+                if (channel != null && !media()) Play.guide(PlayerActivity.this, channel);
+            }
             @Override public boolean onFling(android.view.MotionEvent a, android.view.MotionEvent b, float vx, float vy) {
                 if (a == null || b == null) return false;
                 float dx = b.getX() - a.getX(), dy = b.getY() - a.getY();
@@ -190,7 +201,7 @@ public class PlayerActivity extends Activity {
             updateMenu(); bumpMenu();
         });
         menu.addView(bFav);
-        TextView bBack = Ui.button(this, "▤ TV program");
+        TextView bBack = Ui.button(this, "▤ Program i prošli dani");
         bBack.setOnClickListener(v -> {
             Intent i = new Intent(this, GuideActivity.class);
             if (channel != null) i.putExtra("url", channel.url);
@@ -248,12 +259,143 @@ public class PlayerActivity extends Activity {
         vlp.setMargins(0, 0, 0, Ui.dp(this, 30));
         root.addView(scroll(vodMenu), vlp);
 
-        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        mlp.setMargins(0, 0, 0, Ui.dp(this, 30));
-        root.addView(scroll(menu), mlp);
+        LinearLayout bottom = W.col(this);
+        bottom.setGravity(Gravity.CENTER_HORIZONTAL);
+        buildPanel();
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, -2);
+        plp.setMargins(Ui.dp(this, 24), 0, Ui.dp(this, 24), Ui.dp(this, 8));
+        bottom.addView(panel, plp);
+        bottom.addView(scroll(menu), new LinearLayout.LayoutParams(-2, -2));
+        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        mlp.setMargins(0, 0, 0, Ui.dp(this, 16));
+        root.addView(bottom, mlp);
 
         setContentView(root);
     }
+
+    /** Traka za vraćanje: naslov emisije, linija vremena i dugmad. */
+    private void buildPanel() {
+        panel = W.col(this);
+        panel.setBackground(Ui.round(0xE615232E, Ui.dp(this, 16)));
+        panel.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+        panel.setClickable(true);
+        panelText = W.line(this, 15, Color.WHITE, true);
+        panel.addView(panelText);
+        bar = new android.widget.SeekBar(this);
+        bar.setMax(240);
+        bar.setContentDescription("Vrijeme emisije");
+        bar.setMinimumHeight(Ui.dp(this, 34));
+        bar.setKeyProgressIncrement(8);
+        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar s, int p, boolean user) {
+                if (!user) return;
+                long t = barFrom + (barTo - barFrom) * p / 240;
+                panelText.setText("Pusti od " + Epg.hm(Math.min(t, System.currentTimeMillis() / 1000)));
+                bumpMenu();
+                if (!dragging) { pending = t; h.removeCallbacks(applyShift); h.postDelayed(applyShift, 900); }
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar s) { dragging = true; }
+            @Override public void onStopTrackingTouch(android.widget.SeekBar s) { dragging = false; goTo(barFrom + (barTo - barFrom) * s.getProgress() / 240); }
+        });
+        panel.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        panelBtns = new LinearLayout(this);
+        panelBtns.setGravity(Gravity.CENTER);
+        btn("⏮ Od početka", v -> fromStart());
+        btn("⏪ 10 min", v -> shift(-600));
+        btn("⏪ 1 min", v -> shift(-60));
+        bHold = btn("⏸ Pauza", v -> hold());
+        btn("1 min ⏩", v -> shift(60));
+        btn("10 min ⏩", v -> shift(600));
+        btn("● Uživo", v -> goTo(System.currentTimeMillis() / 1000));
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2);
+        sl.gravity = Gravity.CENTER_HORIZONTAL;
+        panel.addView(scroll(panelBtns), sl);
+        panel.setVisibility(View.GONE);
+    }
+
+    private TextView btn(String t, View.OnClickListener l) {
+        TextView b = Ui.button(this, t);
+        b.setOnClickListener(v -> { l.onClick(v); bumpMenu(); });
+        panelBtns.addView(b);
+        return b;
+    }
+
+    /** Vrijeme (sekunde) onoga što je sada na slici. */
+    private long absPos() {
+        long now = System.currentTimeMillis() / 1000;
+        return archiveStart > 0 ? Math.min(now, archiveStart + player.getCurrentPosition() / 1000) : now;
+    }
+
+    private void noArchive() { Toast.makeText(this, "Lista ne čuva prošle emisije za ovaj kanal.", Toast.LENGTH_LONG).show(); }
+
+    /** Pomjera sliku; više brzih dodira se sabere. */
+    private void shift(long sec) {
+        if (channel == null || !channel.hasArchive()) { noArchive(); return; }
+        long now = System.currentTimeMillis() / 1000;
+        pending = Math.max(oldest(), Math.min(now, (pending > 0 ? pending : absPos()) + sec));
+        showMsg(pending >= now - 60 ? "● Uživo" : "⟲ " + when(pending));
+        h.removeCallbacks(applyShift);
+        h.postDelayed(applyShift, 800);
+    }
+
+    private long oldest() { return System.currentTimeMillis() / 1000 - channel.catchupDays * 86400L + 300; }
+
+    private static String when(long t) { return new SimpleDateFormat("EEE dd.MM. HH:mm", new Locale("bs")).format(new Date(t * 1000)); }
+
+    private void goTo(long t) {
+        if (channel == null) return;
+        long now = System.currentTimeMillis() / 1000;
+        if (t < now - 60 && !channel.hasArchive()) { noArchive(); return; }
+        pending = -1;
+        h.removeCallbacks(applyShift);
+        retries = 0;
+        msg.setVisibility(View.GONE);
+        if (t >= now - 60) archiveStart = -1;
+        else { t = Math.max(t, oldest()); archiveStart = t - t % 60; }
+        play();
+        updatePanel();
+    }
+
+    private void fromStart() {
+        if (channel == null || !channel.hasArchive()) { noArchive(); return; }
+        Epg.Prog p = Epg.at(channel, absPos());
+        if (p == null) { toast("Za ovu emisiju nema podatka kada je počela. Vratite po 10 min."); return; }
+        goTo(p.start);
+    }
+
+    /** Pauza uživo: ako lista čuva emisije, nastavlja se tačno odakle je stalo. */
+    private void hold() {
+        if (player.getPlayWhenReady()) {
+            pausedAt = absPos();
+            player.setPlayWhenReady(false);
+        } else if (archiveStart <= 0 && channel != null && channel.hasArchive() && System.currentTimeMillis() / 1000 - pausedAt > 60) {
+            goTo(pausedAt);
+        } else player.setPlayWhenReady(true);
+        updatePanel();
+    }
+
+    private static void text(TextView t, String s) { if (!s.contentEquals(t.getText())) t.setText(s); }
+
+    private void updatePanel() {
+        if (panel == null || channel == null || media()) return;
+        boolean on = menu.getVisibility() == View.VISIBLE, a = channel.hasArchive();
+        panel.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (!on || dragging || pending > 0) return;
+        bar.setVisibility(a ? View.VISIBLE : View.GONE);
+        ((View) panelBtns.getParent()).setVisibility(a ? View.VISIBLE : View.GONE);
+        long t = absPos();
+        Epg.Prog p = Epg.at(channel, t);
+        String name = p == null ? channel.name : Epg.hm(p.start) + "–" + Epg.hm(p.end) + "  " + p.title;
+        if (!a) { text(panelText, name + "   ·   nema gledanja unazad na ovom kanalu"); return; }
+        barFrom = p == null ? t - t % 3600 : p.start;
+        barTo = p == null ? barFrom + 3600 : p.end;
+        text(panelText, name + "   ·   " + (archiveStart > 0 ? "gledate " + when(t) : "uživo") + "   ·   unazad do " + days(channel.catchupDays));
+        int v = (int) ((t - barFrom) * 240 / Math.max(1, barTo - barFrom));
+        if (bar.getProgress() != v) bar.setProgress(v);
+        text(bHold, player.getPlayWhenReady() ? "⏸ Pauza" : "▶ Nastavi");
+    }
+
+    static String days(int n) { return n + (n % 10 == 1 && n % 100 != 11 ? " dan" : " dana"); }
 
     /** Na telefonu dugmad ne stanu u red, pa se meni može pomjerati prstom. */
     private View scroll(View v) {
@@ -271,6 +413,7 @@ public class PlayerActivity extends Activity {
         view.setPlayer(player);
         player.addListener(new Player.Listener() {
             @Override public void onPlayerError(PlaybackException error) {
+                if (archiveStart > 0 && player.getCurrentPosition() > 60000) { long t = absPos(); archiveStart = t - t % 60; }
                 if (retries < 4) {
                     retries++;
                     showMsg("Veza je prekinuta, pokušavam ponovo… (" + retries + "/4)");
@@ -285,7 +428,11 @@ public class PlayerActivity extends Activity {
                 if (state == Player.STATE_READY) { retries = 0; msg.setVisibility(View.GONE); }
                 // uživo nema kraja: server je prekinuo vezu, spoji se ponovo
                 if (state == Player.STATE_ENDED && archiveStart <= 0 && !media()) h.postDelayed(() -> { if (!isFinishing() && archiveStart <= 0) play(); }, 1500);
-                if (state == Player.STATE_ENDED && archiveStart > 0) showMsg("Kraj snimka iz arhive.");
+                if (state == Player.STATE_ENDED && archiveStart > 0) {
+                    // server šalje prošlost u dijelovima: nastavi na sljedeći, a na kraju pređi na uživo
+                    if (player.getCurrentPosition() > 5000) { long t = absPos(); goTo((t + 59) / 60 * 60); }
+                    else showMsg("Nema snimka za ovo vrijeme. Pokušajte malo ranije ili kasnije.");
+                }
                 if (state == Player.STATE_ENDED && vodUrl != null) {
                     clearPos();
                     if (hasNext()) nextEpisode(); else showMsg("Kraj. Pritisnite Nazad za povratak.");
@@ -375,6 +522,7 @@ public class PlayerActivity extends Activity {
     private void clearPos() { if (vodUrl != null) store.putLong("pos:" + vodUrl.hashCode(), 0); }
 
     private void seekBy(long ms) {
+        if (!media()) { shift(ms < 0 ? Math.min(-60, ms / 1000) : Math.max(60, ms / 1000)); return; }
         long d = player.getDuration();
         long t = Math.max(0, player.getCurrentPosition() + ms);
         if (d > 0) t = Math.min(t, d - 1000);
@@ -419,16 +567,18 @@ public class PlayerActivity extends Activity {
         if (!channel.group.isEmpty()) s.append("   ·   ").append(channel.group);
         if (archiveStart > 0) {
             SimpleDateFormat f = new SimpleDateFormat("EEE dd.MM. 'u' HH:mm", new Locale("bs"));
-            s.append("\n⟲ ARHIVA od ").append(f.format(new Date(archiveStart * 1000))).append("   ◀ ▶ premotavanje");
+            s.append("\n⟲ UNAZAD: ").append(f.format(new Date(archiveStart * 1000)));
+            Epg.Prog p = Epg.at(channel, archiveStart);
+            if (p != null) s.append("\n").append(p.title);
         } else {
             s.append("\n● UŽIVO");
             Epg.Prog p = Epg.now(channel);
             if (p != null) s.append("   ").append(Epg.hm(p.start)).append("  ").append(p.title);
             Epg.Prog nx = p == null ? null : Epg.after(channel, p);
             if (nx != null) s.append("\nSlijedi: ").append(Epg.hm(nx.start)).append("  ").append(nx.title);
-            if (channel.hasArchive()) s.append("   ·   arhiva ").append(channel.catchupDays).append(" dana");
+            if (channel.hasArchive()) s.append("   ·   unazad do ").append(days(channel.catchupDays));
         }
-        s.append(tv() ? "\nOK = meni   ▲▼ = kanali" : "\nDodir = meni   ·   prevuci lijevo/desno = drugi kanal");
+        s.append(tv() ? "\nOK = meni   ▲▼ = kanali" : "\nDodir = meni i vraćanje   ·   drži prst = program po danima");
         info.setText(s.toString());
         info.setVisibility(View.VISIBLE);
         h.removeCallbacks(hideInfo);
@@ -449,6 +599,8 @@ public class PlayerActivity extends Activity {
         index = (index + dir + Repo.current.size()) % Repo.current.size();
         channel = Repo.current.get(index);
         archiveStart = -1;
+        pending = -1;
+        h.removeCallbacks(applyShift);
         retries = 0;
         msg.setVisibility(View.GONE);
         play();
@@ -469,8 +621,8 @@ public class PlayerActivity extends Activity {
 
     private void updateMenu() {
         if (channel == null) return;
-        bRec.setText(RecordService.isRecording(channel.url) ? "⏹ Zaustavi snimanje" : "● Snimaj kanal");
-        bFav.setText(store.isFavorite(channel.url) ? "★ Ukloni iz omiljenih" : "☆ Dodaj u omiljene");
+        text(bRec, RecordService.isRecording(channel.url) ? "⏹ Zaustavi snimanje" : "● Snimaj kanal");
+        text(bFav, store.isFavorite(channel.url) ? "★ Ukloni iz omiljenih" : "☆ Dodaj u omiljene");
     }
 
     private boolean blink;
@@ -488,7 +640,7 @@ public class PlayerActivity extends Activity {
             t = "● Snimanje" + (n > 0 ? "  (" + n + ")" : "");
             recBadge.setBackground(Ui.round(0xEEE53935, Ui.dp(this, 22)));
         }
-        recBadge.setText(t);
+        text(recBadge, t);
         recBadge.setVisibility(View.VISIBLE);
         if (menu.getVisibility() == View.VISIBLE) updateMenu();
     }
@@ -515,19 +667,22 @@ public class PlayerActivity extends Activity {
         updateMenu();
         menu.setVisibility(View.VISIBLE);
         updateRecBadge();
+        updatePanel();
         bRec.requestFocus();
         bumpMenu();
-        if (channel != null) showInfo();
+        h.removeCallbacks(hideInfo);
+        info.setVisibility(View.GONE);
     }
 
     private void bumpMenu() {
         h.removeCallbacks(hideMenu);
-        h.postDelayed(hideMenu, 8000);
+        h.postDelayed(hideMenu, 10000);
     }
 
     private void closeMenu() {
         menu.setVisibility(View.GONE);
         vodMenu.setVisibility(View.GONE);
+        panel.setVisibility(View.GONE);
         updateRecBadge();
         view.requestFocus();
     }
@@ -581,7 +736,7 @@ public class PlayerActivity extends Activity {
     }
 
     private boolean canSeek() {
-        return media() || archiveStart > 0;
+        return media() || (channel != null && channel.hasArchive());
     }
 
     @Override
