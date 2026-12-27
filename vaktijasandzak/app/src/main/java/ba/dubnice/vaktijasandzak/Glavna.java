@@ -12,9 +12,11 @@ import android.os.Looper;
 import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.Calendar;
@@ -48,8 +50,13 @@ public class Glavna extends Activity {
         dole.addView(dugme("Meni", v -> meni()), new LinearLayout.LayoutParams(0, -2, 1));
         sve.addView(dole, new LinearLayout.LayoutParams(-1, -2));
         setContentView(sve);
-        prikaz.setOnClickListener(v -> meni());
-        prikaz.setContentDescription("Vaktija");
+        prikaz.setOnClickListener(v -> {
+            int i = prikaz.dodirnuto();
+            if (i >= 0) { namaz(i); return; }
+            p.stavi("slika", (p.slika() + 1) % Postavke.pozadine().length);
+            osvjezi();
+        });
+        prikaz.setContentDescription("Vaktija. Dodir mijenja pozadinu.");
         if (p.p.contains("grad")) { Raspored.zakazi(this); dozvola(); } else dobrodosli();
         osvjezi();
     }
@@ -86,7 +93,7 @@ public class Glavna extends Activity {
 
     private void dobrodosli() {
         new AlertDialog.Builder(this).setTitle("Dobro došli!").setCancelable(false)
-                .setMessage("Es-selamu alejkum!\n\nPodesite početnu konfiguraciju. Podešavanja uvijek možete promijeniti preko dugmeta Meni.")
+                .setMessage("Es-selamu alejkum!\n\nPodesite početnu konfiguraciju. Podešavanja uvijek možete promijeniti preko dugmeta Meni.\n\nZupčanik pored namaza: korekcija za taj namaz.\nDodir po ekranu: druga pozadina.")
                 .setPositiveButton("Naprijed", (d, w) -> grad(() -> boja(() -> slika(() -> {
                     promijenjeno();
                     dozvola();
@@ -130,7 +137,12 @@ public class Glavna extends Activity {
                         p.racunanje(), x -> { p.stavi("racunanje", x); promijenjeno(); }, null); break;
                 case 5: zvuk(); break;
                 case 6: broj("Vrijeme opomene", "Koliko minuta prije namaza želite zvučno upozorenje (0 = isključeno):",
-                        p.opomena(), 0, 60, x -> { p.stavi("opomena", x); promijenjeno(); }); break;
+                        p.opomena(), 0, 60, x -> {
+                            android.content.SharedPreferences.Editor e = p.p.edit().putInt("opomena", x);
+                            for (int k = 0; k < 6; k++) e.remove("opo" + k); // opste vazi za sve
+                            e.apply();
+                            promijenjeno();
+                        }); break;
                 case 7: broj("Korekcija namaskih vremena", "Unesite razliku u minutama (može i sa minusom):",
                         p.korekcija(), -120, 120, x -> { p.stavi("korekcija", x); promijenjeno(); }); break;
                 default:
@@ -182,7 +194,7 @@ public class Glavna extends Activity {
     }
 
     private void slika(Runnable poslije) {
-        jedan("Slika pozadine", Postavke.SLIKE, p.slika(), i -> {
+        jedan("Slika pozadine", Postavke.pozadine(), p.slika(), i -> {
             p.stavi("slika", i);
             osvjezi();
             if (poslije != null) poslije.run();
@@ -222,6 +234,44 @@ public class Glavna extends Activity {
 
     private void stani() {
         if (proba != null) { proba.release(); proba = null; }
+    }
+
+    /** Zupcanik pored namaza. */
+    private void namaz(int i) {
+        EditText kor = polje("", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
+        kor.setText(String.valueOf(p.korekcija(i)));
+        EditText opo = polje("", InputType.TYPE_CLASS_NUMBER);
+        opo.setText(String.valueOf(p.opomena(i)));
+        CheckBox ogl = new CheckBox(this);
+        ogl.setText(i == 1 ? "Oglasi se u to vrijeme" : "Ezan / zvuk kad nastupi");
+        ogl.setTextSize(17);
+        ogl.setChecked(p.oglasi(i));
+        LinearLayout red = new LinearLayout(this);
+        red.addView(dugme("− 1", v -> pomjeri(kor, -1)), new LinearLayout.LayoutParams(0, -2, 1));
+        red.addView(kor, new LinearLayout.LayoutParams(0, -2, 1));
+        red.addView(dugme("+ 1", v -> pomjeri(kor, 1)), new LinearLayout.LayoutParams(0, -2, 1));
+        kor.setGravity(android.view.Gravity.CENTER);
+        forma(Proracun.NAZIVI[i], null, () -> {
+            Integer k = citaj(kor, -120, 120), o = citaj(opo, 0, 60);
+            if (k == null || o == null) return false;
+            p.namaz(i, k, o, ogl.isChecked());
+            promijenjeno();
+            return true;
+        }, null, natpis("Korekcija u minutama:"), red, natpis("Opomena prije (minuta, 0 = bez):"), opo, ogl);
+    }
+
+    private static void pomjeri(EditText e, int za) {
+        int x = 0;
+        try { x = Integer.parseInt(e.getText().toString().trim()); } catch (NumberFormatException ignored) { }
+        e.setText(String.valueOf(Math.max(-120, Math.min(120, x + za))));
+    }
+
+    private TextView natpis(String t) {
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextSize(16);
+        v.setPadding(0, 20, 0, 0);
+        return v;
     }
 
     private void noc() {
@@ -283,12 +333,12 @@ public class Glavna extends Activity {
         }, null, e);
     }
 
-    private void forma(String naslov, String opis, Provjera pr, Runnable nazad, EditText... polja) {
+    private void forma(String naslov, String opis, Provjera pr, Runnable nazad, View... polja) {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         int r = (int) (20 * getResources().getDisplayMetrics().density);
         l.setPadding(r, r / 2, r, 0);
-        for (EditText e : polja) l.addView(e, new FrameLayout.LayoutParams(-1, -2));
+        for (View e : polja) l.addView(e, new FrameLayout.LayoutParams(-1, -2));
         AlertDialog d = new AlertDialog.Builder(this).setTitle(naslov).setMessage(opis).setView(l).setCancelable(nazad == null)
                 .setPositiveButton("Sačuvaj", null)
                 .setNegativeButton("Nazad", (x, w) -> { if (nazad != null) nazad.run(); }).show();

@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -24,6 +25,74 @@ public class Prikaz extends View {
     private Bitmap slika;
     private int ucitana = -1;
     Calendar izabrani; // null = danas
+    private float lijevo, vrhRedova, visinaReda, zupLijevo, dodirX, dodirY;
+    private Bitmap saraB;
+    private int saraBroj = -1;
+
+    /** Sta je dodirnuto: 0..5 = zupcanik tog reda, -1 = ostatak ekrana. */
+    int dodirnuto() {
+        if (visinaReda <= 0 || dodirX < zupLijevo || dodirY < vrhRedova) return -1;
+        int i = (int) ((dodirY - vrhRedova) / visinaReda);
+        return i < 6 ? i : -1;
+    }
+
+    @Override
+    public boolean onTouchEvent(android.view.MotionEvent e) {
+        dodirX = e.getX();
+        dodirY = e.getY();
+        return super.onTouchEvent(e);
+    }
+
+    private void zupcanik(Canvas c, float x, float y, float r, int boja) {
+        Path z = new Path();
+        z.setFillType(Path.FillType.EVEN_ODD);
+        for (int i = 0; i < 32; i++) { // 8 zubaca
+            double a = Math.PI * 2 * (i - .5) / 32;
+            float k = (i % 4 < 2) ? r : r * .74f;
+            float px = x + (float) Math.cos(a) * k, py = y + (float) Math.sin(a) * k;
+            if (i == 0) z.moveTo(px, py); else z.lineTo(px, py);
+        }
+        z.close();
+        z.addCircle(x, y, r * .34f, Path.Direction.CW);
+        p.setColor(boja);
+        c.drawPath(z, p);
+    }
+
+    /** Osmokraka zvijezda u mrezi, preko prelaza dvije boje; crta se jednom pa pamti. */
+    private Bitmap sara(int koja, int w, int h) {
+        if (saraB != null && saraBroj == koja && saraB.getWidth() == w && saraB.getHeight() == h) return saraB;
+        int[] b = Postavke.SARA[koja];
+        saraB = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        saraBroj = koja;
+        Canvas c = new Canvas(saraB);
+        Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        q.setShader(new LinearGradient(0, 0, 0, h, b[0], b[1], Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, w, h, q);
+        q.setShader(null);
+        q.setStyle(Paint.Style.STROKE);
+        float k = 64 * getResources().getDisplayMetrics().density, r = k * .5f;
+        q.setStrokeWidth(k / 50);
+        q.setColor((b[2] & 0xFFFFFF) | 0x38000000);
+        for (float y = k / 2; y < h + k; y += k)
+            for (float x = k / 2; x < w + k; x += k) {
+                Path z = new Path();
+                for (int i = 0; i < 16; i++) {
+                    double a = Math.PI * i / 8;
+                    float s = i % 2 == 0 ? r : r * .765f;
+                    float px = x + (float) Math.cos(a) * s, py = y + (float) Math.sin(a) * s;
+                    if (i == 0) z.moveTo(px, py); else z.lineTo(px, py);
+                }
+                z.close();
+                c.drawPath(z, q);
+                c.save();
+                c.rotate(22.5f, x, y);
+                c.drawRect(x - r * .42f, y - r * .42f, x + r * .42f, y + r * .42f, q);
+                c.rotate(45, x, y);
+                c.drawRect(x - r * .42f, y - r * .42f, x + r * .42f, y + r * .42f, q);
+                c.restore();
+            }
+        return saraB;
+    }
 
     public Prikaz(Context c) { super(c); }
 
@@ -45,14 +114,16 @@ public class Prikaz extends View {
         Calendar danas = Proracun.kal(sad);
         Calendar dan = izabrani != null ? izabrani : danas;
         int[] v = Proracun.dan(dan, m);
-        Proracun.Dogadjaj sl = Proracun.sljedeci(sad, m, 0);
+        Proracun.Dogadjaj sl = Proracun.sljedeci(sad, m, null);
         int boja = Postavke.BOJA[po.boja()];
         float W = getWidth(), H = getHeight(), d = getResources().getDisplayMetrics().density;
         boolean polozeno = W > H;
 
         float traka = Math.min(60 * d, H * .13f), rub = 18 * d;
         c.drawColor(BG);
-        p.setColor(0xFF16302F);
+        int sara = po.slika() - Postavke.SLIKE.length;
+        if (sara >= 0) c.drawBitmap(sara(sara, (int) W, (int) H), 0, 0, null);
+        p.setColor(sara >= 0 ? 0x66000000 : 0xFF16302F);
         c.drawRect(0, 0, W, traka, p);
         p.setColor(0xFF4E9C9C);
         c.drawRect(0, traka, W, traka + 2 * d, p);
@@ -67,7 +138,7 @@ public class Prikaz extends View {
         RectF s = polozeno ? new RectF(0, vrh, W * .44f, H) : new RectF(0, vrh, W, vrh + (H - vrh) * .38f);
         RectF l = polozeno ? new RectF(W * .44f, vrh, W, H) : new RectF(0, s.bottom, W, H);
 
-        nacrtajSliku(c, s, po.slika(), polozeno);
+        nacrtajSliku(c, s, sara >= 0 ? 0 : po.slika(), polozeno);
         p.setShadowLayer(6 * d, 0, d, 0xFF000000);
         float cx = s.centerX(), sh = s.height(), sir = s.width() - 2 * rub;
         tekst(c, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", cx, s.top + Math.min(sh * .2f, 60 * d), Math.min(sh * .12f, 30 * d), 0xFFFFFFFF,
@@ -84,6 +155,8 @@ public class Prikaz extends View {
 
         float grad = Math.min(l.height() * .13f, 46 * d);
         float red = (l.height() - grad) / 6;
+        float zup = Math.min(red * .56f, 34 * d);
+        lijevo = l.left; vrhRedova = l.top; visinaReda = red; zupLijevo = l.right - rub - zup * 1.5f;
         boolean isti = izabrani == null && Proracun.kal(sl.vrijeme).get(Calendar.DAY_OF_YEAR) == danas.get(Calendar.DAY_OF_YEAR);
         for (int i = 0; i < 6; i++) {
             float y = l.top + i * red;
@@ -93,8 +166,9 @@ public class Prikaz extends View {
                 c.drawRect(l.left, y, l.right, y + red, p);
             }
             float vel = Math.min(red * .46f, 32 * d), yy = y + red / 2 + vel * .36f;
-            tekst(c, Proracun.NAZIVI[i], l.left + rub, yy, vel, boja, Paint.Align.LEFT, on ? debelo : obicno, l.width() * .58f);
-            tekst(c, Proracun.hm(v[i]), l.right - rub, yy, vel * 1.1f, on ? 0xFFFFFFFF : boja, Paint.Align.RIGHT, debelo, l.width() * .35f);
+            tekst(c, Proracun.NAZIVI[i], l.left + rub, yy, vel, boja, Paint.Align.LEFT, on ? debelo : obicno, l.width() * .48f);
+            tekst(c, Proracun.hm(v[i]), l.right - rub - zup * 1.45f, yy, vel * 1.1f, on ? 0xFFFFFFFF : boja, Paint.Align.RIGHT, debelo, l.width() * .3f);
+            zupcanik(c, l.right - rub - zup / 2, y + red / 2, zup / 2, po.korekcija(i) != 0 ? 0xFFFFFFFF : 0xFFB9CBCB);
             p.setColor((boja & 0xFFFFFF) | 0x80000000);
             c.drawRect(l.left, y + red - d, l.right, y + red, p);
         }

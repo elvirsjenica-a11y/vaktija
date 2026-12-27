@@ -27,6 +27,9 @@ tapt Nazad
 tapt Meni; tapt "Podešavanja"; tapt "Vrijeme opomene"; snap 7_opomena; $A shell input text 5; tapt "Sačuvaj"
 tapt Meni; tapt "Dijelovi noći"; snap 8_noc; tapt "U redu"
 tapt Meni; tapt Info; snap 9_info; tapt "U redu"
+for i in 1 2 3 4 5 6 7 8; do $A shell input tap 300 600; sleep 1; [ $i -gt 3 ] && snap 14_poz$i; done
+$A shell input tap 1000 1690; sleep 2; snap 15_zupcanik; tapt "+ 1"; tapt "+ 1"; tapt "Sačuvaj"; snap 16_poslije_korekcije
+$A shell input tap 1000 1690; sleep 2; tapt "− 1"; tapt "− 1"; tapt "Sačuvaj"
 $A shell settings put system accelerometer_rotation 0; $A shell settings put system user_rotation 1; sleep 3; snap 10_polozeno
 $A shell settings put system user_rotation 0; sleep 2
 $A shell input keyevent HOME

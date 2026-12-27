@@ -18,6 +18,7 @@ final class Proracun {
         int korekcija;    // minute, za sva vremena
         int racunanje;    // AUTO / ZIMSKO / LJETNO
         long satKorekcija; // ms
+        int[] posebno = new int[6]; // korekcija svakog vremena posebno
     }
 
     static final class Dogadjaj {
@@ -48,6 +49,7 @@ final class Proracun {
             if (i == 2) r[i] = OSNOVA[i] + pomak;  // podne je, kao u originalu, isto za sve gradove
             else r[i] = OSNOVA[i] + Tabela.T[m - 1][k++][d - 1] + p.razlika + pomak;
         }
+        for (int i = 0; i < 6; i++) r[i] += p.posebno[i];
         return r;
     }
 
@@ -59,21 +61,22 @@ final class Proracun {
         Calendar c = Calendar.getInstance(ZONA);
         c.clear();
         c.set(dan.get(Calendar.YEAR), dan.get(Calendar.MONTH), dan.get(Calendar.DAY_OF_MONTH), 0, 0, 0);
-        c.set(Calendar.HOUR_OF_DAY, minute / 60);
-        c.set(Calendar.MINUTE, minute % 60);
+        c.set(Calendar.HOUR_OF_DAY, Math.floorDiv(minute, 60));
+        c.set(Calendar.MINUTE, Math.floorMod(minute, 60));
         return c.getTimeInMillis();
     }
 
     /** Prvi namaz (ili opomena prije njega) strogo poslije trenutka "sad". */
-    static Dogadjaj sljedeci(long sad, Mjesto p, int opomenaMin) {
+    static Dogadjaj sljedeci(long sad, Mjesto p, int[] opomena) {
         Dogadjaj naj = null;
         Calendar c = kal(sad);
-        for (int dan = 0; dan < 3; dan++) {
+        c.add(Calendar.DAY_OF_MONTH, -1); // korekcija moze prebaciti vrijeme preko ponoci
+        for (int dan = 0; dan < 4; dan++) {
             int[] v = dan(c, p);
             for (int i = 0; i < 6; i++) {
                 long t = trenutak(c, v[i]);
-                for (int o = 0; o < (opomenaMin > 0 ? 2 : 1); o++) {
-                    long x = t - o * opomenaMin * 60000L;
+                for (int o = 0; o < (opomena != null && opomena[i] > 0 ? 2 : 1); o++) {
+                    long x = o == 0 ? t : t - opomena[i] * 60000L;
                     if (x > sad && (naj == null || x < naj.vrijeme)) {
                         naj = new Dogadjaj();
                         naj.namaz = i;

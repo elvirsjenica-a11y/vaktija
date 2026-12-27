@@ -18,9 +18,9 @@ final class Raspored {
         Postavke p = new Postavke(c);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         Proracun.Mjesto m = p.mjesto();
-        Proracun.Dogadjaj d = Proracun.sljedeci(p.sad() + 1000, m, p.opomena());
+        Proracun.Dogadjaj d = Proracun.sljedeci(p.sad() + 1000, m, p.opomene());
         Intent i = new Intent(c, Alarm.class)
-                .putExtra("namaz", d.namaz).putExtra("opomena", d.opomena).putExtra("min", p.opomena());
+                .putExtra("namaz", d.namaz).putExtra("opomena", d.opomena).putExtra("min", p.opomena(d.namaz));
         PendingIntent pi = PendingIntent.getBroadcast(c, 1, i, IM);
         long t = d.vrijeme - m.satKorekcija;
         if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms())

@@ -14,6 +14,7 @@ public class Alarm extends BroadcastReceiver {
         String naslov = Raspored.naslov(namaz, opomena, i.getIntExtra("min", 0));
         Raspored.zakazi(c);
         int z = new Postavke(c).zvuk();
+        if (!opomena && !new Postavke(c).oglasi(namaz)) return; // iskljuceno na zupcaniku
         // Ezan samo za namaze; za izlazak sunca i opomenu unaprijed kratki ton.
         if (z == Postavke.EZAN && (opomena || namaz == 1)) z = Postavke.TON;
         if (z != Postavke.BEZ_ZVUKA) {
