@@ -29,6 +29,18 @@ public class Prikaz extends View {
     private Bitmap saraB;
     private int saraBroj = -1;
 
+    private static int tbZup(boolean svoja, boolean kor) {
+        if (svoja && !Stil.tamna()) return kor ? 0xFF000000 : 0xFF3A4752;
+        return kor ? 0xFFFFFFFF : 0xFFB9CBCB;
+    }
+
+    /** Red (0 = nije namaz, inace redni broj u Stil.NAMAZI) koji je dodirnut. */
+    int dodirnutRed() {
+        if (visinaReda <= 0 || dodirX < lijevo || dodirY < vrhRedova) return 0;
+        int i = (int) ((dodirY - vrhRedova) / visinaReda);
+        return i < 7 ? i + 1 : 0;
+    }
+
     /** Sta je dodirnuto: 0..6 = zupcanik tog vremena, -1 = ostatak ekrana. */
     int dodirnuto() {
         if (visinaReda <= 0 || dodirX < zupLijevo || dodirY < vrhRedova) return -1;
@@ -59,7 +71,7 @@ public class Prikaz extends View {
     }
 
     /** Osmokraka zvijezda u mrezi, preko prelaza dvije boje; crta se jednom pa pamti. */
-    private Bitmap sara(int koja, int w, int h) {
+    Bitmap sara(int koja, int w, int h) {
         if (saraB != null && saraBroj == koja && saraB.getWidth() == w && saraB.getHeight() == h) return saraB;
         int[] b = Postavke.SARA[koja];
         saraB = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -121,8 +133,10 @@ public class Prikaz extends View {
 
         float traka = Math.min(60 * d, H * .13f), rub = 18 * d;
         c.drawColor(BG);
-        int sara = po.slika() - Postavke.SLIKE.length;
-        if (sara >= 0) c.drawBitmap(sara(sara, (int) W, (int) H), 0, 0, null);
+        boolean svoja = Stil.imaPozadinu();
+        int sara = svoja ? 0 : po.slika() - Postavke.SLIKE.length;
+        if (svoja) c.drawBitmap(Stil.pozadina((int) W, (int) H), 0, 0, null);
+        else if (sara >= 0) c.drawBitmap(sara(sara, (int) W, (int) H), 0, 0, null);
         p.setColor(sara >= 0 ? 0x66000000 : 0xFF16302F);
         c.drawRect(0, 0, W, traka, p);
         p.setColor(0xFF4E9C9C);
@@ -167,13 +181,14 @@ public class Prikaz extends View {
                 c.drawRect(l.left, y, l.right, y + red, p);
             }
             float vel = Math.min(red * .46f, 32 * d), yy = y + red / 2 + vel * .36f;
-            tekst(c, Proracun.NAZIVI[i], l.left + rub, yy, vel, boja, Paint.Align.LEFT, on ? debelo : obicno, l.width() * .48f);
-            tekst(c, Proracun.hm(v[i]), l.right - rub - zup * 1.45f, yy, vel * 1.1f, on ? 0xFFFFFFFF : boja, Paint.Align.RIGHT, debelo, l.width() * .3f);
-            zupcanik(c, l.right - rub - zup / 2, y + red / 2, zup / 2, po.korekcija(i) != 0 ? 0xFFFFFFFF : 0xFFB9CBCB);
+            int tb = svoja && !Stil.tamna() ? 0xFF00003C : boja;
+            Stil.tekst(c, Proracun.NAZIVI[i], l.left + rub, yy, vel, Paint.Align.LEFT, on ? debelo : obicno, tb, i, false, l.width() * .47f);
+            Stil.tekst(c, Proracun.hm(v[i]), l.right - rub - zup * 1.45f, yy, vel * 1.1f, Paint.Align.RIGHT, debelo, on && tb == boja ? 0xFFFFFFFF : tb, i, true, l.width() * .32f);
+            zupcanik(c, l.right - rub - zup / 2, y + red / 2, zup / 2, tbZup(svoja, po.korekcija(i) != 0));
             p.setColor((boja & 0xFFFFFF) | 0x80000000);
             c.drawRect(l.left, y + red - d, l.right, y + red, p);
         }
-        tekst(c, "Grad: " + po.grad(), l.centerX(), l.bottom - grad * .32f, Math.min(grad * .46f, 19 * d), 0xFFD5E0E0, Paint.Align.CENTER, obicno, l.width() - 2 * rub);
+        tekst(c, "Grad: " + po.grad(), l.centerX(), l.bottom - grad * .32f, Math.min(grad * .46f, 19 * d), svoja && !Stil.tamna() ? 0xFF00003C : 0xFFD5E0E0, Paint.Align.CENTER, obicno, l.width() - 2 * rub);
     }
 
     private void nacrtajSliku(Canvas c, RectF s, int koja, boolean polozeno) {

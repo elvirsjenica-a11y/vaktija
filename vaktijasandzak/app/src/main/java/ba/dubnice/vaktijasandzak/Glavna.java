@@ -25,6 +25,21 @@ public class Glavna extends Activity {
     interface Izbor { void uradi(int i); }
 
     private Postavke p;
+    /** Izbornik izgleda: fontovi, boje, 3D stilovi, pozadine. */
+    private final Stil.Domacin dom = new Stil.Domacin() {
+        private final android.graphics.Bitmap[] mala = new android.graphics.Bitmap[Postavke.SLIKA.length];
+        @Override public void osvjezi() { Glavna.this.osvjezi(); }
+        @Override public int dodatnih() { return Postavke.pozadine().length; }
+        @Override public void izaberiDodatnu(int i) { p.stavi("slika", i); }
+        @Override public void crtajDodatnu(android.graphics.Canvas c, int i, int w, int h) {
+            int n = Postavke.SLIKA.length;
+            if (i >= n) { Stil.crtajPozadinu(c, w, h, Postavke.SARA[i - n][0], 1, w / 3f); return; }
+            c.drawColor(0xFF0E1418);
+            if (i == 0) return;
+            if (mala[i] == null) mala[i] = android.graphics.BitmapFactory.decodeResource(getResources(), Postavke.SLIKA[i]);
+            c.drawBitmap(mala[i], null, new android.graphics.Rect(0, 0, w, h), null);
+        }
+    };
     private Prikaz prikaz;
     private Button danas;
     private MediaPlayer proba;
@@ -40,6 +55,7 @@ public class Glavna extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         p = new Postavke(this);
+        Stil.ctx = getApplicationContext();
         prikaz = new Prikaz(this);
         LinearLayout sve = new LinearLayout(this);
         sve.setOrientation(LinearLayout.VERTICAL);
@@ -53,10 +69,10 @@ public class Glavna extends Activity {
         prikaz.setOnClickListener(v -> {
             int i = prikaz.dodirnuto();
             if (i >= 0) { namaz(i); return; }
-            p.stavi("slika", (p.slika() + 1) % Postavke.pozadine().length);
-            osvjezi();
+            int red = prikaz.dodirnutRed();
+            Stil.otvori(this, dom, red, red > 0 ? 0 : 4);
         });
-        prikaz.setContentDescription("Vaktija. Dodir mijenja pozadinu.");
+        prikaz.setContentDescription("Vaktija. Dodir otvara izgled.");
         if (p.p.contains("grad")) { Raspored.zakazi(this); dozvola(); } else dobrodosli();
         osvjezi();
     }
@@ -93,7 +109,7 @@ public class Glavna extends Activity {
 
     private void dobrodosli() {
         new AlertDialog.Builder(this).setTitle("Dobro došli!").setCancelable(false)
-                .setMessage("Es-selamu alejkum!\n\nPodesite početnu konfiguraciju. Podešavanja uvijek možete promijeniti preko dugmeta Meni.\n\nZupčanik pored namaza: korekcija za taj namaz.\nDodir po ekranu: druga pozadina.")
+                .setMessage("Es-selamu alejkum!\n\nPodesite početnu konfiguraciju. Podešavanja uvijek možete promijeniti preko dugmeta Meni.\n\nZupčanik pored namaza: korekcija za taj namaz.\nDodir na namaz ili ekran: fontovi, boje, 3D slova i pozadine.")
                 .setPositiveButton("Naprijed", (d, w) -> grad(() -> boja(() -> slika(() -> {
                     promijenjeno();
                     dozvola();
@@ -116,11 +132,12 @@ public class Glavna extends Activity {
     }
 
     private void meni() {
-        lista("Meni", new String[]{"Dijelovi noći", "Datum…", "Podešavanja", "Info", "Izađi"}, i -> {
-            if (i == 0) noc();
-            else if (i == 1) datum();
-            else if (i == 2) podesavanja();
-            else if (i == 3) info();
+        lista("Meni", new String[]{"Izgled: fontovi, boje, 3D, pozadina", "Dijelovi noći", "Datum…", "Podešavanja", "Info", "Izađi"}, i -> {
+            if (i == 0) Stil.otvori(this, dom, 0, 0);
+            else if (i == 1) noc();
+            else if (i == 2) datum();
+            else if (i == 3) podesavanja();
+            else if (i == 4) info();
             else finish();
         });
     }
@@ -147,7 +164,7 @@ public class Glavna extends Activity {
                         p.korekcija(), -120, 120, x -> { p.stavi("korekcija", x); promijenjeno(); }); break;
                 default:
                     new AlertDialog.Builder(this).setMessage("Vratiti sva podešavanja na početak?")
-                            .setPositiveButton("Resetuj", (d, w) -> { p.p.edit().clear().commit(); recreate(); })
+                            .setPositiveButton("Resetuj", (d, w) -> { p.p.edit().clear().commit(); Stil.p().edit().clear().commit(); recreate(); })
                             .setNegativeButton("Nazad", null).show();
             }
         });
@@ -196,6 +213,7 @@ public class Glavna extends Activity {
     private void slika(Runnable poslije) {
         jedan("Slika pozadine", Postavke.pozadine(), p.slika(), i -> {
             p.stavi("slika", i);
+            Stil.p().edit().remove("pozB").remove("pozO").apply();
             osvjezi();
             if (poslije != null) poslije.run();
         }, poslije);

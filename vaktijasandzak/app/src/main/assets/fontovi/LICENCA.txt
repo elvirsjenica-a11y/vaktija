@@ -1,0 +1,103 @@
+Fontovi iz zbirke Google Fonts (https://github.com/google/fonts), slobodni za upotrebu pod licencom SIL Open Font License 1.1
+(https://openfontlicense.org) ili Apache 2.0. Datoteke su skracene na slova koja aplikacija koristi.
+
+f0.ttf  Carlito
+f1.ttf  Caladea
+f2.ttf  Arimo
+f3.ttf  Tinos
+f4.ttf  Cousine
+f5.ttf  Gelasio
+f6.ttf  Comic Neue
+f7.ttf  Anton
+f8.ttf  Open Sans
+f9.ttf  Roboto
+f10.ttf  Lobster
+f11.ttf  Pacifico
+f12.ttf  Oswald
+f13.ttf  Bebas Neue
+f14.ttf  Bangers
+f15.ttf  Righteous
+f16.ttf  Baloo 2
+f17.ttf  Luckiest Guy
+f18.ttf  Titan One
+f19.ttf  Bungee
+f20.ttf  Bungee Shade
+f21.ttf  Bungee Inline
+f22.ttf  Monoton
+f23.ttf  Audiowide
+f24.ttf  Rubik
+f25.ttf  Rubik Mono One
+f26.ttf  Rubik Glitch
+f27.ttf  Rubik Bubbles
+f28.ttf  Rubik Wet Paint
+f29.ttf  Rubik Puddles
+f30.ttf  Rubik Moonrocks
+f31.ttf  Rubik Burned
+f32.ttf  Rubik Distressed
+f33.ttf  Rubik Iso
+f34.ttf  Rubik Beastly
+f35.ttf  Rubik Gemstones
+f36.ttf  Rubik Vinyl
+f37.ttf  Rubik 80s Fade
+f38.ttf  Rubik Spray Paint
+f39.ttf  Eater
+f40.ttf  Grenze Gotisch
+f41.ttf  Cinzel
+f42.ttf  Cinzel Decorative
+f43.ttf  Marcellus
+f44.ttf  Playfair Display
+f45.ttf  Abril Fatface
+f46.ttf  Yeseva One
+f47.ttf  Limelight
+f48.ttf  Faster One
+f49.ttf  Racing Sans One
+f50.ttf  Dancing Script
+f51.ttf  Great Vibes
+f52.ttf  Parisienne
+f53.ttf  Kaushan Script
+f54.ttf  Courgette
+f55.ttf  Caveat
+f56.ttf  Sacramento
+f57.ttf  Allura
+f58.ttf  Alex Brush
+f59.ttf  Pinyon Script
+f60.ttf  Italianno
+f61.ttf  Marck Script
+f62.ttf  Bad Script
+f63.ttf  Playball
+f64.ttf  Norican
+f65.ttf  Arizonia
+f66.ttf  Press Start 2P
+f67.ttf  VT323
+f68.ttf  Shojumaru
+f69.ttf  Sancreek
+f70.ttf  Smokum
+f71.ttf  Diplomata
+f72.ttf  MedievalSharp
+f73.ttf  Uncial Antiqua
+f74.ttf  Ribeye
+f75.ttf  Ribeye Marrow
+f76.ttf  Galindo
+f77.ttf  Kelly Slab
+f78.ttf  Russo One
+f79.ttf  Black Ops One
+f80.ttf  Poiret One
+f81.ttf  Comfortaa
+f82.ttf  Quicksand
+f83.ttf  Josefin Sans
+f84.ttf  Raleway
+f85.ttf  Montserrat
+f86.ttf  Merriweather
+f87.ttf  Lora
+f88.ttf  Bitter
+f89.ttf  Ultra
+f90.ttf  Alfa Slab One
+f91.ttf  Paytone One
+f92.ttf  Modak
+f93.ttf  Rammetto One
+f94.ttf  Sigmar One
+f95.ttf  Oi
+f96.ttf  Climate Crisis
+f97.ttf  DynaPuff
+f98.ttf  Gluten
+f99.ttf  Grandstander
