@@ -20,7 +20,7 @@ def tap(t,long=False,must=True):
         if p:
             sh('input','swipe',*map(str,(*p,*p,'900' if long else '60'))); time.sleep(1.5); return p
         time.sleep(1.5)
-    if must: bad.append('nema: '+t); print('NEMA',t,flush=True); shot('greska_'+re.sub(r'\W','',t))
+    if must: bad.append('nema: '+t); print('NEMA',t,flush=True); shot('greska_'+re.sub(r'\W','',t)); (len(bad)>4 and (print('PREKID',bad,flush=True), os._exit(1)))
 def have(t):
     for _ in range(6):
         if find(t): print('OK',t,flush=True); return
@@ -39,7 +39,7 @@ sh('am','start','-n','ba.dubnice.elvirtv/.MainActivity'); time.sleep(6); shot('p
 # 1) samo korisnik i lozinka; server se pita samo prvi put
 have('Server operatera nije podešen. Dodirni i podesi jednom.')
 typ('Korisničko ime','proba'); typ('Lozinka','kriva'); sh('input','keyevent','66'); time.sleep(2)
-have('Server operatera'); typ('Adresa servera','10.0.2.2:8099'); shot('server_jednom'); tap('Sačuvaj'); time.sleep(4)
+have('Server operatera'); typ('Adresa servera','10.0.2.2:8099'); shot('server_jednom'); tap('SAČUVAJ'); time.sleep(4)
 have('Pogrešno korisničko ime ili lozinka.'); shot('pogresna')
 tap('Prikaži lozinku'); tap('kriva'); [sh('input','keyevent','67') for _ in range(7)]; sh('input','keyevent','123'); [sh('input','keyevent','67') for _ in range(6)]
 sh('input','text','tajna%s1'); sh('input','keyevent','66'); time.sleep(8); have('Sportski'); shot('pocetna')
