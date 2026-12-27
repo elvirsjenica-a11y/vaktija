@@ -434,13 +434,22 @@ const ezp=el('div');ezp.id='ezpan';ezp.style.display='none';document.body.append
 const ezs=el('button','ezstop','🔇 Ušutkaj ezan');ezs.style.display='none';ezs.onclick=()=>{try{AndroidIkona.ezanStop()}catch(e){}ezs.style.display='none'};document.body.appendChild(ezs);
 setInterval(()=>{try{ezs.style.display=(window.AndroidIkona&&AndroidIkona.ezanSvira&&AndroidIkona.ezanSvira())?'block':'none'}catch(e){}},1000);
 function ezBuild(){const r=cfg.rows.find(x=>x.id===window.selRid);if(!r)return;ezp.innerHTML='';
-  const hd=el('div','sth');hd.appendChild(el('b','',r.label+' — ezan'));const x=el('button','stx','✕');x.onclick=()=>{ezp.style.display='none'};hd.appendChild(x);ezp.appendChild(hd);
+  const hd=el('div','sth');hd.appendChild(el('b','',r.label+' — ezan i najava'));const x=el('button','stx','✕');x.onclick=()=>{ezp.style.display='none'};hd.appendChild(x);ezp.appendChild(hd);
   [['ezan','🔊 Pusti ezan (Mišari Rašid)'],['obavijest','🔔 Samo obavijesti da je namaz'],['off','🔇 Ništa (bez ezana i obavijesti)']].forEach(o=>{const b=el('button','ezo'+((r.ezan||'off')===o[0]?' on':''),o[1]);b.onclick=()=>{r.ezan=o[0];save();ezBuild()};ezp.appendChild(b)});
   const l=el('label','ezc');const c=el('input');c.type='checkbox';c.checked=!!r.dova;c.onchange=()=>{r.dova=c.checked;save()};l.appendChild(c);l.appendChild(document.createTextNode(' Uči dovu poslije ezana'));ezp.appendChild(l);
   ezp.appendChild(el('div','rlh','Ezan i dova se uče i kad je aplikacija zatvorena. Dugme Stop u obavijesti ušutkava ezan.'));
   const sl=el('button','ezo','🔇 Ušutkaj ezan');sl.onclick=()=>{try{AndroidIkona.ezanStop()}catch(e){}};ezp.appendChild(sl);
   const t=el('button','ezo','▶ Isprobaj ezan sada');t.onclick=()=>{try{AndroidIkona.ezanTest(!!r.dova,r.id==='zora')}catch(e){alert('Nije dostupno u ovoj verziji')}};ezp.appendChild(t);
   const inf=el('div','rlh');try{inf.style.whiteSpace='pre-line';inf.textContent='Zakazano:\n'+AndroidIkona.ezanInfo()}catch(e){}ezp.appendChild(inf);
+  /* NAJAVA: koliko je još do namaza */
+  ezp.appendChild(el('hr'));
+  ezp.appendChild(el('div','rlh','📢 Najava prije namaza ("15 minuta do '+r.label+'")'));
+  const vl=el('label','ezc');const vc=el('input');vc.type='checkbox';vc.checked=!!cfg.voice;vc.onchange=()=>{cfg.voice=vc.checked;save()};vl.appendChild(vc);vl.appendChild(document.createTextNode(' Glasovne najave uključene (za sve namaze)'));ezp.appendChild(vl);
+  const wi=el('input');wi.id='ezwarn';wi.placeholder='Minuta prije, npr. 15,5';wi.inputMode='numeric';wi.value=r.warn||'';wi.style.cssText='display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font-size:16px;border-radius:8px;border:1px solid #fff4;background:#fff1;color:#fff';
+  wi.oninput=()=>{r.warn=wi.value;save()};ezp.appendChild(wi);
+  ezp.appendChild(el('div','rlh','Upiši koliko minuta prije namaza da javi. Više vrijednosti odvoji zarezom (15,5 = javi 15 i 5 minuta prije). Prazno = bez najave.'));
+  const al=el('label','ezc');const ac=el('input');ac.type='checkbox';ac.checked=!!r.atTime;ac.onchange=()=>{r.atTime=ac.checked;save()};al.appendChild(ac);al.appendChild(document.createTextNode(' Javi i kad nastupi vrijeme namaza'));ezp.appendChild(al);
+  const ts=el('button','ezo','▶ Isprobaj najavu');ts.onclick=()=>{const w=parseInt(String(r.warn||'15').split(/[ ,;]+/)[0])||15;try{if(!warnVoice(r,w,null))speak(`${r.label} počinje za ${w} ${plural(w)}.`)}catch(e){}};ezp.appendChild(ts);
   ezp.style.display='block'}
 
 /* ================= PRAVILA: boje/treperenje po vremenu namaza (po polju) ================= */
