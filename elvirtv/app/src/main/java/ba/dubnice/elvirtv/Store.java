@@ -10,6 +10,9 @@ import java.util.Set;
 public class Store {
     public static final String DEFAULT_UA = "VLC/3.0.20 LibVLC/3.0.20";
 
+    /** Ako se aplikacija dijeli drugima, ovdje se unaprijed upiše adresa servera. */
+    public static final String OP_SERVER = "";
+
     private final SharedPreferences p;
 
     public Store(Context c) {
@@ -22,6 +25,9 @@ public class Store {
     public void putLong(String k, long v) { p.edit().putLong(k, v).apply(); }
     public boolean getBool(String k, boolean def) { return p.getBoolean(k, def); }
     public void putBool(String k, boolean v) { p.edit().putBoolean(k, v).apply(); }
+
+    /** Server operatera: podesi se jednom, poslije se kucaju samo ime i lozinka. */
+    public String opServer() { return get("opServer", OP_SERVER); }
 
     public String playlistUrl() { return get("m3u", ""); }
     public String playlistFile() { return get("m3uFile", ""); }

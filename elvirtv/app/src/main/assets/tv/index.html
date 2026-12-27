@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Elvir TV</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#081119;color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:20px;overflow:hidden}
+button,input{font:inherit;color:inherit;border:0;outline:0}
+button{cursor:pointer;background:none}
+.hide{display:none!important}
+.logo{font-weight:bold;font-size:28px}.logo i{font-style:normal;color:#2aa7e8}
+.pill{border:2px solid #2aa7e8;border-radius:30px;padding:12px 24px;font-weight:bold;white-space:nowrap}
+.pill.on{background:#2aa7e8;color:#04121b}
+.pill:hover{background:#1c6e9c;color:#fff}
+:focus{box-shadow:0 0 0 4px #fff}
+/* prijava */
+#login{position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;background:linear-gradient(#081119,#10394f);text-align:center;padding:4vh 16px}
+#login .box{max-width:680px;margin:0 auto}
+#login .logo{font-size:44px;margin-bottom:22px}
+.tabs{display:flex}.tabs .pill{flex:1;padding:12px 4px;margin:0 5px}
+#login input{display:block;width:100%;margin-top:14px;background:#22333f;border:2px solid #6c7f8c;border-radius:30px;padding:15px 26px;font-size:22px}
+#login input::placeholder{color:#a3b3bd}
+#login input:focus{border-color:#2aa7e8;box-shadow:none}
+.go{width:100%;margin-top:20px;font-size:22px;padding:16px}
+.link{color:#8fd0f5;padding:12px;margin-top:8px;text-decoration:underline}
+#st{margin-top:16px;line-height:1.4;white-space:pre-line}.err{color:#ff9e94}
+#code input{text-align:center;font-size:44px;letter-spacing:18px}
+/* glavni ekran */
+#main{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+#top{height:72px;background:#15232e;display:flex;align-items:center;padding:0 20px}
+#top .logo{flex:1}
+#q{background:#22333f;border:2px solid #22333f;border-radius:30px;padding:10px 20px;width:280px;margin-right:12px}
+#q:focus{border-color:#2aa7e8;box-shadow:none}
+#cols{flex:1;display:flex;min-height:0}
+#groups{width:250px;overflow-y:auto;padding:12px 8px}
+#groups button{display:block;width:100%;text-align:left;padding:14px;border-radius:10px;font-weight:bold;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis}
+#groups button:hover{background:#22333f}#groups button.on{background:#2aa7e8;color:#04121b}
+#groups button:focus,#side button:focus{box-shadow:inset 0 0 0 4px #fff}
+#list{flex:1;overflow-y:auto;position:relative;min-width:0}
+#pad{position:relative}
+.ch{position:absolute;left:6px;right:10px;height:76px;background:#fff;color:#15232e;border-radius:10px;display:flex;align-items:center;padding:7px;text-align:left}
+.ch:hover{background:#d5eaf6}.ch.on{background:#d5eaf6;box-shadow:0 0 0 4px #2aa7e8}
+.ch:focus{box-shadow:0 0 0 5px #2aa7e8;background:#e3f1f9}
+.lg{width:92px;height:62px;background:#22333f center/contain no-repeat;background-origin:content-box;padding:5px;border-radius:7px;color:#cfe0ea;font-weight:bold;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.ch div.t{flex:1;min-width:0;padding:0 12px}
+.ch b,.ch span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch span{font-size:17px;color:#52626d;margin-top:3px}
+#side{width:40%;padding:12px 16px 12px 6px;overflow-y:auto}
+#scr{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden}
+#scr video{position:absolute;top:0;left:0;width:100%;height:100%;background:#000}
+#msg{position:absolute;left:8%;right:8%;top:38%;text-align:center;line-height:1.4;text-shadow:0 1px 4px #000;pointer-events:none;white-space:pre-line}
+#osd{position:absolute;left:4%;bottom:7%;background:rgba(21,35,46,.92);border-radius:12px;padding:16px 24px;font-size:26px;max-width:80%;display:none;line-height:1.35}
+#nm{font-size:26px;margin:14px 0 4px}#pr{color:#b4c4ce;line-height:1.4;margin-bottom:12px}
+#side .pill{margin:0 8px 8px 0}
+#scr.full{position:fixed;top:0;left:0;width:100%;height:100%;padding:0;border-radius:0;z-index:9}
+#empty{padding:40px;text-align:center;color:#9db0bd}
+@media(max-width:800px){#cols{flex-direction:column}#side{order:-1;width:100%;padding:8px;flex:none;max-height:55%}#groups{width:100%;display:flex;overflow-x:auto;padding:6px;flex:none}#groups button{width:auto;white-space:nowrap}#q{width:130px}#top{padding:0 8px}#top .pill{padding:8px 12px}.logo{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="login" class="hide"><div class="box">
+  <div class="logo">E<i>▶</i> Elvir TV</div>
+  <div id="code" class="hide">
+    <p>Upišite kod koji piše na telefonu</p>
+    <input id="fCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Kod">
+    <button class="pill on go" id="bCode">OTVORI KANALE</button>
+  </div>
+  <div id="acc">
+    <div class="tabs"><button class="pill" data-m="0">Korisnik</button><button class="pill" data-m="1">Xtream kod</button><button class="pill" data-m="2">M3U lista</button></div>
+    <input id="fSrv" placeholder="Server, npr. http://adresa.com:8080" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input id="fUser" placeholder="Korisničko ime" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input id="fPass" placeholder="Lozinka" type="password" autocomplete="off">
+    <input id="fM3u" placeholder="Link na M3U listu (http://…)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="link" id="bShow">Prikaži lozinku</button><button class="link" id="bSrv"></button>
+    <button class="pill on go" id="bGo">PRIJAVI SE</button>
+    <button class="link hide" id="bPhone">Nazad na kanale iz telefona</button>
+  </div>
+  <div id="st" role="status"></div>
+</div></div>
+
+<div id="main" class="hide">
+  <div id="top"><div class="logo">E<i>▶</i> Elvir TV</div><input id="q" placeholder="Traži kanal" autocomplete="off"><button class="pill" id="bAcc">Prijava</button></div>
+  <div id="cols">
+    <div id="groups"></div>
+    <div id="list"><div id="pad"></div><div id="empty" class="hide">Nema kanala.</div></div>
+    <div id="side">
+      <div id="scr"><video id="v" playsinline></video><div id="msg">Izaberite kanal</div><div id="osd"></div></div>
+      <h2 id="nm"></h2><div id="pr"></div>
+      <button class="pill" id="bFull">Cijeli ekran</button><button class="pill" id="bFav">☆ Omiljeni</button><br><button class="pill" id="bUp">▲ Prethodni</button><button class="pill" id="bDn">▼ Sljedeći</button>
+    </div>
+  </div>
+</div>
+
+<script>/*TELEFON*/</script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (i) { return document.getElementById(i); }, mem = {};
+function get(k) { try { var x = localStorage.getItem('etv.' + k); return x === null ? (mem[k] || '') : x; } catch (e) { return mem[k] || ''; } }
+function set(k, v) { mem[k] = v; try { localStorage.setItem('etv.' + k, v); } catch (e) {} }
+var TEL = !!window.TELEFON, HTTPS = location.protocol === 'https:', ROW = 84;
+var mode = +(get('mode') || 0), all = [], shown = [], group = 'Sve', cur = null, now = {}, src = null;
+function api(p) { return location.origin + p + (p.indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(get('code')); }
+/** Na stranici iz telefona sve ide kroz telefon; inače direktno, a http se proba preko https. */
+function px(u) { return TEL ? api('/p') + '&u=' + encodeURIComponent(u) : HTTPS ? u.replace(/^http:/i, 'https:') : u; }
+function load(u, ms) {
+  return new Promise(function (ok, no) {
+    var x = new XMLHttpRequest();
+    x.open('GET', u); x.timeout = ms || 60000;
+    x.onload = function () { if (x.status >= 200 && x.status < 300) ok(x.responseText); else { var e = new Error('greška ' + x.status); e.code = x.status; no(e); } };
+    x.onerror = x.ontimeout = function () { no(new Error('mreza')); };
+    x.send();
+  });
+}
+function say(t, bad) { $('st').textContent = t; $('st').className = bad ? 'err' : ''; }
+
+// ---------- lista ----------
+function parse(t) {
+  var out = [], c = null, ls = t.split('\n');
+  for (var i = 0; i < ls.length; i++) {
+    var l = ls[i].trim();
+    if (!l) continue;
+    if (l.indexOf('#EXTINF') === 0) {
+      c = { g: '', logo: '' };
+      var re = /([a-zA-Z0-9-]+)="([^"]*)"/g, m, end = 0;
+      while ((m = re.exec(l))) { end = re.lastIndex; var k = m[1].toLowerCase(); if (k === 'tvg-logo') c.logo = m[2]; else if (k === 'group-title') c.g = m[2]; }
+      var z = l.indexOf(',', end); c.n = z < 0 ? '' : l.slice(z + 1).trim();
+    } else if (l.indexOf('#EXTGRP:') === 0) { if (c && !c.g) c.g = l.slice(8).trim(); }
+    else if (l[0] !== '#' && c) { c.u = l; if (!c.n) c.n = 'Kanal ' + (out.length + 1); if (!/\/(movie|series)\//.test(l)) out.push(c); c = null; }
+  }
+  return out;
+}
+function clean(s) {
+  s = s.trim(); if (!/^https?:\/\//i.test(s)) s = 'http://' + s;
+  return s.replace(/\?.*$/, '').replace(/\/(get|player_api|xmltv|panel_api)\.php$/, '').replace(/\/+(c\/?)?$/, '');
+}
+function xtream(a) {
+  var b = a.s + '/player_api.php?username=' + encodeURIComponent(a.u) + '&password=' + encodeURIComponent(a.p);
+  return load(px(b), 25000).then(function (t) {
+    var j; try { j = JSON.parse(t); } catch (e) { throw new Error('Ovaj server ne podržava prijavu imenom i lozinkom. Probajte M3U link.'); }
+    if (!j.user_info || +j.user_info.auth === 0) throw new Error('Pogrešno korisničko ime ili lozinka.');
+    return Promise.all([load(px(b + '&action=get_live_categories')).catch(function () { return '[]'; }), load(px(b + '&action=get_live_streams'))]);
+  }).then(function (r) {
+    var cat = {}, c = JSON.parse(r[0]) || [];
+    for (var i = 0; i < c.length; i++) cat[c[i].category_id] = c[i].category_name;
+    return JSON.parse(r[1]).map(function (o) {
+      return { n: o.name || 'Kanal', logo: o.stream_icon || '', g: cat[o.category_id] || '', id: o.stream_id,
+        u: a.s + '/live/' + encodeURIComponent(a.u) + '/' + encodeURIComponent(a.p) + '/' + o.stream_id + '.ts' };
+    });
+  });
+}
+function why(e, url) {
+  if (e.message !== 'mreza') return e.code ? 'Server je vratio grešku ' + e.code + '.' : e.message;
+  if (!TEL && HTTPS && /^http:/i.test(url)) return 'Pretraživač televizora ne dozvoljava http:// adresu na ovoj stranici.\nU telefonu otvorite Elvir TV → Više → Gledaj na televizoru, i upišite adresu koja tamo piše.';
+  if (!TEL) return 'Server nije dozvolio pristup iz pretraživača.\nU telefonu otvorite Elvir TV → Više → Gledaj na televizoru, i upišite adresu koja tamo piše.';
+  return 'Server ne odgovara. Provjerite adresu.';
+}
+function connect(a) {
+  say('Učitavam kanale…');
+  var url = a.m ? a.m : a.s;
+  var p = a.tel ? load(api('/lista')).then(parse) : a.m ? load(px(a.m)).then(parse) : xtream(a);
+  return p.then(function (l) {
+    if (!l.length) throw new Error(a.tel ? 'Na telefonu nema kanala. Prvo se prijavite u aplikaciji na telefonu.' : 'U listi nema kanala.');
+    all = l; src = a; set('acc', JSON.stringify(a)); say('');
+    open();
+  }).catch(function (e) {
+    if (a.tel && e.code === 403) { set('code', ''); login('Pogrešan kod.'); }
+    else if (e.code === 429) login('Previše pogrešnih kodova. Sačekajte 2 minute.');
+    else login(a.tel && e.message === 'mreza' ? 'Telefon se ne javlja. Provjerite da je u aplikaciji uključeno „Gledaj na televizoru”.' : why(e, url));
+  });
+}
+
+// ---------- prijava ----------
+function login(err) {
+  stop(); $('main').className = 'hide'; $('login').className = '';
+  var code = TEL && !get('code');
+  $('code').className = code ? '' : 'hide'; $('acc').className = code ? 'hide' : '';
+  $('bPhone').className = TEL ? 'link' : 'link hide';
+  tab(mode); if (err) say(err, true);
+  if (code) $('fCode').focus();
+}
+function show(id, on) { $(id).style.display = on ? '' : 'none'; }
+function tab(m) {
+  mode = m; var b = document.querySelectorAll('.tabs button');
+  for (var i = 0; i < 3; i++) b[i].className = 'pill' + (i === m ? ' on' : '');
+  var op = get('op');
+  show('fSrv', m === 1 || (m === 0 && !op)); show('fUser', m < 2); show('fPass', m < 2); show('fM3u', m === 2); show('bShow', m < 2);
+  show('bSrv', m === 0 && !!op); $('bSrv').textContent = 'Server: ' + op.replace(/^https?:\/\//, '') + ' (promijeni)';
+  $('fSrv').placeholder = m === 0 ? 'Server operatera (upisuje se samo jednom)' : 'Server, npr. http://adresa.com:8080';
+  $('bGo').textContent = m === 2 ? 'UČITAJ LISTU' : 'PRIJAVI SE'; say('');
+}
+Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { tab(+b.getAttribute('data-m')); }; });
+$('bShow').onclick = function () { var h = $('fPass').type === 'password'; $('fPass').type = h ? 'text' : 'password'; this.textContent = h ? 'Sakrij lozinku' : 'Prikaži lozinku'; };
+$('bSrv').onclick = function () { $('fSrv').value = get('op'); set('op', ''); tab(0); $('fSrv').focus(); };
+$('bPhone').onclick = function () { connect({ tel: 1 }); };
+$('bCode').onclick = function () { var c = $('fCode').value.trim(); if (c.length !== 4) return say('Kod ima 4 broja.', true); set('code', c); connect({ tel: 1 }); };
+$('bGo').onclick = function () {
+  if (mode === 2) { var m = $('fM3u').value.trim(); if (!m) return say('Upišite link.', true); if (!/^https?:/i.test(m)) m = 'http://' + m; set('mode', 2); return connect({ m: m }); }
+  var s = $('fSrv').value.trim(), u = $('fUser').value.trim(), p = $('fPass').value.trim(), x;
+  if (mode === 0 && get('op')) s = get('op');
+  if (/username=/.test(s) && (x = /[?&]username=([^&]*)&password=([^&]*)/.exec(s))) { u = decodeURIComponent(x[1]); p = decodeURIComponent(x[2]); }
+  if (!s || !u || !p) return say(s ? 'Upišite korisničko ime i lozinku.' : 'Upišite server, korisničko ime i lozinku.', true);
+  s = clean(s); set('mode', mode); if (!get('op') || mode === 0) set('op', s);
+  connect({ s: s, u: u, p: p });
+};
+$('login').addEventListener('keydown', function (e) { if (e.keyCode === 13 && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); (e.target.id === 'fCode' ? $('bCode') : e.target.id === 'fSrv' ? $('fUser') : e.target.id === 'fUser' ? $('fPass') : $('bGo'))[e.target.id === 'fSrv' || e.target.id === 'fUser' ? 'focus' : 'click'](); } });
+$('bAcc').onclick = function () { login(); };
+
+// ---------- glavni ekran ----------
+function favs() { try { return JSON.parse(get('fav') || '[]'); } catch (e) { return []; } }
+function open() {
+  $('login').className = 'hide'; $('main').className = '';
+  group = 'Sve'; $('q').value = ''; groups(); fill();
+  var last = get('last'), f = all.filter(function (c) { return c.u === last; })[0];
+  if (f) { var i = shown.indexOf(f); $('list').scrollTop = Math.max(0, (i - 2) * ROW); draw(); info(f); $('msg').textContent = 'Zadnje gledano: ' + f.n + '\nOK ili klik za gledanje'; }
+  epg();
+}
+function groups() {
+  var g = ['Sve', 'Omiljeni'], seen = {}, box = $('groups'); box.innerHTML = '';
+  all.forEach(function (c) { if (c.g && !seen['_' + c.g]) { seen['_' + c.g] = 1; g.push(c.g); } });
+  g.forEach(function (n) { var b = document.createElement('button'); b.textContent = n; b.className = n === group ? 'on' : ''; b.onclick = function () { group = n; $('q').value = ''; for (var i = 0; i < box.children.length; i++) box.children[i].className = box.children[i] === b ? 'on' : ''; fill(); }; box.appendChild(b); });
+}
+function norm(s) { s = s.toLowerCase().replace(/đ/g, 'dj'); return s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s; }
+function fill() {
+  var q = norm($('q').value.trim()), f = favs();
+  shown = all.filter(function (c) { return q ? norm(c.n).indexOf(q) >= 0 : group === 'Sve' || (group === 'Omiljeni' ? f.indexOf(c.u) >= 0 : c.g === group); });
+  $('pad').style.height = (shown.length * ROW + 12) + 'px'; $('list').scrollTop = 0;
+  $('empty').className = shown.length ? 'hide' : ''; draw(true);
+}
+function hm(t) { var d = new Date(t * 1000); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+/** Crta samo redove koji se vide, da i lista od 20.000 kanala radi brzo. */
+var rows = {};
+function draw(fresh) {
+  if (fresh) { $('pad').innerHTML = ''; rows = {}; }
+  var a = Math.max(0, Math.floor($('list').scrollTop / ROW) - 4), z = Math.min(shown.length, a + Math.ceil($('list').clientHeight / ROW) + 10), k;
+  for (k in rows) if ((k < a || k >= z) && rows[k] !== document.activeElement) { $('pad').removeChild(rows[k]); delete rows[k]; }
+  for (var i = a; i < z; i++) if (!rows[i]) rows[i] = row(i);
+}
+function row(i) {
+  var c = shown[i], b = document.createElement('button'), lg = document.createElement('div'), t = document.createElement('div'), n = document.createElement('b'), s = document.createElement('span');
+  b.className = 'ch' + (c === cur ? ' on' : ''); b.style.top = (i * ROW + 6) + 'px'; b.i = i;
+  lg.className = 'lg'; lg.textContent = c.n.split(' ')[0].slice(0, 5);
+  if (/^https?:/i.test(c.logo)) { var im = new Image(); im.onload = function () { lg.textContent = ''; lg.style.backgroundImage = 'url("' + im.src.replace(/"/g, '%22') + '")'; }; im.src = px(c.logo); }
+  t.className = 't'; n.textContent = c.n; var p = now[c.u]; s.textContent = p ? hm(p[0]) + '  ' + p[2] : c.g;
+  t.appendChild(n); t.appendChild(s); b.appendChild(lg); b.appendChild(t);
+  b.onclick = function () { if (c === cur && playing) full(true); else play(c); };
+  $('pad').appendChild(b); return b;
+}
+$('list').onscroll = function () { draw(); };
+window.onresize = function () { draw(); };
+var qt; $('q').oninput = function () { clearTimeout(qt); qt = setTimeout(fill, 250); };
+function epg() {
+  if (!src || !src.tel) return;
+  load(api('/sada')).then(function (t) { now = JSON.parse(t); var y = $('list').scrollTop, f = document.activeElement; if (!f || f.className.indexOf('ch') !== 0) draw(true); $('list').scrollTop = y; if (cur) info(cur); }).catch(function () {});
+}
+setInterval(epg, 180000);
+function b64(s) { try { return decodeURIComponent(escape(atob(s))); } catch (e) { return ''; } }
+function info(c) {
+  $('nm').textContent = c.n; var p = now[c.u];
+  $('pr').textContent = p ? hm(p[0]) + ' ' + p[2] + (p[4] ? '  ·  Slijedi ' + hm(p[3]) + ' ' + p[4] : '') : c.g;
+  $('bFav').textContent = favs().indexOf(c.u) >= 0 ? '★ Omiljeni' : '☆ Omiljeni';
+  if (!p && src && src.s && c.id) load(px(src.s + '/player_api.php?username=' + encodeURIComponent(src.u) + '&password=' + encodeURIComponent(src.p) + '&action=get_short_epg&limit=2&stream_id=' + c.id), 15000).then(function (t) {
+    var e = JSON.parse(t).epg_listings || []; if (!e.length || !+e[0].start_timestamp) return;
+    now[c.u] = [+e[0].start_timestamp, +e[0].stop_timestamp, b64(e[0].title)]; if (e[1]) now[c.u].push(+e[1].start_timestamp, b64(e[1].title));
+    if (c === cur) info(c);
+  }).catch(function () {});
+}
+$('bFav').onclick = function () { if (!cur) return; var f = favs(), i = f.indexOf(cur.u); if (i < 0) f.push(cur.u); else f.splice(i, 1); set('fav', JSON.stringify(f)); info(cur); if (group === 'Omiljeni') fill(); };
+
+// ---------- plejer ----------
+var v = $('v'), hls = null, ts = null, tries = [], ti = 0, tm = null, playing = false, again = 0, gen = 0;
+function stop() {
+  gen++; clearTimeout(tm); playing = false;
+  if (hls) { hls.destroy(); hls = null; }
+  if (ts) { try { ts.destroy(); } catch (e) {} ts = null; }
+  v.removeAttribute('src'); try { v.load(); } catch (e) {}
+}
+function native(u) { v.src = u; }
+function viaHls(u) { hls = new Hls({ maxBufferLength: 30, manifestLoadingMaxRetry: 1 }); var g = gen; hls.on(Hls.Events.ERROR, function (e, d) { if (d.fatal && g === gen) fail(); }); hls.loadSource(u); hls.attachMedia(v); }
+function viaTs(u) { ts = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: u }, { stashInitialSize: 524288, autoCleanupSourceBuffer: true }); var g = gen; ts.on(mpegts.Events.ERROR, function () { if (g === gen) fail(); }); ts.on(mpegts.Events.LOADING_COMPLETE, function () { if (g === gen) setTimeout(function () { if (g === gen) retry(); }, 4000); }); ts.attachMediaElement(v); ts.load(); }
+/** Redoslijed: ono što TV sam zna, pa hls.js, pa mpegts.js, pa direktno. */
+function plan(c) {
+  var u = c.u, l = u.toLowerCase(), r = [], m3 = null, t = null, N = v.canPlayType('application/vnd.apple.mpegurl'), H = window.Hls && Hls.isSupported(), T = window.mpegts && mpegts.getFeatureList().mseLivePlayback;
+  if (/\.(mp4|mkv|avi|webm|mov)(\?|$)/.test(l)) return [[native, u]];
+  var x = /^(https?:\/\/.+?)\/(?:live\/)?([^\/]+)\/([^\/]+)\/(\d+)(\.[a-z0-9]+)?$/.exec(u);
+  if (/\.m3u8|type=m3u|\/hls\//.test(l)) m3 = u;
+  else if (x) { t = x[1] + '/live/' + x[2] + '/' + x[3] + '/' + x[4] + '.ts'; if (x[5] !== '.ts') t = u; m3 = x[1] + '/live/' + x[2] + '/' + x[3] + '/' + x[4] + '.m3u8'; }
+  else t = u;
+  if (t && T) r.push([viaTs, t]);
+  if (m3 && N && !H) r.push([native, m3]);
+  if (m3 && H) r.push([viaHls, m3]);
+  if (m3 && N && H) r.push([native, m3]);
+  if (t) r.push([native, t]);
+  return r;
+}
+function play(c) {
+  cur = c; set('last', c.u); again = 0; info(c); mark(); start();
+}
+function mark() { for (var k in rows) rows[k].className = 'ch' + (shown[k] === cur ? ' on' : ''); }
+function start() { tries = plan(cur); ti = 0; attempt(); }
+function attempt() {
+  stop(); $('msg').textContent = 'Učitavam ' + cur.n + '…';
+  var t = tries[ti];
+  try { t[0](px(t[1])); } catch (e) { return fail(); }
+  var p = v.play(); if (p && p.catch) p.catch(function () {});
+  var g = gen; tm = setTimeout(function () { if (g === gen && !playing) fail(); }, 14000);
+}
+function fail() {
+  clearTimeout(tm);
+  if (playing) return retry();
+  if (++ti < tries.length) return attempt();
+  stop();
+  $('msg').textContent = !TEL && HTTPS && /^http:/i.test(cur.u) ? 'Pretraživač blokira ovaj kanal jer je na http:// adresi.\nKoristite „Gledaj na televizoru” u aplikaciji na telefonu.' : 'Kanal trenutno ne radi. Probajte drugi.';
+}
+function retry() { playing = false; if (++again > 6) { stop(); $('msg').textContent = 'Veza sa kanalom je prekinuta. Izaberite ga ponovo.'; return; } var g = gen; setTimeout(function () { if (g === gen) start(); }, 1200); }
+v.addEventListener('playing', function () { playing = true; clearTimeout(tm); $('msg').textContent = ''; });
+v.addEventListener('timeupdate', function () { if (v.currentTime > 30) again = 0; });
+v.addEventListener('waiting', function () { if (playing) $('msg').textContent = 'Učitavam…'; });
+v.addEventListener('error', function () { if (!hls && !ts && v.getAttribute('src')) fail(); });
+v.addEventListener('ended', function () { if (cur && !/\.(mp4|mkv|avi)/i.test(cur.u)) retry(); });
+
+var isFull = false, ot;
+function full(on) {
+  if (on && !cur) return;
+  if (on === isFull) return;
+  isFull = on; $('scr').className = on ? 'full' : '';
+  if (on) { osd(); try { history.pushState({ f: 1 }, ''); } catch (e) {} var d = document.documentElement, r = d.requestFullscreen || d.webkitRequestFullscreen; if (r) try { var p = r.call(d); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  else { $('osd').style.display = 'none'; var x = document.exitFullscreen || document.webkitExitFullscreen; if (x && (document.fullscreenElement || document.webkitFullscreenElement)) try { x.call(document); } catch (e) {} setTimeout(function () { draw(); }, 300); }
+}
+function osd() { var p = now[cur.u]; $('osd').textContent = cur.n + (p ? '  ·  ' + hm(p[0]) + ' ' + p[2] : ''); $('osd').style.display = 'block'; clearTimeout(ot); ot = setTimeout(function () { $('osd').style.display = 'none'; }, 4000); }
+function step(d) { if (!shown.length) return; var i = shown.indexOf(cur); i = i < 0 ? 0 : (i + d + shown.length) % shown.length; play(shown[i]); $('list').scrollTop = Math.max(0, (i - 2) * ROW); draw(); if (isFull) osd(); }
+$('bFull').onclick = function () { if (cur && !playing) play(cur); full(true); };
+$('bUp').onclick = function () { step(-1); }; $('bDn').onclick = function () { step(1); };
+$('scr').onclick = function () { if (isFull) full(false); else if (cur) { if (!playing) play(cur); full(true); } else { var l = get('last'), f = all.filter(function (c) { return c.u === l; })[0]; if (f) play(f); } };
+window.onpopstate = function () { if (isFull) full(false); };
+document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && isFull) full(false); });
+
+// ---------- daljinski ----------
+function near(k) {
+  var a = document.activeElement, o = a && a !== document.body ? a.getBoundingClientRect() : { left: 300, right: 300, top: 60, bottom: 60 }, best = null, bd = 1e9;
+  Array.prototype.forEach.call(document.querySelectorAll('button,input'), function (e) {
+    if (e === a) return; var r = e.getBoundingClientRect(); if (!r.width) return;
+    var dx = (r.left + r.right - o.left - o.right) / 2, dy = (r.top + r.bottom - o.top - o.bottom) / 2, m, s;
+    if (k === 37) { if (r.right > o.left + 8) return; m = o.left - r.right; s = Math.abs(dy); } else if (k === 39) { if (r.left < o.right - 8) return; m = r.left - o.right; s = Math.abs(dy); }
+    else if (k === 38) { if (dy > -8) return; m = -dy; s = Math.max(0, r.left - o.right, o.left - r.right) * 3 + Math.abs(dx) * .1; } else { if (dy < 8) return; m = dy; s = Math.max(0, r.left - o.right, o.left - r.right) * 3 + Math.abs(dx) * .1; }
+    if (m + s * 2 < bd) { bd = m + s * 2; best = e; }
+  });
+  if (best) { best.focus(); if (best.scrollIntoView && best.className.indexOf('ch') !== 0) best.scrollIntoView({ block: 'nearest' }); return true; }
+}
+document.addEventListener('keydown', function (e) {
+  var k = e.keyCode;
+  if (k === 461 || k === 27 || (k === 8 && e.target.tagName !== 'INPUT')) { if (isFull) { full(false); e.preventDefault(); } return; }
+  if (k === 33) { step(-1); return e.preventDefault(); }
+  if (k === 34) { step(1); return e.preventDefault(); }
+  if (isFull) { if (k === 38) step(-1); else if (k === 40) step(1); else if (k === 13) osd(); else return; return e.preventDefault(); }
+  if (k < 37 || k > 40) return;
+  if (e.target.tagName === 'INPUT' && (k === 37 || k === 39) && e.target.value) return;
+  if (near(k)) e.preventDefault();
+});
+
+// ---------- početak ----------
+var acc = null; try { acc = JSON.parse(get('acc') || 'null'); } catch (e) {}
+if (TEL && !get('code')) login(); else if (acc) { login(); connect(acc); } else if (TEL) { login(); connect({ tel: 1 }); } else login();
+})();
+</script>
+</body>
+</html>

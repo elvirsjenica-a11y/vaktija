@@ -592,9 +592,10 @@ public class MainActivity extends Activity {
         String who = !store.xUser().isEmpty() ? store.xUser() : cr != null ? cr[1] : "M3U lista";
         String acc = store.get("acc", "");
         item(c, "Prijavljeni nalog: " + who, (acc.isEmpty() ? "" : acc + " · ") + "TV kanala: " + Repo.all.size(), null);
-        item(c, "Promijeni nalog ili M3U listu", "Korisničko ime i lozinka, link ili fajl", () -> startActivity(new Intent(this, LoginActivity.class)));
+        item(c, "Promijeni nalog ili M3U listu", "Korisnik i lozinka, Xtream kod ili M3U", () -> startActivity(new Intent(this, LoginActivity.class)));
         item(c, "Osvježi kanale i program", "Ako je nešto dodano ili promijenjeno", this::reload);
         item(c, "Adresa TV programa (EPG)", store.epgUrl().isEmpty() ? "Automatski, iz naloga ili liste" : store.epgUrl(), this::askEpg);
+        item(c, "Gledaj na televizoru: " + (WebService.on() ? "uključeno" : "isključeno"), "Otvori kanale u pretraživaču televizora", () -> startActivity(new Intent(this, TvActivity.class)));
         item(c, "Moji snimci", "Snimljeni kanali", () -> startActivity(new Intent(this, RecordingsActivity.class)));
         item(c, "Zakazana snimanja", "Snimanje u određeno vrijeme", () -> startActivity(new Intent(this, ScheduleActivity.class)));
         item(c, "Samo preko Wi‑Fi: " + (store.wifiOnly() ? "uključeno" : "isključeno"), "Upozori prije trošenja mobilnog interneta", () -> { store.putBool("wifiOnly", !store.wifiOnly()); show(3); });
@@ -603,7 +604,7 @@ public class MainActivity extends Activity {
                 .setMessage("Nalog i lista kanala se brišu iz aplikacije. Snimci ostaju.")
                 .setPositiveButton("Odjavi se", (d, w) -> { Repo.logout(this); startActivity(new Intent(this, LoginActivity.class)); finish(); })
                 .setNegativeButton("Odustani", null).show());
-        TextView f = W.text(this, "Elvir TV 1.0 · Elvir Fijuljanin\n" + Ui.EMAIL + "\n\nAplikacija ne sadrži kanale. Prikazuje samo ono što je u vašem nalogu ili listi.", 13, Ui.DIM, false);
+        TextView f = W.text(this, "Elvir TV 1.1 · Elvir Fijuljanin\n" + Ui.EMAIL + "\n\nAplikacija ne sadrži kanale. Prikazuje samo ono što je u vašem nalogu ili listi.", 13, Ui.DIM, false);
         f.setGravity(Gravity.CENTER);
         f.setPadding(0, W.dp(this, 18), 0, 0);
         c.addView(f);

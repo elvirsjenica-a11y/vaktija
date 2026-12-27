@@ -21,15 +21,18 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Prijava: korisničko ime i lozinka, ili M3U lista (link ili fajl). */
+/** Tri prijave: samo korisnik i lozinka, Xtream kod (server + korisnik + lozinka), ili M3U lista. */
 public class LoginActivity extends Activity {
 
     private Store store;
     private EditText server, user, pass, link;
     private LinearLayout boxUser, boxList;
-    private TextView tabUser, tabList, go, status, fileName;
+    private View rowServer;
+    private final TextView[] tabs = new TextView[3];
+    private TextView go, status, fileName, op;
     private String file = "";
-    private boolean listMode, busy;
+    private int mode;            // 0 korisnik i lozinka, 1 Xtream, 2 M3U
+    private boolean busy;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -56,19 +59,32 @@ public class LoginActivity extends Activity {
         name.setGravity(Gravity.CENTER);
         c.addView(name, top(4));
 
-        LinearLayout tabs = W.row(this);
-        tabUser = W.pillText(this, "Korisnik i lozinka");
-        tabList = W.pillText(this, "M3U lista");
-        LinearLayout.LayoutParams t1 = new LinearLayout.LayoutParams(0, -2, 1.25f), t2 = new LinearLayout.LayoutParams(0, -2, 1);
-        t2.leftMargin = W.dp(this, 10);
-        tabs.addView(tabUser, t1);
-        tabs.addView(tabList, t2);
-        c.addView(tabs, top(24));
+        LinearLayout bar = W.row(this);
+        String[] names = {"Korisnik", "Xtream kod", "M3U lista"};
+        for (int i = 0; i < 3; i++) {
+            final int k = i;
+            tabs[i] = W.pillText(this, names[i]);
+            tabs[i].setPadding(W.dp(this, 4), W.dp(this, 8), W.dp(this, 4), W.dp(this, 8));
+            tabs[i].setSingleLine(true);
+            tabs[i].setOnClickListener(v -> mode(k));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            if (i > 0) lp.leftMargin = W.dp(this, 8);
+            bar.addView(tabs[i], lp);
+        }
+        c.addView(bar, top(24));
 
         boxUser = W.col(this);
-        server = field(boxUser, R.drawable.ic_server, "Server, npr. http://adresa.com:8080", store.xServer(), false);
+        server = field(boxUser, R.drawable.ic_server, "Server, npr. http://adresa.com:8080", store.xServer().isEmpty() ? store.opServer() : store.xServer(), false);
+        rowServer = (View) server.getParent();
         user = field(boxUser, R.drawable.ic_user, "Korisničko ime", store.xUser(), false);
         pass = field(boxUser, R.drawable.ic_lock, "Lozinka", store.xPass(), true);
+        op = W.text(this, "", 14, 0xFFB4C4CE, false);
+        op.setGravity(Gravity.CENTER);
+        op.setMinHeight(W.dp(this, 44));
+        op.setFocusable(true);
+        op.setBackground(W.card(this, 0, 10));
+        op.setOnClickListener(v -> askServer(false));
+        boxUser.addView(op, top(8));
         c.addView(boxUser, top(8));
 
         boxList = W.col(this);
@@ -97,15 +113,14 @@ public class LoginActivity extends Activity {
         status.setGravity(Gravity.CENTER);
         c.addView(status, top(14));
 
-        tabUser.setOnClickListener(v -> mode(false));
-        tabList.setOnClickListener(v -> mode(true));
         file = store.playlistFile();
         if (!file.isEmpty()) fileName.setText("Izabran fajl: " + Uri.parse(file).getLastPathSegment());
-        mode(b != null ? b.getBoolean("list") : store.xServer().isEmpty() && (!store.playlistUrl().isEmpty() || !file.isEmpty()));
+        int m0 = (int) store.getLong("loginMode", !store.xServer().isEmpty() ? 1 : store.playlistUrl().isEmpty() && file.isEmpty() ? 0 : 2);
+        mode(b != null ? b.getInt("mode") : m0);
         setContentView(root);
     }
 
-    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); o.putBoolean("list", listMode); }
+    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); o.putInt("mode", mode); }
 
     private LinearLayout.LayoutParams top(int m) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
@@ -113,14 +128,39 @@ public class LoginActivity extends Activity {
         return p;
     }
 
-    private void mode(boolean list) {
-        listMode = list;
-        tabUser.setActivated(!list);
-        tabList.setActivated(list);
-        boxUser.setVisibility(list ? View.GONE : View.VISIBLE);
-        boxList.setVisibility(list ? View.VISIBLE : View.GONE);
-        go.setText(list ? "UČITAJ LISTU" : "PRIJAVI SE");
+    private void mode(int m) {
+        mode = m;
+        for (int i = 0; i < 3; i++) tabs[i].setActivated(i == m);
+        boxUser.setVisibility(m == 2 ? View.GONE : View.VISIBLE);
+        boxList.setVisibility(m == 2 ? View.VISIBLE : View.GONE);
+        rowServer.setVisibility(m == 1 ? View.VISIBLE : View.GONE);
+        op.setVisibility(m == 0 ? View.VISIBLE : View.GONE);
+        String s = store.opServer();
+        op.setText(s.isEmpty() ? "Server operatera nije podešen. Dodirni i podesi jednom." : "Server: " + s.replaceFirst("^https?://", "") + "  (promijeni)");
+        go.setText(m == 2 ? "UČITAJ LISTU" : "PRIJAVI SE");
         status.setText("");
+    }
+
+    /** Adresa servera se traži samo prvi put. */
+    private void askServer(boolean thenLogin) {
+        EditText e = new EditText(this);
+        e.setHint("http://adresa:port");
+        e.setContentDescription("Adresa servera");
+        e.setText(store.opServer());
+        e.setSingleLine(true);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        FrameLayout f = new FrameLayout(this);
+        f.setPadding(W.dp(this, 20), W.dp(this, 8), W.dp(this, 20), 0);
+        f.addView(e);
+        new android.app.AlertDialog.Builder(this).setTitle("Server operatera")
+                .setMessage("Adresu daje vaš TV operater. Upisuje se samo jednom, poslije su dovoljni ime i lozinka.")
+                .setView(f)
+                .setPositiveButton("Sačuvaj", (d, w) -> {
+                    String v = e.getText().toString().trim();
+                    store.put("opServer", v.isEmpty() ? "" : Store.cleanServer(v));
+                    mode(0);
+                    if (thenLogin && !v.isEmpty()) submit();
+                }).setNegativeButton("Odustani", null).show();
     }
 
     private EditText field(LinearLayout box, int icon, String hint, String val, boolean secret) {
@@ -180,7 +220,19 @@ public class LoginActivity extends Activity {
         if (busy) return;
         String sv = server.getText().toString().trim(), u = user.getText().toString().trim(), p = pass.getText().toString().trim();
         String l = link.getText().toString().trim();
-        if (!listMode && (sv.isEmpty() || u.isEmpty() || p.isEmpty())) { say("Upišite server, korisničko ime i lozinku.", true); return; }
+        // u polje za server se može zalijepiti i cijeli get.php link
+        if (mode == 1 && sv.contains("username=")) {
+            Uri x = Uri.parse(sv);
+            String a = x.getQueryParameter("username"), b = x.getQueryParameter("password");
+            if (a != null && b != null) { u = a; p = b; user.setText(a); pass.setText(b); sv = Store.cleanServer(sv); server.setText(sv); }
+        }
+        final boolean listMode = mode == 2;
+        if (mode == 0) {
+            if (u.isEmpty() || p.isEmpty()) { say("Upišite korisničko ime i lozinku.", true); return; }
+            sv = store.opServer();
+            if (sv.isEmpty()) { askServer(true); return; }
+        }
+        if (mode == 1 && (sv.isEmpty() || u.isEmpty() || p.isEmpty())) { say("Upišite server, korisničko ime i lozinku.", true); return; }
         if (listMode && l.isEmpty() && file.isEmpty()) { say("Upišite link ili izaberite M3U fajl.", true); return; }
         ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(go.getWindowToken(), 0);
 
@@ -204,6 +256,8 @@ public class LoginActivity extends Activity {
                 return;
             }
             Epg.clear(this);
+            store.putLong("loginMode", mode);
+            if (mode == 1 && store.opServer().isEmpty()) store.put("opServer", now[0]);
             if (isDestroyed()) return;
             startActivity(new Intent(this, MainActivity.class).putExtra("fresh", true)
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK));

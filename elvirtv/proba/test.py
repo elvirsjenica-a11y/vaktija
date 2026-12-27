@@ -36,9 +36,11 @@ for p in ('policy_control',): sh('settings','put','global','window_animation_sca
 sh('settings','put','secure','immersive_mode_confirmations','confirmed')
 sh('pm','grant','ba.dubnice.elvirtv','android.permission.POST_NOTIFICATIONS')
 sh('am','start','-n','ba.dubnice.elvirtv/.MainActivity'); time.sleep(6); shot('prijava')
-# pogresna lozinka
-typ('Server, npr. http://adresa.com:8080','10.0.2.2:8099'); typ('Korisničko ime','proba'); typ('Lozinka','kriva')
-sh('input','keyevent','66'); time.sleep(4); have('Pogrešno korisničko ime ili lozinka.'); shot('pogresna')
+# 1) samo korisnik i lozinka; server se pita samo prvi put
+have('Server operatera nije podešen. Dodirni i podesi jednom.')
+typ('Korisničko ime','proba'); typ('Lozinka','kriva'); sh('input','keyevent','66'); time.sleep(2)
+have('Server operatera'); typ('Adresa servera','10.0.2.2:8099'); shot('server_jednom'); tap('Sačuvaj'); time.sleep(4)
+have('Pogrešno korisničko ime ili lozinka.'); shot('pogresna')
 tap('Prikaži lozinku'); tap('kriva'); [sh('input','keyevent','67') for _ in range(7)]; sh('input','keyevent','123'); [sh('input','keyevent','67') for _ in range(6)]
 sh('input','text','tajna%s1'); sh('input','keyevent','66'); time.sleep(8); have('Sportski'); shot('pocetna')
 tap('Kanali'); have('Proba 1 HD'); shot('kanali')
@@ -60,10 +62,17 @@ tap('Početna'); have('Omiljeni'); shot('pocetna2')
 tap('Više'); have('Prijavljeni nalog: proba'); shot('vise')
 tap('Moji snimci'); have('Snimaka: 1'); shot('snimci'); tap('Test Sport 2'); time.sleep(5); shot('snimak_pusten'); back(); back()
 if not find('Promijeni nalog ili M3U listu'): tap('Više')
-tap('Promijeni nalog ili M3U listu'); tap('M3U lista'); typ('Link na M3U listu','http://10.0.2.2:8099/lista.m3u'); back(); shot('m3u'); tap('UČITAJ LISTU'); time.sleep(8); have('Sportski'); shot('pocetna_m3u')
+tap('Promijeni nalog ili M3U listu'); have('Server: 10.0.2.2:8099'); shot('korisnik_zapamcen'); tap('Xtream kod'); have('PRIJAVI SE'); shot('xtream'); tap('PRIJAVI SE'); time.sleep(8); have('Sportski')
+tap('Više'); tap('Promijeni nalog ili M3U listu'); tap('M3U lista'); typ('Link na M3U listu','http://10.0.2.2:8099/lista.m3u'); back(); shot('m3u'); tap('UČITAJ LISTU'); time.sleep(8); have('Sportski'); shot('pocetna_m3u')
 tap('Kanali'); have('Test Sport 1'); shot('kanali_m3u'); 
 tap('Filmovi'); have('Film iz liste')
 sh('am','force-stop','ba.dubnice.elvirtv'); sh('am','start','-n','ba.dubnice.elvirtv/.MainActivity'); time.sleep(6); have('Sportski')
+tap('Više'); tap('Gledaj na televizoru'); tap('UKLJUČI'); time.sleep(3); have('ISKLJUČI'); shot('televizor')
+sp.run(['adb','forward','tcp:8090','tcp:8090'])
+px=sh('run-as','ba.dubnice.elvirtv','cat','shared_prefs/elvirtv.xml'); kod=re.search(r'name="tvCode">(\d+)',px).group(1)
+r=sp.run(['node','elvirtv/proba/tv.js','http://127.0.0.1:8090/',kod],capture_output=True,text=True,timeout=240); print(r.stdout,r.stderr[-1500:],flush=True)
+if 'TV OK' not in r.stdout: bad.append('televizor')
+tap('ISKLJUČI'); time.sleep(2); have('UKLJUČI'); back()
 sh('settings','put','system','accelerometer_rotation','0'); sh('settings','put','system','user_rotation','1'); time.sleep(4); shot('polozeno')
 log=sp.run(['adb','logcat','-d'],capture_output=True,text=True,errors='replace').stdout
 cr=re.findall(r'.*(?:FATAL EXCEPTION|AndroidRuntime).*',log); open('/tmp/out/log.txt','w').write('\n'.join(cr))

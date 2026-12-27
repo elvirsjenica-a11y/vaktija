@@ -37,10 +37,11 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           ffmpeg -loglevel error -f lavfi -i testsrc2=s=1280x720:r=25 -f lavfi -i sine=440 -t 60 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 50 -c:a aac -f mpegts /tmp/v.ts
+          npm install --silent --prefix /tmp/nm puppeteer-core@22
           ffmpeg -loglevel error -f lavfi -i color=c=orange:s=200x120 -frames:v 1 /tmp/logo.png
       - name: Proba na virtualnom telefonu
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
