@@ -238,6 +238,7 @@ public class Glavna extends Activity {
 
     /** Zupcanik pored namaza. */
     private void namaz(int i) {
+        if (i == Proracun.SABAH) { sabah(); return; }
         EditText kor = polje("", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
         kor.setText(String.valueOf(p.korekcija(i)));
         EditText opo = polje("", InputType.TYPE_CLASS_NUMBER);
@@ -251,20 +252,55 @@ public class Glavna extends Activity {
         red.addView(kor, new LinearLayout.LayoutParams(0, -2, 1));
         red.addView(dugme("+ 1", v -> pomjeri(kor, 1)), new LinearLayout.LayoutParams(0, -2, 1));
         kor.setGravity(android.view.Gravity.CENTER);
-        boolean sabah = i == Proracun.SABAH;
-        EditText prije = polje("", InputType.TYPE_CLASS_NUMBER);
-        prije.setText(String.valueOf(p.sabahPrije()));
-        View[] polja = {natpis("Korekcija u minutama:"), red, natpis("Opomena prije (minuta, 0 = bez):"), opo, ogl};
-        if (sabah) polja = new View[]{natpis("Minuta prije izlaska sunca:"), prije, polja[0], red, polja[2], opo, ogl};
         forma(Proracun.NAZIVI[i], null, () -> {
             Integer k = citaj(kor, -120, 120), o = citaj(opo, 0, 60);
-            Integer pr = sabah ? citaj(prije, 1, 90) : Integer.valueOf(0);
-            if (k == null || o == null || pr == null) return false;
-            if (sabah) p.stavi("sabahPrije", pr);
+            if (k == null || o == null) return false;
             p.namaz(i, k, o, ogl.isChecked());
             promijenjeno();
             return true;
-        }, null, polja);
+        }, null, natpis("Korekcija u minutama:"), red, natpis("Opomena prije (minuta, 0 = bez):"), opo, ogl);
+    }
+
+    /** Sabah: upisuje se tacno vrijeme u koliko se klanja. */
+    private void sabah() {
+        int i = Proracun.SABAH;
+        int[] v = Proracun.dan(Proracun.kal(p.sad()), p.mjesto());
+        EditText sat = polje("sat", InputType.TYPE_CLASS_NUMBER), min = polje("minut", InputType.TYPE_CLASS_NUMBER);
+        String[] sad = Proracun.hm(v[i]).split(":");
+        sat.setText(sad[0]);
+        min.setText(sad[1]);
+        EditText opo = polje("", InputType.TYPE_CLASS_NUMBER);
+        opo.setText(String.valueOf(p.opomena(i)));
+        CheckBox ogl = new CheckBox(this);
+        ogl.setText("Ezan / zvuk kad nastupi");
+        ogl.setTextSize(17);
+        ogl.setChecked(p.oglasi(i));
+        LinearLayout red = new LinearLayout(this);
+        for (EditText e : new EditText[]{sat, min}) {
+            e.setTextSize(24);
+            e.setGravity(android.view.Gravity.CENTER);
+            e.setSelectAllOnFocus(true);
+        }
+        red.addView(sat, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView dvije = natpis(":");
+        dvije.setTextSize(24);
+        dvije.setPadding(0, 0, 0, 0);
+        red.addView(dvije);
+        red.addView(min, new LinearLayout.LayoutParams(0, -2, 1));
+        forma("Sabah", null, () -> {
+            Integer h = citaj(sat, 0, 23), m = citaj(min, 0, 59), o = citaj(opo, 0, 60);
+            if (h == null || m == null || o == null) return false;
+            int t = h * 60 + m;
+            if (t <= v[0] || t >= v[1]) {
+                Toast.makeText(this, "Sabah mora biti između zore (" + Proracun.hm(v[0]) + ") i izlaska sunca ("
+                        + Proracun.hm(v[1]) + ").", Toast.LENGTH_LONG).show();
+                return false;
+            }
+            p.stavi("sabahVrijeme", t);
+            p.namaz(i, 0, o, ogl.isChecked());
+            promijenjeno();
+            return true;
+        }, null, natpis("U koliko se klanja (sat : minut):"), red, natpis("Opomena prije (minuta, 0 = bez):"), opo, ogl);
     }
 
     private static void pomjeri(EditText e, int za) {

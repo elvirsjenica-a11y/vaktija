@@ -72,6 +72,7 @@ final class Postavke {
         m.korekcija = korekcija();
         m.racunanje = racunanje();
         m.sabahPrije = sabahPrije();
+        m.sabahVrijeme = p.getInt("sabahVrijeme", -1);
         for (int i = 0; i < 7; i++) m.posebno[i] = korekcija(i);
         m.satKorekcija = sat() * 3600000L;
         return m;

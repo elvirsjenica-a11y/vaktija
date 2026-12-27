@@ -30,8 +30,7 @@ tapt Meni; tapt Info; snap 9_info; tapt "U redu"
 for i in 1 2 3 4 5 6 7 8; do $A shell input tap 300 600; sleep 1; [ $i -gt 3 ] && snap 14_poz$i; done
 $A shell input tap 1000 1718; sleep 2; snap 15_zupcanik; tapt "+ 1"; tapt "+ 1"; tapt "Sačuvaj"; snap 16_poslije_korekcije
 $A shell input tap 1000 1718; sleep 2; tapt "− 1"; tapt "− 1"; tapt "Sačuvaj"
-$A shell input tap 1000 1150; sleep 2; snap 17_sabah; tapt "+ 1"; tapt "Sačuvaj"; snap 18_poslije_sabaha
-$A shell input tap 1000 1150; sleep 2; tapt "Ezan / zvuk kad nastupi"; tapt "− 1"; tapt "Sačuvaj"
+$A shell input tap 1000 1150; sleep 2; snap 17_sabah; tapt 47; $A shell input text 15; tapt "Ezan / zvuk kad nastupi"; $A shell input keyevent BACK; sleep 1; tapt "Sačuvaj"; snap 18_poslije_sabaha
 $A shell settings put system accelerometer_rotation 0; $A shell settings put system user_rotation 1; sleep 3; snap 10_polozeno
 $A shell settings put system user_rotation 0; sleep 2
 $A shell input keyevent HOME
@@ -43,6 +42,6 @@ $A shell date 122716132026.45; sleep 25; $A shell cmd statusbar expand-notificat
 $A shell dumpsys activity services $K | grep -E "ServiceRecord|isForeground" > $O/servis.txt
 tapt Zaustavi; sleep 2; echo "poslije zaustavi:" >> $O/servis.txt; $A shell dumpsys activity services $K | grep -E "ServiceRecord" >> $O/servis.txt
 $A shell cmd statusbar collapse; $A shell am start -n $K/.Glavna; sleep 3; snap 13_poslije
-$A shell cat /data/data/$K/shared_prefs/vaktija.xml > $O/postavke.txt; $A shell date 122806472026.40; sleep 30; $A shell cmd statusbar expand-notifications; sleep 2; snap 19_sabah_ezan; $A shell cmd statusbar collapse
+$A shell cat /data/data/$K/shared_prefs/vaktija.xml > $O/postavke.txt; $A shell date 122806142026.40; sleep 30; $A shell cmd statusbar expand-notifications; sleep 2; snap 19_sabah_ezan; $A shell cmd statusbar collapse
 $A logcat -d | grep -E "Vaktija |FATAL|MediaPlayer|ForegroundService|at ba.dubnice" | tail -60 > $O/log.txt
 $A emu kill; true

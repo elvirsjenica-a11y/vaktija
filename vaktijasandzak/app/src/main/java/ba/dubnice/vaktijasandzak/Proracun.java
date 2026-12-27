@@ -21,6 +21,7 @@ final class Proracun {
         int korekcija;    // minute, za sva vremena
         int racunanje;    // AUTO / ZIMSKO / LJETNO
         long satKorekcija; // ms
+        int sabahVrijeme = -1; // rucno upisano, minuta od ponoci; -1 = racuna se od izlaska
         int sabahPrije = 20; // minuta prije izlaska sunca
         int[] posebno = new int[7]; // korekcija svakog vremena posebno
     }
@@ -55,6 +56,8 @@ final class Proracun {
         }
         r[SABAH] = r[1] + p.posebno[1] - p.sabahPrije;
         for (int i = 0; i < 7; i++) r[i] += p.posebno[i];
+        // rucno vrijeme vazi samo dok je izmedju zore i izlaska sunca tog dana
+        if (p.sabahVrijeme > r[0] && p.sabahVrijeme < r[1]) r[SABAH] = p.sabahVrijeme;
         return r;
     }
 
