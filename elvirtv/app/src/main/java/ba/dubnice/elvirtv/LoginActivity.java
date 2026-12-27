@@ -142,7 +142,9 @@ public class LoginActivity extends Activity {
     }
 
     /** Adresa servera se traži samo prvi put. */
+    private android.app.AlertDialog ask;
     private void askServer(boolean thenLogin) {
+        if (ask != null && ask.isShowing()) return;
         EditText e = new EditText(this);
         e.setHint("http://adresa:port");
         e.setContentDescription("Adresa servera");
@@ -152,7 +154,7 @@ public class LoginActivity extends Activity {
         FrameLayout f = new FrameLayout(this);
         f.setPadding(W.dp(this, 20), W.dp(this, 8), W.dp(this, 20), 0);
         f.addView(e);
-        new android.app.AlertDialog.Builder(this).setTitle("Server operatera")
+        ask = new android.app.AlertDialog.Builder(this).setTitle("Server operatera")
                 .setMessage("Adresu daje vaš TV operater. Upisuje se samo jednom, poslije su dovoljni ime i lozinka.")
                 .setView(f)
                 .setPositiveButton("Sačuvaj", (d, w) -> {
