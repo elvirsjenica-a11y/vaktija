@@ -367,6 +367,10 @@ body.st-mihrab .cd{border-radius:50% 50% calc(var(--u)*2) calc(var(--u)*2)/calc(
 <div id="kor" role="dialog" aria-modal="true"><div class="box">
   <h4 id="kn"></h4><div id="kt"></div><div id="kv"></div>
   <div class="st"><button class="b s" data-d="-5">−5</button><button class="b s" data-d="-1">−1</button><button class="b s" data-d="1">+1</button><button class="b s" data-d="5">+5</button></div>
+  <div class="st"><button class="b s" data-d="-15">−15</button><button class="b s" data-d="15">+15</button></div>
+  <div id="kmw" style="margin:10px 0;text-align:left"><label style="font-size:13px;opacity:.8">Ručno vrijeme (HH:MM)</label>
+    <div style="display:flex;gap:6px;margin-top:4px"><input id="kman" type="time" style="flex:1;padding:8px;font-size:18px;border-radius:8px"><button class="b s" id="kmok">Postavi</button><button class="b s" id="kmauto">Automatski</button></div>
+    <div id="kms" style="font-size:12px;opacity:.75;margin-top:4px"></div></div>
   <div class="fin"><button class="b s" id="k0">Poništi</button><button class="b" id="kok">Gotovo</button></div>
 </div></div>
 <audio id="au" src="hadisi.m4a" loop preload="auto"></audio>
@@ -716,10 +720,14 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 function kz(n){return (n>0?'+':'')+n+' min'}
 let korId=null;
 function korShow(){const x=rows.find(v=>v.r.id===korId);if(!x)return;
-  $('kn').textContent=x.r.label;$('kt').textContent=fm(x.t);$('kv').textContent='Korekcija: '+kz(+x.r.kor||0)}
+  $('kn').textContent=x.r.label;$('kt').textContent=fm(x.t);$('kv').textContent='Korekcija: '+kz(+x.r.kor||0);
+  const man=x.r.src==='manual';$('kms').textContent=man?'Namaz je podešen ručno na '+(x.r.man||'—')+'.':'Namaz se računa automatski (korekcija gore pomjera vrijeme).';
+  $('kman').value=man?(x.r.man||''):fm(x.t).slice(0,5)}
 function korSet(v){const r=cfg.rows.find(q=>q.id===korId);r.kor=Math.max(-120,Math.min(120,v));save();tick();korShow()}
 function korClose(){$('kor').classList.remove('on');const b=document.querySelector(`.kg[data-id="${korId}"]`);if(b)b.focus()}
-$('rows').onclick=e=>{const b=e.target.closest('.kg');if(!b)return;korId=b.dataset.id;korShow();$('kor').classList.add('on');$('kok').focus()};
+$('rows').onclick=e=>{if(document.body.classList.contains('edit')||window.rowHeld)return;const w=e.target.closest('.rw');if(!w)return;korId=w.dataset.rid;korShow();$('kor').classList.add('on');$('kok').focus()};
+$('kmok').onclick=()=>{const v=$('kman').value;if(!/^\d\d:\d\d$/.test(v))return alert('Upiši vrijeme, npr. 05:30');const r=cfg.rows.find(q=>q.id===korId);r.src='manual';r.man=v;save();tick();korShow()};
+$('kmauto').onclick=()=>{const r=cfg.rows.find(q=>q.id===korId);r.src='auto';save();tick();korShow()};
 document.querySelectorAll('#kor [data-d]').forEach(b=>b.onclick=()=>korSet((+cfg.rows.find(q=>q.id===korId).kor||0)+ +b.dataset.d));
 $('k0').onclick=()=>korSet(0);$('kok').onclick=korClose;$('kor').onclick=e=>{if(e.target===$('kor'))korClose()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('kor').classList.contains('on'))korClose()});
