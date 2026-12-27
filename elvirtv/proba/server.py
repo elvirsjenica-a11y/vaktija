@@ -39,6 +39,17 @@ class H(BaseHTTPRequestHandler):
         if u.path=='/lista.m3u':
             return s.out(f'#EXTM3U url-tvg="{B}/epg.xml"\n'+''.join(f'#EXTINF:-1 tvg-id="" tvg-logo="" group-title="{G[g]}",{n}\n{B}/live/x/y/{i}.ts\n' for i,n,g in CH)+f'#EXTINF:-1 group-title="Filmovi",Film iz liste\n{B}/f/film.mp4\n','audio/x-mpegurl')
         if u.path=='/logo.png': return s.out(open('/tmp/logo.png','rb').read(),'image/png')
+        if u.path.startswith('/live/'):
+            # kao pravi kanal: vrijeme teče i kad niko ne gleda
+            d=open('/tmp/v.ts','rb').read(); rate=len(d)/300; t0=time.time(); at=int((t0%290)*rate)//188*188
+            s.send_response(200); s.send_header('Content-Type','video/mp2t'); s.end_headers(); i=at
+            try:
+                while i<len(d):
+                    lim=at+int((time.time()-t0+4)*rate)
+                    if i<lim: s.wfile.write(d[i:lim]); i=lim
+                    time.sleep(.1)
+            except OSError: pass
+            return
         if u.path.endswith(('.ts','.mp4')): return s.out(open('/tmp/v.ts','rb').read(),'video/mp2t')
         s.out('nema','text/plain',404)
 ThreadingHTTPServer(('0.0.0.0',8099),H).serve_forever()

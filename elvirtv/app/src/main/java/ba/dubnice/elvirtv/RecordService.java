@@ -46,8 +46,21 @@ public class RecordService extends Service {
         String url, name, ua, referer;
         long started, stopAt;
         File file;
-        volatile boolean running = true;
+        volatile boolean running = true, paused = false, resumed = false;
+        volatile long pausedAt, pausedTotal;
+        volatile HttpURLConnection conn;
+        final Set<String> done = new HashSet<>();
         Thread thread;
+
+        long seconds() {
+            long end = paused ? pausedAt : System.currentTimeMillis();
+            return Math.max(0, end - started - pausedTotal) / 1000;
+        }
+        /** Prekida čekanje na mreži, da pauza i kraj djeluju odmah. */
+        void cutNet() {
+            HttpURLConnection c = conn;
+            if (c != null) new Thread(() -> { try { c.disconnect(); } catch (Exception ignored) { } }).start();
+        }
     }
 
     private static final Map<String, Rec> active = new ConcurrentHashMap<>();
@@ -59,11 +72,30 @@ public class RecordService extends Service {
 
     public static boolean isRecording(String url) { return url != null && active.containsKey(url); }
     public static int activeCount() { return active.size(); }
+    public static boolean isPaused(String url) { Rec r = url == null ? null : active.get(url); return r != null && r.paused; }
+
+    /** Šta se trenutno snima, redom kako je počelo. */
+    static List<Rec> current() {
+        List<Rec> l = new ArrayList<>(active.values());
+        java.util.Collections.sort(l, (a, b) -> Long.compare(a.started, b.started));
+        return l;
+    }
+
+    private static volatile RecordService self;
+
+    public static void pause(String url, boolean on) {
+        Rec r = active.get(url);
+        if (r == null || r.paused == on) return;
+        if (on) { r.pausedAt = System.currentTimeMillis(); r.paused = true; r.cutNet(); }
+        else { r.pausedTotal += System.currentTimeMillis() - r.pausedAt; r.resumed = true; r.paused = false; }
+        RecordService s = self;
+        if (s != null) s.refreshNotification();
+    }
 
     public static String elapsed(String url) {
         Rec r = active.get(url);
         if (r == null) return "";
-        long s = (System.currentTimeMillis() - r.started) / 1000;
+        long s = r.seconds();
         return String.format(Locale.ROOT, "%02d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
     }
 
@@ -87,7 +119,7 @@ public class RecordService extends Service {
 
     public static void stop(Context c, String url) {
         Rec r = active.get(url);
-        if (r != null) r.running = false;
+        if (r != null) { r.running = false; r.cutNet(); }
     }
 
     static void launch(Context c, Intent i) {
@@ -99,6 +131,7 @@ public class RecordService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        self = this;
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= 26) {
             nm.createNotificationChannel(new NotificationChannel(CH_ID, "Snimanje kanala", NotificationManager.IMPORTANCE_LOW));
@@ -119,7 +152,12 @@ public class RecordService extends Service {
         if (intent == null) { maybeStop(); return START_NOT_STICKY; }
         String action = intent.getAction();
         if ("stopAll".equals(action)) {
-            for (Rec r : active.values()) r.running = false;
+            for (Rec r : active.values()) { r.running = false; r.cutNet(); }
+            maybeStop();
+            return START_NOT_STICKY;
+        }
+        if ("pauseAll".equals(action) || "resumeAll".equals(action)) {
+            for (String u : new ArrayList<>(active.keySet())) pause(u, "pauseAll".equals(action));
             maybeStop();
             return START_NOT_STICKY;
         }
@@ -158,19 +196,23 @@ public class RecordService extends Service {
 
     private Notification buildNotification() {
         List<String> names = new ArrayList<>();
-        for (Rec r : active.values()) names.add(r.name);
+        boolean allPaused = !active.isEmpty();
+        for (Rec r : active.values()) { names.add(r.name + (r.paused ? " (pauza)" : "")); allPaused &= r.paused; }
         String text = names.isEmpty() ? "Pripremam snimanje…" : String.join(", ", names);
         Intent open = new Intent(this, RecordingsActivity.class);
         PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE);
         Intent stop = new Intent(this, RecordService.class).setAction("stopAll");
         PendingIntent ps = PendingIntent.getService(this, 1, stop, PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent pp = PendingIntent.getService(this, 2, new Intent(this, RecordService.class).setAction(allPaused ? "resumeAll" : "pauseAll"),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH_ID) : new Notification.Builder(this);
         b.setSmallIcon(android.R.drawable.presence_video_online)
-                .setContentTitle("● Snima se: " + names.size() + " kanal(a)")
+                .setContentTitle(allPaused ? "Snimanje je na pauzi" : "● Snima se: " + names.size() + " kanal(a)")
                 .setContentText(text)
                 .setContentIntent(pi)
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "Zaustavi sve", ps).build());
+                .addAction(new Notification.Action.Builder(null, allPaused ? "Nastavi" : "Pauza", pp).build())
+                .addAction(new Notification.Action.Builder(null, "Prekini snimanje", ps).build());
         return b.build();
     }
 
@@ -197,15 +239,22 @@ public class RecordService extends Service {
         return true;
     }
 
+    private boolean live(Rec r) { return keepGoing(r) && !r.paused; }
+
+    @Override public void onDestroy() { if (self == this) self = null; super.onDestroy(); }
+
     // ---------------- samo snimanje ----------------
 
     private void record(Rec r) {
         String error = null;
-        try (OutputStream out = new FileOutputStream(r.file, true)) {
+        try (TsJoin out = new TsJoin(new java.io.BufferedOutputStream(new FileOutputStream(r.file, true), 262144))) {
             int fails = 0;
             while (keepGoing(r)) {
+                if (r.paused) { out.flush(); sleep(250); continue; }
                 try {
                     HttpURLConnection c = Http.open(r.url, r.ua, r.referer);
+                    r.conn = c;
+                    out.cut();
                     String type = c.getContentType() == null ? "" : c.getContentType().toLowerCase(Locale.ROOT);
                     InputStream in = new java.io.BufferedInputStream(c.getInputStream(), 65536);
                     in.mark(16);
@@ -223,7 +272,7 @@ public class RecordService extends Service {
                     } else {
                         byte[] buf = new byte[65536];
                         int n;
-                        while (keepGoing(r) && (n = in.read(buf)) > 0) {
+                        while (live(r) && (n = in.read(buf)) > 0) {
                             out.write(buf, 0, n);
                             fails = 0;
                         }
@@ -234,6 +283,7 @@ public class RecordService extends Service {
                     error = "Kanal je zaštićen i ne može se snimati.";
                     break;
                 } catch (IOException e) {
+                    if (!live(r)) continue; // pauza ili kraj, nije greška
                     fails++;
                     if (fails > 30) { error = "Veza sa kanalom je izgubljena."; break; }
                     sleep(2000);
@@ -279,10 +329,10 @@ public class RecordService extends Service {
             url = best;
             text = Http.text(url, r.ua, r.referer);
         }
-        Set<String> done = new HashSet<>();
+        Set<String> done = r.done;
         boolean first = true;
         int fails = 0;
-        while (keepGoing(r)) {
+        while (live(r)) {
             long target = 6;
             long seq = 0;
             byte[] key = null;
@@ -315,9 +365,13 @@ public class RecordService extends Service {
                 }
             }
             int startAt = 0;
-            if (first && !end) startAt = Math.max(0, segs.size() - 3);
+            // poslije pauze samo najnoviji dio, bez onoga što je emitovano tokom pauze
+            if (first && !end && r.resumed) startAt = Math.max(0, segs.size() - 1);
+            else if (first && !end && done.isEmpty()) startAt = Math.max(0, segs.size() - 3);
+            if (first && startAt > 0) for (int i = 0; i < startAt; i++) done.add(segs.get(i)[0]);
+            r.resumed = false;
             first = false;
-            for (int i = startAt; i < segs.size() && keepGoing(r); i++) {
+            for (int i = startAt; i < segs.size() && live(r); i++) {
                 String[] s = segs.get(i);
                 if (done.contains(s[0])) continue;
                 byte[] data = Http.bytes(s[0], r.ua, r.referer);

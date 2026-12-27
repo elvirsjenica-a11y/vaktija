@@ -54,13 +54,31 @@ if not find('Kanali'): back()
 tap('Test Sport 1',long=True); have('Dodaj u omiljene'); shot('drzi_prst'); tap('Dodaj u omiljene')
 tap('Test Sport 2',long=True); tap('Snimaj odmah'); time.sleep(3); tap('Test Sport 2',long=True); have('Zaustavi snimanje'); shot('snima'); tap('Zaustavi snimanje'); time.sleep(3)
 print(sh('ls','-l','/sdcard/Android/data/ba.dubnice.elvirtv/files/Snimci'),flush=True)
+# crveni kruzic: pocni, pauza, nastavi, prekini
+tap('Početna'); shot('kruzic'); tap('Snimanje'); have('Izaberi kanal za snimanje'); shot('kruzic_prozor')
+tap('Izaberi kanal za snimanje'); typ('Traži kanal za snimanje','kids'); time.sleep(1); shot('kruzic_izbor'); tap('Test Kids'); time.sleep(8)
+have('Pauziraj snimanje'); shot('kruzic_snima'); tap('Pauziraj snimanje'); have('Nastavi snimanje'); shot('kruzic_pauza')
+D='/sdcard/Android/data/ba.dubnice.elvirtv/files/Snimci/'
+vel=lambda: int(sh('sh','-c',"'stat -c %s "+D+"Test_Kids*'").strip() or 0)
+v1=vel(); time.sleep(12); v2=vel(); print('pauza, velicina',v1,v2,flush=True)
+if v1!=v2 or not v1: bad.append('pauza ne staje')
+tap('Zatvori'); shot('kruzic_pauza_pocetna'); tap('Snimanje, pauza')
+tap('Nastavi snimanje'); time.sleep(10); have('Pauziraj snimanje'); tap('Prekini snimanje'); time.sleep(3); have('Izaberi kanal za snimanje'); tap('Zatvori'); have('Snimanje')
+sp.run('adb pull '+D+' /tmp/snimci',shell=True,capture_output=True); import glob
+for f in glob.glob('/tmp/snimci/**/Test_Kids*',recursive=True):
+    t=[float(x) for x in sp.run(['ffprobe','-v','error','-select_streams','v','-show_entries','packet=dts_time','-of','csv=p=0',f],capture_output=True,text=True).stdout.replace(',','').split() if x!='N/A']
+    g=[b-a for a,b in zip(t,t[1:])]; print('SNIMAK sekundi',round(t[-1]-t[0],1),'najveci skok',round(max(g),2),'najmanji',round(min(g),2),flush=True)
+    if max(g)>1.5 or min(g)<-1 or t[-1]-t[0]<12: bad.append('snimak nije spojen')
+    break
+else: bad.append('nema snimka Test_Kids')
+tap('Kanali')
 tap('Traži'); sh('input','text','carsija'); time.sleep(2); have('Kanal Čaršija'); shot('trazi'); back(); back()
 if not find('Filmovi'): back()
 tap('Filmovi'); time.sleep(3); have('Probni film broj 100'); shot('filmovi')
 tap('Serije'); tap('Probna serija'); have('Epizoda 1'); shot('epizode'); back()
 tap('Početna'); have('Omiljeni'); shot('pocetna2')
 tap('Više'); have('Prijavljeni nalog: proba'); shot('vise')
-tap('Moji snimci'); have('Snimaka: 1'); shot('snimci'); tap('Test Sport 2'); time.sleep(5); shot('snimak_pusten'); back(); back()
+tap('Moji snimci'); have('Snimaka: 2'); shot('snimci'); tap('Test Sport 2'); time.sleep(5); shot('snimak_pusten'); back(); back()
 if not find('Promijeni nalog ili M3U listu'): tap('Više')
 tap('Promijeni nalog ili M3U listu'); have('Server: 10.0.2.2:8099'); shot('korisnik_zapamcen'); tap('Xtream kod'); have('PRIJAVI SE'); shot('xtream'); tap('PRIJAVI SE'); time.sleep(8); have('Sportski')
 tap('Više'); tap('Promijeni nalog ili M3U listu'); tap('M3U lista'); typ('Link na M3U listu','http://10.0.2.2:8099/lista.m3u'); back(); shot('m3u'); tap('UČITAJ LISTU'); time.sleep(8); have('Sportski'); shot('pocetna_m3u')

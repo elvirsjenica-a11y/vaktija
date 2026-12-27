@@ -162,7 +162,7 @@ public class PlayerActivity extends Activity {
         recBadge.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
         recBadge.setElevation(Ui.dp(this, 8));
         recBadge.setClickable(true);
-        recBadge.setOnClickListener(v -> toggleRecord());
+        recBadge.setOnClickListener(v -> { if (RecordService.isRecording(channel.url)) RecordMenu.show(this, channel); else toggleRecord(); });
         FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
         rlp.setMargins(0, Ui.dp(this, 24), Ui.dp(this, 30), 0);
         root.addView(recBadge, rlp);
@@ -482,7 +482,7 @@ public class PlayerActivity extends Activity {
         String t;
         if (RecordService.isRecording(channel.url)) {
             blink = !blink;
-            t = (blink ? "⏹ " : "■ ") + "SNIMA " + RecordService.elapsed(channel.url);
+            t = (RecordService.isPaused(channel.url) ? "❚❚ PAUZA " : (blink ? "● " : "○ ") + "SNIMA ") + RecordService.elapsed(channel.url);
             recBadge.setBackground(Ui.round(blink ? 0xFFE53935 : 0xFFB71C1C, Ui.dp(this, 22)));
         } else {
             t = "● Snimanje" + (n > 0 ? "  (" + n + ")" : "");

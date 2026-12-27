@@ -145,6 +145,7 @@ public class MainActivity extends Activity {
         headBar.addView(headTitle, new LinearLayout.LayoutParams(0, -2, 1));
         bSearch = W.iconButton(this, R.drawable.ic_search, "Traži", 0xFFFFFFFF, v -> openSearch(true));
         headBar.addView(bSearch);
+        headBar.addView(new RecordMenu.Dot(this));
         top.addView(headBar, new FrameLayout.LayoutParams(-1, W.dp(this, 56)));
 
         searchBar = W.row(this);
@@ -604,7 +605,7 @@ public class MainActivity extends Activity {
                 .setMessage("Nalog i lista kanala se brišu iz aplikacije. Snimci ostaju.")
                 .setPositiveButton("Odjavi se", (d, w) -> { Repo.logout(this); startActivity(new Intent(this, LoginActivity.class)); finish(); })
                 .setNegativeButton("Odustani", null).show());
-        TextView f = W.text(this, "Elvir TV 1.1 · Elvir Fijuljanin\n" + Ui.EMAIL + "\n\nAplikacija ne sadrži kanale. Prikazuje samo ono što je u vašem nalogu ili listi.", 13, Ui.DIM, false);
+        TextView f = W.text(this, "Elvir TV 1.2 · Elvir Fijuljanin\n" + Ui.EMAIL + "\n\nAplikacija ne sadrži kanale. Prikazuje samo ono što je u vašem nalogu ili listi.", 13, Ui.DIM, false);
         f.setGravity(Gravity.CENTER);
         f.setPadding(0, W.dp(this, 18), 0, 0);
         c.addView(f);

@@ -43,7 +43,7 @@ import java.util.concurrent.Executors;
  * a slika prolazi kroz telefon. Tako rade i liste sa http:// adresa. Ulaz je zaštićen kodom.
  */
 public class WebService extends Service {
-    private static final int NOTIF = 77;
+    private static final int NOTIF = 78;
     public static volatile int port = 0;
     private static volatile int wrong = 0;
     private static volatile long blockedUntil = 0;
