@@ -43,6 +43,6 @@ $A shell date 122716132026.45; sleep 25; $A shell cmd statusbar expand-notificat
 $A shell dumpsys activity services $K | grep -E "ServiceRecord|isForeground" > $O/servis.txt
 tapt Zaustavi; sleep 2; echo "poslije zaustavi:" >> $O/servis.txt; $A shell dumpsys activity services $K | grep -E "ServiceRecord" >> $O/servis.txt
 $A shell cmd statusbar collapse; $A shell am start -n $K/.Glavna; sleep 3; snap 13_poslije
-$A shell cat /data/data/$K/shared_prefs/vaktija.xml > $O/postavke.txt; $A shell date 122806462026.20; sleep 50; $A shell cmd statusbar expand-notifications; sleep 2; snap 19_sabah_ezan; $A shell cmd statusbar collapse
+$A shell cat /data/data/$K/shared_prefs/vaktija.xml > $O/postavke.txt; $A shell date 122806472026.40; sleep 30; $A shell cmd statusbar expand-notifications; sleep 2; snap 19_sabah_ezan; $A shell cmd statusbar collapse
 $A logcat -d | grep -E "Vaktija |FATAL|MediaPlayer|ForegroundService|at ba.dubnice" | tail -60 > $O/log.txt
 $A emu kill; true
