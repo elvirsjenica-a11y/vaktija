@@ -1,0 +1,31 @@
+12-27 15:30:12.451  2331  2331 I Vaktija : zakazano Akšam Sun Dec 27 16:14:00 GMT+01:00 2026
+12-27 15:30:20.871  2331  2331 I Vaktija : zakazano Akšam Sun Dec 27 16:14:00 GMT+01:00 2026
+12-27 15:30:45.121   455   804 D MediaPlayerService: OMX service is not available
+12-27 15:30:50.620  2331  2331 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-27 15:30:50.620  2331  2331 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-27 15:31:09.239  2331  2331 I Vaktija : zakazano Akšam opomena Sun Dec 27 16:09:00 GMT+01:00 2026
+12-27 15:33:04.527  2331  2331 I Vaktija : zakazano Akšam opomena Sun Dec 27 16:11:00 GMT+01:00 2026
+12-27 15:33:19.519  2331  2331 I Vaktija : zakazano Akšam opomena Sun Dec 27 16:09:00 GMT+01:00 2026
+12-27 15:33:36.702  2331  2331 I Vaktija : zakazano Akšam opomena Sun Dec 27 16:09:00 GMT+01:00 2026
+12-27 15:33:40.093  3588  3588 I Vaktija : zakazano Akšam opomena Sun Dec 27 16:09:00 GMT+01:00 2026
+12-27 15:33:46.607  3640  3640 I Vaktija : zakazano Akšam opomena Sun Dec 27 16:09:00 GMT+01:00 2026
+12-27 15:33:53.120  3686  3686 I Vaktija : zakazano Akšam opomena Sun Dec 27 16:09:00 GMT+01:00 2026
+12-27 16:08:40.376  3686  3686 I Vaktija : zakazano Akšam opomena Sun Dec 27 16:09:00 GMT+01:00 2026
+12-27 16:09:00.004  3686  3686 I Vaktija : stiglo Do akšama 5 min, oglasi true
+12-27 16:09:00.010  3686  3686 I Vaktija : zakazano Akšam Sun Dec 27 16:14:00 GMT+01:00 2026
+12-27 16:09:00.056   455   489 D MediaPlayerService: OMX service is not available
+12-27 16:09:00.074  3686  3686 I Vaktija : svira Do akšama 5 min trajanje 28164
+12-27 16:13:45.030  3686  3686 I Vaktija : zakazano Akšam Sun Dec 27 16:14:00 GMT+01:00 2026
+12-27 16:14:00.002  3686  3686 I Vaktija : stiglo Akšam, oglasi true
+12-27 16:14:00.008  3686  3686 I Vaktija : zakazano Jacija opomena Sun Dec 27 17:42:00 GMT+01:00 2026
+12-27 16:14:00.020  3686  3686 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-27 16:14:00.020  3686  3686 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-27 16:14:00.069   455   489 D MediaPlayerService: OMX service is not available
+12-27 16:14:00.074  3686  3686 I Vaktija : svira Akšam trajanje 159260
+12-27 16:14:14.453  3686  3686 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-27 16:14:14.453  3686  3686 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-28 06:14:40.014  3686  3686 I Vaktija : zakazano Sabah Mon Dec 28 06:15:00 GMT+01:00 2026
+12-28 06:15:00.014  3686  3686 I Vaktija : stiglo Sabah, oglasi true
+12-28 06:15:00.017  3686  3686 I Vaktija : zakazano Izlazak sunca opomena Mon Dec 28 07:03:00 GMT+01:00 2026
+12-28 06:15:00.041   455  2050 D MediaPlayerService: OMX service is not available
+12-28 06:15:00.086  3686  3686 I Vaktija : svira Sabah trajanje 159260

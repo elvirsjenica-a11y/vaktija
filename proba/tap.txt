@@ -1,0 +1,45 @@
+tap Naprijed -> 850 1508
+tap Sjenica -> 540 1762
+tap Žuta -> 540 1498
+tap Slika 3 -> 540 656
+tap Meni -> 540 2142
+tap Podešavanja -> 540 1225
+tap Zvuk opomene -> 540 1291
+tap Ton -> 540 1225
+tap Preslušaj -> 244 1508
+tap Nazad -> 639 1508
+tap Meni -> 540 2142
+tap Podešavanja -> 540 1225
+tap Vrijeme opomene -> 540 1423
+tap Sačuvaj -> 856 1375
+tap Meni -> 540 2142
+tap Dijelovi noći -> 540 961
+tap U redu -> 876 1326
+tap Meni -> 540 2142
+tap Info -> 540 1357
+tap U redu -> 876 1560
+opis Caladea (kao Cambria) -> 803 1699
+tap Svi -> 84 1443
+opis Arimo (kao Arial) -> 277 1863
+tap 3D -> 417 1327
+opis Prelaz 7 -> 189 2020
+tap Brojevi -> 304 1559
+tap Boja -> 265 1327
+opis boja 6 -> 976 1688
+tap Pozadina -> 612 1327
+opis boja 7 -> 101 1598
+tap Oblik -> 829 1327
+opis oblik 2 -> 671 1508
+tap Gotovo -> 799 2142
+tap Vrati početno -> 281 2142
+tap Gotovo -> 799 2142
+tap + 1 -> 816 1056
+tap + 1 -> 816 1056
+tap Sačuvaj -> 856 1498
+tap − 1 -> 264 1056
+tap − 1 -> 264 1056
+tap Sačuvaj -> 856 1498
+tap 47 -> 751 1055
+tap Ezan / zvuk kad nastupi -> 540 985
+tap Sačuvaj -> 856 1504
+tap Zaustavi -> 278 945

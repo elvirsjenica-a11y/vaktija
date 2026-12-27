@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="slika" value="3" />
+    <int name="sabahVrijeme" value="375" />
+    <int name="kor4" value="0" />
+    <boolean name="ogl4" value="true" />
+    <boolean name="ogl6" value="true" />
+    <int name="razlika" value="2" />
+    <int name="opomena" value="5" />
+    <int name="boja" value="4" />
+    <int name="kor6" value="0" />
+    <string name="grad">Sjenica</string>
+</map>
