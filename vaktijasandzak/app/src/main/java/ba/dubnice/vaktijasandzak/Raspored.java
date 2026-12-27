@@ -23,6 +23,7 @@ final class Raspored {
                 .putExtra("namaz", d.namaz).putExtra("opomena", d.opomena).putExtra("min", p.opomena(d.namaz));
         PendingIntent pi = PendingIntent.getBroadcast(c, 1, i, IM);
         long t = d.vrijeme - m.satKorekcija;
+        android.util.Log.i("Vaktija", "zakazano " + Proracun.NAZIVI[d.namaz] + (d.opomena ? " opomena " : " ") + new java.util.Date(t));
         if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms())
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
         else

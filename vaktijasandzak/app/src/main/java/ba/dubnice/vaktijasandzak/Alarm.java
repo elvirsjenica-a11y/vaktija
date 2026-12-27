@@ -12,6 +12,7 @@ public class Alarm extends BroadcastReceiver {
         int namaz = i.getIntExtra("namaz", 0);
         boolean opomena = i.getBooleanExtra("opomena", false);
         String naslov = Raspored.naslov(namaz, opomena, i.getIntExtra("min", 0));
+        android.util.Log.i("Vaktija", "stiglo " + naslov + ", oglasi " + new Postavke(c).oglasi(namaz));
         Raspored.zakazi(c);
         int z = new Postavke(c).zvuk();
         if (!opomena && !new Postavke(c).oglasi(namaz)) return; // iskljuceno na zupcaniku
