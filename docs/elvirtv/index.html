@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Elvir TV</title>
+<title>Sjenica TV</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#081119;color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:20px;overflow:hidden}
@@ -63,7 +63,7 @@ button{cursor:pointer;background:none}
 </head>
 <body>
 <div id="login" class="hide"><div class="box">
-  <div class="logo">E<i>▶</i> Elvir TV</div>
+  <div class="logo">S<i>▶</i> Sjenica TV</div>
   <div id="code" class="hide">
     <p>Upišite kod koji piše na telefonu</p>
     <input id="fCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Kod">
@@ -83,7 +83,7 @@ button{cursor:pointer;background:none}
 </div></div>
 
 <div id="main" class="hide">
-  <div id="top"><div class="logo">E<i>▶</i> Elvir TV</div><input id="q" placeholder="Traži kanal" autocomplete="off"><button class="pill" id="bAcc">Prijava</button></div>
+  <div id="top"><div class="logo">S<i>▶</i> Sjenica TV</div><input id="q" placeholder="Traži kanal" autocomplete="off"><button class="pill" id="bAcc">Prijava</button></div>
   <div id="cols">
     <div id="groups"></div>
     <div id="list"><div id="pad"></div><div id="empty" class="hide">Nema kanala.</div></div>
@@ -157,8 +157,8 @@ function xtream(a) {
 }
 function why(e, url) {
   if (e.message !== 'mreza') return e.code ? 'Server je vratio grešku ' + e.code + '.' : e.message;
-  if (!TEL && HTTPS && /^http:/i.test(url)) return 'Pretraživač televizora ne dozvoljava http:// adresu na ovoj stranici.\nU telefonu otvorite Elvir TV → Više → Gledaj na televizoru, i upišite adresu koja tamo piše.';
-  if (!TEL) return 'Server nije dozvolio pristup iz pretraživača.\nU telefonu otvorite Elvir TV → Više → Gledaj na televizoru, i upišite adresu koja tamo piše.';
+  if (!TEL && HTTPS && /^http:/i.test(url)) return 'Pretraživač televizora ne dozvoljava http:// adresu na ovoj stranici.\nU telefonu otvorite Sjenica TV → Više → Gledaj na televizoru, i upišite adresu koja tamo piše.';
+  if (!TEL) return 'Server nije dozvolio pristup iz pretraživača.\nU telefonu otvorite Sjenica TV → Više → Gledaj na televizoru, i upišite adresu koja tamo piše.';
   return 'Server ne odgovara. Provjerite adresu.';
 }
 function connect(a) {
