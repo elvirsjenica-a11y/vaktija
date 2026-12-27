@@ -229,7 +229,7 @@ public final class Stil {
         c.drawRect(0, 0, w, h, q);
         q.setShader(null);
         if (oblik == 0) return;
-        int lin = (mijesaj(boja, tam ? Color.WHITE : Color.BLACK, .75f) & 0xFFFFFF) | (tam ? 0x3C000000 : 0x30000000);
+        int lin = (mijesaj(boja, tam ? Color.WHITE : Color.BLACK, .75f) & 0xFFFFFF) | (tam ? 0x58000000 : 0x48000000);
         int pun = (lin & 0xFFFFFF) | 0x1A000000;
         q.setStrokeWidth(k / 45);
         float dy = oblik == 7 ? k * .866f : oblik == 26 ? k * .5f : oblik == 25 ? k * .5f : k;
@@ -331,7 +331,7 @@ public final class Stil {
             r1.removeAllViews();
             r2.removeAllViews();
             r3.removeAllViews();
-            String[] l = {"Font", "Boja slova", "3D stil", "Boja pozadine", "Oblik pozadine"};
+            String[] l = {"Font", "Boja", "3D", "Pozadina", "Oblik"};
             for (int i = 0; i < l.length; i++) { final int n = i; dugme(a, r1, l[i], list == i, d, () -> { list = n; iznova[0].run(); }); }
             r2.setVisibility(tekst ? View.VISIBLE : View.GONE);
             r3.setVisibility(tekst ? View.VISIBLE : View.GONE);
@@ -374,7 +374,7 @@ public final class Stil {
         android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
         boolean polozeno = dm.widthPixels > dm.heightPixels;
         w.setLayout(polozeno ? dm.widthPixels / 2 : -1, polozeno ? -1 : (int) (dm.heightPixels * .46f));
-        w.setGravity(polozeno ? Gravity.START : broj == 0 || broj < 5 ? Gravity.BOTTOM : Gravity.TOP);
+        w.setGravity(polozeno ? Gravity.START : broj < 3 ? Gravity.BOTTOM : Gravity.TOP);
         g.show();
     }
 

@@ -35,11 +35,12 @@ if m:
 P
 echo "opis $1 -> $(cat /tmp/xy)" >> $O/tap.txt; [ -s /tmp/xy ] && $A shell input tap $(cat /tmp/xy); sleep 2; }
 $A shell input tap 300 1050; sleep 2; snap 14_a_font; tapd "Caladea (kao Cambria)"; tapt "Svi"; tapd "Arimo (kao Arial)"; $A shell input swipe 540 1900 540 1500 300; sleep 2; snap 14_b_font
-tapt "3D stil"; $A shell input swipe 540 2000 540 1700 300; sleep 2; snap 14_c_stil; tapd "3D dolje 6"; tapt "Brojevi"; tapt "Boja slova"; tapd "boja 40"; snap 14_d_boja
-tapt "Boja pozadine"; tapd "boja 36"; snap 14_e_poz; tapt "Oblik pozadine"; tapd "oblik 2"; snap 14_f_oblik; tapt "Gotovo"; sleep 1; snap 14_g_gotovo
+tapt "3D"; snap 14_c_stil; tapd "Prelaz 7"; tapt "Brojevi"; tapt "Boja"; tapd "boja 6"; snap 14_d_boja
+tapt "Pozadina"; tapd "boja 7"; snap 14_e_poz; tapt "Oblik"; tapd "oblik 2"; snap 14_f_oblik; tapt "Gotovo"; sleep 1; snap 14_g_gotovo
 $A shell input tap 300 600; sleep 2; snap 14_h_ekran; tapt "Vrati početno"; tapt "Gotovo"; $A shell input tap 1000 1718; sleep 2; snap 15_zupcanik; tapt "+ 1"; tapt "+ 1"; tapt "Sačuvaj"; snap 16_poslije_korekcije
 $A shell input tap 1000 1718; sleep 2; tapt "− 1"; tapt "− 1"; tapt "Sačuvaj"
 $A shell input tap 1000 1150; sleep 2; snap 17_sabah; tapt 47; $A shell input text 15; tapt "Ezan / zvuk kad nastupi"; $A shell input keyevent BACK; sleep 1; tapt "Sačuvaj"; snap 18_poslije_sabaha
+U=$($A shell stat -c %U /data/data/$K); for n in 1 2; do $A shell am force-stop $K; $A push alat/stil$n.xml /data/data/$K/shared_prefs/stil.xml; $A shell chown $U:$U /data/data/$K/shared_prefs/stil.xml; $A shell restorecon -R /data/data/$K/shared_prefs; $A shell am start -n $K/.Glavna; sleep 6; snap 60_izlozba$n; done; $A shell am force-stop $K; $A shell rm /data/data/$K/shared_prefs/stil.xml; $A shell am start -n $K/.Glavna; sleep 5
 $A shell settings put system accelerometer_rotation 0; $A shell settings put system user_rotation 1; sleep 3; snap 10_polozeno
 $A shell settings put system user_rotation 0; sleep 2
 $A shell input keyevent HOME
