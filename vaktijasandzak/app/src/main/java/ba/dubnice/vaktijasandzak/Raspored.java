@@ -34,8 +34,8 @@ final class Raspored {
     }
 
     static String naslov(int namaz, boolean opomena, int min) {
-        if (!opomena) return namaz == 0 ? "Sabah – nastupila zora" : Proracun.NAZIVI[namaz];
-        String[] do_ = {"Sabaha", "izlaska sunca", "podneva", "ikindije", "akšama", "jacije"};
+        if (!opomena) return Proracun.NAZIVI[namaz];
+        String[] do_ = {"zore", "izlaska sunca", "podneva", "ikindije", "akšama", "jacije", "sabaha"};
         return "Do " + do_[namaz] + " " + min + " min";
     }
 

@@ -15,7 +15,7 @@ import android.view.View;
 
 import java.util.Calendar;
 
-/** Glavni ekran: sat i datum gore, slika sa odbrojavanjem, pa sest vremena. */
+/** Glavni ekran: sat i datum gore, slika sa odbrojavanjem, pa vremena. */
 public class Prikaz extends View {
     private static final String[] DANI = {"", "nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"};
     private static final int BG = 0xFF0E1418;
@@ -29,11 +29,11 @@ public class Prikaz extends View {
     private Bitmap saraB;
     private int saraBroj = -1;
 
-    /** Sta je dodirnuto: 0..5 = zupcanik tog reda, -1 = ostatak ekrana. */
+    /** Sta je dodirnuto: 0..6 = zupcanik tog vremena, -1 = ostatak ekrana. */
     int dodirnuto() {
         if (visinaReda <= 0 || dodirX < zupLijevo || dodirY < vrhRedova) return -1;
         int i = (int) ((dodirY - vrhRedova) / visinaReda);
-        return i < 6 ? i : -1;
+        return i < 7 ? Proracun.RED[i] : -1;
     }
 
     @Override
@@ -154,12 +154,13 @@ public class Prikaz extends View {
         p.clearShadowLayer();
 
         float grad = Math.min(l.height() * .13f, 46 * d);
-        float red = (l.height() - grad) / 6;
+        float red = (l.height() - grad) / 7;
         float zup = Math.min(red * .56f, 34 * d);
         lijevo = l.left; vrhRedova = l.top; visinaReda = red; zupLijevo = l.right - rub - zup * 1.5f;
         boolean isti = izabrani == null && Proracun.kal(sl.vrijeme).get(Calendar.DAY_OF_YEAR) == danas.get(Calendar.DAY_OF_YEAR);
-        for (int i = 0; i < 6; i++) {
-            float y = l.top + i * red;
+        for (int k = 0; k < 7; k++) {
+            int i = Proracun.RED[k];
+            float y = l.top + k * red;
             boolean on = isti && sl.namaz == i;
             if (on) {
                 p.setColor((boja & 0xFFFFFF) | 0x33000000);

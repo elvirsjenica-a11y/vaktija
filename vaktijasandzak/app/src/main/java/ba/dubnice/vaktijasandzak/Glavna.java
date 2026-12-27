@@ -139,7 +139,7 @@ public class Glavna extends Activity {
                 case 6: broj("Vrijeme opomene", "Koliko minuta prije namaza želite zvučno upozorenje (0 = isključeno):",
                         p.opomena(), 0, 60, x -> {
                             android.content.SharedPreferences.Editor e = p.p.edit().putInt("opomena", x);
-                            for (int k = 0; k < 6; k++) e.remove("opo" + k); // opste vazi za sve
+                            for (int k = 0; k < 7; k++) e.remove("opo" + k); // opste vazi za sve
                             e.apply();
                             promijenjeno();
                         }); break;
@@ -251,13 +251,20 @@ public class Glavna extends Activity {
         red.addView(kor, new LinearLayout.LayoutParams(0, -2, 1));
         red.addView(dugme("+ 1", v -> pomjeri(kor, 1)), new LinearLayout.LayoutParams(0, -2, 1));
         kor.setGravity(android.view.Gravity.CENTER);
+        boolean sabah = i == Proracun.SABAH;
+        EditText prije = polje("", InputType.TYPE_CLASS_NUMBER);
+        prije.setText(String.valueOf(p.sabahPrije()));
+        View[] polja = {natpis("Korekcija u minutama:"), red, natpis("Opomena prije (minuta, 0 = bez):"), opo, ogl};
+        if (sabah) polja = new View[]{natpis("Minuta prije izlaska sunca:"), prije, polja[0], red, polja[2], opo, ogl};
         forma(Proracun.NAZIVI[i], null, () -> {
             Integer k = citaj(kor, -120, 120), o = citaj(opo, 0, 60);
-            if (k == null || o == null) return false;
+            Integer pr = sabah ? citaj(prije, 1, 90) : Integer.valueOf(0);
+            if (k == null || o == null || pr == null) return false;
+            if (sabah) p.stavi("sabahPrije", pr);
             p.namaz(i, k, o, ogl.isChecked());
             promijenjeno();
             return true;
-        }, null, natpis("Korekcija u minutama:"), red, natpis("Opomena prije (minuta, 0 = bez):"), opo, ogl);
+        }, null, polja);
     }
 
     private static void pomjeri(EditText e, int za) {

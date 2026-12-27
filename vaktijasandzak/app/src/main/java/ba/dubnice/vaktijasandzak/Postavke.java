@@ -43,13 +43,14 @@ final class Postavke {
     int korekcija() { return p.getInt("korekcija", 0); }
 
     int korekcija(int namaz) { return p.getInt("kor" + namaz, 0); }
+    int sabahPrije() { return p.getInt("sabahPrije", 20); }
     /** Opomena za jedan namaz; dok nije posebno podesena, vazi opsta. */
     int opomena(int namaz) { return p.getInt("opo" + namaz, opomena()); }
-    boolean oglasi(int namaz) { return p.getBoolean("ogl" + namaz, true); }
+    boolean oglasi(int namaz) { return p.getBoolean("ogl" + namaz, namaz != Proracun.SABAH); }
 
     int[] opomene() {
-        int[] r = new int[6];
-        for (int i = 0; i < 6; i++) r[i] = opomena(i);
+        int[] r = new int[7];
+        for (int i = 0; i < 7; i++) r[i] = opomena(i);
         return r;
     }
 
@@ -70,7 +71,8 @@ final class Postavke {
         m.razlika = razlika();
         m.korekcija = korekcija();
         m.racunanje = racunanje();
-        for (int i = 0; i < 6; i++) m.posebno[i] = korekcija(i);
+        m.sabahPrije = sabahPrije();
+        for (int i = 0; i < 7; i++) m.posebno[i] = korekcija(i);
         m.satKorekcija = sat() * 3600000L;
         return m;
     }
