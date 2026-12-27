@@ -1,0 +1,11 @@
+<resources>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/pozadina</item>
+        <item name="android:statusBarColor">@color/traka</item>
+        <item name="android:navigationBarColor">@color/pozadina</item>
+        <item name="android:colorAccent">#4DD0C8</item>
+    </style>
+    <color name="pozadina">#0E1418</color>
+    <color name="traka">#16302F</color>
+    <color name="ikona_pozadina">#0000AA</color>
+</resources>
