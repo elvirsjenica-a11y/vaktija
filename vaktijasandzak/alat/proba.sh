@@ -12,7 +12,7 @@ $A install -g app/build/outputs/apk/debug/app-debug.apk
 snap(){ $A exec-out screencap -p > $O/$1.png; }
 tapt(){ $A shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; $A pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; python3 - "$1" <<'P' >/tmp/xy
 import re,sys
-m=[x for x in re.findall(r'<node[^>]*>',open('/tmp/u.xml').read()) if 'text="%s"'%sys.argv[1] in x]
+m=[x for x in re.findall(r'<node[^>]*>',open('/tmp/u.xml').read()) if ('text="%s"'%sys.argv[1]).lower() in x.lower()]
 if m:
     a,b,c,d=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[0]).groups());print((a+c)//2,(b+d)//2)
 P
@@ -32,11 +32,11 @@ $A shell settings put system user_rotation 0; sleep 2
 $A shell input keyevent HOME
 # aksam Sjenica 27.12. = 16:14, opomena 5 min prije = 16:09
 $A shell date 122716082026.40; sleep 5
-$A shell dumpsys alarm | grep -A4 $K | head -30 > $O/alarm.txt
+$A shell dumpsys alarm | grep -B2 -A6 "tag=.*$K" | head -40 > $O/alarm.txt
 sleep 22; snap 11_opomena_stigla
 $A shell date 122716132026.45; sleep 25; $A shell cmd statusbar expand-notifications; sleep 2; snap 12_aksam
 $A shell dumpsys activity services $K | grep -E "ServiceRecord|isForeground" > $O/servis.txt
 tapt Zaustavi; sleep 2; echo "poslije zaustavi:" >> $O/servis.txt; $A shell dumpsys activity services $K | grep -E "ServiceRecord" >> $O/servis.txt
 $A shell cmd statusbar collapse; $A shell am start -n $K/.Glavna; sleep 3; snap 13_poslije
-$A logcat -d | grep -iE "Vaktija|AndroidRuntime|FATAL|MediaPlayer" | tail -120 > $O/log.txt
+$A logcat -d | grep -E "Vaktija |FATAL|MediaPlayer|ForegroundService|at ba.dubnice" | tail -60 > $O/log.txt
 $A emu kill; true
