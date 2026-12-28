@@ -1,0 +1,120 @@
+12-28 12:08:06.530  2736  2736 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 12:08:06.533  2736  2736 I AndroidRuntime: Using default boot image
+12-28 12:08:06.533  2736  2736 I AndroidRuntime: Leaving lock profiling enabled
+12-28 12:08:06.594  2736  2736 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 12:08:08.046  2736  2736 D AndroidRuntime: Shutting down VM
+12-28 12:08:09.895   509  1569 I ActivityManager: Force stopping com.vaktija.v14 appid=10141 user=0: from pid 2761
+12-28 12:08:09.896   509  1569 I ActivityManager: Killing 2703:com.vaktija.v14/u0a141 (adj 905): stop com.vaktija.v14 due to from pid 2761
+12-28 12:08:09.902  1008  1008 D CarrierSvcBindHelper: onHandleForceStop: [com.vaktija.v14]
+12-28 12:08:09.904   509  1569 V ActivityManager: Got obituary of 2703:com.vaktija.v14
+12-28 12:08:09.950   509  1569 I ActivityManager: Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+12-28 12:08:09.951   509  1569 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }: 0
+12-28 12:08:09.967   509   537 I ActivityManager: Start proc 2772:com.vaktija.v14/u0a141 for broadcast {com.vaktija.v14/com.vaktija.app.Tick}
+12-28 12:08:09.979  2772  2772 I com.vaktija.v14: Late-enabling -Xcheck:jni
+12-28 12:08:09.993  2772  2772 I com.vaktija.v14: Using CollectorTypeCC GC.
+12-28 12:08:09.998  2772  2772 W com.vaktija.v14: Unexpected CPU variant for x86: x86_64.
+12-28 12:08:09.998  2772  2772 W com.vaktija.v14: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 12:08:10.055  2772  2772 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:10.055  2772  2772 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:10.058  2772  2772 D nativeloader: Configuring clns-6 for other apk /data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.apk. target_sdk_version=30, uses_libraries=, library_path=/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.vaktija.v14
+12-28 12:08:10.082  2772  2772 V GraphicsEnvironment: ANGLE GameManagerService for com.vaktija.v14: false
+12-28 12:08:10.082  2772  2772 V GraphicsEnvironment: com.vaktija.v14 is not listed in per-application setting
+12-28 12:08:10.486   509   568 W NotificationService: RemoteViews too large on pkg: com.vaktija.v14 tag: null id: 1 this might be stripped in a future release
+12-28 12:08:16.752  2803  2803 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 12:08:16.755  2803  2803 I AndroidRuntime: Using default boot image
+12-28 12:08:16.755  2803  2803 I AndroidRuntime: Leaving lock profiling enabled
+12-28 12:08:16.815  2803  2803 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 12:08:19.014  2803  2803 D AndroidRuntime: Shutting down VM
+12-28 12:08:20.524   509   590 D ActivityManager: freezing 2772 com.vaktija.v14
+12-28 12:08:21.039   509  1068 I ActivityManager: Force stopping com.vaktija.v14 appid=10141 user=0: from pid 2826
+12-28 12:08:21.039   509  1068 I ActivityManager: Killing 2772:com.vaktija.v14/u0a141 (adj 905): stop com.vaktija.v14 due to from pid 2826
+12-28 12:08:21.045  1008  1008 D CarrierSvcBindHelper: onHandleForceStop: [com.vaktija.v14]
+12-28 12:08:21.061   509  1569 V ActivityManager: Got obituary of 2772:com.vaktija.v14
+12-28 12:08:21.117   509  1068 I ActivityManager: Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+12-28 12:08:21.119   509  1068 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }: 0
+12-28 12:08:21.130   509   537 I ActivityManager: Start proc 2837:com.vaktija.v14/u0a141 for broadcast {com.vaktija.v14/com.vaktija.app.Tick}
+12-28 12:08:21.150  2837  2837 I com.vaktija.v14: Late-enabling -Xcheck:jni
+12-28 12:08:21.162  2837  2837 I com.vaktija.v14: Using CollectorTypeCC GC.
+12-28 12:08:21.163  2837  2837 W com.vaktija.v14: Unexpected CPU variant for x86: x86_64.
+12-28 12:08:21.163  2837  2837 W com.vaktija.v14: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 12:08:21.230  2837  2837 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:21.230  2837  2837 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:21.232  2837  2837 D nativeloader: Configuring clns-6 for other apk /data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.apk. target_sdk_version=30, uses_libraries=, library_path=/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.vaktija.v14
+12-28 12:08:21.238  2837  2837 V GraphicsEnvironment: ANGLE GameManagerService for com.vaktija.v14: false
+12-28 12:08:21.238  2837  2837 V GraphicsEnvironment: com.vaktija.v14 is not listed in per-application setting
+12-28 12:08:27.660  2866  2866 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 12:08:27.663  2866  2866 I AndroidRuntime: Using default boot image
+12-28 12:08:27.663  2866  2866 I AndroidRuntime: Leaving lock profiling enabled
+12-28 12:08:27.723  2866  2866 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 12:08:29.155  2866  2866 D AndroidRuntime: Shutting down VM
+12-28 12:08:31.041   509  2233 I ActivityManager: Force stopping com.vaktija.v14 appid=10141 user=0: from pid 2890
+12-28 12:08:31.041   509  2233 I ActivityManager: Killing 2837:com.vaktija.v14/u0a141 (adj 905): stop com.vaktija.v14 due to from pid 2890
+12-28 12:08:31.045  1008  1008 D CarrierSvcBindHelper: onHandleForceStop: [com.vaktija.v14]
+12-28 12:08:31.049   509   884 V ActivityManager: Got obituary of 2837:com.vaktija.v14
+12-28 12:08:31.095   509   582 I ActivityManager: Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+12-28 12:08:31.098   509   582 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }: 0
+12-28 12:08:31.105   509   537 I ActivityManager: Start proc 2901:com.vaktija.v14/u0a141 for broadcast {com.vaktija.v14/com.vaktija.app.Tick}
+12-28 12:08:31.122  2901  2901 I com.vaktija.v14: Late-enabling -Xcheck:jni
+12-28 12:08:31.164  2901  2901 I com.vaktija.v14: Using CollectorTypeCC GC.
+12-28 12:08:31.165  2901  2901 W com.vaktija.v14: Unexpected CPU variant for x86: x86_64.
+12-28 12:08:31.165  2901  2901 W com.vaktija.v14: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 12:08:31.261  2901  2901 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:31.261  2901  2901 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:31.264  2901  2901 D nativeloader: Configuring clns-6 for other apk /data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.apk. target_sdk_version=30, uses_libraries=, library_path=/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.vaktija.v14
+12-28 12:08:31.271  2901  2901 V GraphicsEnvironment: ANGLE GameManagerService for com.vaktija.v14: false
+12-28 12:08:31.271  2901  2901 V GraphicsEnvironment: com.vaktija.v14 is not listed in per-application setting
+12-28 12:08:37.722  2930  2930 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 12:08:37.725  2930  2930 I AndroidRuntime: Using default boot image
+12-28 12:08:37.725  2930  2930 I AndroidRuntime: Leaving lock profiling enabled
+12-28 12:08:37.785  2930  2930 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 12:08:39.946  2930  2930 D AndroidRuntime: Shutting down VM
+12-28 12:08:41.528   509   590 D ActivityManager: freezing 2901 com.vaktija.v14
+12-28 12:08:41.908   509   582 I ActivityManager: Force stopping com.vaktija.v14 appid=10141 user=0: from pid 2953
+12-28 12:08:41.909   509   582 I ActivityManager: Killing 2901:com.vaktija.v14/u0a141 (adj 905): stop com.vaktija.v14 due to from pid 2953
+12-28 12:08:41.916  1008  1008 D CarrierSvcBindHelper: onHandleForceStop: [com.vaktija.v14]
+12-28 12:08:41.918   509  1068 V ActivityManager: Got obituary of 2901:com.vaktija.v14
+12-28 12:08:41.967   509   582 I ActivityManager: Broadcasting: Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }
+12-28 12:08:41.968   509   582 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.TIME_SET flg=0x400020 cmp=com.vaktija.v14/com.vaktija.app.Tick }: 0
+12-28 12:08:41.981   509   537 I ActivityManager: Start proc 2964:com.vaktija.v14/u0a141 for broadcast {com.vaktija.v14/com.vaktija.app.Tick}
+12-28 12:08:42.002  2964  2964 I com.vaktija.v14: Late-enabling -Xcheck:jni
+12-28 12:08:42.019  2964  2964 I com.vaktija.v14: Using CollectorTypeCC GC.
+12-28 12:08:42.019  2964  2964 W com.vaktija.v14: Unexpected CPU variant for x86: x86_64.
+12-28 12:08:42.019  2964  2964 W com.vaktija.v14: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 12:08:42.108  2964  2964 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:42.108  2964  2964 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:42.111  2964  2964 D nativeloader: Configuring clns-6 for other apk /data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.apk. target_sdk_version=30, uses_libraries=, library_path=/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.vaktija.v14
+12-28 12:08:42.122  2964  2964 V GraphicsEnvironment: ANGLE GameManagerService for com.vaktija.v14: false
+12-28 12:08:42.122  2964  2964 V GraphicsEnvironment: com.vaktija.v14 is not listed in per-application setting
+12-28 12:08:48.538  2993  2993 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 12:08:48.541  2993  2993 I AndroidRuntime: Using default boot image
+12-28 12:08:48.541  2993  2993 I AndroidRuntime: Leaving lock profiling enabled
+12-28 12:08:48.610  2993  2993 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 12:08:50.046  2993  2993 D AndroidRuntime: Shutting down VM
+12-28 12:08:52.341   509   590 D ActivityManager: freezing 2964 com.vaktija.v14
+12-28 12:08:59.634   509  1569 I ActivityManager: Force stopping com.vaktija.v14 appid=10141 user=0: from pid 3043
+12-28 12:08:59.635   509  1569 I ActivityManager: Killing 2964:com.vaktija.v14/u0a141 (adj 905): stop com.vaktija.v14 due to from pid 3043
+12-28 12:08:59.639  1008  1008 D CarrierSvcBindHelper: onHandleForceStop: [com.vaktija.v14]
+12-28 12:08:59.642   509  1049 V ActivityManager: Got obituary of 2964:com.vaktija.v14
+12-28 12:08:59.660   509   582 V SplashScreenExceptionList: SplashScreen checking exception for package com.vaktija.v14 (target sdk:30) -> false
+12-28 12:08:59.669   509   582 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.vaktija.v14/com.vaktija.app.NotifPostavke} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-28 12:08:59.672   800   831 V WindowManagerShell: Transition requested: android.os.BinderProxy@b4209fe TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.vaktija.v14/com.vaktija.app.NotifPostavke } baseActivity=ComponentInfo{com.vaktija.v14/com.vaktija.app.NotifPostavke} topActivity=ComponentInfo{com.vaktija.v14/com.vaktija.app.NotifPostavke} origActivity=null realActivity=ComponentInfo{com.vaktija.v14/com.vaktija.app.NotifPostavke} numActivities=1 lastActiveTime=166514 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@29dd55f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{ab0fbac com.vaktija.app.NotifPostavke} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 12:08:59.713   509   537 I ActivityManager: Start proc 3051:com.vaktija.v14/u0a141 for next-top-activity {com.vaktija.v14/com.vaktija.app.NotifPostavke}
+12-28 12:08:59.718   509  1049 D CoreBackPreview: Window{60dc529 u0 Splash Screen com.vaktija.v14}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8fa9dc, mPriority=0, mIsAnimationCallback=false}
+12-28 12:08:59.740  3051  3051 I com.vaktija.v14: Late-enabling -Xcheck:jni
+12-28 12:08:59.774  3051  3051 I com.vaktija.v14: Using CollectorTypeCC GC.
+12-28 12:08:59.774  3051  3051 W com.vaktija.v14: Unexpected CPU variant for x86: x86_64.
+12-28 12:08:59.774  3051  3051 W com.vaktija.v14: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 12:08:59.935  3051  3051 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:59.935  3051  3051 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:08:59.937  3051  3051 D nativeloader: Configuring clns-6 for other apk /data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.apk. target_sdk_version=30, uses_libraries=, library_path=/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.vaktija.v14
+12-28 12:08:59.943  3051  3051 V GraphicsEnvironment: ANGLE GameManagerService for com.vaktija.v14: false
+12-28 12:08:59.943  3051  3051 V GraphicsEnvironment: com.vaktija.v14 is not listed in per-application setting
+12-28 12:08:59.950   509   526 V WindowManager: Sent Transition #13 createdAt=12-28 11:08:59.656 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.vaktija.v14/com.vaktija.app.NotifPostavke } baseActivity=ComponentInfo{com.vaktija.v14/com.vaktija.app.NotifPostavke} topActivity=ComponentInfo{com.vaktija.v14/com.vaktija.app.NotifPostavke} origActivity=null realActivity=ComponentInfo{com.vaktija.v14/com.vaktija.app.NotifPostavke} numActivities=1 lastActiveTime=166514 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f07f061 Task{cd5232d #9 type=standard A=10141:com.vaktija.v14}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{da51786 com.vaktija.app.NotifPostavke} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 12:08:59.950   509   526 V WindowManager:     info={id=13 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f07f061 Task{cd5232d #9 type=standard A=10141:com.vaktija.v14}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0xdc0d06b sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{c002b14 Task{d37877b #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9ac6d02 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-28 12:09:00.534   509  1569 D CoreBackPreview: Window{91cb3d1 u0 com.vaktija.v14/com.vaktija.app.NotifPostavke}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@969c6a4, mPriority=0, mIsAnimationCallback=false}
+12-28 12:09:01.200   509   526 W ziparchive: Unable to open '/data/app/~~LE1Bl4lLvCcUQDPexGCAAQ==/com.vaktija.v14-aF33Ke9A4tGdJlGQ3BF2iQ==/base.dm': No such file or directory
+12-28 12:09:01.201   509   526 I ActivityTaskManager: Displayed com.vaktija.v14/com.vaktija.app.NotifPostavke for user 0: +1s542ms
+12-28 12:09:01.250   509  1569 I ImeTracker: com.vaktija.v14:ea9cfdaf: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 12:09:01.250   509  1569 I ImeTracker: com.vaktija.v14:ea9cfdaf: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 12:09:01.685   509   582 D CoreBackPreview: Window{60dc529 u0 Splash Screen com.vaktija.v14 EXITING}: Setting back callback null
+12-28 12:09:01.685   509   884 W InputManager-JNI: Input channel object '60dc529 Splash Screen com.vaktija.v14 (client)' was disposed without first being removed with the input manager!
