@@ -49,10 +49,12 @@ public class SpeakService extends Service {
         handler.removeCallbacks(finish);
         handler.postDelayed(finish, 20000);
         int clip = intent == null ? 0 : intent.getIntExtra("clip", 0);
-        if (clip <= 0 || !playClip(clip)) {
-            say(text, intent == null ? "" : intent.getStringExtra("voice"),
-                    intent == null ? 1f : intent.getFloatExtra("pitch", 1f));
-        }
+        String voice = intent == null ? "" : intent.getStringExtra("voice");
+        float pitch = intent == null ? 1f : intent.getFloatExtra("pitch", 1f);
+        String glas = intent == null ? null : intent.getStringExtra("glas"), dalje = intent == null ? null : intent.getStringExtra("dalje");
+        Runnable kraj = dalje == null || dalje.isEmpty() ? this::done : () -> say(dalje, voice, pitch);
+        if (glas != null && !glas.isEmpty() && niz(glas.split(","), 0, kraj)) return START_NOT_STICKY;
+        if (clip <= 0 || !play("clips/" + clip + ".mp3", this::done)) say(text, voice, pitch);
         return START_NOT_STICKY;
     }
 
@@ -78,14 +80,23 @@ public class SpeakService extends Service {
         }
     }
 
-    private boolean playClip(int clip) {
-        try (AssetFileDescriptor f = getAssets().openFd("clips/" + clip + ".mp3")) {
+    /** Snimci jedan za drugim: "Jos 15 minuta" pa "do aksama". */
+    private boolean niz(String[] g, int i, Runnable kraj) {
+        return play("glas/" + g[i] + ".mp3", () -> {
+            if (i + 1 >= g.length || !niz(g, i + 1, kraj)) kraj.run();
+        });
+    }
+
+    private boolean play(String fajl, Runnable poslije) {
+        try (AssetFileDescriptor f = getAssets().openFd(fajl)) {
+            if (player != null) player.release();
             player = new MediaPlayer();
             player.setAudioAttributes(audio);
             player.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
-            player.setOnCompletionListener(p -> done());
+            player.setOnCompletionListener(p -> poslije.run());
             player.prepare();
             player.start();
+            android.util.Log.i("Vaktija", "glas " + fajl + " " + player.getDuration() + " ms");
             return true;
         } catch (Exception e) {
             return false;

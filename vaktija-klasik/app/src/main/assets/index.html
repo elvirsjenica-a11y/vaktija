@@ -187,7 +187,7 @@ var DEFH=[
 "Allahu su najdraža ona djela koja su stalna, makar bila i mala. (Buhari, Muslim)"
 ];
 var ACT_KEYS=['zora','sabah','svitanje','podne','ikindija','aksam','jacija','teravija'];
-function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:'',voice:false,vmin:10,clip:0}});o.sabah.vmin=5;o.sabah.clip=1;return o}
+function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:'',voice:false,vmin:10,vms:'',clip:-1}});o.sabah.vmin=5;return o}
 var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Vaktija الله أكبر',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',voiceGender:'f',voiceF:'',voiceM:'',hadisRun:true,hadisSpeed:5,
  sabahMode:'min',sabahMin:20,sabahFixed:'05:30',lateOn:false,lateFrom:'06:20',lateSabah:'06:00',podne:'tabela',dzuma:true,ramazan:'auto',teravijaMin:0,hijriAdj:0,
  notice:'',hadisi:DEFH.join('\n'),hadisMode:'min',hadisMin:2,wake:true,night:false,nightFrom:'23:00',lock:false,pin:'1234',vol:0.6,sound:false,actions:defActions()};
@@ -358,6 +358,44 @@ function voiceText(k,name,n){
   var start=n===1?'Još jedna minuta':'Još '+n+' '+m;
   return start+' do '+(juma?'džume':imsak?'imsaka':VNAMES[k]);
 }
+/* najava: vise vremena ("30, 15, 5"), glas iz Vaktije Sandzak (clip -1), glas telefona (0) ili vlastiti snimak (1 i vise) */
+function vmins(a){
+  var l=String(a.vms||'').split(/[^0-9]+/).filter(Boolean).map(Number).filter(function(n){return n<=180});
+  l=l.filter(function(n,i){return l.indexOf(n)===i}).sort(function(x,y){return y-x}).slice(0,6);
+  return l.length?l:[a.vmin];
+}
+function najava(k,name,n,a){
+  var f=S.voiceGender==='f',text=voiceText(k,name,n),o={clip:Math.max(0,a.clip||0),text:text,voice:(f?S.voiceF:S.voiceM)||'',pitch:f?1.15:0.75};
+  if(a.clip===-1&&n>0&&n<=45){
+    var kraj={zora:'zora',svitanje:'izlazak',podne:name.indexOf('Džuma')===0?'dzuma':'podne',ikindija:'ikindija',aksam:'aksam',jacija:'jacija'}[k];
+    o.glas=n+(kraj?','+kraj:'');
+    if(!kraj)o.dalje=text.slice(text.indexOf(' do ')+1);
+  }
+  return o;
+}
+function izgovori(k,name,n,a){
+  var o=najava(k,name,n,a);
+  if(window.AndroidAlarms&&window.AndroidAlarms.odmah){window.AndroidAlarms.odmah(JSON.stringify(o));return}
+  if(o.clip)playClip(o.clip);else speak(o.text);
+}
+/* polja za najavu jednog namaza; ista u prozoru namaza i u postavkama */
+function najavaPolja(b,k,name,kratko){
+  var a=S.actions[k];
+  var tg=el('button',{type:'button',className:'sw'+(a.voice?' on':'')});tg.setAttribute('aria-label',name+': najavi glasom');
+  tg.onclick=function(){a.voice=!a.voice;tg.classList.toggle('on',a.voice);if(a.voice)unlockAudio();changed()};
+  var n=el('input',{type:'text',inputMode:'text',maxLength:40,value:vmins(a).join(', '),placeholder:'npr. 30, 15, 5',style:'width:9em'});n.setAttribute('aria-label',name+': koliko minuta prije');
+  n.onchange=function(){a.vms=n.value;var l=vmins(a);a.vms=l.join(', ');a.vmin=l[l.length-1];n.value=a.vms;changed()};
+  var c=el('select');c.setAttribute('aria-label',name+': glas');
+  c.appendChild(el('option',{value:-1,text:'Glas Vaktija Sandžak'}));
+  c.appendChild(el('option',{value:0,text:'Glas telefona'}));
+  CLIPS.forEach(function(x,i){c.appendChild(el('option',{value:i+1,text:'Moj snimak '+(i+1)}))});
+  c.value=String(a.clip);c.onchange=function(){a.clip=+c.value;changed();izgovori(k,name,vmins(a)[0],a)};
+  var pr=el('button',{type:'button',className:'b',text:'▶ Čuj'});pr.setAttribute('aria-label',name+': čuj najavu');
+  pr.onclick=function(){unlockAudio();n.onchange();izgovori(k,name,vmins(a)[0],a)};
+  b.appendChild(frow(kratko?name:'Javi glasom koliko je do namaza',tg,kratko?'':'Radi i kad je telefon zaključan'));
+  b.appendChild(frow('Koliko minuta prije',n,'Upiši ručno. Može više: 30, 15, 5'));
+  b.appendChild(frow('Glas',el('div',{style:'display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end'},[c,pr]),'Snimljeni glas ide do 45 minuta, preko toga govori glas telefona'));
+}
 var RANK={bs:0,hr:1,sr:2};
 function voiceList(){
   var all=[];
@@ -401,13 +439,19 @@ if(window.AndroidTTS)setTimeout(function(){unlockAudio()},0);
 var planKey='';
 function planAlarms(){
   if(!window.AndroidAlarms)return;
-  var now=Date.now(),list=[],f=S.voiceGender==='f';
+  var now=Date.now(),list=[];
   for(var off=0;off<30;off++)sched(off).rows.forEach(function(r){
     var a=S.actions[r.k];if(!a||!a.voice)return;
-    var at=r.inst-a.vmin*MIN;
-    if(at>now+2000)list.push({at:at,clip:a.clip||0,text:voiceText(r.k,r.name,a.vmin),voice:(f?S.voiceF:S.voiceM)||'',pitch:f?1.15:0.75});
+    vmins(a).forEach(function(n){
+      var at=r.inst-n*MIN;
+      if(at>now+2000){var o=najava(r.k,r.name,n,a);o.at=at;list.push(o)}
+    });
   });
-  try{if(window.VK_PLAN)list=list.concat(window.VK_PLAN(now)||[])}catch(e){}
+  try{if(window.VK_PLAN){
+    var ima={};list.forEach(function(o){ima[Math.round(o.at/MIN)]=1});
+    list=list.concat((window.VK_PLAN(now)||[]).filter(function(o){return !ima[Math.round(o.at/MIN)]}));
+  }}catch(e){}
+  list.sort(function(x,y){return x.at-y.at});
   try{window.AndroidAlarms.schedule(JSON.stringify(list))}catch(e){}
 }
 var toastT=null;
@@ -416,14 +460,13 @@ var fired={};
 function checkAlerts(t){
   sched(0).rows.concat(sched(1).rows).forEach(function(r){
     var a=S.actions[r.k];if(!a)return;
-    if(a.voice){
-      var vat=r.inst-a.vmin*MIN,vid='v'+r.k+'@'+r.inst;
+    if(a.voice)vmins(a).forEach(function(n){
+      var vat=r.inst-n*MIN,vid='v'+r.k+'@'+r.inst+'-'+n;
       if(t>=vat&&t<vat+45000&&!fired[vid]){
-        fired[vid]=1;
-        var said=voiceText(r.k,r.name,a.vmin),clip=a.clip;toast(said);
-        if(!window.AndroidAlarms)setTimeout(function(){if(clip)playClip(clip);else speak(said)},(a.snd&&S.sound&&a.before===a.vmin)?3500:0);
+        fired[vid]=1;toast(voiceText(r.k,r.name,n));
+        if(!window.AndroidAlarms)setTimeout(function(){izgovori(r.k,r.name,n,a)},(a.snd&&S.sound&&a.before===n)?3500:0);
       }
-    }
+    });
     if(!a.snd)return;
     var at=r.inst-a.before*MIN,id=r.k+'@'+r.inst;
     if(t>=at&&t<at+45000&&!fired[id]){
@@ -490,7 +533,7 @@ function buildTable(s0,next,t){
     var a=S.actions[r.k]||{snd:false};
     b.dataset.k=r.k;b.innerHTML='<span class="nm"></span><span class="tm"></span><span class="ic"></span>';
     if(window.VK_ROW&&window.VK_ROW.hide[r.k])return;
-    b.children[0].textContent=r.name;b.children[1].textContent=fmtLocal(r.local);var ik=window.VK_ROW&&window.VK_ROW.ik[r.k];if(ik){var sm=document.createElement('small');sm.className='ikm';sm.textContent=' ikamet '+fmtLocal(r.local+ik);b.children[0].appendChild(sm)}b.children[2].textContent=a.snd?'🔔':'🔕';
+    b.children[0].textContent=r.name;b.children[1].textContent=fmtLocal(r.local);var ik=window.VK_ROW&&window.VK_ROW.ik[r.k];if(ik){var sm=document.createElement('small');sm.className='ikm';sm.textContent=' ikamet '+fmtLocal(r.local+ik);b.children[0].appendChild(sm)}b.children[2].textContent=a.voice?(a.snd?'🗣🔔':'🗣'):a.snd?'🔔':'🔕';
     b.onclick=function(){guard(function(){openAct(r.k,r.name)})};
     tab.appendChild(b);
   });
@@ -670,24 +713,11 @@ function buildSettings(){
   b.appendChild(frow('Glas na uređaju',vs,list.length?'Probaj glasove i izaberi najljepši':'Nije nađen naš glas. Instaliraj hrvatski ili srpski u postavkama telefona (Tekst u govor).'));
   if(window.AndroidAlarms){
     var tl=el('button',{type:'button',className:'b',text:'Proba'});
-    tl.onclick=function(){var a=S.actions.podne;window.AndroidAlarms.test(a.clip||0,voiceText('podne','Podne',a.vmin));toast('Zaključaj telefon i čekaj 1 minutu.')};
+    tl.onclick=function(){var a=S.actions.podne;window.AndroidAlarms.test(Math.max(0,a.clip||0),voiceText('podne','Podne',a.vmin));toast('Zaključaj telefon i čekaj 1 minutu.')};
     b.appendChild(frow('Proba sa zaključanim telefonom',tl,'Glas se čuje za 1 minutu, na jačini alarma'));
   }
   ACT_KEYS.forEach(function(k){
-    var a=S.actions[k],label={zora:'Zora',sabah:'Sabah',svitanje:'Svitanje',podne:'Podne / Džuma',ikindija:'Ikindija',aksam:'Akšam',jacija:'Jacija',teravija:'Teravija'}[k];
-    var n=el('input',{type:'number',min:0,max:90,value:a.vmin});n.setAttribute('aria-label',label+': minuta prije');
-    n.onchange=function(){a.vmin=Math.max(0,Math.min(90,parseInt(n.value,10)||0));n.value=a.vmin;changed()};
-    var tg=el('button',{type:'button',className:'sw'+(a.voice?' on':'')});tg.setAttribute('aria-label',label+': glas');
-    tg.onclick=function(){a.voice=!a.voice;tg.classList.toggle('on',a.voice);changed()};
-    var pr=el('button',{type:'button',className:'b',text:'▶'});pr.setAttribute('aria-label',label+': proba');
-    pr.onclick=function(){if(a.clip)playClip(a.clip);else speak(voiceText(k,label.split(' ')[0],a.vmin))};
-    var box=el('div',{style:'display:flex;gap:8px;align-items:center'},[n,pr,tg]);
-    b.appendChild(frow(label,box,'Minuta prije namaza'));
-    var cs2=el('select');cs2.setAttribute('aria-label',label+': snimak');
-    cs2.appendChild(el('option',{value:0,text:'Glas telefona'}));
-    CLIPS.forEach(function(c,i){var o=el('option',{value:i+1,text:'Snimak '+(i+1)});if(a.clip===i+1)o.selected=true;cs2.appendChild(o)});
-    cs2.onchange=function(){a.clip=+cs2.value;changed();if(a.clip)playClip(a.clip)};
-    b.appendChild(frow('\u21b3 Moj snimak',cs2,'Izaberi re\u010denicu za '+label));
+    najavaPolja(b,k,{zora:'Zora',sabah:'Sabah',svitanje:'Svitanje',podne:'Podne / Džuma',ikindija:'Ikindija',aksam:'Akšam',jacija:'Jacija',teravija:'Teravija'}[k],true);
   });
   sec('Uređaj');
   b.appendChild(frow('Prikaz za TV',mkSel('tv',[['auto','Automatski'],['on','Uključeno'],['off','Isključeno']]),'Sve na jednom ekranu, za položen ekran'));
@@ -704,6 +734,7 @@ function parseHadisi(txt){
 function openAct(k,name){
   var a=S.actions[k];$('#actT').textContent=name;
   var b=$('#actBody');b.innerHTML='';
+  najavaPolja(b,k,name,false);
   var tg=el('button',{type:'button',className:'sw'+(a.snd?' on':'')});tg.onclick=function(){a.snd=!a.snd;tg.classList.toggle('on',a.snd);if(a.snd){unlockAudio();if(!S.sound){S.sound=true;updSnd()}}changed()};
   b.appendChild(frow('Zvučni signal',tg,'Čuje se dok je stranica otvorena'));
   var bi=el('input',{type:'number',min:0,max:60,value:a.before});bi.onchange=function(){a.before=Math.max(0,Math.min(60,parseInt(bi.value,10)||0));bi.value=a.before;changed()};

@@ -68,6 +68,18 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         public void test(int clip, String text) {
             Alarms.test(getApplicationContext(), clip, text);
         }
+
+        /** Odmah izgovori najavu, istim putem kao kad je telefon zakljucan. */
+        @JavascriptInterface
+        public void odmah(String json) {
+            try {
+                Intent s = new Intent(MainActivity.this, SpeakService.class).putExtras(Alarms.najava(new org.json.JSONObject(json)));
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(s);
+                else startService(s);
+            } catch (JSONException | RuntimeException e) {
+                android.util.Log.w("Vaktija", "odmah", e);
+            }
+        }
     }
 
     private class Speech {

@@ -31,8 +31,7 @@ final class Alarms {
                 JSONObject o = list.getJSONObject(i);
                 long at = o.getLong("at");
                 if (at <= System.currentTimeMillis()) continue;
-                set(c, n++, at, o.getInt("clip"), o.getString("text"),
-                        o.optString("voice"), (float) o.optDouble("pitch", 1));
+                set(c, n++, at, najava(o));
             }
         } catch (Exception ignored) {
         }
@@ -40,13 +39,19 @@ final class Alarms {
     }
 
     static void test(Context c, int clip, String text) {
-        set(c, TEST, System.currentTimeMillis() + 60000, clip, text, "", 1f);
+        set(c, TEST, System.currentTimeMillis() + 60000,
+                new Intent().putExtra("clip", clip).putExtra("text", text));
     }
 
-    private static void set(Context c, int id, long at, int clip, String text, String voice, float pitch) {
-        Intent i = new Intent(c, AlarmReceiver.class)
-                .putExtra("clip", clip).putExtra("text", text)
-                .putExtra("voice", voice).putExtra("pitch", pitch);
+    /** Jedna najava: glas = snimci redom ("15,aksam"), dalje = ostatak koji izgovara glas telefona. */
+    static Intent najava(JSONObject o) {
+        return new Intent().putExtra("clip", o.optInt("clip")).putExtra("text", o.optString("text"))
+                .putExtra("voice", o.optString("voice")).putExtra("pitch", (float) o.optDouble("pitch", 1))
+                .putExtra("glas", o.optString("glas")).putExtra("dalje", o.optString("dalje"));
+    }
+
+    private static void set(Context c, int id, long at, Intent najava) {
+        Intent i = new Intent(c, AlarmReceiver.class).putExtras(najava);
         PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
