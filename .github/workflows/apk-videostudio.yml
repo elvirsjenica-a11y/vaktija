@@ -1,9 +1,10 @@
-name: APK Video Studio
+name: Video Studio (Android + Windows)
 
 on:
   push:
     paths:
       - 'videostudio/**'
+      - 'windows/videostudio/**'
       - '.github/workflows/apk-videostudio.yml'
   workflow_dispatch:
 
@@ -11,7 +12,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -25,30 +26,100 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: MP3 enkoder (lamejs)
+      - name: MP3 enkoder (lamejs) i fontovi
         run: |
           curl -fsSL https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js -o app/src/main/assets/lame.min.js \
           || curl -fsSL https://unpkg.com/lamejs@1.2.1/lame.min.js -o app/src/main/assets/lame.min.js
-          ls -l app/src/main/assets
+          bash tools/fonts.sh app/src/main/assets/fonts || true
+          ls -l app/src/main/assets app/src/main/assets/fonts || true
       - name: Build
         run: |
           set -o pipefail
           gradle assembleDebug 2>&1 | tee build.log
+          cp app/build/outputs/apk/debug/app-debug.apk ../VideoStudio.apk
       - uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: VideoStudio-apk
-          path: videostudio/app/build/outputs/apk/debug/app-debug.apk
-      - name: APK i log na granu videostudio-apk
         if: always()
+        with:
+          name: android
+          path: |
+            VideoStudio.apk
+            videostudio/build.log
+          if-no-files-found: ignore
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows/videostudio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Kopiraj aplikaciju, MP3 enkoder i fontove
         run: |
-          mkdir -p /tmp/out
-          cp build.log /tmp/out/ 2>/dev/null || echo "nema loga" > /tmp/out/build.log
-          cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/VideoStudio.apk 2>/dev/null || true
-          echo "${{ github.sha }} ${{ job.status }}" > /tmp/out/status.txt
-          cd /tmp/out
+          cp ../../videostudio/app/src/main/assets/*.html ../../videostudio/app/src/main/assets/*.js .
+          curl -fsSL https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js -o lame.min.js \
+          || curl -fsSL https://unpkg.com/lamejs@1.2.1/lame.min.js -o lame.min.js
+          bash ../../videostudio/tools/fonts.sh fonts || true
+          ls -l . fonts || true
+      - name: Build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          set -o pipefail
+          ( npm install && npm run dist ) 2>&1 | tee win.log
+          ls -l dist || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            windows/videostudio/dist/*.exe
+            windows/videostudio/win.log
+          if-no-files-found: ignore
+
+  publish:
+    needs: [android, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - run: find out -type f -exec ls -l {} \;
+      - name: Datoteke na granu videostudio-apk
+        run: |
+          mkdir -p /tmp/o
+          find out -name '*.apk' -exec cp {} /tmp/o/ \;
+          find out -name 'build.log' -exec cp {} /tmp/o/build.log \;
+          find out -name 'win.log' -exec cp {} /tmp/o/win.log \;
+          for f in $(find out -name '*.exe'); do
+            b=$(basename "$f")
+            if [ $(stat -c%s "$f") -gt 94000000 ]; then split -b 90m -d "$f" "/tmp/o/$b.part"; else cp "$f" /tmp/o/; fi
+          done
+          echo "${{ github.sha }} android=${{ needs.android.result }} windows=${{ needs.windows.result }}" > /tmp/o/status.txt
+          cd /tmp/o
+          ls -l
           git init -q
           git checkout -q -b videostudio-apk
           git add .
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Video Studio APK ${{ github.sha }}"
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Video Studio ${{ github.sha }}"
           git push -qf https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} videostudio-apk
+      - uses: softprops/action-gh-release@v2
+        if: needs.android.result == 'success' && needs.windows.result == 'success'
+        with:
+          tag_name: videostudio
+          name: Video Studio
+          body: |
+            Video Studio – Elvir Fijuljanin (elvirfijuljanin@hotmail.com)
+            • VideoStudio.apk – Android telefon
+            • Video-Studio-instalacija.exe – Windows 7, 8, 10, 11 (instalacija)
+            • Video-Studio-prenosni.exe – Windows 7, 8, 10, 11 (bez instalacije)
+          files: |
+            out/android/VideoStudio.apk
+            out/windows/dist/*.exe
+            out/windows/*.exe
+          make_latest: false
+          fail_on_unmatched_files: false

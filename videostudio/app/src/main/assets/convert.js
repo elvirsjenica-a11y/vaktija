@@ -42,18 +42,30 @@ function convInit() {
   h += num('fin', 'Postepeno pojačavanje (s)', 0.5) + num('fout', 'Postepeno utišavanje (s)', 0.5);
   h += `<div class="ctl" style="grid-column:1/-1"><label class="row" style="justify-content:flex-start;color:var(--ink);font-size:15px"><input type="checkbox" data-k="norm"${o.norm ? ' checked' : ''}> Normalizuj glasnoću (podigni na najveću bez izobličenja)</label></div>`;
   $('#cOpts').innerHTML = h;
+  locPicker($('#cLoc'), 'audio');
   $('#cOpts').querySelectorAll('[data-k]').forEach(el => el.onchange = () => {
     const k = el.dataset.k;
     o[k] = el.type === 'checkbox' ? el.checked : +el.value || 0;
   });
   renderConvList();
 }
+function baseOf(n) { return String(n || '').replace(/\.[^.]+$/, ''); }
 function renderConvList() {
-  $('#cList').innerHTML = CV.files.length ? CV.files.map((f, i) => `<div class="fi"><div class="grow"><div class="nm">${esc(f.file.name)}</div><div class="mut" id="cs${i}">${esc(f.status || (f.file.size / 1048576).toFixed(1) + ' MB')}</div><div class="bar"><i id="cb${i}" style="width:${(f.p || 0) * 100}%"></i></div></div>
-    ${f.res && f.res.ok ? `<button data-sh="${i}" title="Podijeli">${ic('share')}</button><button data-op="${i}" title="Otvori">${ic('open')}</button>` : ''}${CV.busy ? '' : `<button class="gh" data-rm="${i}" title="Ukloni">${ic('x')}</button>`}</div>`).join('') : '<div class="mut">Nema odabranih datoteka.</div>';
+  const ext = '.' + CV.fmt;
+  $('#cList').innerHTML = CV.files.length ? CV.files.map((f, i) => {
+    if (f.out == null) f.out = baseOf(f.file.name);
+    const done = f.res && f.res.ok;
+    return `<div class="fi" style="flex-wrap:wrap"><div class="grow" style="min-width:200px">
+      <div class="mut nm">${esc(f.file.name)} · ${(f.file.size / 1048576).toFixed(1)} MB</div>
+      ${done ? `<div class="nm" style="white-space:normal;word-break:break-all">${esc(f.res.name || '')}</div>` : `<div class="row" style="margin-top:4px"><input data-n="${i}" value="${esc(f.out)}" placeholder="Ime nove datoteke"${CV.busy ? ' disabled' : ''}><span class="mut">${esc(ext)}</span></div>`}
+      <div class="mut" id="cs${i}" style="word-break:break-all">${esc(f.status || 'Upiši novo ime ako želiš drugačije')}</div><div class="bar"><i id="cb${i}" style="width:${(f.p || 0) * 100}%"></i></div></div>
+      <div class="row">${done ? `<button data-rn="${i}" title="Preimenuj">${ic('edit')}</button><button data-sh="${i}" title="${IS_WIN ? 'Prikaži u folderu' : 'Podijeli'}">${ic(IS_WIN ? 'folder' : 'share')}</button><button data-op="${i}" title="Otvori">${ic('open')}</button>` : ''}${CV.busy ? '' : `<button class="gh" data-rm="${i}" title="Ukloni">${ic('x')}</button>`}</div></div>`;
+  }).join('') : '<div class="mut">Nema odabranih datoteka.</div>';
+  $('#cList').querySelectorAll('[data-n]').forEach(inp => inp.oninput = () => { CV.files[+inp.dataset.n].out = inp.value; });
   $('#cList').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { CV.files.splice(+b.dataset.rm, 1); renderConvList(); });
-  $('#cList').querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { const r = CV.files[+b.dataset.sh].res; NT && r.uri && NT.share(r.uri, r.mime); });
-  $('#cList').querySelectorAll('[data-op]').forEach(b => b.onclick = () => { const r = CV.files[+b.dataset.op].res; NT && r.uri && NT.open(r.uri, r.mime); });
+  $('#cList').querySelectorAll('[data-rn]').forEach(b => b.onclick = async () => { const f = CV.files[+b.dataset.rn]; if (await renameSaved(f.res)) { f.status = 'Gotovo: ' + f.res.path; renderConvList(); } });
+  $('#cList').querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { const r = CV.files[+b.dataset.sh].res; NT && NT.share(r.uri || r.file, r.mime); });
+  $('#cList').querySelectorAll('[data-op]').forEach(b => b.onclick = () => { const r = CV.files[+b.dataset.op].res; NT && NT.open(r.uri || r.file, r.mime); });
 }
 function setFileState(i, status, p) {
   const f = CV.files[i]; if (!f) return;
@@ -136,6 +148,7 @@ async function encMp3(chans, sr, kbps, prog) {
 async function encNative(fmt, chans, sr, bitrate, name, mime, prog) {
   if (!NT) throw new Error('Ovaj format radi samo u Android aplikaciji');
   const err = NT.encStart(fmt, sr, chans.length, bitrate);
+  const loc = LOC.get('audio');
   if (err) throw new Error(err);
   const n = chans[0].length, BL = sr * 2;
   try {
@@ -149,7 +162,8 @@ async function encNative(fmt, chans, sr, bitrate, name, mime, prog) {
       await sleep(0);
     }
   } catch (e) { NT.encAbort(); throw e; }
-  const r = JSON.parse(NT.encFinish(name, mime));
+  const r = JSON.parse(NT.encFinish2 ? NT.encFinish2(name, mime, JSON.stringify(loc)) : NT.encFinish(name, mime));
+  if (r.ok && !r.name) r.name = name;
   if (!r.ok) throw new Error(r.err || 'Greška enkodera');
   return r;
 }
@@ -171,7 +185,7 @@ async function convertOne(i) {
   setFileState(i, 'Obrađujem…', 0.1);
   const chans = await processAudio(buf, o, sr, ch);
   buf = null;
-  const base = file.name.replace(/\.[^.]+$/, '');
+  const base = cleanName(item.out) || cleanName(baseOf(file.name)) || 'zvuk';
   const name = base + '.' + CV.fmt;
   const prog = p => setFileState(i, 'Kodiram… ' + Math.round(p * 100) + '%', 0.15 + p * 0.75);
   let res;
@@ -191,6 +205,7 @@ async function convertOne(i) {
   res.mime = F.mime;
   item.res = res;
   setFileState(i, 'Gotovo: ' + res.path + (res.size ? ' (' + (res.size / 1048576).toFixed(2) + ' MB)' : ''), 1);
+  renderConvList();
 }
 
 async function convertAll() {
@@ -202,7 +217,7 @@ async function convertAll() {
   $('#cGo').disabled = true; $('#cStop').classList.remove('hide');
   NT && NT.keepAwake(true);
   let ok = 0;
-  CV.files.forEach(f => { f.res = null; f.p = 0; f.status = 'Čeka'; });
+  CV.files.forEach(f => { if (f.res && f.res.ok) f.out = baseOf(f.res.name); f.res = null; f.p = 0; f.status = 'Čeka'; });
   renderConvList();
   for (let i = 0; i < CV.files.length; i++) {
     if (CV.stop) { setFileState(i, 'Zaustavljeno', 0); continue; }
@@ -214,7 +229,7 @@ async function convertAll() {
   NT && NT.keepAwake(false);
   $('#cGo').disabled = false; $('#cStop').classList.add('hide');
   renderConvList();
-  toast(ok ? `Konvertovano ${ok} od ${CV.files.length}. Spremljeno u Music/VideoStudio` : 'Ništa nije konvertovano');
+  toast(ok ? `Konvertovano ${ok} od ${CV.files.length}. Spremljeno u: ${locLabel('audio', LOC.get('audio'))}` : 'Ništa nije konvertovano');
 }
 
 function convBind() {
@@ -224,6 +239,22 @@ function convBind() {
   $('#cGo').onclick = convertAll;
   $('#cStop').onclick = () => { CV.stop = true; };
   $('#cVid').onclick = () => $('#fVid').click();
+  $('#cA2V').onclick = () => $('#fA2V').click();
+  $('#fA2V').onchange = async e => {
+    const fs = [...e.target.files]; e.target.value = '';
+    const au = fs.find(f => mediaType(f) === 'audio') || fs.find(f => mediaType(f) === 'video');
+    const pic = fs.find(f => mediaType(f) === 'image');
+    if (!au) { toast('Odaberi MP3 ili drugi zvučni zapis (i po želji jednu sliku)'); return; }
+    await openNewProject('Video od ' + baseOf(au.name));
+    showPage('edit');
+    const m = await addFile(au); if (!m) return;
+    const P = S.proj;
+    if (pic) { const pm = await addFile(pic); if (pm) { const c = mainClip(pm.id); c.dur = m.dur; c.kb = 'in'; P.main.push(c); } }
+    if (!P.main.length) { const c = colorClip('#0f3d2e'); c.color2 = '#d4af37'; c.pat = 'arab'; c.dur = m.dur; P.main.push(c); P.text.push(newText({ text: baseOf(au.name), start: 0, dur: Math.min(m.dur, 8), size: 7, ain: 'letters' })); }
+    P.audio.push({ id: uid(), mid: m.id, start: 0, in: 0, out: m.dur, speed: 1, vol: 100, mute: false, fadeIn: 0, fadeOut: 0 });
+    changed();
+    setTimeout(exportDialog, 400);
+  };
   $('#fVid').onchange = async e => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;

@@ -158,6 +158,7 @@ function newText(over) {
     id: uid(), start: S.T, dur: 4, text: 'Tvoj tekst', font: 'sans-serif', size: 8, color: '#ffffff', color2: '#ffd166', grad: false,
     bold: true, italic: false, align: 'center', lh: 1.2, ls: 0, stroke: '#000000', sw: 8, shadow: true, shColor: '#000000', shBlur: 20,
     bg: false, bgColor: '#000000', bgA: 60, bgR: 20, pad: 35, x: 50, y: 50, rot: 0, op: 100, ain: 'fade', aout: 'fade', ad: 0.6,
+    d3: 'none', d3depth: 12, d3color: '#555555', d3ang: 45, fillT: 'none', refl: false, reflA: 30, sw2: 0, stroke2: '#ffffff', tiltX: 0, tiltY: 0,
   }, over || {});
 }
 function newOverMedia(m) {
@@ -229,6 +230,7 @@ const TOOLS = [
     ['music', 'Muzika', () => $('#fAudio').click()],
     ['mic', 'Snimi glas', recordVoice],
     ['text', 'Tekst', () => addItem('text', newText())],
+    ['star', 'Word 3D tekst', () => { const w = WORDART[0]; addItem('text', newText(Object.assign({ text: 'Naslov', size: 12 }, w[2]))); openSheet('word'); }],
     ['sticker', 'Naljepnice', pickSticker],
     ['shape', 'Oblici', pickShape],
     ['edit3', 'Crtanje', () => openDrawEditor(null)],
@@ -240,7 +242,7 @@ const TOOLS = [
     ['trans', 'Prelazi', () => clipTab('trans')],
     ['gear', 'Okviri', pickFrame],
     ['blur', 'Zamagli dio', addBlur],
-    ['color', 'Pozadina', addColorClip],
+    ['color', 'Pozadine', pickBackground],
   ]],
   ['Corel alati', [
     ['play', 'Brzi projekat', instantProject],
@@ -374,7 +376,8 @@ function exportDialog() {
   if (!S.proj || !S.total) { toast('Prvo dodaj video ili slike'); return; }
   pause();
   const fm = bestMime();
-  if (!fm.length) { toast('Ovaj telefon ne podržava izvoz videa'); return; }
+  if (!fm.length) { toast('Ovaj uređaj ne podržava izvoz videa'); return; }
+  if (IS_WIN && NT.canTranscode && NT.canTranscode() && !fm.some(x => x[0] === 'mp4')) fm.unshift(['mp4', fm[0][1], 'tc']);
   const P = S.proj;
   const o = { fmt: fm[0][0], res: 720, fps: P.fps || 30, q: 'hi', mute: true, name: P.name.replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'Video' };
   const Q = { lo: ['Niska', 0.06], mid: ['Srednja', 0.1], hi: ['Visoka', 0.16], max: ['Najveća', 0.26] };
@@ -386,15 +389,17 @@ function exportDialog() {
     <div class="sec">Rezolucija</div>${chips('r', [[360, '360p'], [480, '480p'], [720, '720p HD'], [1080, '1080p Full HD'], [1440, '1440p 2K']], 'res')}
     <div class="sec">Sličica u sekundi</div>${chips('p', [[24, '24'], [25, '25'], [30, '30'], [50, '50'], [60, '60']], 'fps')}
     <div class="sec">Kvalitet</div>${chips('q', Object.entries(Q).map(([k, v]) => [k, v[0]]), 'q')}
+    <div class="sec">Gdje spremiti</div><div id="exLoc"></div>
     <label class="row" style="margin-top:12px"><input type="checkbox" id="exM" checked> Utišaj zvučnik tokom izvoza</label>
     <div class="mut" id="exEst" style="margin-top:10px"></div>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="exX">Odustani</button><button class="pri" id="exGo">Izvezi</button></div>`);
   const est = () => {
     const [w, h] = dims(P, o.res);
     const mb = (vbr() + 192000) * S.total / 8 / 1048576;
-    d.querySelector('#exEst').textContent = `${w}×${h}, oko ${mb.toFixed(0)} MB, trajanje izvoza oko ${fmtT(S.total, false)} (snima se u stvarnom vremenu). Sprema se u Movies/VideoStudio.`;
+    d.querySelector('#exEst').textContent = `${w}×${h}, oko ${mb.toFixed(0)} MB, trajanje izvoza oko ${fmtT(S.total, false)} (snima se u stvarnom vremenu). Sprema se u: ${locLabel('video', LOC.get('video'))}`;
   };
   est();
+  locPicker(d.querySelector('#exLoc'), 'video', est);
   d.querySelectorAll('[data-g]').forEach(g => g.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const k = g.dataset.g; o[k] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v;
@@ -403,9 +408,11 @@ function exportDialog() {
   });
   d.querySelector('#exX').onclick = closeDialog;
   d.querySelector('#exGo').onclick = () => {
-    o.name = d.querySelector('#exN').value.trim() || 'Video';
+    o.name = cleanName(d.querySelector('#exN').value) || 'Video';
     o.mute = d.querySelector('#exM').checked;
-    o.mime = fm.find(x => x[0] === o.fmt)[1];
+    const pick = fm.find(x => x[0] === o.fmt);
+    o.mime = pick[1];
+    o.tc = pick[2] === 'tc';
     o.ext = o.fmt;
     o.vbr = vbr();
     P.fps = o.fps;
@@ -739,9 +746,29 @@ function tabsFor(list, it) {
   }
   if (list === 'text') {
     return [
-      ['txt', 'Tekst', [{ t: 'text', l: 'Tekst (Enter za novi red)', k: 'text' }, { t: 'sec', l: 'Brzi stilovi' }, { t: 'grid', o: TSTYLES.map(s => [s[0], s[1]]), pick: (o, v) => Object.assign(o, TSTYLES.find(s => s[0] === v)[2]), re: true }]],
+      ['txt', 'Tekst', [{ t: 'text', l: 'Tekst (Enter za novi red)', k: 'text' }, { t: 'sec', l: 'Brzi stilovi' }, { t: 'grid', o: TSTYLES.map(s => [s[0], s[1]]), pick: (o, v) => Object.assign(o, { fillT: 'none', d3: 'none', sw2: 0, refl: false, tiltX: 0, tiltY: 0 }, TSTYLES.find(s => s[0] === v)[2]), re: true }]],
+      ['word', 'Word 3D', [
+        { t: 'sec', l: 'WordArt stilovi (dodirni za primjenu)' },
+        { t: 'grid', o: WORDART.map(w => [w[0], w[1]]), pick: (o, v) => Object.assign(o, { fillT: 'none', d3: 'none', sw2: 0, refl: false, tiltX: 0, tiltY: 0, grad: false, loop: o.loop === 'glowp' ? 'none' : o.loop }, WORDART.find(w => w[0] === v)[2]), prev: previewWordArt, re: true },
+        { t: 'sec', l: '3D efekat' },
+        { t: 'chips', k: 'd3', o: D3 },
+        { t: 'range', l: 'Dubina 3D', k: 'd3depth', min: 0, max: 100, def: 12 },
+        { t: 'range', l: 'Smjer 3D', k: 'd3ang', min: 0, max: 360, f: deg, def: 45 },
+        { t: 'color', l: 'Boja 3D strane / sjene', k: 'd3color', def: '#555555' },
+        { t: 'sec', l: 'Ispuna slova' },
+        { t: 'chips', k: 'fillT', o: FILLS },
+        { t: 'sec', l: 'Dvostruki obrub' },
+        { t: 'range', l: 'Vanjski obrub', k: 'sw2', min: 0, max: 40, def: 0 },
+        { t: 'color', l: 'Boja vanjskog obruba', k: 'stroke2', def: '#ffffff' },
+        { t: 'sec', l: 'Odraz i nagib' },
+        { t: 'chk', l: 'Odraz ispod teksta', k: 'refl' },
+        { t: 'range', l: 'Jačina odraza', k: 'reflA', min: 5, max: 80, f: pct, def: 30 },
+        { t: 'range', l: 'Nagib lijevo-desno', k: 'tiltX', min: -45, max: 45, f: deg, def: 0 },
+        { t: 'range', l: 'Nagib gore-dolje', k: 'tiltY', min: -45, max: 45, f: deg, def: 0 },
+        { t: 'btns', b: [['Ukloni sve Word efekte', o => Object.assign(o, { fillT: 'none', d3: 'none', sw2: 0, refl: false, tiltX: 0, tiltY: 0 })]] },
+      ]],
       ['font', 'Font', [
-        { t: 'sel', l: 'Font', k: 'font', o: FONTS, font: true },
+        { t: 'sel', l: 'Font', k: 'font', o: FONTS.concat(XFONTS), font: true },
         { t: 'range', l: 'Veličina', k: 'size', min: 1, max: 40, step: 0.25 },
         { t: 'chk', l: 'Podebljano', k: 'bold' }, { t: 'chk', l: 'Koso', k: 'italic' },
         { t: 'chips', l: 'Poravnanje', k: 'align', o: [['left', 'Lijevo'], ['center', 'Sredina'], ['right', 'Desno']] },

@@ -1,0 +1,24 @@
+{
+  "name": "video-studio",
+  "version": "1.2.0",
+  "description": "Video Studio - uređivač videa i konvertor zvuka",
+  "author": "Elvir Fijuljanin <elvirfijuljanin@hotmail.com>",
+  "main": "electron-main.js",
+  "scripts": { "dist": "electron-builder --win --publish never" },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "24.13.3",
+    "@ffmpeg-installer/win32-ia32": "4.1.0"
+  },
+  "build": {
+    "appId": "ba.dubnice.videostudio",
+    "productName": "Video Studio",
+    "copyright": "Elvir Fijuljanin",
+    "files": ["electron-main.js", "index.html", "*.js", "icon.png", "fonts/**/*"],
+    "extraResources": [{ "from": "node_modules/@ffmpeg-installer/win32-ia32/ffmpeg.exe", "to": "ffmpeg.exe" }],
+    "icon": "icon.png",
+    "win": { "target": [{ "target": "portable", "arch": ["ia32"] }, { "target": "nsis", "arch": ["ia32"] }] },
+    "portable": { "artifactName": "Video-Studio-prenosni.exe" },
+    "nsis": { "artifactName": "Video-Studio-instalacija.exe", "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "Video Studio" }
+  }
+}

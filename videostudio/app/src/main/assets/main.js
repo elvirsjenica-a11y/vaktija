@@ -103,9 +103,13 @@ function aboutInit() {
   <b style="color:var(--ink)">Izvoz:</b> MP4 ili WebM, 360p do 2K, 24 do 60 sličica, slika kadra u PNG.<br>
   <b style="color:var(--ink)">Konvertor:</b> MP3, WAV, FLAC, M4A, AAC, OGG, WEBM, 3GP, AMR, uz rezanje, jačinu, normalizaciju i više datoteka odjednom.<br>
   <b style="color:var(--ink)">Corel alati:</b> 30 video efekata (stari film, VHS, glitch, skica, kaleidoskop, sjaj, tilt-shift…), 20 efekata čestica (snijeg, kiša, konfete, vatromet, srca, iskrice, svitci…), 14 okvira (filmska traka, polaroid, arabeska, zlatni…), crtanje po videu sa animacijom iscrtavanja, putanje kretanja i ključni kadrovi, stalne animacije (puls, lebdenje, njihanje, talas slova…), tekst slovo po slovo, 18 dodatnih prelaza, uzorci pozadine, audio filteri (eho, dvorana, telefon, robot, 8D…), brzi projekat s temama i podijeljeni ekran.<br>
+  <b style="color:var(--ink)">Word 3D slova:</b> 30 WordArt stilova (zlato, srebro, krom, vatra, led, drvo, mermer, duga…), 3D izvlačenje, duga sjena, kosina, utisnuto, odraz, nagib, dvostruki obrub i 24 dodatna fonta (i arapski).<br>
+  <b style="color:var(--ink)">Pozadine:</b> 50 pozadina: gradijenti, polarna svjetlost, džamija noću, islamska geometrija, sunčeve zrake, bokeh, oblaci, snijeg, srca…<br>
+  <b style="color:var(--ink)">Spremanje:</b> svaku datoteku možeš preimenovati prije i poslije, i spremiti na telefon, memorijsku karticu, USB disk ili u bilo koji folder (na računaru bilo koji disk).<br>
   <b style="color:var(--ink)">Formati projekta:</b> 16:9, 9:16 (TikTok, Reels), 1:1, 4:5, 4:3, 21:9.
   </div>
-  <h3>Gdje su datoteke</h3><div class="mut">Videi: Movies/VideoStudio · Zvuk: Music/VideoStudio · Slike: Pictures/VideoStudio</div>`;
+  <h3>Gdje su datoteke</h3><div class="mut">${IS_WIN ? 'Na računaru: Videos, Music i Pictures, svaki u podfolderu VideoStudio, ili folder koji sam odabereš.' : 'Videi: Movies/VideoStudio · Zvuk: Music/VideoStudio · Slike: Pictures/VideoStudio, ili folder koji sam odabereš.'}</div>
+  <h3>Verzije</h3><div class="mut">Android telefon i tablet · Windows 7, 8, 10 i 11 (prenosna i instalaciona verzija)</div>`;
 }
 
 window.onBack = () => {
@@ -171,6 +175,7 @@ async function boot() {
   window.addEventListener('resize', () => { fitCanvas(); renderTimeline(); });
   toolsInit();
   convBind();
+  loadFonts();
   aboutInit();
   // otvori zadnji projekat
   let last = null;

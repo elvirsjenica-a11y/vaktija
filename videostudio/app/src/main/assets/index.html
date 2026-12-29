@@ -37,6 +37,30 @@ main{flex:1;position:relative;overflow:hidden}
 nav{display:flex;background:var(--p1);border-top:1px solid #000}
 nav button{flex:1;background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);padding:6px 0}
 nav button.on{color:var(--ac)}
+@font-face{font-family:"Lobster";src:url("fonts/Lobster-Regular.ttf");font-display:swap}
+@font-face{font-family:"Pacifico";src:url("fonts/Pacifico-Regular.ttf");font-display:swap}
+@font-face{font-family:"Bangers";src:url("fonts/Bangers-Regular.ttf");font-display:swap}
+@font-face{font-family:"Anton";src:url("fonts/Anton-Regular.ttf");font-display:swap}
+@font-face{font-family:"Bebas Neue";src:url("fonts/BebasNeue-Regular.ttf");font-display:swap}
+@font-face{font-family:"Righteous";src:url("fonts/Righteous-Regular.ttf");font-display:swap}
+@font-face{font-family:"Permanent Marker";src:url("fonts/PermanentMarker-Regular.ttf");font-display:swap}
+@font-face{font-family:"Great Vibes";src:url("fonts/GreatVibes-Regular.ttf");font-display:swap}
+@font-face{font-family:"Abril Fatface";src:url("fonts/AbrilFatface-Regular.ttf");font-display:swap}
+@font-face{font-family:"Russo One";src:url("fonts/RussoOne-Regular.ttf");font-display:swap}
+@font-face{font-family:"Monoton";src:url("fonts/Monoton-Regular.ttf");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url("fonts/PressStart2P-Regular.ttf");font-display:swap}
+@font-face{font-family:"Creepster";src:url("fonts/Creepster-Regular.ttf");font-display:swap}
+@font-face{font-family:"Cinzel";src:url("fonts/Cinzel.ttf");font-display:swap}
+@font-face{font-family:"Orbitron";src:url("fonts/Orbitron.ttf");font-display:swap}
+@font-face{font-family:"Oswald";src:url("fonts/Oswald.ttf");font-display:swap}
+@font-face{font-family:"Playfair Display";src:url("fonts/PlayfairDisplay.ttf");font-display:swap}
+@font-face{font-family:"Kaushan Script";src:url("fonts/KaushanScript-Regular.ttf");font-display:swap}
+@font-face{font-family:"Black Ops One";src:url("fonts/BlackOpsOne-Regular.ttf");font-display:swap}
+@font-face{font-family:"Shrikhand";src:url("fonts/Shrikhand-Regular.ttf");font-display:swap}
+@font-face{font-family:"Amiri";src:url("fonts/Amiri-Regular.ttf");font-display:swap}
+@font-face{font-family:"Aref Ruqaa";src:url("fonts/ArefRuqaa-Regular.ttf");font-display:swap}
+@font-face{font-family:"Lalezar";src:url("fonts/Lalezar-Regular.ttf");font-display:swap}
+@font-face{font-family:"Luckiest Guy";src:url("fonts/LuckiestGuy-Regular.ttf");font-display:swap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -197,6 +221,9 @@ nav button.on{color:var(--ac)}
     <div class="mut" id="cFmtInfo" style="margin-top:6px"></div>
     <h3>Postavke</h3>
     <div class="two" id="cOpts"></div>
+    <h3>Gdje spremiti</h3>
+    <div class="mut">Telefon, memorijska kartica, USB disk ili bilo koji folder. Ime svake datoteke možeš promijeniti u listi iznad.</div>
+    <div id="cLoc"></div>
     <div class="row" style="margin-top:14px">
       <button class="pri grow" id="cGo">Konvertuj</button>
       <button id="cStop" class="hide">Zaustavi</button>
@@ -206,6 +233,9 @@ nav button.on{color:var(--ac)}
     <h2>Konvertor videa</h2>
     <div class="mut">Promijeni format (MP4 ili WebM), veličinu, sličice u sekundi i kvalitet videa. Video se otvara u uređivaču, a zatim odmah izvozi.</div>
     <div class="row wrap" style="margin-top:10px"><button class="pri" id="cVid">Odaberi video</button></div>
+    <h3>Zvuk → video (MP3 u MP4)</h3>
+    <div class="mut">Odaberi MP3 (ili drugi zvuk) i po želji jednu sliku. Napravi se video sa slikom ili ukrasnom pozadinom i naslovom.</div>
+    <div class="row wrap" style="margin-top:10px"><button class="pri" id="cA2V">Odaberi zvuk i sliku</button></div>
   </div>
 </section>
 
@@ -221,7 +251,7 @@ nav button.on{color:var(--ac)}
 <section class="page scrollpage hide" id="pgAbout">
   <div class="card">
     <h2>Video Studio</h2>
-    <div>Verzija 1.1</div>
+    <div>Verzija 1.2</div>
     <div style="margin-top:8px">Razvio: <b>Elvir Fijuljanin</b></div>
     <div class="mut">elvirfijuljanin@hotmail.com</div>
   </div>
@@ -249,6 +279,8 @@ nav button.on{color:var(--ac)}
 <input type="file" id="fVid" accept="video/*" class="hide">
 <input type="file" id="fRepl" accept="video/*,image/*" class="hide">
 <input type="file" id="fSplit" accept="video/*,image/*" multiple class="hide">
+<input type="file" id="fA2V" accept="audio/*,video/*,image/*" multiple class="hide">
+<script src="native-win.js"></script>
 <script src="lame.min.js"></script>
 <script src="flac.js"></script>
 <script src="core.js"></script>

@@ -28,7 +28,13 @@ const CLIP_FX = [
   ['kaleido', 'Kaleidoskop'], ['grid4', 'Mreža 2×2'], ['grid9', 'Mreža 3×3'], ['pixelart', 'Piksel art'], ['wave', 'Talas'],
   ['zoomblur', 'Zum zamućenje'], ['motionblur', 'Zamućenje pokreta'], ['shake', 'Drhtanje kamere'], ['pulse', 'Puls u ritmu'], ['strobe', 'Stroboskop'],
   ['lightleak', 'Svjetlosni odsjaj'], ['lensflare', 'Odsjaj sočiva'], ['letterbox', 'Kino trake'], ['tiltshift', 'Minijatura (tilt-shift)'], ['spotlight', 'Reflektor'],
+  ['colorsplash', 'Samo jedna boja'], ['emboss', 'Reljef'], ['edges', 'Neonske ivice'], ['halftone', 'Novinske tačke'], ['ghost', 'Duh (trag pokreta)'], ['chromatic', 'Hromatska aberacija'],
+  ['hdr', 'HDR'], ['fog', 'Magla'], ['reflect', 'Odraz u vodi'], ['triple', 'Trostruko'], ['spin', 'Vrtnja'], ['beauty', 'Uljepšavanje lica'],
+  ['cartoon', 'Crtani film'], ['infrared', 'Infracrveno'], ['cyberpunk', 'Cyberpunk'], ['focus', 'Fokus u centru'], ['flashbeat', 'Bljesak u ritmu'], ['vignette2', 'Jaka vinjeta'],
 ];
+const ghostC = document.createElement('canvas'), ghostX = ghostC.getContext('2d');
+const smC = document.createElement('canvas'), smX = smC.getContext('2d', { willReadFrequently: true });
+function hueOf(hex) { const n = parseInt((hex || '#ff0000').slice(1, 7), 16); const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; }
 function scanlines(x, W, H, a) {
   x.save(); x.globalAlpha = a; x.fillStyle = '#000';
   const step = Math.max(2, Math.round(H / 240));
@@ -237,6 +243,100 @@ function clipFx(x, c, T) {
       x.fillStyle = g; x.fillRect(0, 0, W, H);
       break;
     }
+    case 'colorsplash': {
+      copyTo(fxA, fxAX, x.canvas);
+      x.filter = 'grayscale(1)'; x.drawImage(fxA, 0, 0); x.filter = 'none';
+      const sw = 320, sh = Math.max(1, Math.round(320 * H / W));
+      sizeTo(smC, sw, sh); smX.clearRect(0, 0, sw, sh); smX.drawImage(fxA, 0, 0, sw, sh);
+      const d = smX.getImageData(0, 0, sw, sh), a = d.data, th = hueOf(c.fxColor || '#ff2020'), tol = 18 + 30 * k;
+      for (let i = 0; i < a.length; i += 4) {
+        const r = a[i] / 255, g = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), dd = mx - mn;
+        let keep = 0;
+        if (dd > 0.12 && mx > 0.15) { let h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; h *= 60; if (h < 0) h += 360; let df = Math.abs(h - th); if (df > 180) df = 360 - df; keep = df < tol ? 1 : df < tol + 12 ? (tol + 12 - df) / 12 : 0; }
+        a[i + 3] = keep * 255;
+      }
+      smX.putImageData(d, 0, 0);
+      sizeTo(fxB, W, H); resetX(fxBX); fxBX.clearRect(0, 0, W, H); fxBX.drawImage(fxA, 0, 0);
+      fxBX.globalCompositeOperation = 'destination-in'; fxBX.drawImage(smC, 0, 0, W, H); fxBX.globalCompositeOperation = 'source-over';
+      x.drawImage(fxB, 0, 0);
+      break;
+    }
+    case 'emboss': {
+      copyTo(fxA, fxAX, x.canvas);
+      const o = Math.max(1, W / 500) * (1 + k * 2);
+      x.fillStyle = '#808080'; x.fillRect(0, 0, W, H);
+      x.filter = 'grayscale(1)'; x.globalAlpha = 0.5; x.drawImage(fxA, -o, -o);
+      x.filter = 'grayscale(1) invert(1)'; x.drawImage(fxA, o, o);
+      resetX(x); copyTo(fxB, fxBX, x.canvas); x.filter = 'contrast(2.5)'; x.drawImage(fxB, 0, 0); x.filter = 'none';
+      break;
+    }
+    case 'edges': case 'cartoon': {
+      copyTo(fxA, fxAX, x.canvas);
+      const o = Math.max(1, W / 640);
+      sizeTo(fxB, W, H); resetX(fxBX); fxBX.drawImage(fxA, 0, 0); fxBX.globalCompositeOperation = 'difference'; fxBX.drawImage(fxA, o, o); fxBX.globalCompositeOperation = 'source-over';
+      if (type === 'edges') {
+        x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+        x.filter = `brightness(${3 + 4 * k}) saturate(2.5)`; x.drawImage(fxB, 0, 0); x.filter = 'none';
+        x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.25 * (1 - k); x.drawImage(fxA, 0, 0); resetX(x);
+      } else {
+        x.filter = 'contrast(1.6) saturate(1.9) brightness(1.08)'; x.drawImage(fxA, 0, 0); x.filter = 'none';
+        copyTo(fxO, fxOX, fxB); resetX(fxBX); fxBX.filter = `grayscale(1) brightness(${4 + 4 * k}) invert(1) contrast(3)`; fxBX.drawImage(fxO, 0, 0); fxBX.filter = 'none';
+        x.globalCompositeOperation = 'multiply'; x.drawImage(fxB, 0, 0); resetX(x);
+      }
+      break;
+    }
+    case 'halftone': {
+      copyTo(fxA, fxAX, x.canvas);
+      const cell = Math.max(4, Math.round(W / (60 + 60 * (1 - k)))), sw = Math.ceil(W / cell), sh = Math.ceil(H / cell);
+      sizeTo(smC, sw, sh); smX.drawImage(fxA, 0, 0, sw, sh);
+      const d = smX.getImageData(0, 0, sw, sh).data;
+      x.fillStyle = '#f4efe1'; x.fillRect(0, 0, W, H);
+      for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) {
+        const q = (j * sw + i) * 4, lum = (d[q] * 0.3 + d[q + 1] * 0.59 + d[q + 2] * 0.11) / 255;
+        const r = (1 - lum) * cell * 0.62; if (r < 0.4) continue;
+        x.fillStyle = `rgb(${d[q] * 0.5 | 0},${d[q + 1] * 0.5 | 0},${d[q + 2] * 0.5 | 0})`;
+        x.beginPath(); x.arc(i * cell + cell / 2, j * cell + cell / 2, r, 0, 7); x.fill();
+      }
+      break;
+    }
+    case 'ghost': {
+      if (ghostC.width !== W || ghostC.height !== H) { ghostC.width = W; ghostC.height = H; ghostX.drawImage(x.canvas, 0, 0); }
+      ghostX.globalAlpha = 0.25 + 0.5 * (1 - k); ghostX.drawImage(x.canvas, 0, 0); ghostX.globalAlpha = 1;
+      x.drawImage(ghostC, 0, 0);
+      break;
+    }
+    case 'chromatic': rgbShift(x, W, H, Math.max(1, W * 0.01 * k)); break;
+    case 'hdr': copyTo(fxA, fxAX, x.canvas); x.filter = `contrast(${1.2 + 0.3 * k}) saturate(${1.3 + 0.5 * k}) brightness(1.04)`; x.drawImage(fxA, 0, 0); x.filter = 'none'; vignette(x, W, H, 0.35); break;
+    case 'fog': {
+      x.save(); x.globalCompositeOperation = 'screen';
+      for (let i = 0; i < 4; i++) { const g = x.createLinearGradient(0, H, 0, 0); g.addColorStop(0, `rgba(230,235,240,${0.35 * k})`); g.addColorStop(0.7, 'rgba(230,235,240,0)'); x.fillStyle = g; x.save(); x.translate(Math.sin(T * 0.2 + i) * W * 0.1, 0); x.fillRect(-W, 0, W * 3, H); x.restore(); }
+      x.globalAlpha = 0.25 * k; x.globalCompositeOperation = 'lighter'; x.filter = `blur(${W / 30}px)`; x.translate((T * W * 0.02) % W, 0); x.fillStyle = x.createPattern(noiseTex(), 'repeat'); x.fillRect(-W, 0, W * 3, H);
+      x.restore();
+      break;
+    }
+    case 'reflect': {
+      copyTo(fxA, fxAX, x.canvas);
+      const st2 = Math.max(2, Math.round(H / 200));
+      for (let y = 0; y < H / 2; y += st2) { const dx = Math.sin(y / 6 + T * 4) * W * 0.006 * (y / (H / 2)) * (1 + k); x.save(); x.translate(0, H); x.scale(1, -1); x.drawImage(fxA, 0, y, W, st2, dx, y, W, st2); x.restore(); }
+      x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.45; x.fillStyle = '#5aa9ff'; x.fillRect(0, H / 2, W, H / 2); x.restore();
+      break;
+    }
+    case 'triple': copyTo(fxA, fxAX, x.canvas); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); for (let i = 0; i < 3; i++) x.drawImage(fxA, W * 0.2, 0, W * 0.6, H, i * W / 3, 0, W / 3, H); break;
+    case 'spin': { copyTo(fxA, fxAX, x.canvas); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.save(); x.translate(W / 2, H / 2); x.rotate(T * 0.6 * k); const sc = 1.45; x.drawImage(fxA, -W * sc / 2, -H * sc / 2, W * sc, H * sc); x.restore(); break; }
+    case 'beauty': { copyTo(fxA, fxAX, x.canvas); sizeTo(fxB, W, H); resetX(fxBX); fxBX.filter = `blur(${W / 260}px) brightness(1.06)`; fxBX.drawImage(fxA, 0, 0); fxBX.filter = 'none'; x.globalAlpha = 0.55 * k + 0.15; x.globalCompositeOperation = 'lighten'; x.drawImage(fxB, 0, 0); resetX(x); x.globalAlpha = 0.08 * k; x.fillStyle = '#ffd9c7'; x.globalCompositeOperation = 'soft-light'; x.fillRect(0, 0, W, H); resetX(x); break; }
+    case 'infrared': copyTo(fxA, fxAX, x.canvas); x.filter = 'hue-rotate(180deg) saturate(2) contrast(1.2) brightness(1.1)'; x.drawImage(fxA, 0, 0); x.filter = 'none'; break;
+    case 'cyberpunk': { copyTo(fxA, fxAX, x.canvas); x.filter = 'contrast(1.3) saturate(1.3)'; x.drawImage(fxA, 0, 0); x.filter = 'none'; const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#ff00c8'); g.addColorStop(1, '#00e5ff'); x.globalCompositeOperation = 'soft-light'; x.globalAlpha = 0.6 * k + 0.2; x.fillStyle = g; x.fillRect(0, 0, W, H); resetX(x); break; }
+    case 'focus': {
+      copyTo(fxA, fxAX, x.canvas);
+      sizeTo(fxB, W, H); resetX(fxBX); fxBX.filter = `blur(${W / 90 * (0.4 + k)}px)`; fxBX.drawImage(fxA, 0, 0); fxBX.filter = 'none';
+      const g = fxBX.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.hypot(W, H) / 2);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+      fxBX.globalCompositeOperation = 'destination-in'; fxBX.fillStyle = g; fxBX.fillRect(0, 0, W, H); fxBX.globalCompositeOperation = 'source-over';
+      x.drawImage(fxB, 0, 0);
+      break;
+    }
+    case 'flashbeat': { const ph = (T * 2) % 1; if (ph < 0.12) { x.globalAlpha = (1 - ph / 0.12) * 0.7 * k; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); resetX(x); } break; }
+    case 'vignette2': vignette(x, W, H, 0.6 + 0.4 * k); vignette(x, W, H, 0.5 * k); break;
   }
   resetX(x);
   if (mixable.indexOf(type) >= 0 && k < 1) { x.globalAlpha = 1 - k; x.drawImage(fxO, 0, 0); resetX(x); }
@@ -579,7 +679,8 @@ function transExtra(a, b, p, T, type) {
 }
 
 /* ================= UZORCI POZADINE ================= */
-const PATTERNS = [['none', 'Jednobojno'], ['stripes', 'Pruge'], ['dots', 'Tačke'], ['checker', 'Šahovnica'], ['grid', 'Mreža'], ['waves', 'Valovi'], ['radial', 'Kružni sjaj'], ['arab', 'Arabeska'], ['anim', 'Pokretni gradijent'], ['stars', 'Noćno nebo']];
+const PATTERNS = [['none', 'Jednobojno'], ['stripes', 'Pruge'], ['dots', 'Tačke'], ['checker', 'Šahovnica'], ['grid', 'Mreža'], ['waves', 'Valovi'], ['radial', 'Kružni sjaj'], ['arab', 'Arabeska'], ['anim', 'Pokretni gradijent'], ['stars', 'Noćno nebo'],
+  ['aurora', 'Polarna svjetlost'], ['sunburst', 'Sunčeve zrake'], ['mosque', 'Džamija noću'], ['bokehBg', 'Bokeh svjetla'], ['hexa', 'Šestougaonici'], ['stripesMove', 'Pokretne pruge'], ['heartsBg', 'Srca'], ['snowBg', 'Snijeg'], ['confettiBg', 'Konfete'], ['geo', 'Islamska geometrija'], ['clouds', 'Oblaci'], ['circles', 'Krugovi']];
 function drawPattern(c, W, H, T) {
   const x = ctx, c2 = c.color2 || '#ffffff', s = Math.min(W, H) / 10;
   x.save();
@@ -592,6 +693,39 @@ function drawPattern(c, W, H, T) {
     case 'radial': { const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 2); g.addColorStop(0, hexA(c2, 0.75)); g.addColorStop(1, hexA(c2, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H); break; }
     case 'arab': x.strokeStyle = hexA(c2, 0.55); x.lineWidth = Math.max(1, s / 18); for (let i = 0; i < W + s; i += s * 1.4) for (let j = 0; j < H + s; j += s * 1.4) { star8(x, i, j, s * 0.6); x.stroke(); x.beginPath(); x.arc(i, j, s * 0.2, 0, 7); x.stroke(); } break;
     case 'anim': { const a = T * 0.6, g = x.createLinearGradient(W / 2 + Math.cos(a) * W, H / 2 + Math.sin(a) * H, W / 2 - Math.cos(a) * W, H / 2 - Math.sin(a) * H); g.addColorStop(0, c.color); g.addColorStop(0.5, c2); g.addColorStop(1, c.color); x.fillStyle = g; x.fillRect(0, 0, W, H); break; }
+    case 'aurora': {
+      x.globalCompositeOperation = 'screen';
+      for (let b = 0; b < 4; b++) {
+        const col = [c2, '#39ffb0', '#5aa9ff', '#bf5af2'][b];
+        x.beginPath();
+        for (let i = 0; i <= W; i += 10) x.lineTo(i, H * (0.3 + b * 0.08) + Math.sin(i / W * 6 + T * (0.6 + b * 0.2) + b) * H * 0.08);
+        x.lineTo(W, H); x.lineTo(0, H); x.closePath();
+        const g = x.createLinearGradient(0, H * 0.2, 0, H * 0.8); g.addColorStop(0, hexA(col, 0.55)); g.addColorStop(1, hexA(col, 0));
+        x.fillStyle = g; x.fill();
+      }
+      break;
+    }
+    case 'sunburst': { x.translate(W / 2, H / 2); x.rotate(T * 0.15); x.fillStyle = hexA(c2, 0.35); const R = Math.hypot(W, H); for (let i = 0; i < 24; i += 2) { x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * Math.PI / 12, (i + 1) * Math.PI / 12); x.fill(); } break; }
+    case 'mosque': {
+      for (let i = 0; i < 120; i++) { x.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(T * 1.5 + i)); x.fillStyle = '#fff'; x.beginPath(); x.arc(rnd(i) * W, rnd(i + 40) * H * 0.6, (0.6 + rnd(i + 3)) * W / 900, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+      const mx = W * 0.78, my = H * 0.2, mr = Math.min(W, H) * 0.08; x.fillStyle = '#fff6d5'; x.shadowColor = '#fff6d5'; x.shadowBlur = mr; x.beginPath(); x.arc(mx, my, mr, 0, 7); x.fill(); x.shadowBlur = 0; x.fillStyle = c.color; x.beginPath(); x.arc(mx + mr * 0.42, my - mr * 0.12, mr * 0.88, 0, 7); x.fill();
+      x.fillStyle = c2; const gy = H * 0.82, u = Math.min(W, H) / 10, cx = W * 0.45;
+      x.fillRect(0, gy, W, H - gy);
+      x.fillRect(cx - u * 2.2, gy - u * 1.6, u * 4.4, u * 1.6);
+      x.beginPath(); x.ellipse(cx, gy - u * 1.6, u * 1.7, u * 1.9, 0, Math.PI, 0); x.fill();
+      x.fillRect(cx - u * 0.06, gy - u * 4.2, u * 0.12, u * 0.8);
+      [[cx - u * 3.4, 1], [cx + u * 3.4, 1]].forEach(([mx2]) => { x.fillRect(mx2 - u * 0.25, gy - u * 4.6, u * 0.5, u * 4.6); x.beginPath(); x.moveTo(mx2 - u * 0.35, gy - u * 4.6); x.lineTo(mx2, gy - u * 5.6); x.lineTo(mx2 + u * 0.35, gy - u * 4.6); x.fill(); x.fillRect(mx2 - u * 0.4, gy - u * 3.4, u * 0.8, u * 0.15); });
+      [[cx - u * 1.6, 0.9], [cx + u * 1.6, 0.9]].forEach(([dx2, k]) => { x.beginPath(); x.ellipse(dx2, gy - u * 1.6, u * 0.6 * k, u * 0.7 * k, 0, Math.PI, 0); x.fill(); });
+      break;
+    }
+    case 'bokehBg': x.globalCompositeOperation = 'screen'; for (let i = 0; i < 30; i++) { const px = (rnd(i) + 0.03 * Math.sin(T * 0.3 + i)) * W, py = (rnd(i + 5) + 0.03 * Math.cos(T * 0.25 + i)) * H, r = W / 14 * (0.4 + rnd(i + 9)); const g = x.createRadialGradient(px, py, r * 0.5, px, py, r); const col = [c2, '#ffd166', '#ff7ac6', '#ffffff'][i % 4]; g.addColorStop(0, hexA(col, 0.4)); g.addColorStop(1, hexA(col, 0)); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); } break;
+    case 'hexa': { x.strokeStyle = hexA(c2, 0.45); x.lineWidth = Math.max(1, s / 20); const r = s * 0.6, hgt = r * Math.sqrt(3); for (let j = -1; j < H / hgt + 1; j++) for (let i = -1; i < W / (r * 1.5) + 1; i++) { const cx2 = i * r * 1.5, cy2 = j * hgt + (i % 2 ? hgt / 2 : 0); x.beginPath(); for (let k = 0; k < 6; k++) x.lineTo(cx2 + Math.cos(k * Math.PI / 3) * r, cy2 + Math.sin(k * Math.PI / 3) * r); x.closePath(); x.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(T + i * 0.7 + j)); x.stroke(); } break; }
+    case 'stripesMove': x.fillStyle = hexA(c2, 0.35); x.translate(W / 2, H / 2); x.rotate(-0.6); { const off = (T * s) % s; for (let i = -W * 1.5; i < W * 1.5; i += s) x.fillRect(i + off, -W * 1.5, s / 2, W * 3); } break;
+    case 'heartsBg': case 'snowBg': case 'confettiBg': { const o = newPfx(c.pat === 'heartsBg' ? 'hearts' : c.pat === 'snowBg' ? 'snow' : 'confetti'); o.start = 0; o._len = 1e6; o.color = c2; o.ain = o.aout = 'none'; o.amount = 60; drawParticles(o, T); break; }
+    case 'geo': { x.strokeStyle = hexA(c2, 0.6); x.lineWidth = Math.max(1, s / 22); const r = s * 0.9; for (let i = 0; i < W + r; i += r * 2) for (let j = 0; j < H + r; j += r * 2) { x.save(); x.translate(i, j); x.rotate(T * 0.2); star8(x, 0, 0, r); x.stroke(); x.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; x.moveTo(0, 0); x.lineTo(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62); } x.stroke(); x.restore(); } break; }
+    case 'clouds': { x.fillStyle = hexA(c2, 0.55); for (let i = 0; i < 9; i++) { const px = ((rnd(i) * W + T * W * 0.02 * (1 + rnd(i + 1))) % (W * 1.3)) - W * 0.15, py = rnd(i + 7) * H * 0.7, r = W * (0.05 + rnd(i + 3) * 0.05); [[0, 0, 1], [r * 0.9, r * 0.1, 0.8], [-r * 0.9, r * 0.15, 0.75], [r * 0.4, -r * 0.4, 0.8]].forEach(([dx, dy, k]) => { x.beginPath(); x.arc(px + dx, py + dy, r * k, 0, 7); x.fill(); }); } break; }
+    case 'circles': x.strokeStyle = hexA(c2, 0.5); x.lineWidth = Math.max(1, s / 16); for (let i = 0; i < 10; i++) { const r = ((T * 0.15 + i / 10) % 1) * Math.hypot(W, H) / 2; x.globalAlpha = 1 - r / (Math.hypot(W, H) / 2); x.beginPath(); x.arc(W / 2, H / 2, r, 0, 7); x.stroke(); } break;
     case 'stars': for (let i = 0; i < 160; i++) { x.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(T * 2 + i)); x.fillStyle = c2; x.beginPath(); x.arc(rnd(i) * W, rnd(i + 99) * H, (0.5 + rnd(i + 7) * 1.6) * W / 1000, 0, 7); x.fill(); } break;
   }
   x.restore();
@@ -790,3 +924,192 @@ function pickFrame() {
 }
 
 TRANS.push.apply(TRANS, TRANS2);
+
+/* ================= WORD 3D SLOVA (WordArt) ================= */
+const GRADS = {
+  gold: ['#fff3b0', 0, '#e6b422', 0.45, '#a6761d', 0.55, '#ffe08a', 1],
+  silver: ['#ffffff', 0, '#c9ccd1', 0.45, '#7d828a', 0.55, '#eef0f2', 1],
+  chrome: ['#fafafa', 0, '#9aa0a8', 0.47, '#2b2f36', 0.5, '#dfe3e8', 1],
+  bronze: ['#ffd2a6', 0, '#cd7f32', 0.48, '#6e4119', 0.55, '#e8a96b', 1],
+  fire: ['#fff7a8', 0, '#ffb000', 0.4, '#ff3d00', 0.8, '#b80000', 1],
+  ice: ['#ffffff', 0, '#c9f4ff', 0.5, '#4fb6f0', 1],
+  sunset: ['#ffe29a', 0, '#ff7a59', 0.5, '#8f2d56', 1],
+  ocean: ['#c9fbff', 0, '#2ec4b6', 0.5, '#0a4f85', 1],
+  neonG: ['#f0fff0', 0, '#39ff14', 0.6, '#0f8a00', 1],
+  emerald: ['#c8ffe0', 0, '#14a85f', 0.5, '#03381c', 1],
+  rose: ['#ffe3ec', 0, '#ff7aa2', 0.5, '#a0123f', 1],
+  purple: ['#f3e1ff', 0, '#a259ff', 0.5, '#3b0a6b', 1],
+  candy: ['#ff7ac6', 0, '#ffd166', 0.5, '#5aa9ff', 1],
+};
+const FILLS = [['none', 'Jednobojno'], ['gold', 'Zlato'], ['silver', 'Srebro'], ['chrome', 'Krom'], ['bronze', 'Bronza'], ['fire', 'Vatra'], ['ice', 'Led'], ['sunset', 'Zalazak'], ['ocean', 'Okean'], ['neonG', 'Neon zeleni'], ['emerald', 'Smaragd'], ['rose', 'Ruža'], ['purple', 'Ljubičasto'], ['candy', 'Bombona'], ['rainbow', 'Duga'], ['wood', 'Drvo'], ['marble', 'Mermer'], ['metal', 'Brušeni metal'], ['granite', 'Granit'], ['stripesT', 'Pruge']];
+const texCache = {};
+function texture(name) {
+  if (texCache[name]) return texCache[name];
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const x = c.getContext('2d'), d = x.createImageData(160, 160), a = d.data;
+  for (let j = 0; j < 160; j++) for (let i = 0; i < 160; i++) {
+    const k = (j * 160 + i) * 4, n = rnd(i * 7.13 + j * 3.71);
+    let r, g, b;
+    if (name === 'wood') { const v = Math.sin((i + Math.sin(j / 9) * 8) / 3.2 + n * 0.6) * 0.5 + 0.5; r = 120 + v * 70; g = 72 + v * 40; b = 30 + v * 18; }
+    else if (name === 'marble') { const v = Math.abs(Math.sin((i + j) / 14 + Math.sin(j / 11) * 3 + Math.sin(i / 17) * 2)); const vv = Math.pow(v, 6); r = g = b = 235 - vv * 120 + n * 12; }
+    else if (name === 'metal') { const v = rnd(j * 13.7 + Math.floor(i / 40)) * 40; r = g = b = 150 + v + n * 25; }
+    else if (name === 'granite') { const v = n; r = 90 + v * 110; g = 85 + v * 100; b = 90 + v * 95; if (v > 0.92) { r = g = b = 30; } }
+    else { const v = Math.floor((i + j) / 10) % 2; r = v ? 255 : 255; g = v ? 90 : 209; b = v ? 78 : 102; }
+    a[k] = r; a[k + 1] = g; a[k + 2] = b; a[k + 3] = 255;
+  }
+  x.putImageData(d, 0, 0);
+  return texCache[name] = c;
+}
+function textFill(t, y, fs, x0, w) {
+  const f = t.fillT;
+  if (!f || f === 'none') return null;
+  if (GRADS[f]) {
+    const s = GRADS[f], g = ctx.createLinearGradient(0, y - fs / 2, 0, y + fs / 2);
+    for (let i = 0; i < s.length; i += 2) g.addColorStop(s[i + 1], s[i]);
+    return g;
+  }
+  if (f === 'rainbow') {
+    const g = ctx.createLinearGradient(x0, 0, x0 + Math.max(1, w), 0);
+    ['#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#0a84ff', '#5e5ce6', '#bf5af2'].forEach((c, i) => g.addColorStop(i / 6, c));
+    return g;
+  }
+  const p = ctx.createPattern(texture(f), 'repeat');
+  if (p && p.setTransform && window.DOMMatrix) { const sc = fs / 120; p.setTransform(new DOMMatrix([sc, 0, 0, sc, 0, 0])); }
+  return p;
+}
+function shade(hex, amt) { // amt -1..1
+  const n = parseInt((hex || '#000000').slice(1, 7), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (amt < 0) { r *= 1 + amt; g *= 1 + amt; b *= 1 + amt; } else { r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt; }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+const D3 = [['none', 'Bez 3D'], ['extrude', '3D izvlačenje'], ['long', 'Duga sjena'], ['bevel', 'Kosina (reljef)'], ['emboss', 'Utisnuto'], ['layers', 'Slojevi u boji'], ['outline3d', '3D obris']];
+/* crta jedan red ili slovo sa svim Word efektima */
+function paintWord(t, l, x, y, fs, glowK, w) {
+  const dep = (t.d3depth == null ? 12 : t.d3depth) / 100 * fs;
+  const ang = (t.d3ang == null ? 45 : t.d3ang) * Math.PI / 180, ux = Math.cos(ang), uy = Math.sin(ang);
+  const d3 = t.d3 || 'none';
+  ctx.shadowColor = 'transparent';
+  if ((d3 === 'extrude' || d3 === 'long' || d3 === 'layers' || d3 === 'outline3d') && dep > 0) {
+    const n = Math.min(80, Math.max(1, Math.round(dep)));
+    const st = dep / n, base = ctx.globalAlpha;
+    if (t.shadow && d3 !== 'long') { ctx.shadowColor = t.shColor || '#000'; ctx.shadowBlur = fs * (t.shBlur || 20) / 100; ctx.shadowOffsetX = ux * dep * 0.6; ctx.shadowOffsetY = uy * dep * 0.6; ctx.fillStyle = t.d3color || '#333'; ctx.fillText(l, x + ux * dep, y + uy * dep); ctx.shadowColor = 'transparent'; ctx.shadowOffsetX = 0; }
+    for (let i = n; i >= 1; i--) {
+      const ox = ux * st * i, oy = uy * st * i;
+      if (d3 === 'long') { ctx.globalAlpha = base * (1 - i / (n + 1)) * 0.85; ctx.fillStyle = t.d3color || '#000'; ctx.fillText(l, x + ox, y + oy); }
+      else if (d3 === 'layers') { const cols = ['#ff5a4e', '#ffd166', '#2ec4b6', '#5aa9ff', '#8f7cff']; ctx.fillStyle = cols[Math.floor(i / Math.max(1, n / 5)) % 5]; ctx.fillText(l, x + ox, y + oy); }
+      else if (d3 === 'outline3d') { ctx.lineWidth = Math.max(1, fs / 40); ctx.strokeStyle = t.d3color || '#000'; ctx.strokeText(l, x + ox, y + oy); }
+      else { ctx.fillStyle = shade(t.d3color || '#555555', -0.5 * i / n); ctx.fillText(l, x + ox, y + oy); }
+    }
+    ctx.globalAlpha = base;
+  } else if (t.shadow) { ctx.shadowColor = t.shColor || '#000'; ctx.shadowBlur = fs * (t.shBlur || 20) / 100 * glowK; ctx.shadowOffsetY = fs * 0.06; }
+  if (d3 === 'bevel' || d3 === 'emboss') {
+    const k = Math.max(1, fs * (d3 === 'bevel' ? 0.035 : 0.025));
+    const sc = ctx.shadowColor; ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText(l, x - k, y - k);
+    ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillText(l, x + k, y + k);
+    ctx.shadowColor = sc;
+  }
+  if (t.sw2 > 0) { ctx.lineWidth = fs * ((t.sw || 0) + t.sw2) / 100; ctx.strokeStyle = t.stroke2 || '#ffffff'; ctx.lineJoin = 'round'; ctx.strokeText(l, x, y); ctx.shadowColor = 'transparent'; }
+  if (t.sw > 0) { ctx.lineWidth = fs * t.sw / 100; ctx.strokeStyle = t.stroke; ctx.lineJoin = 'round'; ctx.strokeText(l, x, y); ctx.shadowColor = 'transparent'; }
+  const tf = textFill(t, y, fs, x, w || ctx.measureText(l).width);
+  if (tf) ctx.fillStyle = tf;
+  else if (t.grad) { const g = ctx.createLinearGradient(0, y - fs / 2, 0, y + fs / 2); g.addColorStop(0, t.color); g.addColorStop(1, t.color2 || '#ffd166'); ctx.fillStyle = g; }
+  else ctx.fillStyle = d3 === 'emboss' ? shade(t.color, -0.15) : t.color;
+  ctx.fillText(l, x, y);
+  if (d3 === 'bevel') { // sjaj na gornjoj polovini
+    ctx.save(); ctx.globalAlpha *= 0.35; const g = ctx.createLinearGradient(0, y - fs / 2, 0, y); g.addColorStop(0, '#ffffff'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillText(l, x, y); ctx.restore();
+  }
+  ctx.shadowColor = 'transparent';
+}
+const WORDART = [
+  ['wa1', 'Zlatni 3D', { fillT: 'gold', d3: 'extrude', d3color: '#6b4a00', d3depth: 10, d3ang: 50, sw: 2, stroke: '#5a3b00', sw2: 0, shadow: true, shColor: '#000000', shBlur: 30, bold: true }],
+  ['wa2', 'Srebrni 3D', { fillT: 'silver', d3: 'extrude', d3color: '#3d4047', d3depth: 10, d3ang: 50, sw: 2, stroke: '#2b2f36', sw2: 0, shadow: true, bold: true }],
+  ['wa3', 'Krom', { fillT: 'chrome', d3: 'bevel', sw: 3, stroke: '#1a1a1a', sw2: 0, shadow: true, bold: true }],
+  ['wa4', 'Bronza', { fillT: 'bronze', d3: 'extrude', d3color: '#3b1f08', d3depth: 9, d3ang: 45, sw: 0, sw2: 0, shadow: true, bold: true }],
+  ['wa5', 'Vatra', { fillT: 'fire', d3: 'none', sw: 0, sw2: 0, shadow: true, shColor: '#ff3d00', shBlur: 70, bold: true, loop: 'glowp' }],
+  ['wa6', 'Led', { fillT: 'ice', d3: 'bevel', sw: 4, stroke: '#1e6fa8', sw2: 0, shadow: true, shColor: '#5ec8ff', shBlur: 40, bold: true }],
+  ['wa7', 'Duga 3D', { fillT: 'rainbow', d3: 'extrude', d3color: '#222222', d3depth: 8, d3ang: 45, sw: 2, stroke: '#111111', sw2: 0, shadow: false, bold: true }],
+  ['wa8', 'Neon', { fillT: 'neonG', d3: 'none', sw: 0, sw2: 0, shadow: true, shColor: '#39ff14', shBlur: 90, bold: true }],
+  ['wa9', 'Duga sjena', { fillT: 'none', color: '#ffffff', d3: 'long', d3color: '#000000', d3depth: 70, d3ang: 45, sw: 0, sw2: 0, shadow: false, bold: true }],
+  ['wa10', 'Retro 80-te', { fillT: 'none', color: '#ffd166', d3: 'extrude', d3color: '#ff5a4e', d3depth: 14, d3ang: 45, sw: 3, stroke: '#2b1b4f', sw2: 5, stroke2: '#ffffff', shadow: false, bold: true }],
+  ['wa11', 'Strip', { fillT: 'none', color: '#ffeb3b', d3: 'extrude', d3color: '#000000', d3depth: 7, d3ang: 45, sw: 9, stroke: '#000000', sw2: 7, stroke2: '#ff1744', shadow: false, bold: true }],
+  ['wa12', 'Smaragdni', { fillT: 'emerald', d3: 'extrude', d3color: '#04301b', d3depth: 9, d3ang: 50, sw: 2, stroke: '#022614', sw2: 0, shadow: true, bold: true }],
+  ['wa13', 'Drvo', { fillT: 'wood', d3: 'bevel', sw: 2, stroke: '#3b2208', sw2: 0, shadow: true, bold: true }],
+  ['wa14', 'Mermer', { fillT: 'marble', d3: 'bevel', sw: 3, stroke: '#555555', sw2: 0, shadow: true, bold: true }],
+  ['wa15', 'Metal', { fillT: 'metal', d3: 'extrude', d3color: '#2b2b2b', d3depth: 8, d3ang: 60, sw: 2, stroke: '#111111', sw2: 0, shadow: true, bold: true }],
+  ['wa16', 'Utisnuto', { fillT: 'none', color: '#a0a6b0', d3: 'emboss', sw: 0, sw2: 0, shadow: false, bold: true }],
+  ['wa17', 'Zalazak 3D', { fillT: 'sunset', d3: 'extrude', d3color: '#4a1029', d3depth: 10, d3ang: 45, sw: 0, sw2: 0, shadow: true, bold: true }],
+  ['wa18', 'Okean s odrazom', { fillT: 'ocean', d3: 'none', sw: 2, stroke: '#063a63', sw2: 0, refl: true, reflA: 35, shadow: false, bold: true }],
+  ['wa19', 'Zlato s odrazom', { fillT: 'gold', d3: 'bevel', sw: 2, stroke: '#5a3b00', sw2: 0, refl: true, reflA: 35, shadow: false, bold: true }],
+  ['wa20', 'Dvostruki obrub', { fillT: 'none', color: '#ffffff', d3: 'none', sw: 6, stroke: '#ff5a4e', sw2: 7, stroke2: '#ffffff', shadow: true, shColor: '#000000', shBlur: 25, bold: true }],
+  ['wa21', 'Nagnuti 3D', { fillT: 'none', color: '#ffffff', d3: 'extrude', d3color: '#1f5fa8', d3depth: 12, d3ang: 30, tiltX: -18, sw: 0, sw2: 0, shadow: true, bold: true }],
+  ['wa22', 'Perspektiva', { fillT: 'chrome', d3: 'extrude', d3color: '#222222', d3depth: 8, tiltY: -12, sw: 2, stroke: '#000000', sw2: 0, shadow: true, bold: true }],
+  ['wa23', 'Pop 3D', { fillT: 'none', color: '#ff7ac6', d3: 'extrude', d3color: '#8f2d56', d3depth: 16, d3ang: 135, sw: 3, stroke: '#ffffff', sw2: 0, shadow: false, bold: true }],
+  ['wa24', 'Granit', { fillT: 'granite', d3: 'bevel', sw: 2, stroke: '#222222', sw2: 0, shadow: true, bold: true }],
+  ['wa25', 'Slojevi duge', { fillT: 'none', color: '#ffffff', d3: 'layers', d3depth: 18, d3ang: 45, sw: 3, stroke: '#111111', sw2: 0, shadow: false, bold: true }],
+  ['wa26', '3D obris', { fillT: 'none', color: '#ffffff', d3: 'outline3d', d3color: '#5aa9ff', d3depth: 20, d3ang: 45, sw: 0, sw2: 0, shadow: false, bold: true }],
+  ['wa27', 'Ruža', { fillT: 'rose', d3: 'extrude', d3color: '#5a0820', d3depth: 8, sw: 2, stroke: '#ffffff', sw2: 0, shadow: true, bold: true }],
+  ['wa28', 'Ljubičasti sjaj', { fillT: 'purple', d3: 'none', sw: 0, sw2: 0, shadow: true, shColor: '#bf5af2', shBlur: 80, bold: true }],
+  ['wa29', 'Bombona', { fillT: 'candy', d3: 'extrude', d3color: '#3b0a6b', d3depth: 10, sw: 3, stroke: '#ffffff', sw2: 0, shadow: false, bold: true }],
+  ['wa30', 'Arapski zlatni', { font: 'Amiri', fillT: 'gold', d3: 'extrude', d3color: '#3b2600', d3depth: 7, sw: 1, stroke: '#3b2600', sw2: 0, shadow: true, bold: true }],
+];
+function previewWordArt(c, key) {
+  const x = c.getContext('2d');
+  x.fillStyle = '#2a2d36'; x.fillRect(0, 0, 128, 80);
+  const p = WORDART.find(w => w[0] === key); if (!p) return;
+  const t = Object.assign(newText({ text: 'Aa', size: 50 }), p[2]);
+  const save = ctx; ctx = x;
+  try {
+    x.font = `${t.italic ? 'italic ' : ''}${t.bold ? '700 ' : '400 '}44px ${fontCss(t.font)}`;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.save(); x.translate(60, 36);
+    if (t.tiltX || t.tiltY) x.transform(1, Math.tan((t.tiltY || 0) * Math.PI / 180), Math.tan((t.tiltX || 0) * Math.PI / 180), 1, 0, 0);
+    paintWord(t, 'Aa', 0, 0, 44, 1, 60);
+    x.restore();
+  } finally { ctx = save; }
+}
+
+/* ================= FONTOVI (uz aplikaciju) ================= */
+const XFONTS = [['Lobster', 'Lobster'], ['Pacifico', 'Pacifico'], ['Bangers', 'Bangers (strip)'], ['Anton', 'Anton'], ['Bebas Neue', 'Bebas Neue'], ['Righteous', 'Righteous'], ['Permanent Marker', 'Flomaster'], ['Great Vibes', 'Great Vibes (svečani)'], ['Abril Fatface', 'Abril Fatface'], ['Russo One', 'Russo One'], ['Monoton', 'Monoton (neon)'], ['Press Start 2P', 'Piksel igra'], ['Creepster', 'Creepster (strava)'], ['Cinzel', 'Cinzel (rimski)'], ['Orbitron', 'Orbitron (futur)'], ['Oswald', 'Oswald'], ['Playfair Display', 'Playfair'], ['Kaushan Script', 'Kaushan'], ['Black Ops One', 'Black Ops'], ['Shrikhand', 'Shrikhand'], ['Amiri', 'Amiri (arapski)'], ['Aref Ruqaa', 'Aref Ruqaa (arapski)'], ['Lalezar', 'Lalezar (arapski)'], ['Luckiest Guy', 'Luckiest Guy']];
+function loadFonts() {
+  if (!document.fonts || !document.fonts.load) return;
+  XFONTS.forEach(([f]) => document.fonts.load(`40px "${f}"`).then(() => reqDraw()).catch(() => { }));
+}
+
+/* ================= GALERIJA POZADINA ================= */
+const BG_COLS = [['#0f2027', '#2c5364'], ['#1d3557', '#e63946'], ['#ff512f', '#dd2476'], ['#11998e', '#38ef7d'], ['#fc466b', '#3f5efb'], ['#f7971e', '#ffd200'], ['#8e2de2', '#4a00e0'], ['#0f3d2e', '#d4af37'], ['#232526', '#414345'], ['#ee9ca7', '#ffdde1'], ['#00c6ff', '#0072ff'], ['#c31432', '#240b36'], ['#134e5e', '#71b280'], ['#ff9966', '#ff5e62'], ['#000000', '#434343'], ['#fdfcfb', '#e2d1c3']];
+function bgPresets() {
+  const out = [];
+  BG_COLS.forEach(([a, b], i) => out.push({ n: 'Gradijent ' + (i + 1), color: a, color2: b, grad: true, pat: 'none' }));
+  const pats = PATTERNS.filter(p => p[0] !== 'none');
+  pats.forEach(([k, l], i) => { const [a, b] = BG_COLS[(i * 3 + 1) % BG_COLS.length]; out.push({ n: l, color: k === 'mosque' ? '#0b1d3a' : a, color2: k === 'mosque' ? '#050b16' : (k === 'snowBg' ? '#ffffff' : b), grad: false, pat: k }); });
+  [['#0b1d3a', '#d4af37', 'geo'], ['#0f3d2e', '#d4af37', 'arab'], ['#3a0ca3', '#f72585', 'aurora'], ['#000000', '#ffd166', 'sunburst'], ['#1d3557', '#ffffff', 'snowBg'], ['#ffdde1', '#ff2d55', 'heartsBg'], ['#111111', '#2ec4b6', 'hexa'], ['#5aa9ff', '#ffffff', 'clouds']].forEach(([a, b, k], i) => out.push({ n: 'Ukrasna ' + (i + 1), color: a, color2: b, grad: false, pat: k }));
+  return out;
+}
+function bgThumb(c, p) {
+  const x = c.getContext('2d'), save = ctx;
+  ctx = x;
+  try {
+    if (p.grad) { const g = x.createLinearGradient(0, 0, 128, 80); g.addColorStop(0, p.color); g.addColorStop(1, p.color2); x.fillStyle = g; } else x.fillStyle = p.color;
+    x.fillRect(0, 0, 128, 80);
+    if (p.pat && p.pat !== 'none') drawPattern(p, 128, 80, 1.5);
+  } catch (e) { } finally { ctx = save; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+}
+function pickBackground() {
+  const L = bgPresets();
+  const d = dialog(`<h2>Pozadine</h2><div class="mut" style="margin-bottom:8px">Dodaje se kao klip na video traku (naslovna, završna ili pozadina za tekst). Boje i trajanje mijenjaš poslije.</div>
+    <div class="grid">${L.map((p, i) => `<button data-i="${i}"><canvas width="128" height="80" data-p="${i}"></canvas>${esc(p.n)}</button>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="bgImg">Moja slika kao pozadina</button><button id="bgX">Zatvori</button></div>`);
+  d.querySelectorAll('canvas').forEach(c => bgThumb(c, L[+c.dataset.p]));
+  d.querySelector('#bgX').onclick = closeDialog;
+  d.querySelector('#bgImg').onclick = () => { closeDialog(); $('#fMedia').click(); };
+  d.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+    const p = L[+b.dataset.i]; closeDialog();
+    const sel = findSel();
+    if (sel && S.sel.list === 'main' && sel.kind === 'color') { Object.assign(sel, { color: p.color, color2: p.color2, grad: p.grad, pat: p.pat }); changed(); return; }
+    const c = colorClip(p.color); Object.assign(c, { color2: p.color2, grad: p.grad, pat: p.pat, dur: 5 });
+    const P = S.proj; let at = P.main.findIndex(x2 => S.T >= x2._start && S.T < x2._start + x2._len); at = at < 0 ? P.main.length : at + 1;
+    P.main.splice(at, 0, c); S.sel = { list: 'main', id: c.id }; changed(); openSheet();
+  });
+}

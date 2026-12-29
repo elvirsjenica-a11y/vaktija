@@ -106,32 +106,108 @@ function blobToB64(blob) {
     r.readAsDataURL(blob);
   });
 }
-async function saveBlob(blob, name, mime, kind, onProg) {
+const IS_WIN = !!(NT && NT.platform && NT.platform() === 'win');
+const cleanName = n => String(n || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+const LOC = {
+  list() { try { return JSON.parse(localStorage.getItem('vs_folders') || '[]'); } catch (e) { return []; } },
+  saveList(l) { try { localStorage.setItem('vs_folders', JSON.stringify(l)); } catch (e) { } },
+  get(kind) { try { return JSON.parse(localStorage.getItem('vs_loc_' + kind) || 'null') || { type: 'default' }; } catch (e) { return { type: 'default' }; } },
+  set(kind, v) { try { localStorage.setItem('vs_loc_' + kind, JSON.stringify(v)); } catch (e) { } },
+};
+function defLabel(kind) {
+  if (IS_WIN && NT.defaultDir) return NT.defaultDir(kind);
+  return 'Telefon/' + ({ video: 'Movies', audio: 'Music', image: 'Pictures' }[kind] || 'Download') + '/VideoStudio';
+}
+function locLabel(kind, l) {
+  if (!l || l.type === 'default') return defLabel(kind);
+  if (l.type === 'download') return IS_WIN ? NT.defaultDir('other') : 'Telefon/Download/VideoStudio';
+  return l.label || l.uri;
+}
+let folderCb = null;
+window.onFolderPicked = r => { const f = folderCb; folderCb = null; if (f) f(r); };
+function pickFolder(which) {
+  return new Promise(res => {
+    if (!NT || !NT.pickFolder) { toast('Izbor foldera radi u aplikaciji'); res(null); return; }
+    folderCb = r => res(r && r.ok ? r : null);
+    NT.pickFolder(which || 'any');
+  });
+}
+/* Komponenta: gdje spremiti (kind: audio | video | image) */
+function locPicker(box, kind, onChange) {
+  const render = () => {
+    const cur = LOC.get(kind), list = LOC.list();
+    const opts = [{ type: 'default' }];
+    if (!IS_WIN) opts.push({ type: 'download' });
+    list.forEach(f => opts.push(f));
+    const same = (a, b) => a.type === b.type && (a.uri || '') === (b.uri || '');
+    box.innerHTML = `<div class="flist" style="margin-top:4px">${opts.map((o, i) => `<div class="fi" style="padding:6px 8px"><label class="row grow" style="cursor:pointer"><input type="radio" name="loc_${kind}" data-i="${i}"${same(o, cur) ? ' checked' : ''}><span class="nm" style="white-space:normal;word-break:break-all">${esc(locLabel(kind, o))}</span></label>${o.type === 'tree' || o.type === 'dir' ? `<button class="gh" data-rm="${i}" title="Ukloni iz liste">${ic('x')}</button>` : ''}</div>`).join('')}</div>
+      <div class="row wrap" style="margin-top:6px">${IS_WIN ? `<button data-p="any">${ic('folder')} Odaberi folder ili disk…</button>` : `<button data-p="any">${ic('folder')} Odaberi folder…</button>${NT && NT.hasSd && NT.hasSd() ? `<button data-p="sd">${ic('folder')} Memorijska kartica…</button>` : ''}`}</div>`;
+    box.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => { LOC.set(kind, opts[+r.dataset.i]); if (onChange) onChange(); });
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.rm], l = LOC.list().filter(f => f.uri !== o.uri);
+      LOC.saveList(l);
+      if (same(LOC.get(kind), o)) LOC.set(kind, { type: 'default' });
+      render();
+    });
+    box.querySelectorAll('[data-p]').forEach(b => b.onclick = async () => {
+      const r = await pickFolder(b.dataset.p);
+      if (!r) return;
+      const f = { type: IS_WIN ? 'dir' : 'tree', uri: r.uri, label: r.label };
+      const l = LOC.list().filter(x => x.uri !== f.uri); l.unshift(f); LOC.saveList(l.slice(0, 12));
+      LOC.set(kind, f);
+      render();
+      if (onChange) onChange();
+      toast('Sprema se u: ' + f.label);
+    });
+  };
+  render();
+}
+async function saveBlob(blob, name, mime, kind, onProg, loc) {
   if (!NT) { // u običnom pregledniku
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    return { ok: true, path: name, uri: '' };
+    return { ok: true, path: name, uri: '', name };
   }
-  const id = NT.saveStart(name, mime, kind);
-  if (id < 0) return { ok: false, err: 'Ne mogu napraviti datoteku' };
+  loc = loc || LOC.get(kind);
+  const id = NT.saveStart2 ? NT.saveStart2(name, mime, kind, JSON.stringify(loc)) : NT.saveStart(name, mime, kind);
+  if (id < 0) return { ok: false, err: 'Ne mogu napraviti datoteku (provjeri da li folder još postoji i da li je kartica ubačena)' };
   const CH = 768 * 1024;
   for (let o = 0; o < blob.size; o += CH) {
     const b64 = await blobToB64(blob.slice(o, o + CH));
-    if (!NT.saveChunk(id, b64)) { NT.saveCancel(id); return { ok: false, err: 'Greška pri upisu' }; }
+    if (!NT.saveChunk(id, b64)) { NT.saveCancel(id); return { ok: false, err: 'Greška pri upisu (nema mjesta?)' }; }
     if (onProg) onProg(Math.min(1, (o + CH) / blob.size));
   }
-  try { return JSON.parse(NT.saveEnd(id)); } catch (e) { return { ok: false, err: String(e) }; }
+  try { const r = JSON.parse(NT.saveEnd(id)); if (r.ok && !r.name) r.name = name; return r; } catch (e) { return { ok: false, err: String(e) }; }
+}
+/* Preimenovanje spremljene datoteke; res se mijenja na mjestu */
+async function renameSaved(res) {
+  if (!NT || !NT.rename || !res || !res.ok) { toast('Preimenovanje nije moguće ovdje'); return false; }
+  const old = res.name || String(res.path || '').split(/[\\/]/).pop();
+  const dot = old.lastIndexOf('.'), ext = dot > 0 ? old.slice(dot) : '', base = dot > 0 ? old.slice(0, dot) : old;
+  let n = await promptBox('Novo ime datoteke', base);
+  if (n == null) return false;
+  n = cleanName(n.replace(/\.[a-z0-9]{2,4}$/i, m => m.toLowerCase() === ext.toLowerCase() ? '' : m));
+  if (!n) return false;
+  const r = JSON.parse(NT.rename(res.uri || '', res.file || '', n + ext));
+  if (!r.ok) { toast(r.err || 'Nije preimenovano'); return false; }
+  const nn = r.name || n + ext;
+  res.path = String(res.path || '').replace(/[^\\/]*$/, nn);
+  res.name = nn; if (r.uri) res.uri = r.uri; if (r.file) res.file = r.file;
+  toast('Preimenovano u ' + nn);
+  return true;
 }
 function savedDialog(res, mime, title) {
   if (!res.ok) { dialog(`<h2>Nije sačuvano</h2><div class="mut">${esc(res.err || '')}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="pri" id="sdOk">U redu</button></div>`).querySelector('#sdOk').onclick = closeDialog; return; }
-  const d = dialog(`<h2>${esc(title || 'Sačuvano')}</h2><div>Datoteka je u:</div><div class="mut" style="word-break:break-all;margin:4px 0 14px">${esc(res.path)}</div>
-  <div class="row wrap" style="justify-content:flex-end"><button id="sdSh">${ic('share')} Podijeli</button><button id="sdOp">${ic('open')} Otvori</button><button class="pri" id="sdOk">U redu</button></div>`);
+  const d = dialog(`<h2>${esc(title || 'Sačuvano')}</h2><div>Datoteka je u:</div><div class="mut" id="sdPath" style="word-break:break-all;margin:4px 0 14px">${esc(res.path)}</div>
+  <div class="row wrap" style="justify-content:flex-end"><button id="sdRn">${ic('edit')} Preimenuj</button><button id="sdSh">${ic(IS_WIN ? 'folder' : 'share')} ${IS_WIN ? 'Prikaži u folderu' : 'Podijeli'}</button><button id="sdOp">${ic('open')} Otvori</button><button class="pri" id="sdOk">U redu</button></div>`);
   d.querySelector('#sdOk').onclick = closeDialog;
-  const can = NT && res.uri;
+  const can = NT && (res.uri || res.file);
   d.querySelector('#sdSh').disabled = !can;
   d.querySelector('#sdOp').disabled = !can;
-  d.querySelector('#sdSh').onclick = () => NT.share(res.uri, mime);
-  d.querySelector('#sdOp').onclick = () => NT.open(res.uri, mime);
+  d.querySelector('#sdRn').disabled = !(NT && NT.rename);
+  d.querySelector('#sdRn').onclick = async () => { const keep = { ...res }; dlgClose = null; const ok = await renameSaved(keep); Object.assign(res, keep); savedDialog(res, mime, title); void ok; };
+  d.querySelector('#sdSh').onclick = () => NT.share(res.uri || res.file, mime);
+  d.querySelector('#sdOp').onclick = () => NT.open(res.uri || res.file, mime);
 }
 
 /* ---------- baza (IndexedDB) ---------- */

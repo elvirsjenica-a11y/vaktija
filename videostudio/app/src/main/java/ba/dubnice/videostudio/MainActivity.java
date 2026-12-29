@@ -12,7 +12,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
+import android.os.storage.StorageManager;
+import android.os.storage.StorageVolume;
+import android.database.Cursor;
+import org.json.JSONObject;
 import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -43,6 +48,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 11;
     private static final int REQ_MIC = 12;
     private static final int REQ_STORAGE = 13;
+    private static final int REQ_TREE = 14;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
@@ -57,7 +63,7 @@ public class MainActivity extends Activity {
         OutputStream os;
         Uri uri;
         File file;
-        String name, mime, folder;
+        String name, mime, folder, label;
     }
 
     // ------------------------------------------------------------------
@@ -78,6 +84,85 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return -1;
             }
+        }
+
+        /** loc: JSON {type: default|download|tree, uri} */
+        @JavascriptInterface
+        public int saveStart2(String name, String mime, String kind, String loc) {
+            try {
+                Out o = openOut(name, mime, kind, loc);
+                int id = nextId++;
+                outs.put(id, o);
+                return id;
+            } catch (Exception e) {
+                return -1;
+            }
+        }
+
+        @JavascriptInterface
+        public String platform() { return "android"; }
+
+        @JavascriptInterface
+        public boolean hasSd() {
+            try {
+                StorageManager sm = (StorageManager) getSystemService(STORAGE_SERVICE);
+                for (StorageVolume v : sm.getStorageVolumes())
+                    if (v.isRemovable() && Environment.MEDIA_MOUNTED.equals(v.getState())) return true;
+            } catch (Exception ignored) {}
+            return false;
+        }
+
+        /** which: sd | any. Rezultat stiže u window.onFolderPicked(json). */
+        @JavascriptInterface
+        public void pickFolder(String which) {
+            runOnUiThread(() -> {
+                Intent i = null;
+                if ("sd".equals(which) && Build.VERSION.SDK_INT >= 29) {
+                    try {
+                        StorageManager sm = (StorageManager) getSystemService(STORAGE_SERVICE);
+                        for (StorageVolume v : sm.getStorageVolumes())
+                            if (v.isRemovable() && Environment.MEDIA_MOUNTED.equals(v.getState())) { i = v.createOpenDocumentTreeIntent(); break; }
+                    } catch (Exception ignored) {}
+                }
+                if (i == null) i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+                try { startActivityForResult(i, REQ_TREE); }
+                catch (Exception e) { js("window.onFolderPicked&&window.onFolderPicked({ok:false})"); }
+            });
+        }
+
+        /** Preimenuje već spremljenu datoteku. Vraća JSON {ok, uri, name}. */
+        @JavascriptInterface
+        public String rename(String uri, String file, String newName) {
+            try {
+                if (file != null && file.length() > 0) {
+                    File f = new File(file);
+                    File nf = new File(f.getParentFile(), newName);
+                    if (nf.exists()) return "{\"ok\":false,\"err\":\"Datoteka s tim imenom već postoji\"}";
+                    if (!f.renameTo(nf)) return "{\"ok\":false,\"err\":\"Ne mogu preimenovati\"}";
+                    MediaScannerConnection.scanFile(MainActivity.this, new String[]{f.getAbsolutePath(), nf.getAbsolutePath()}, null, null);
+                    return "{\"ok\":true,\"uri\":" + q(uri) + ",\"file\":" + q(nf.getAbsolutePath()) + ",\"name\":" + q(newName) + "}";
+                }
+                Uri u = Uri.parse(uri);
+                if (DocumentsContract.isDocumentUri(MainActivity.this, u)) {
+                    Uri nu = DocumentsContract.renameDocument(getContentResolver(), u, newName);
+                    if (nu == null) nu = u;
+                    return "{\"ok\":true,\"uri\":" + q(nu.toString()) + ",\"name\":" + q(queryName(nu, newName)) + "}";
+                }
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, newName);
+                int n = getContentResolver().update(u, v, null, null);
+                if (n < 1) return "{\"ok\":false,\"err\":\"Ne mogu preimenovati\"}";
+                return "{\"ok\":true,\"uri\":" + q(uri) + ",\"name\":" + q(queryName(u, newName)) + "}";
+            } catch (Exception e) {
+                return "{\"ok\":false,\"err\":" + q(e.toString()) + "}";
+            }
+        }
+
+        @JavascriptInterface
+        public String encFinish2(String name, String mime, String loc) {
+            return encFinishLoc(name, mime, loc);
         }
 
         @JavascriptInterface
@@ -145,12 +230,17 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String encFinish(String name, String mime) {
+            return encFinishLoc(name, mime, null);
+        }
+
+        private String encFinishLoc(String name, String mime, String loc) {
+        {
             if (enc == null) return "{\"ok\":false,\"err\":\"nema enkodera\"}";
             AudioEncoder e = enc;
             enc = null;
             try {
                 File f = e.finish();
-                Out o = openOut(name, mime, "audio");
+                Out o = openOut(name, mime, "audio", loc);
                 try (InputStream in = new FileInputStream(f)) {
                     byte[] buf = new byte[65536];
                     int n;
@@ -164,7 +254,6 @@ public class MainActivity extends Activity {
                 return "{\"ok\":false,\"err\":" + q(t.toString()) + "}";
             }
         }
-
         @JavascriptInterface
         public void encAbort() {
             if (enc != null) enc.abort();
@@ -234,6 +323,53 @@ public class MainActivity extends Activity {
     }
 
     private Out openOut(String name, String mime, String kind) throws Exception {
+        return openOut(name, mime, kind, null);
+    }
+
+    private void js(String code) {
+        runOnUiThread(() -> web.evaluateJavascript(code, null));
+    }
+
+    private String queryName(Uri u, String def) {
+        try (Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) { String n = c.getString(0); if (n != null) return n; }
+        } catch (Exception ignored) {}
+        return def;
+    }
+
+    /** "primary:Music/X" -> "Telefon/Music/X", "ABCD-1234:Muzika" -> "Memorijska kartica/Muzika" */
+    private String labelFor(String docId) {
+        int c = docId.indexOf(':');
+        String vol = c >= 0 ? docId.substring(0, c) : docId;
+        String rel = c >= 0 ? docId.substring(c + 1) : "";
+        String base = "primary".equalsIgnoreCase(vol) ? "Telefon" : ("home".equalsIgnoreCase(vol) ? "Telefon/Documents" : "Memorijska kartica (" + vol + ")");
+        return rel.isEmpty() ? base : base + "/" + rel;
+    }
+
+    private Out openOut(String name, String mime, String kind, String loc) throws Exception {
+        String type = "default", treeUri = null;
+        if (loc != null && loc.length() > 2) {
+            try {
+                JSONObject j = new JSONObject(loc);
+                type = j.optString("type", "default");
+                treeUri = j.optString("uri", null);
+            } catch (Exception ignored) {}
+        }
+        if ("tree".equals(type) && treeUri != null) {
+            Uri tree = Uri.parse(treeUri);
+            String docId = DocumentsContract.getTreeDocumentId(tree);
+            Uri parent = DocumentsContract.buildDocumentUriUsingTree(tree, docId);
+            Uri doc = DocumentsContract.createDocument(getContentResolver(), parent, "application/octet-stream", name);
+            if (doc == null) throw new Exception("Ne mogu napraviti datoteku u odabranom folderu");
+            Out o = new Out();
+            o.name = queryName(doc, name);
+            o.mime = mime;
+            o.uri = doc;
+            o.label = labelFor(docId) + "/" + o.name;
+            o.os = getContentResolver().openOutputStream(doc, "w");
+            return o;
+        }
+        if ("download".equals(type)) kind = "other";
         Out o = new Out();
         o.name = name;
         o.mime = mime;
@@ -286,12 +422,15 @@ public class MainActivity extends Activity {
     private String finishOut(Out o) {
         String path;
         String uri = "";
+        if (o.label != null) {
+            return "{\"ok\":true,\"uri\":" + q(o.uri.toString()) + ",\"path\":" + q(o.label) + ",\"name\":" + q(o.name) + "}";
+        }
         if (o.uri != null) {
             ContentValues v = new ContentValues();
             v.put(MediaStore.MediaColumns.IS_PENDING, 0);
             getContentResolver().update(o.uri, v, null, null);
             uri = o.uri.toString();
-            path = o.folder + "/VideoStudio/" + o.name;
+            path = o.folder + "/VideoStudio/" + queryName(o.uri, o.name);
         } else {
             path = o.file.getAbsolutePath();
             final Object lock = new Object();
@@ -306,10 +445,12 @@ public class MainActivity extends Activity {
                 try { lock.wait(4000); } catch (InterruptedException ignored) {}
             }
             uri = res[0];
+            String abs = path;
             String sd = Environment.getExternalStorageDirectory().getAbsolutePath();
             if (path.startsWith(sd)) path = path.substring(sd.length() + 1);
+            return "{\"ok\":true,\"uri\":" + q(uri) + ",\"path\":" + q(path) + ",\"file\":" + q(abs) + ",\"name\":" + q(o.file.getName()) + "}";
         }
-        return "{\"ok\":true,\"uri\":" + q(uri) + ",\"path\":" + q(path) + "}";
+        return "{\"ok\":true,\"uri\":" + q(uri) + ",\"path\":" + q(path) + ",\"name\":" + q(queryName(o.uri, o.name)) + "}";
     }
 
     // ------------------------------------------------------------------
@@ -392,6 +533,18 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_TREE) {
+            if (res == RESULT_OK && data != null && data.getData() != null) {
+                Uri t = data.getData();
+                try {
+                    getContentResolver().takePersistableUriPermission(t, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (Exception ignored) {}
+                String label;
+                try { label = labelFor(DocumentsContract.getTreeDocumentId(t)); } catch (Exception e) { label = "Odabrani folder"; }
+                js("window.onFolderPicked&&window.onFolderPicked({ok:true,uri:" + q(t.toString()) + ",label:" + q(label) + "})");
+            } else js("window.onFolderPicked&&window.onFolderPicked({ok:false})");
+            return;
+        }
         if (req == REQ_FILE) {
             Uri[] out = null;
             if (res == RESULT_OK && data != null) {

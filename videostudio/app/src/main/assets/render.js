@@ -481,13 +481,15 @@ function drawOver(o, T) {
 }
 
 /* ---------- tekst ---------- */
+const GENERIC = { 'sans-serif': 1, serif: 1, monospace: 1, cursive: 1, fantasy: 1 };
+function fontCss(f) { f = f || 'sans-serif'; return GENERIC[f] ? f : `"${f}", sans-serif`; }
 function drawText(t, T) {
   const W = cv.width, H = cv.height;
   const st = animState(t, T);
   const ef = effOf(t, T);
   const fs = t.size / 100 * H * ef.sc;
   ctx.save();
-  ctx.font = `${t.italic ? 'italic ' : ''}${t.bold ? '700 ' : '400 '}${fs}px ${t.font}`;
+  ctx.font = `${t.italic ? 'italic ' : ''}${t.bold ? '700 ' : '400 '}${fs}px ${fontCss(t.font)}`;
   if ('letterSpacing' in ctx) ctx.letterSpacing = (t.ls || 0) * fs / 100 + 'px';
   const full = (t.text || '').split('\n');
   const perChar = t.ain === 'letters' || t.ain === 'words' || t.loop === 'wave';
@@ -503,6 +505,7 @@ function drawText(t, T) {
   ctx.translate(cx, cy);
   ctx.rotate(ef.rot * Math.PI / 180 + st.r);
   ctx.scale(st.s, st.s);
+  if (t.tiltX || t.tiltY) ctx.transform(1, Math.tan((t.tiltY || 0) * Math.PI / 180), Math.tan((t.tiltX || 0) * Math.PI / 180), 1, 0, 0);
   if (st.blur || st.hue) ctx.filter = (st.blur ? `blur(${st.blur}px) ` : '') + (st.hue ? `hue-rotate(${st.hue}deg)` : '');
   if (t.bg) {
     ctx.fillStyle = hexA(t.bgColor, t.bgA / 100);
@@ -513,24 +516,19 @@ function drawText(t, T) {
   }
   ctx.textBaseline = 'middle';
   const glowK = st.glow ? 1 + st.glow * 2 : 1;
-  const paint = (l, x, y) => {
-    if (t.shadow) { ctx.shadowColor = t.shColor || '#000'; ctx.shadowBlur = fs * (t.shBlur || 20) / 100 * glowK; ctx.shadowOffsetY = fs * 0.06; }
-    else ctx.shadowColor = 'transparent';
-    if (t.sw > 0) {
-      ctx.lineWidth = fs * t.sw / 100; ctx.strokeStyle = t.stroke; ctx.lineJoin = 'round';
-      ctx.strokeText(l, x, y);
-      ctx.shadowColor = 'transparent';
-    }
-    if (t.grad) {
-      const g = ctx.createLinearGradient(0, y - fs / 2, 0, y + fs / 2);
-      g.addColorStop(0, t.color); g.addColorStop(1, t.color2 || '#ffd166');
-      ctx.fillStyle = g;
-    } else ctx.fillStyle = t.color;
-    ctx.fillText(l, x, y);
-  };
+  const paint = (l, x, y) => paintWord(t, l, x, y, fs, glowK, null);
   if (!perChar) {
     ctx.textAlign = t.align || 'center';
     const ax = t.align === 'left' ? -mw / 2 : t.align === 'right' ? mw / 2 : 0;
+    if (t.refl) { // odraz ispod teksta
+      ctx.save();
+      ctx.translate(0, th + fs * 0.08); ctx.scale(1, -1);
+      const g = ctx.createLinearGradient(0, th / 2, 0, -th / 2);
+      g.addColorStop(0, hexA(t.color && t.color[0] === '#' ? t.color : '#ffffff', (t.reflA == null ? 30 : t.reflA) / 100)); g.addColorStop(0.7, hexA('#ffffff', 0));
+      lines.forEach((l, i) => { const y = -th / 2 + lh * (i + 0.5); const tf = textFill(t, y, fs, ax, mw); ctx.fillStyle = tf || t.color; ctx.globalAlpha = (ef.op / 100) * st.a * (t.reflA == null ? 30 : t.reflA) / 100; ctx.fillText(l, ax, y); });
+      ctx.globalCompositeOperation = 'destination-out'; void g;
+      ctx.restore();
+    }
     lines.forEach((l, i) => paint(l, ax, -th / 2 + lh * (i + 0.5)));
   } else {
     ctx.textAlign = 'left';
@@ -740,7 +738,20 @@ async function runExport(opt) {
   if (cancelled) { closeDialog(); toast('Izvoz prekinut'); return; }
   const blob = new Blob(chunks, { type: opt.mime.split(';')[0] });
   const info = $('#exInfo'); if (info) info.textContent = 'Spremam na telefon… (' + (blob.size / 1048576).toFixed(1) + ' MB)';
-  const res = await saveBlob(blob, opt.name + '.' + opt.ext, opt.mime.split(';')[0], 'video', p => { const b = $('#exBar'); if (b) b.style.width = (p * 100) + '%'; });
+  const bar = p => { const b = $('#exBar'); if (b) b.style.width = (p * 100) + '%'; };
+  let res, outMime = opt.mime.split(';')[0];
+  if (opt.tc) {
+    const tmp = await saveBlob(blob, 'vs_izvoz_' + Date.now() + '.webm', 'video/webm', 'video', bar, { type: 'temp' });
+    if (!tmp.ok) res = tmp;
+    else {
+      const i2 = $('#exInfo'); if (i2) i2.textContent = 'Pretvaram u MP4…';
+      outMime = 'video/mp4';
+      res = await new Promise(r => {
+        window.__tc = j => { if (j.p != null) bar(j.p); if (j.done) r(j); };
+        NT.transcode(tmp.file, opt.name + '.mp4', JSON.stringify(LOC.get('video')), opt.vbr);
+      });
+    }
+  } else res = await saveBlob(blob, opt.name + '.' + opt.ext, outMime, 'video', bar);
   closeDialog();
-  savedDialog(res, opt.mime.split(';')[0], 'Video je gotov');
+  savedDialog(res, outMime, 'Video je gotov');
 }
