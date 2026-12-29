@@ -64,6 +64,13 @@ jobs:
           || curl -fsSL https://unpkg.com/lamejs@1.2.1/lame.min.js -o lame.min.js
           bash ../../videostudio/tools/fonts.sh fonts || true
           ls -l . fonts || true
+      - name: ffmpeg 4.1 (32-bit, radi i na Windows 7)
+        run: |
+          mkdir -p ffmpeg ffpkg
+          npm pack @ffmpeg-installer/win32-ia32@4.1.0 --pack-destination ffpkg
+          tar -xzf ffpkg/*.tgz -C ffpkg
+          cp ffpkg/package/ffmpeg.exe ffmpeg/ffmpeg.exe
+          ls -l ffmpeg
       - name: Build
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'

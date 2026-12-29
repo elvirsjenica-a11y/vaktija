@@ -7,15 +7,14 @@
   "scripts": { "dist": "electron-builder --win --publish never" },
   "devDependencies": {
     "electron": "22.3.27",
-    "electron-builder": "24.13.3",
-    "@ffmpeg-installer/win32-ia32": "4.1.0"
+    "electron-builder": "24.13.3"
   },
   "build": {
     "appId": "ba.dubnice.videostudio",
     "productName": "Video Studio",
     "copyright": "Elvir Fijuljanin",
     "files": ["electron-main.js", "index.html", "*.js", "icon.png", "fonts/**/*"],
-    "extraResources": [{ "from": "node_modules/@ffmpeg-installer/win32-ia32/ffmpeg.exe", "to": "ffmpeg.exe" }],
+    "extraResources": [{ "from": "ffmpeg/ffmpeg.exe", "to": "ffmpeg.exe" }],
     "icon": "icon.png",
     "win": { "target": [{ "target": "portable", "arch": ["ia32"] }, { "target": "nsis", "arch": ["ia32"] }] },
     "portable": { "artifactName": "Video-Studio-prenosni.exe" },

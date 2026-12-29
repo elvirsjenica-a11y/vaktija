@@ -234,7 +234,6 @@ public class MainActivity extends Activity {
         }
 
         private String encFinishLoc(String name, String mime, String loc) {
-        {
             if (enc == null) return "{\"ok\":false,\"err\":\"nema enkodera\"}";
             AudioEncoder e = enc;
             enc = null;
