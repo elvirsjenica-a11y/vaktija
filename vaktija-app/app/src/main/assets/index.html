@@ -226,7 +226,7 @@ body.st-mihrab .cd{border-radius:50% 50% calc(var(--u)*2) calc(var(--u)*2)/calc(
 .rw em{font-style:normal;font-size:calc(var(--u)*2.6);color:var(--acc);text-transform:none}
 #kor{position:fixed;top:0;left:0;right:0;bottom:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:30;--u:1px}
 #kor.on{display:flex}
-#kor .box{background:var(--paper);color:var(--tx);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(320px,calc(var(--W)*90));text-align:center}
+#kor .box{max-height:92%;overflow:auto;background:var(--paper);color:var(--tx);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(320px,calc(var(--W)*90));text-align:center}
 #kor h4{font-size:20px;text-transform:uppercase}
 #kt{font-size:44px;font-weight:600;font-variant-numeric:tabular-nums;margin:6px 0}
 #kv{color:var(--mut);margin-bottom:14px}
@@ -370,7 +370,7 @@ body.st-mihrab .cd{border-radius:50% 50% calc(var(--u)*2) calc(var(--u)*2)/calc(
   <div class="st"><button class="b s" data-d="-5">−5</button><button class="b s" data-d="-1">−1</button><button class="b s" data-d="1">+1</button><button class="b s" data-d="5">+5</button></div>
   <div class="st"><button class="b s" data-d="-15">−15</button><button class="b s" data-d="15">+15</button></div>
   <div id="kmw" style="margin:10px 0;text-align:left"><label style="font-size:13px;opacity:.8">Ručno vrijeme (HH:MM)</label>
-    <div style="display:flex;gap:6px;margin-top:4px"><input id="kman" type="time" style="flex:1;padding:8px;font-size:18px;border-radius:8px"><button class="b s" id="kmok">Postavi</button><button class="b s" id="kmauto">Automatski</button></div>
+    <div style="display:flex;gap:6px;margin-top:4px"><input id="kman" type="text" inputmode="numeric" maxlength="5" placeholder="12:30" style="flex:1;min-width:0;padding:10px;font-size:20px;border-radius:8px;text-align:center"><button class="b s" id="kmok">Postavi</button><button class="b s" id="kmauto">Automatski</button></div>
     <div id="kms" style="font-size:12px;opacity:.75;margin-top:4px"></div></div>
   <div class="fin"><button class="b s" id="k0">Poništi</button><button class="b" id="kok">Gotovo</button></div>
 </div></div>
@@ -733,7 +733,7 @@ function korShow(){const x=rows.find(v=>v.r.id===korId);if(!x)return;
 function korSet(v){const r=cfg.rows.find(q=>q.id===korId);r.kor=Math.max(-120,Math.min(120,v));save();tick();korShow()}
 function korClose(){$('kor').classList.remove('on');const b=document.querySelector(`.kg[data-id="${korId}"]`);if(b)b.focus()}
 $('rows').onclick=e=>{if(document.body.classList.contains('edit')||window.rowHeld)return;const w=e.target.closest('.rw');if(!w)return;korId=w.dataset.rid;korShow();$('kor').classList.add('on');$('kok').focus()};
-$('kmok').onclick=()=>{const v=$('kman').value;if(!/^\d\d:\d\d$/.test(v))return alert('Upiši vrijeme, npr. 05:30');const r=cfg.rows.find(q=>q.id===korId);r.src='manual';r.man=v;save();tick();korShow()};
+$('kmok').onclick=()=>{const m=$('kman').value.trim().replace(/[.,\s]/g,':').match(/^(\d{1,2}):?(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)return alert('Upiši vrijeme, npr. 12:30');const v=String(m[1]).padStart(2,'0')+':'+m[2];$('kman').value=v;const r=cfg.rows.find(q=>q.id===korId);r.src='manual';r.man=v;save();tick();korShow()};
 $('kmauto').onclick=()=>{const r=cfg.rows.find(q=>q.id===korId);r.src='auto';save();tick();korShow()};
 document.querySelectorAll('#kor [data-d]').forEach(b=>b.onclick=()=>korSet((+cfg.rows.find(q=>q.id===korId).kor||0)+ +b.dataset.d));
 $('k0').onclick=()=>korSet(0);$('kok').onclick=korClose;$('kor').onclick=e=>{if(e.target===$('kor'))korClose()};

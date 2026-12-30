@@ -240,3 +240,4 @@ body.edit .bism{outline:2px dashed var(--acc);outline-offset:4px}
 
 .dx button,.dx select,.dx label,.dx .cal button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .dx .cal button{min-height:44px}
+#kmok,#kmauto{min-height:44px;touch-action:manipulation}
