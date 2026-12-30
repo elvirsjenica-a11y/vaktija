@@ -26,26 +26,46 @@ public class Svirac extends Service {
         return null;
     }
 
+    private android.app.Notification fallback() {
+        android.app.Notification.Builder b = Rok.builder(this, "podsjetnik", "Podsjetnici",
+                android.app.NotificationManager.IMPORTANCE_HIGH);
+        return b.setSmallIcon(R.drawable.ic_stat).setContentTitle("Podsjetnik").build();
+    }
+
     @Override
     public int onStartCommand(Intent i, int flags, int startId) {
         int id = i == null ? 0 : i.getIntExtra("id", 0);
-        if (i == null || Rok.STOP.equals(i.getAction())) {
+        boolean stop = i == null || Rok.STOP.equals(i.getAction());
+        JSONObject o = stop ? null : Rok.find(this, id);
+        // A service started with startForegroundService MUST call startForeground at once, or Android kills the app.
+        android.app.Notification n;
+        try {
+            n = o == null ? fallback() : Rok.notice(this, o);
+        } catch (Throwable t) {
+            n = fallback();
+        }
+        try {
+            startForeground(1000 + id, n);
+        } catch (Throwable t) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (stop || o == null) {
             silence();
-            ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(1000 + id);
+            try {
+                ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(1000 + id);
+            } catch (Throwable ignored) {
+            }
             stopForeground(true);
             stopSelf();
             return START_NOT_STICKY;
         }
-        JSONObject o = Rok.find(this, id);
-        if (o == null) {
-            stopSelf();
-            return START_NOT_STICKY;
-        }
-        if (current != 0 && current != id) stopForeground(false);
         silence();
         current = id;
-        startForeground(1000 + id, Rok.notice(this, o));
-        Rok.fired(this, id);
+        try {
+            Rok.fired(this, id);
+        } catch (Throwable ignored) {
+        }
         String name = o.optString("f");
         boolean own = name.length() > 0 && Rok.file(this, name).exists();
         try {
@@ -56,17 +76,26 @@ public class Svirac extends Service {
                 player.setDataSource(Rok.file(this, name).getPath());
             } else {
                 Uri tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+                if (tone == null) tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
                 player.setDataSource(this, tone);
             }
             left = own ? 3 : 1;
             player.setOnCompletionListener(p -> {
-                if (--left > 0) p.start();
-                else finishRing();
+                try {
+                    if (--left > 0) p.start();
+                    else finishRing();
+                } catch (Throwable t) {
+                    finishRing();
+                }
+            });
+            player.setOnErrorListener((p, w, x) -> {
+                finishRing();
+                return true;
             });
             player.prepare();
             player.start();
             handler.postDelayed(end, own ? 180000 : 30000);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             finishRing();
         }
         return START_NOT_STICKY;
@@ -83,8 +112,11 @@ public class Svirac extends Service {
     private void finishRing() {
         silence();
         // the notification stays in the list until the user removes it
-        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_DETACH);
-        else stopForeground(false);
+        try {
+            if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_DETACH);
+            else stopForeground(false);
+        } catch (Throwable ignored) {
+        }
         stopSelf();
     }
 

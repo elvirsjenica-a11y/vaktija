@@ -28,9 +28,12 @@ public class Rok extends BroadcastReceiver {
         try {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s);
             else c.startService(s);
-        } catch (RuntimeException e) {
-            JSONObject o = find(c, i.getIntExtra("id", 0));
-            if (o != null) post(c, 1000 + o.optInt("id"), notice(c, o));
+        } catch (Throwable e) {
+            try {
+                JSONObject o = find(c, i.getIntExtra("id", 0));
+                if (o != null) post(c, 1000 + o.optInt("id"), notice(c, o));
+            } catch (Throwable ignored) {
+            }
         }
     }
 
@@ -160,9 +163,9 @@ public class Rok extends BroadcastReceiver {
                 .setContentIntent(Tick.open(c))
                 .setDeleteIntent(service(c, STOP, id, 2));
         if (o.optString("f").length() > 0) {
-            b.addAction(new Notification.Action.Builder(null, "▶ Preslušaj", service(c, PLAY, id, 1)).build());
+            b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_stat), "▶ Preslušaj", service(c, PLAY, id, 1)).build());
         }
-        b.addAction(new Notification.Action.Builder(null, "✓ Zaustavi", service(c, STOP, id, 2)).build());
+        b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_stat), "✓ Zaustavi", service(c, STOP, id, 2)).build());
         return b.build();
     }
 

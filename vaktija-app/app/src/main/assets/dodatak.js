@@ -882,9 +882,9 @@ function rmBuild(){
     if(S.f)A.forget(S.f);S.f='';rmRec=Date.now();rmBuild();
     rmT=setInterval(()=>{const e=$('rmSt');if(e)e.innerHTML=`<small>Snima se… ${Math.round((Date.now()-rmRec)/1000)} s</small>`},500)};
   if(S.f){$('rmP').onclick=()=>A.play(S.f);$('rmX').onclick=()=>{A.stopPlay();A.forget(S.f);S.f='';re()}}
-  $('rmZ').onchange=e=>{S.ring=e.target.checked;re()};
+  $('rmZ').onchange=e=>{S.ring=e.target.checked;$('rmZ').closest('label').nextElementSibling.hidden=!S.ring};
   $('rmL').onclick=()=>{if(--S.vm<0){S.vm=11;S.vy--}re()};$('rmD').onclick=()=>{if(++S.vm>11){S.vm=0;S.vy++}re()};
-  b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{S.d=+x.dataset.d;S.m=S.vm;S.y=S.vy;re()});
+  b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{S.d=+x.dataset.d;S.m=S.vm;S.y=S.vy;b.querySelectorAll('[data-d].on').forEach(y=>y.classList.remove('on'));x.classList.add('on')});
   $('rmH').onchange=e=>S.h=+e.target.value;$('rmM').onchange=e=>S.min=+e.target.value;
   $('rmOk').onclick=()=>{if(!A)return no();read();rmStop();
     const at=S.ring?new Date(S.y,S.m,S.d,S.h,S.min).getTime():0;
