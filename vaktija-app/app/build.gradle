@@ -4,11 +4,11 @@ android {
     namespace 'com.vaktija.app'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.vaktija.app'
+        applicationId 'com.vaktija.app2'
         minSdk 24
         targetSdk 33
-        versionCode 55
-        versionName '14.5'
+        versionCode 56
+        versionName '14.6'
     }
     lint { checkReleaseBuilds false }
     compileOptions {
