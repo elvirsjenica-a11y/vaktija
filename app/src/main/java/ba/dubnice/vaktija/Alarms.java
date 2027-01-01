@@ -32,7 +32,8 @@ final class Alarms {
                 long at = o.getLong("at");
                 if (at <= System.currentTimeMillis()) continue;
                 set(c, n++, at, o.getInt("clip"), o.getString("text"),
-                        o.optString("voice"), (float) o.optDouble("pitch", 1));
+                        o.optString("voice"), (float) o.optDouble("pitch", 1),
+                        o.optString("ezan"), o.optString("key"), (float) o.optDouble("vol", 1));
             }
         } catch (Exception ignored) {
         }
@@ -40,13 +41,23 @@ final class Alarms {
     }
 
     static void test(Context c, int clip, String text) {
-        set(c, TEST, System.currentTimeMillis() + 60000, clip, text, "", 1f);
+        set(c, TEST, System.currentTimeMillis() + 60000, clip, text, "", 1f, "", "", 1f);
     }
 
-    private static void set(Context c, int id, long at, int clip, String text, String voice, float pitch) {
+    static void testEzan(Context c, String slot, String key, float vol) {
+        Intent s = new Intent(c, SpeakService.class)
+                .putExtra("text", "Ezan")
+                .putExtra("ezan", slot).putExtra("key", key).putExtra("vol", vol);
+        if (android.os.Build.VERSION.SDK_INT >= 26) c.startForegroundService(s);
+        else c.startService(s);
+    }
+
+    private static void set(Context c, int id, long at, int clip, String text, String voice, float pitch,
+                            String ezan, String key, float vol) {
         Intent i = new Intent(c, AlarmReceiver.class)
                 .putExtra("clip", clip).putExtra("text", text)
-                .putExtra("voice", voice).putExtra("pitch", pitch);
+                .putExtra("voice", voice).putExtra("pitch", pitch)
+                .putExtra("ezan", ezan).putExtra("key", key).putExtra("vol", vol);
         PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);

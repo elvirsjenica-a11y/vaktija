@@ -38,6 +38,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .app.tv .tab{flex:1;min-height:0;display:flex;flex-direction:column;padding:1vh}
 .app.tv .tr{flex:1;min-height:0;padding:0 1.5vw;font-size:3vw;font-size:min(5vh,3vw)}
 .app.tv .foot{margin-top:1vh;font-size:2vh}
+.app.tv .rw{flex:1;min-height:0;display:flex;margin:.5vh 0}
+.app.tv .rw .tr{flex:1}
 .app.hasimg .ttl,.app.hasimg .dates,.app.hasimg .clock,.app.hasimg .foot{text-shadow:0 1px 8px var(--bg),0 0 3px var(--bg)}
 .app[data-theme=light] .sky{opacity:.35}
 .wrap{position:relative;max-width:1200px;margin:0 auto;padding:12px 16px 28px}
@@ -76,6 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <style>
 .main{display:grid;grid-template-columns:1fr;gap:16px}
+.main>section{min-width:0}
 @media (min-width:760px) and (min-aspect-ratio:1/1){.main{grid-template-columns:1.2fr 1fr;align-items:start}}
 .dates{display:flex;gap:6px 18px;flex-wrap:wrap;color:var(--mut);font-size:clamp(14px,2vw,20px);cursor:pointer}
 .dates b{color:var(--tx);font-weight:600}
@@ -92,8 +95,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .hadis.notice{border-left-color:#e5b94e}
 .hadis small{display:block;color:var(--mut);margin-top:4px}
 .tab{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px}
-.tr{display:grid;grid-template-columns:1fr auto 34px;align-items:center;gap:8px;width:100%;background:none;border:0;border-radius:14px;padding:clamp(10px,1.8vh,18px) 14px;text-align:left;font-size:clamp(18px,3vw,30px)}
-.tr + .tr{border-top:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;width:100%;background:none;border:0;border-radius:14px;padding:clamp(10px,1.8vh,18px) 14px;text-align:left;font-size:clamp(18px,3vw,30px)}
+.rw{position:relative;overflow:hidden;border-radius:14px;margin:6px 0;border:1px solid var(--line);background:var(--card2)}
+.rw .tr{position:relative;z-index:1;background:var(--card);border-radius:0;touch-action:pan-y}
+.rw .tr.next{background:var(--acc)}
+.rw .tr.past{opacity:1}.rw .tr.past>*{opacity:.45}
+.rv{position:absolute;right:0;top:0;bottom:0;display:flex}
+.qb{width:88px;border:0;border-left:1px solid var(--line);background:var(--card2);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;font-size:14px;text-align:center}
+.qb small{color:var(--mut);font-size:12px}
+.qb.on{background:var(--acc);color:var(--accTx)}
+.qb.on small{color:var(--accTx);opacity:.85}
+.ezw{position:sticky;top:6px;z-index:20;overflow:hidden;border-radius:14px;margin:0 0 10px;border:1px solid var(--acc);background:var(--card2)}
+.ezw[hidden]{display:none}
+.ezw .fg{position:relative;z-index:1;background:var(--acc);color:var(--accTx);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;font-size:clamp(16px,2.4vw,24px);font-weight:700;touch-action:pan-y}
+.ezmute{background:#fff;color:#10222c;border:0;border-radius:12px;padding:10px 18px;font-weight:800}
+.ezw .qb{width:104px}
 .tr .tm{font-variant-numeric:tabular-nums;font-weight:700}
 .tr .ic{font-size:.7em;opacity:.8;text-align:center}
 .tr.past{opacity:.45}
@@ -105,6 +121,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style>
 <div class="main">
   <section>
+    <div class="ezw" id="ezbar" hidden><div class="rv"><button class="qb" id="ezOff" type="button"><b>Isključi</b><small>ezan za ovaj namaz</small></button><button class="qb" id="ezSet" type="button"><b>⚙ Postavke</b><small>ovog namaza</small></button></div><div class="fg" id="ezFg"><span id="ezTxt"></span><button type="button" class="ezmute" id="ezMute">Utišaj</button></div></div>
     <div class="dates" id="dates" title="Otvori kalendar"><span id="dH"></span><span id="dG"></span></div>
     <div class="clock" id="clock">--:--</div>
     <div class="cd">
@@ -179,8 +196,8 @@ var DEFH=[
 "Allahu su najdraža ona djela koja su stalna, makar bila i mala. (Buhari, Muslim)"
 ];
 var ACT_KEYS=['zora','sabah','svitanje','podne','ikindija','aksam','jacija','teravija'];
-function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:'',voice:false,vmin:10,clip:0}});o.sabah.vmin=5;o.sabah.clip=1;return o}
-var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Vaktija الله أكبر',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',voiceGender:'f',voiceF:'',voiceM:'',hadisRun:true,hadisSpeed:5,
+function defActions(){var o={};ACT_KEYS.forEach(function(k){o[k]={snd:false,before:0,manual:'',voice:false,vmin:10,clip:0,ezan:false}});o.sabah.vmin=5;o.sabah.clip=1;return o}
+var DEF={city:T.gradovi.indexOf('Sjenica'),title:'Vaktija الله أكبر',sub:'',theme:'auto',h24:true,accent:'#1f9d7a',bg:'sky',bgDim:0.45,tv:'auto',ezanVol:0.9,ezanFiles:{},voiceGender:'f',voiceF:'',voiceM:'',hadisRun:true,hadisSpeed:5,
  sabahMode:'min',sabahMin:20,sabahFixed:'05:30',lateOn:false,lateFrom:'06:20',lateSabah:'06:00',podne:'tabela',dzuma:true,ramazan:'auto',teravijaMin:0,hijriAdj:0,
  notice:'',hadisi:DEFH.join('\n'),hadisMode:'min',hadisMin:2,wake:true,night:false,nightFrom:'23:00',lock:false,pin:'1234',vol:0.6,sound:false,actions:defActions()};
 var S=load();
@@ -392,12 +409,105 @@ var planKey='';
 function planAlarms(){
   if(!window.AndroidAlarms)return;
   var now=Date.now(),list=[],f=S.voiceGender==='f';
-  for(var off=0;off<30;off++)sched(off).rows.forEach(function(r){
-    var a=S.actions[r.k];if(!a||!a.voice)return;
-    var at=r.inst-a.vmin*MIN;
-    if(at>now+2000)list.push({at:at,clip:a.clip||0,text:voiceText(r.k,r.name,a.vmin),voice:(f?S.voiceF:S.voiceM)||'',pitch:f?1.15:0.75});
+  for(var off=0;off<21;off++)sched(off).rows.forEach(function(r){
+    var a=S.actions[r.k];if(!a)return;
+    if(a.voice){
+      var at=r.inst-a.vmin*MIN;
+      if(at>now+2000)list.push({at:at,clip:a.clip||0,text:voiceText(r.k,r.name,a.vmin),voice:(f?S.voiceF:S.voiceM)||'',pitch:f?1.15:0.75});
+    }
+    if(a.ezan&&EZK.indexOf(r.k)>=0&&ezHas(r.k)&&r.inst>now+2000)
+      list.push({at:r.inst,clip:0,text:'Ezan \u00b7 '+r.name.replace(' \u270e',''),voice:'',pitch:1,ezan:ezSlot(r.k),key:r.k,vol:+S.ezanVol});
   });
+  list.sort(function(x,y){return x.at-y.at});
   try{window.AndroidAlarms.schedule(JSON.stringify(list))}catch(e){}
+}
+/* ---------- ezan ---------- */
+var EZK=['sabah','podne','ikindija','aksam','jacija'];
+var EZ_SLOTS=[['ezan','Ezan (za sve namaze)'],['sabah','Ezan za sabah (nije obavezno)']];
+var LBL={zora:'Zora',sabah:'Sabah',svitanje:'Svitanje',podne:'Podne',ikindija:'Ikindija',aksam:'Ak\u0161am',jacija:'Jacija',teravija:'Teravija'};
+function ezHas(k){var f=S.ezanFiles||{};return !!(f.ezan||(k==='sabah'&&f.sabah))}
+function ezSlot(k){return(k==='sabah'&&S.ezanFiles.sabah)?'sabah':'ezan'}
+function idb(cb){try{var r=indexedDB.open('vaktija_ezan',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function ezPut(slot,blob,cb){idb(function(d){if(!d)return cb(false);var tx=d.transaction('f','readwrite');tx.objectStore('f').put(blob,slot);tx.oncomplete=function(){cb(true)};tx.onerror=function(){cb(false)}})}
+function ezGet(slot,cb){idb(function(d){if(!d)return cb(null);var q=d.transaction('f').objectStore('f').get(slot);q.onsuccess=function(){cb(q.result||null)};q.onerror=function(){cb(null)}})}
+function ezDel(slot){idb(function(d){if(d)d.transaction('f','readwrite').objectStore('f').delete(slot)})}
+function ezPick(slot,file,done){
+  function finish(ok){if(ok){S.ezanFiles[slot]=file.name||'ezan';changed();toast('Ezan je sa\u010duvan.')}else toast('Ezan se ne mo\u017ee sa\u010duvati.');if(done)done()}
+  if(window.AndroidAlarms){
+    var rd=new FileReader();
+    rd.onload=function(){var u=new Uint8Array(rd.result),str='',i;for(i=0;i<u.length;i+=8192)str+=String.fromCharCode.apply(null,u.subarray(i,i+8192));var ok=false;try{ok=window.AndroidAlarms.saveEzan(slot,btoa(str))}catch(e){}finish(ok)};
+    rd.onerror=function(){finish(false)};rd.readAsArrayBuffer(file);
+  }else ezPut(slot,file,finish);
+}
+var ez={audio:null,url:null,k:null,name:'',hideUntil:0};
+function ezStart(k,name,inst,test){
+  if(!ezHas(k)){toast('Ezan nije izabran. Izaberi ga u Postavke \u2192 Ezan.');return}
+  if(window.AndroidAlarms){ez.k=k;ez.name=name;if(test){try{window.AndroidAlarms.testEzan(ezSlot(k),k,+S.ezanVol)}catch(e){}}return}
+  ezGet(ezSlot(k),function(blob){
+    if(!blob){toast('Ezan nije prona\u0111en. Izaberi ga ponovo u postavkama.');return}
+    ezStop(true);
+    var url=URL.createObjectURL(blob),au=new Audio(url);au.volume=+S.ezanVol;
+    ez.audio=au;ez.url=url;ez.k=k;ez.name=name;ez.hideUntil=0;
+    au.onended=function(){ezStop(true);renderEz()};
+    var p=au.play();if(p&&p.catch)p.catch(function(){toast('Zvuk nije dozvoljen. Tapni bilo gdje na ekran i probaj ponovo.');ezStop(true);renderEz()});
+    renderEz();
+  });
+}
+function ezStop(silent){
+  if(ez.audio){try{ez.audio.pause()}catch(e){}ez.audio=null}
+  if(ez.url){try{URL.revokeObjectURL(ez.url)}catch(e){}ez.url=null}
+  if(!silent){ez.hideUntil=Date.now()+2500;if(window.AndroidAlarms){try{window.AndroidAlarms.stopEzan()}catch(e){}}}
+}
+function ezCurKey(){
+  if(window.AndroidAlarms){try{return window.AndroidAlarms.ezanPlaying()||ez.k}catch(e){}}
+  return ez.k;
+}
+function renderEz(){
+  var bar=$('#ezbar'),k=null;
+  if(window.AndroidAlarms){try{k=window.AndroidAlarms.ezanPlaying()||null}catch(e){}}
+  else if(ez.audio)k=ez.k;
+  if(Date.now()<ez.hideUntil)k=null;
+  var on=!!k;
+  if(on){
+    var rw=sched(0).rows.filter(function(r){return r.k===k})[0];
+    $('#ezTxt').textContent='\uD83D\uDD0A Ezan \u00b7 '+(rw?rw.name.replace(' \u270e',''):(LBL[k]||''));
+  }else if(!bar.hidden)ezSw.close(true);
+  if(bar.hidden===on)bar.hidden=!on;
+}
+/* povla\u010denje s desna u lijevo */
+var openSw=null,openRow=null;
+function mkSwipe(fg,rv,key){
+  var pos=0,W=0,x0=0,y0=0,base=0,st=0,id=null,moved=false,api={};
+  function set(p,anim){pos=p;fg.style.transition=anim?'transform .2s':'none';fg.style.transform=p?'translateX('+p+'px)':''}
+  function flag(open){
+    if(open){if(openSw&&openSw!==api)openSw.close();openSw=api;if(key)openRow=key}
+    else if(openSw===api){openSw=null;if(key)openRow=null}
+  }
+  api.close=function(noAnim){set(0,!noAnim);flag(false)};
+  api.open=function(noAnim){W=rv.offsetWidth;set(-W,!noAnim);flag(true)};
+  api.consume=function(){if(moved){moved=false;return true}if(pos<0){api.close();return true}return false};
+  fg.style.touchAction='pan-y';
+  fg.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    W=rv.offsetWidth;x0=e.clientX;y0=e.clientY;base=pos;st=1;id=e.pointerId;moved=false;
+  });
+  fg.addEventListener('pointermove',function(e){
+    if(!st||e.pointerId!==id)return;
+    var dx=e.clientX-x0,dy=e.clientY-y0;
+    if(st===1){
+      if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+      if(Math.abs(dy)>Math.abs(dx)){st=0;return}
+      st=2;try{fg.setPointerCapture(id)}catch(_){}
+    }
+    moved=true;set(Math.max(-W,Math.min(0,base+dx)),false);
+  });
+  function end(e){
+    if(!st||e.pointerId!==id)return;
+    var was=st;st=0;
+    if(was===2){var open=pos<-W/2;set(open?-W:0,true);flag(open)}
+  }
+  fg.addEventListener('pointerup',end);fg.addEventListener('pointercancel',end);
+  return api;
 }
 var toastT=null;
 function toast(msg){var e=$('#toast');e.textContent=msg;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none'},9000)}
@@ -405,6 +515,10 @@ var fired={};
 function checkAlerts(t){
   sched(0).rows.concat(sched(1).rows).forEach(function(r){
     var a=S.actions[r.k];if(!a)return;
+    if(a.ezan&&EZK.indexOf(r.k)>=0){
+      var eid='e'+r.k+'@'+r.inst;
+      if(t>=r.inst&&t<r.inst+60000&&!fired[eid]){fired[eid]=1;if(!window.AndroidAlarms)ezStart(r.k,r.name.replace(' \u270e',''),r.inst)}
+    }
     if(a.voice){
       var vat=r.inst-a.vmin*MIN,vid='v'+r.k+'@'+r.inst;
       if(t>=vat&&t<vat+45000&&!fired[vid]){
@@ -465,21 +579,30 @@ function render(){
   }
   var sg=y+'.'+m+'.'+d+'|'+ver+'|'+(nx.next?nx.next.k:'')+'|'+S.h24+'|'+(S.lock?1:0);
   if(sg!==sig){sig=sg;buildTable(s0,nx.next,t)}
-  var foot=s0.fast?'Dan posta · Ramazan':'';$('#foot').textContent=foot;
+  var foot=(s0.fast?'Dan posta · Ramazan · ':'')+'Povuci namaz ulijevo za brza podešavanja';$('#foot').textContent=foot;renderEz();
   renderHadis(t,nx);
   nightCheck(t,s0);
 }
 function buildTable(s0,next,t){
-  var tab=$('#tab');tab.innerHTML='';
+  var tab=$('#tab');tab.innerHTML='';openSw=null;
   s0.rows.forEach(function(r){
+    var a=S.actions[r.k]||{snd:false},canEz=EZK.indexOf(r.k)>=0;
+    var wrap=document.createElement('div');wrap.className='rw';
+    var rv=document.createElement('div');rv.className='rv';
+    function qb(txt,sub,on,fn){var x=document.createElement('button');x.type='button';x.className='qb'+(on?' on':'');x.innerHTML='<b></b><small></small>';x.children[0].textContent=txt;x.children[1].textContent=sub;x.onclick=function(e){e.stopPropagation();fn()};rv.appendChild(x)}
+    if(canEz)qb('\uD83D\uDD4C Ezan',a.ezan?'uklju\u010den':'isklju\u010den',a.ezan,function(){guard(function(){a.ezan=!a.ezan;if(a.ezan&&!ezHas(r.k))toast('Prvo izaberi ezan: Postavke \u2192 Ezan.');changed()})});
+    qb('\uD83D\uDDE3 Podsjetnik',a.voice?a.vmin+' min prije':'isklju\u010den',a.voice,function(){guard(function(){a.voice=!a.voice;changed()})});
+    qb('\u2699 Postavke','sve opcije',false,function(){guard(function(){openAct(r.k,r.name)})});
     var b=document.createElement('button');b.type='button';
     var isNext=next&&next.k===r.k&&next.inst===r.inst;
     b.className='tr'+(isNext?' next':'')+(r.inst<t&&!isNext?' past':'')+((!r.target)?' quiet':'');
-    var a=S.actions[r.k]||{snd:false};
     b.innerHTML='<span class="nm"></span><span class="tm"></span><span class="ic"></span>';
-    b.children[0].textContent=r.name;b.children[1].textContent=fmtLocal(r.local);b.children[2].textContent=a.snd?'🔔':'🔕';
-    b.onclick=function(){guard(function(){openAct(r.k,r.name)})};
-    tab.appendChild(b);
+    b.children[0].textContent=r.name;b.children[1].textContent=fmtLocal(r.local);
+    b.children[2].textContent=((a.ezan&&canEz?'\uD83D\uDD4C':'')+(a.voice?'\uD83D\uDDE3':'')+(a.snd?'\uD83D\uDD14':''))||'\uD83D\uDD15';
+    wrap.appendChild(rv);wrap.appendChild(b);tab.appendChild(wrap);
+    var sw=mkSwipe(b,rv,r.k);
+    b.onclick=function(){if(sw.consume())return;guard(function(){openAct(r.k,r.name)})};
+    if(openRow===r.k)sw.open(true);
   });
 }
 var hIdx=-1;
@@ -643,6 +766,21 @@ function buildSettings(){
   b.appendChild(frow('Jačina',vol));
   var tb=el('button',{type:'button',className:'b',text:'Proba'});tb.onclick=function(){unlockAudio();chime()};
   b.appendChild(frow('Probaj signal',tb));
+  sec('Ezan');
+  function rebuildKeep(){var sc=$('#ovSet .sheet'),y=sc.scrollTop;buildSettings();sc.scrollTop=y}
+  EZ_SLOTS.forEach(function(sl){
+    var slot=sl[0],nm=S.ezanFiles[slot]||'';
+    var inp=el('input',{type:'file',accept:'audio/*,.mp3,.m4a,.aac,.ogg,.wav'});inp.style.maxWidth='58%';
+    inp.onchange=function(){var fl=inp.files&&inp.files[0];if(!fl)return;if(fl.size>15e6){toast('Fajl je prevelik (najvi\u0161e 15 MB).');return}ezPick(slot,fl,rebuildKeep)};
+    b.appendChild(frow(sl[1],inp,nm?'Izabrano: '+nm:'Izaberi zvu\u010dni fajl ezana iz telefona'));
+    if(nm){
+      var rm=el('button',{type:'button',className:'b',text:'Ukloni'});
+      rm.onclick=function(){delete S.ezanFiles[slot];if(window.AndroidAlarms){try{window.AndroidAlarms.removeEzan(slot)}catch(e){}}else ezDel(slot);changed();rebuildKeep()};
+      b.appendChild(frow('Ukloni: '+sl[1],rm));
+    }
+  });
+  var ev=el('input',{type:'range',min:.2,max:1,step:.1,value:S.ezanVol});ev.onchange=function(){S.ezanVol=+ev.value;changed()};
+  b.appendChild(frow('Jačina ezana',ev,'Ezan uključuješ za svaki namaz posebno: povuci namaz ulijevo'));
   sec('Glasovno upozorenje');
   b.appendChild(frow('Glas',mkSel('voiceGender',[['f','Ženski'],['m','Muški']])));
   var vs=el('select'),list=voiceList();
@@ -691,6 +829,25 @@ function parseHadisi(txt){
 function openAct(k,name){
   var a=S.actions[k];$('#actT').textContent=name;
   var b=$('#actBody');b.innerHTML='';
+  var lab=name.replace(' \u270e','');
+  if(EZK.indexOf(k)>=0){
+    b.appendChild(el('h3',{text:'Ezan'}));
+    var et=el('button',{type:'button',className:'sw'+(a.ezan?' on':'')});et.onclick=function(){a.ezan=!a.ezan;et.classList.toggle('on',a.ezan);changed()};
+    b.appendChild(frow('U\u010di ezan kad nastupi namaz',et,ezHas(k)?'Ezan se pu\u0161ta u vrijeme namaza':'Ezan nije izabran (Postavke \u2192 Ezan)'));
+    var ep=el('button',{type:'button',className:'b',text:'\u25b6 Proba'});ep.onclick=function(){unlockAudio();ezStart(k,lab,0,true);if(ezHas(k))closeOv()};
+    b.appendChild(frow('Proba ezana',ep,'Utišaj: dugme na vrhu ekrana'));
+  }
+  b.appendChild(el('h3',{text:'Podsjetnik glasom'}));
+  var vt=el('button',{type:'button',className:'sw'+(a.voice?' on':'')});vt.onclick=function(){a.voice=!a.voice;vt.classList.toggle('on',a.voice);changed()};
+  b.appendChild(frow('Javi glasom koliko je ostalo',vt,'Npr. \u201eJo\u0161 10 minuta do '+lab.toLowerCase()+' namaza\u201c'));
+  var vn=el('input',{type:'number',min:0,max:90,value:a.vmin});vn.onchange=function(){a.vmin=Math.max(0,Math.min(90,parseInt(vn.value,10)||0));vn.value=a.vmin;changed()};
+  var vp=el('button',{type:'button',className:'b',text:'\u25b6'});vp.onclick=function(){if(a.clip)playClip(a.clip);else speak(voiceText(k,lab,a.vmin))};
+  b.appendChild(frow('Minuta prije',el('div',{style:'display:flex;gap:8px;align-items:center'},[vn,vp])));
+  var vc=el('select');vc.appendChild(el('option',{value:0,text:'Glas telefona'}));
+  CLIPS.forEach(function(c,i){var o=el('option',{value:i+1,text:'Snimak '+(i+1)});if(a.clip===i+1)o.selected=true;vc.appendChild(o)});
+  vc.onchange=function(){a.clip=+vc.value;changed();if(a.clip)playClip(a.clip)};
+  b.appendChild(frow('Moj snimak',vc,'Ili glas telefona (ženski/muški u Postavkama)'));
+  b.appendChild(el('h3',{text:'Zvučni signal i vrijeme'}));
   var tg=el('button',{type:'button',className:'sw'+(a.snd?' on':'')});tg.onclick=function(){a.snd=!a.snd;tg.classList.toggle('on',a.snd);if(a.snd){unlockAudio();if(!S.sound){S.sound=true;updSnd()}}changed()};
   b.appendChild(frow('Zvučni signal',tg,'Čuje se dok je stranica otvorena'));
   var bi=el('input',{type:'number',min:0,max:60,value:a.before});bi.onchange=function(){a.before=Math.max(0,Math.min(60,parseInt(bi.value,10)||0));bi.value=a.before;changed()};
@@ -765,6 +922,10 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)wake
 document.addEventListener('click',function(){wakeUpd()},{once:true});
 
 /* ---------- start ---------- */
+var ezSw=mkSwipe($('#ezFg'),document.querySelector('#ezbar .rv'));
+$('#ezMute').onclick=function(){if(ezSw.consume())return;ezStop(false);renderEz()};
+$('#ezOff').onclick=function(){var k=ezCurKey();if(k&&S.actions[k]){S.actions[k].ezan=false;changed()}ezStop(false);renderEz()};
+$('#ezSet').onclick=function(){var k=ezCurKey();if(k)guard(function(){openAct(k,LBL[k])})};
 updSnd();updMenu();wakeUpd();render();
 setInterval(function(){render();checkAlerts(Date.now())},1000);
 window.__v={schedule:schedule,todayP:todayP,S:function(){return S}};

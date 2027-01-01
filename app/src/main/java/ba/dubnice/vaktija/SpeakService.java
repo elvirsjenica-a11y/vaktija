@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
+import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.os.Build;
@@ -18,19 +19,29 @@ import android.os.PowerManager;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
+import java.io.File;
 import java.util.Locale;
 
-/** Plays one announcement (recorded clip or phone voice), then stops itself. */
+/** Plays one announcement (recorded clip, phone voice or the ezan), then stops itself. */
 public class SpeakService extends Service {
+    static final String STOP = "ba.dubnice.vaktija.STOP";
+    /** Key of the prayer whose ezan is playing now ("podne", ...), or "" when none. */
+    static volatile String ezanKey = "";
+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable finish = this::done;
     private final AudioAttributes audio = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build();
+    private final AudioAttributes audioMusic = new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build();
     private MediaPlayer player;
     private TextToSpeech tts;
     private PowerManager.WakeLock lock;
+    private boolean ezan;
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -39,14 +50,28 @@ public class SpeakService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && STOP.equals(intent.getAction())) {
+            done();
+            return START_NOT_STICKY;
+        }
         String text = intent == null ? null : intent.getStringExtra("text");
         if (text == null) text = "Vaktija";
-        show(text);
+        String slot = intent == null ? null : intent.getStringExtra("ezan");
         release();
+        ezan = slot != null && !slot.isEmpty();
+        show(text);
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "vaktija:speak");
-        lock.acquire(30000);
         handler.removeCallbacks(finish);
+        if (ezan) {
+            lock.acquire(16 * 60000L);
+            handler.postDelayed(finish, 15 * 60000L);
+            ezanKey = intent.getStringExtra("key") == null ? "" : intent.getStringExtra("key");
+            if (ezanKey.isEmpty()) ezanKey = "podne";
+            if (!playEzan(slot, intent.getFloatExtra("vol", 1f))) done();
+            return START_NOT_STICKY;
+        }
+        lock.acquire(30000);
         handler.postDelayed(finish, 20000);
         int clip = intent == null ? 0 : intent.getIntExtra("clip", 0);
         if (clip <= 0 || !playClip(clip)) {
@@ -65,16 +90,44 @@ public class SpeakService extends Service {
         }
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, "vakat") : new Notification.Builder(this);
-        Notification n = b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+        b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle("Vaktija")
                 .setContentText(text)
                 .setContentIntent(PendingIntent.getActivity(this, 0,
-                        new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
-                .build();
+                        new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
+        if (ezan) {
+            PendingIntent stop = PendingIntent.getService(this, 1,
+                    new Intent(this, SpeakService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
+            b.addAction(new Notification.Action.Builder(
+                    Icon.createWithResource(this, android.R.drawable.ic_lock_silent_mode),
+                    "Uti\u0161aj", stop).build());
+        }
+        Notification n = b.build();
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
             startForeground(1, n);
+        }
+    }
+
+    private boolean playEzan(String slot, float vol) {
+        try {
+            File f = new File(getFilesDir(), "ezan_" + ("sabah".equals(slot) ? "sabah" : "ezan") + ".bin");
+            if (!f.exists()) return false;
+            player = new MediaPlayer();
+            player.setAudioAttributes(audioMusic);
+            player.setDataSource(f.getAbsolutePath());
+            player.setVolume(vol, vol);
+            player.setOnCompletionListener(p -> done());
+            player.setOnErrorListener((p, what, extra) -> {
+                done();
+                return true;
+            });
+            player.prepare();
+            player.start();
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -116,7 +169,12 @@ public class SpeakService extends Service {
     }
 
     private void release() {
-        if (player != null) player.release();
+        if (player != null) {
+            try {
+                player.release();
+            } catch (RuntimeException ignored) {
+            }
+        }
         if (tts != null) tts.shutdown();
         if (lock != null && lock.isHeld()) lock.release();
         player = null;
@@ -127,13 +185,16 @@ public class SpeakService extends Service {
     private void done() {
         handler.removeCallbacks(finish);
         release();
-        stopForeground(STOP_FOREGROUND_DETACH);
+        ezanKey = "";
+        stopForeground(ezan ? STOP_FOREGROUND_REMOVE : STOP_FOREGROUND_DETACH);
+        ezan = false;
         stopSelf();
     }
 
     @Override
     public void onDestroy() {
         release();
+        ezanKey = "";
         super.onDestroy();
     }
 }

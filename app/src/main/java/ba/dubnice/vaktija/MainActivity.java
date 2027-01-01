@@ -34,6 +34,44 @@ public class MainActivity extends Activity {
         public void test(int clip, String text) {
             Alarms.test(getApplicationContext(), clip, text);
         }
+
+        private java.io.File ezanFile(String slot) {
+            return new java.io.File(getFilesDir(), "ezan_" + ("sabah".equals(slot) ? "sabah" : "ezan") + ".bin");
+        }
+
+        @JavascriptInterface
+        public boolean saveEzan(String slot, String base64) {
+            try {
+                byte[] data = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(ezanFile(slot))) {
+                    out.write(data);
+                }
+                return true;
+            } catch (Exception | OutOfMemoryError e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void removeEzan(String slot) {
+            ezanFile(slot).delete();
+        }
+
+        @JavascriptInterface
+        public String ezanPlaying() {
+            return SpeakService.ezanKey;
+        }
+
+        @JavascriptInterface
+        public void stopEzan() {
+            startService(new Intent(getApplicationContext(), SpeakService.class)
+                    .setAction(SpeakService.STOP));
+        }
+
+        @JavascriptInterface
+        public void testEzan(String slot, String key, double vol) {
+            Alarms.testEzan(getApplicationContext(), slot, key, (float) vol);
+        }
     }
 
     private class Speech {
@@ -97,9 +135,10 @@ public class MainActivity extends Activity {
                 pending = callback;
                 String[] types = params.getAcceptTypes();
                 boolean image = types.length > 0 && types[0].startsWith("image");
+                boolean audioFile = types.length > 0 && types[0].startsWith("audio");
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType(image ? "image/*" : "*/*");
+                i.setType(image ? "image/*" : audioFile ? "audio/*" : "*/*");
                 try {
                     startActivityForResult(i, PICK);
                 } catch (ActivityNotFoundException e) {
