@@ -5,18 +5,18 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId 'ba.dubnice.vaktija'
+        applicationId 'com.vaktija.v14g'
         minSdk 24
         targetSdk 34
         versionCode 100 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-        versionName '2.0'
+        versionName '15.0'
     }
     signingConfigs {
         main {
             storeFile file('vaktija.keystore')
-            storePassword 'vaktija2027'
-            keyAlias 'vaktija'
-            keyPassword 'vaktija2027'
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
         }
     }
     buildTypes {
