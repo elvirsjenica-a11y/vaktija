@@ -31,6 +31,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void testFull(int clip, String text, int edinN, String edinKey) {
+            Alarms.testFull(getApplicationContext(), clip, text, edinN, edinKey);
+        }
+
+        @JavascriptInterface
         public void test(int clip, String text) {
             Alarms.test(getApplicationContext(), clip, text);
         }

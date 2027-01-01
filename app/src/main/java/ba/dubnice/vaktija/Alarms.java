@@ -33,7 +33,8 @@ final class Alarms {
                 if (at <= System.currentTimeMillis()) continue;
                 set(c, n++, at, o.getInt("clip"), o.getString("text"),
                         o.optString("voice"), (float) o.optDouble("pitch", 1),
-                        o.optString("ezan"), o.optString("key"), (float) o.optDouble("vol", 1));
+                        o.optString("ezan"), o.optString("key"), (float) o.optDouble("vol", 1),
+                        o.optInt("edin"), o.optString("edinKey"));
             }
         } catch (Exception ignored) {
         }
@@ -41,7 +42,11 @@ final class Alarms {
     }
 
     static void test(Context c, int clip, String text) {
-        set(c, TEST, System.currentTimeMillis() + 60000, clip, text, "", 1f, "", "", 1f);
+        set(c, TEST, System.currentTimeMillis() + 60000, clip, text, "", 1f, "", "", 1f, 0, "");
+    }
+
+    static void testFull(Context c, int clip, String text, int edinN, String edinKey) {
+        set(c, TEST, System.currentTimeMillis() + 60000, clip, text, "", 1f, "", "", 1f, edinN, edinKey);
     }
 
     static void testEzan(Context c, String slot, String key, float vol) {
@@ -53,11 +58,12 @@ final class Alarms {
     }
 
     private static void set(Context c, int id, long at, int clip, String text, String voice, float pitch,
-                            String ezan, String key, float vol) {
+                            String ezan, String key, float vol, int edinN, String edinKey) {
         Intent i = new Intent(c, AlarmReceiver.class)
                 .putExtra("clip", clip).putExtra("text", text)
                 .putExtra("voice", voice).putExtra("pitch", pitch)
-                .putExtra("ezan", ezan).putExtra("key", key).putExtra("vol", vol);
+                .putExtra("ezan", ezan).putExtra("key", key).putExtra("vol", vol)
+                .putExtra("edinN", edinN).putExtra("edinKey", edinKey);
         PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);

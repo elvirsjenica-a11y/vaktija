@@ -74,7 +74,11 @@ public class SpeakService extends Service {
         lock.acquire(30000);
         handler.postDelayed(finish, 20000);
         int clip = intent == null ? 0 : intent.getIntExtra("clip", 0);
-        if (clip <= 0 || !playClip(clip)) {
+        int edinN = intent == null ? 0 : intent.getIntExtra("edinN", 0);
+        boolean ok = false;
+        if (clip > 0) ok = playClip(clip);
+        else if (edinN > 0) ok = playEdin(edinN, intent.getStringExtra("edinKey"));
+        if (!ok) {
             say(text, intent == null ? "" : intent.getStringExtra("voice"),
                     intent == null ? 1f : intent.getFloatExtra("pitch", 1f));
         }
@@ -100,7 +104,7 @@ public class SpeakService extends Service {
                     new Intent(this, SpeakService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
             b.addAction(new Notification.Action.Builder(
                     Icon.createWithResource(this, android.R.drawable.ic_lock_silent_mode),
-                    "Uti\u0161aj", stop).build());
+                    "Uti\u0161aj ezan", stop).build());
         }
         Notification n = b.build();
         if (Build.VERSION.SDK_INT >= 29) {
@@ -113,16 +117,44 @@ public class SpeakService extends Service {
     private boolean playEzan(String slot, float vol) {
         try {
             File f = new File(getFilesDir(), "ezan_" + ("sabah".equals(slot) ? "sabah" : "ezan") + ".bin");
-            if (!f.exists()) return false;
             player = new MediaPlayer();
             player.setAudioAttributes(audioMusic);
-            player.setDataSource(f.getAbsolutePath());
+            if ("def".equals(slot) || !f.exists()) {
+                AssetFileDescriptor af = getAssets().openFd("ezan_default.mp3");
+                player.setDataSource(af.getFileDescriptor(), af.getStartOffset(), af.getLength());
+                af.close();
+            } else {
+                player.setDataSource(f.getAbsolutePath());
+            }
             player.setVolume(vol, vol);
             player.setOnCompletionListener(p -> done());
             player.setOnErrorListener((p, what, extra) -> {
                 done();
                 return true;
             });
+            player.prepare();
+            player.start();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Plays "Jo\u0161 N minuta do" followed by the prayer name. */
+    private boolean playEdin(int n, String key) {
+        if (key == null) return false;
+        return startAsset("edin/" + n + ".mp3", () -> {
+            if (!startAsset("edin/" + key + ".mp3", this::done)) done();
+        });
+    }
+
+    private boolean startAsset(String path, Runnable then) {
+        try (AssetFileDescriptor f = getAssets().openFd(path)) {
+            if (player != null) player.release();
+            player = new MediaPlayer();
+            player.setAudioAttributes(audio);
+            player.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
+            player.setOnCompletionListener(p -> then.run());
             player.prepare();
             player.start();
             return true;
