@@ -8,8 +8,19 @@ android {
         applicationId 'ba.dubnice.vaktija'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 100 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+        versionName '2.0'
+    }
+    signingConfigs {
+        main {
+            storeFile file('vaktija.keystore')
+            storePassword 'vaktija2027'
+            keyAlias 'vaktija'
+            keyPassword 'vaktija2027'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.main }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
