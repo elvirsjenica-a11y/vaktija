@@ -47,7 +47,8 @@ final class Alarms {
     static Intent najava(JSONObject o) {
         return new Intent().putExtra("clip", o.optInt("clip")).putExtra("text", o.optString("text"))
                 .putExtra("voice", o.optString("voice")).putExtra("pitch", (float) o.optDouble("pitch", 1))
-                .putExtra("glas", o.optString("glas")).putExtra("dalje", o.optString("dalje"));
+                .putExtra("glas", o.optString("glas")).putExtra("dalje", o.optString("dalje"))
+                .putExtra("ezan", o.optBoolean("ezan")).putExtra("key", o.optString("key"));
     }
 
     private static void set(Context c, int id, long at, Intent najava) {

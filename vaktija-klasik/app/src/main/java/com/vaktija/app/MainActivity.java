@@ -69,6 +69,27 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             Alarms.test(getApplicationContext(), clip, text);
         }
 
+        /** Pusti ezan odmah (proba), istim putem kao u vrijeme namaza. */
+        @JavascriptInterface
+        public void ezanOdmah(String key) {
+            Intent s = new Intent(MainActivity.this, SpeakService.class)
+                    .putExtra("ezan", true).putExtra("key", key).putExtra("text", "Ezan");
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(s);
+            else startService(s);
+        }
+
+        @JavascriptInterface
+        public void stopEzan() {
+            if (!SpeakService.ezanKey.isEmpty()) {
+                startService(new Intent(MainActivity.this, SpeakService.class).setAction(SpeakService.STOP));
+            }
+        }
+
+        @JavascriptInterface
+        public String ezanPlaying() {
+            return SpeakService.ezanKey;
+        }
+
         /** Odmah izgovori najavu, istim putem kao kad je telefon zakljucan. */
         @JavascriptInterface
         public void odmah(String json) {
